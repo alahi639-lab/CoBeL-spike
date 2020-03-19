@@ -1,0 +1,9 @@
+{
+    "data_path": "./exploratory-behavior-check-pc81-81/weight/w30-normal-10/data",
+    "local_num_threads": 2,
+    "master_rng_seed": 1,
+    "sim_resolution": 0.1,
+    "overwrite_files": true,
+    "print_time": false,
+    "info_message": false
+}
