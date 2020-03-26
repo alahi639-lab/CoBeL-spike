@@ -1,3 +1,5 @@
+**Goal**
+
 We would like to develop a closed loop system, where we can establish a 
 bidirectional connection between behavior and neuronal activity. There are
 networks of spiking model neurons, which give rise to the neuronal activity.
@@ -16,7 +18,7 @@ To do this, you should execute the following commands in your terminal:
 > cd <path_to_repo>/openfield
 > pip install -e .
 
-Make sure that you have activated the conda directory created in step 1.
+Make sure that you have activated the conda environment created in step 1.
 
 3- You need to update gymz python package installed in step 1 to enable it so that it can deal with
 environments that are not in gymz. To do that you need to download the updated version of 
