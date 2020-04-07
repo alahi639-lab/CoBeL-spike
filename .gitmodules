@@ -1,0 +1,3 @@
+[submodule "softwarepackages/music-adapters"]
+	path = softwarepackages/music-adapters
+	url = https://github.com/incf-music/music-adapters.git
