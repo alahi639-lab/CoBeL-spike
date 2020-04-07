@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 Created on Wed Nov 27 08:33:00 2019
 
@@ -7,9 +6,107 @@ Created on Wed Nov 27 08:33:00 2019
 """
 
 import matplotlib.pyplot as plt
+from matplotlib import cm
 import numpy as np
+from scipy import stats
 import pandas as pd
 import os
+
+class spikefile_nest():
+    
+    def __init__(self, data_path, filename, fig_path):
+        
+        self.file_path = os.path.join(data_path, filename)
+        if not os.path.exists(self.file_path):
+            print('Could not find {}. Check whether the data file exists' + \
+                  ' and whether the path to the file is correct!'.format(filename))
+            
+        self.fig_path = fig_path
+        self.bin_width = 50.0
+        self.ms_scale = 1000.0
+        
+    def read_spike_files(self):
+        
+        spk_data = pd.read_csv(self.file_path, sep='\t',
+                               names=['id', 'time'],
+                               index_col=False)
+        spk_data.id = spk_data.id - spk_data.id.min()
+        grp = spk_data.groupby(by='id')
+        
+        self.neuron_ids = np.sort(spk_data.id.unique())
+        self.spk_data = grp
+        self.max_time = spk_data.time.values.max()
+        
+    def calc_avg_fr(self, bin_size=50):
+        
+        self.time_vec = np.arange(start=0., stop=self.max_time, step=bin_size)
+        self.hist_edges = (self.time_vec[:-1] + self.time_vec[1:])/2
+        self.fr_vec = np.zeros(shape=(self.neuron_ids.max()+self.neuron_ids.min()+1,\
+                                      self.time_vec.size-1))
+        print(self.neuron_ids)
+                               
+        for k_ in self.neuron_ids:
+            tmp_spks = self.spk_data.get_group(k_).time.values
+            self.fr_vec[k_, :] = np.histogram(tmp_spks, bins= self.time_vec)[0]
+        self.fr_vec = self.fr_vec*1000/bin_size
+        
+    def calc_isi(self, stop_isi=100., bin_size=1.):
+        
+        hist_edges = np.arange(start=0., stop=stop_isi, step=bin_size)
+        self.hist_edges_isi = (hist_edges[:-1] + hist_edges[1:])/2
+        self.hist_vals_isi = np.zeros(shape=((self.neuron_ids.max()+\
+                                             self.neuron_ids.min()+1),\
+                                             self.hist_edges_isi.size))
+            
+        self.cv = np.zeros(shape=(self.neuron_ids.max()+self.neuron_ids.min()+1))
+            
+        for k_ in self.neuron_ids:
+            tmp_spks = self.spk_data.get_group(k_).time.values
+            print(k_, tmp_spks.sort())
+            diff = np.diff(np.sort(tmp_spks))
+            self.cv[k_] = stats.variation(diff)
+            self.hist_vals_isi[k_, :] = np.histogram(diff,
+                                                     bins=hist_edges,
+                                                     density=True)[0]
+    
+    def plot_avg_fr(self, fig_filename):
+        
+        if not hasattr(self, 'fr_vec'):
+            self.calc_avg_fr()
+        
+        figfile_path = os.path.join(self.fig_path, fig_filename)
+        
+        fig, ax = plt.subplots()
+        ax.plot(self.hist_edges, self.fr_vec.T)
+        ax.set_ylabel('Firing rate (spk/s)')
+        ax.set_xlabel('Time (ms)')
+        fig.savefig(figfile_path+'.pdf', format='pdf')
+        
+        
+        fig, ax = plt.subplots()
+        neuron_ids = np.arange(self.neuron_ids.min(), self.neuron_ids.max()+1)
+        im = ax.pcolormesh(self.hist_edges, neuron_ids, self.fr_vec)
+        ax.set_ylabel('Neuron IDs')
+        ax.set_xlabel('Time (ms)')
+        plt.colorbar(im)
+        fig.savefig(figfile_path+'_colorplot'+'.pdf', format='pdf')
+        
+    def plot_isi(self, fig_filename):
+        
+        figfile_path = os.path.join(self.fig_path, fig_filename)
+        
+        fig, ax = plt.subplots()
+        ax.plot(self.hist_edges_isi, self.hist_vals_isi.T)
+        ax.set_ylabel('Probability')
+        ax.set_xlabel('Interspike interval (ms)')
+        fig.savefig(figfile_path+'.pdf', format='pdf')
+        
+        fig, ax = plt.subplots()
+        neuron_ids = np.arange(self.neuron_ids.min(), self.neuron_ids.max()+1)
+        ax.pcolormesh(self.hist_edges_isi, neuron_ids, self.hist_vals_isi)
+        ax.set_ylabel('Probability')
+        ax.set_xlabel('Interspike interval (ms)')
+        fig.savefig(figfile_path+'_colorplot'+'.pdf', format='pdf')
 
 class Analysis():
     
