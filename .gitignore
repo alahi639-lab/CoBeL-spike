@@ -5,3 +5,11 @@
 # Data files
 **.dat
 **.csv
+
+# Data direcotry
+**/data
+
+# Spyder and Jupyter related files
+**/.spyproject
+**/.ipynb_checkpoints
+**/*.ipynb
