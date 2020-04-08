@@ -6,7 +6,7 @@ networks of spiking model neurons, which give rise to the neuronal activity.
 The neuronal activity is translated into behavior in a given environment, which
 updates the sensory input (e.g. agent's location) to the network.
 
-**How to use:**
+**How to use**
 
 1- You should instructions from https://github.com/INM-6/closed-loop-learning-in-autonomous-agents
 because this framework is being built on a previous work by Abigail Morrison's lab in
@@ -16,6 +16,7 @@ Research Center Juelich.
 To do this, you should execute the following commands in your terminal:
 
 > cd <path_to_repo>/openfield
+
 > pip install -e .
 
 Make sure that you have activated the conda environment created in step 1.
@@ -26,6 +27,7 @@ gymz from https://github.com/mmohaghegh/python-gymz and run the following comman
 the terminal:
 
 > cd <path_to_unzipped_gymz>
+
 > pip install -e .
 
 Alternative to step 3 you can go to the following path:
