@@ -6,7 +6,7 @@ networks of spiking model neurons, which give rise to the neuronal activity.
 The neuronal activity is translated into behavior in a given environment, which
 updates the sensory input (e.g. agent's location) to the network.
 
-**How to use:**
+**How to use**
 
 1- You should instructions from https://github.com/INM-6/closed-loop-learning-in-autonomous-agents
 because this framework is being built on a previous work by Abigail Morrison's lab in
