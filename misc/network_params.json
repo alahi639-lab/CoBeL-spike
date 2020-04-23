@@ -27,11 +27,11 @@
                 },
                 "arange_spatial": true,
                 "spatial_prop":{
-                                "nrows": 81,
-                                "ncols": 81,
+                                "nrows": 21,
+                                "ncols": 21,
                                 "width": 4,
                                 "height": 4,
-                                "max_fr": 70.0
+                                "max_fr": 100.0
                 }
     },
     "action": {
