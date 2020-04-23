@@ -177,17 +177,17 @@ class Network:
 
     def create_input(self, pop):
         
-        if self.net_dict[pop]:
+        if self.net_dict[pop]['ext_inputs']:
         
             inp = self.net_dict[pop]['ext_inputs']
             
             if self.net_dict[pop]['inp_conn']['conn_spec']['rule']=='one_to_one':
                 inp_id = nest.Create(inp['model'], len(self.pop_dict[pop]['ids']),
-                                     model_params=inp['model_params'])
+                                     params=inp['model_params'])
                 
             else:
                 inp_id = nest.Create(inp['model'], 1,
-                                     model_params=inp['model_params'])
+                                     params=inp['model_params'])
                 
             self.pop_dict[pop]['input_id'] = inp_id
             
@@ -410,8 +410,8 @@ class Network:
                            'to_file': True,
                            'label': os.path.join(self.data_path, pop)}
                 s_id = nest.Create(s_, params=spk_det_dic)
-                nest.Connect(self.pop_dict[pop]['ids'], spk_det)
-            self.pop_dict[pop]['recorder'] = {recorder_type: deepcopy(s_id)}
+                nest.Connect(self.pop_dict[pop]['ids'], s_id)
+            self.pop_dict[pop]['recorder'] = {s_: deepcopy(s_id)}
                 
         
 #         recorder_type = 'spike_detector'
