@@ -12,6 +12,77 @@ from scipy import stats
 import pandas as pd
 import os
 
+class posfile_json():
+    
+    def __init__(self, data_path, filename, fig_path):
+        
+        self.file_path = os.path.join(data_path, filename)
+        if not os.path.exists(self.file_path):
+            print('Could not find {}. Check whether the data file exists' + \
+                  ' and whether the path to the file is correct!'.format(filename))
+        self.fig_path = fig_path
+        # self.bin_width = 50.0
+        # self.ms_scale = 1000.0
+        
+    def read_pos_file(self):
+        
+        tmp = pd.read_json(self.file_path)
+        self.pos_data = tmp.loc['obervation']
+        
+    def plot_rat_pos(self, fl_suffix='line'):
+        
+        if not hasattr(self, 'pos_data'):
+            self.read_pos_file()
+        
+        for ind, p_data in enumerate(self.pos_data):
+        
+            rat_pos = np.array(p_data)
+            fig, ax = plt.subplots()
+            ax.plot(rat_pos[:, 0], rat_pos[:, 1],
+                    color='blue', label='traversed path')
+            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o',
+                    color='green', label='initial position')
+            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o',
+                    color='red', label='final position')
+            # ax.set_xlim((self.net_obj.xmin, self.net_obj.xmax))
+            # ax.set_ylim((self.net_obj.ymin, self.net_obj.ymax))
+            ax.set_xlabel('x (a.u.)')
+            ax.set_ylabel('y (a.u.)')
+            ax.legend()
+            fig.savefig(os.path.join(self.fig_path,
+                                     'ratpos-{:s}-tr{:d}.pdf'.format(fl_suffix, ind+1)),
+                        format='pdf')
+            plt.close(fig)
+            
+    def plot_rat_pos_arrow(self, fl_suffix='arrow'):
+        
+        if not hasattr(self, 'pos_data'):
+            self.read_pos_file()
+        
+        for ind, p_data in enumerate(self.pos_data):
+        
+            rat_pos = np.array(p_data)
+            fig, ax = plt.subplots()
+            ax.plot(rat_pos[:, 0], rat_pos[:, 1],
+                    color='blue', label='traversed path')
+            ax.quiver(rat_pos[:-1, 0], rat_pos[:-1, 1], 
+                  rat_pos[1:, 0] - rat_pos[:-1, 0],
+                  rat_pos[1:, 1] - rat_pos[:-1, 1],
+                  scale_units='xy', angles='xy', scale=1)
+            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o',
+                    color='green', label='initial position')
+            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o',
+                    color='red', label='final position')
+            # ax.set_xlim((self.net_obj.xmin, self.net_obj.xmax))
+            # ax.set_ylim((self.net_obj.ymin, self.net_obj.ymax))
+            ax.set_xlabel('x (a.u.)')
+            ax.set_ylabel('y (a.u.)')
+            ax.legend()
+            fig.savefig(os.path.join(self.fig_path,
+                                     'ratpos-{:s}-tr{:d}.pdf'.format(fl_suffix, ind+1)),
+                        format='pdf')
+            plt.close(fig)
+
 class spikefile_nest():
     
     def __init__(self, data_path, filename, fig_path):
@@ -85,7 +156,8 @@ class spikefile_nest():
         
         fig, ax = plt.subplots()
         neuron_ids = np.arange(self.neuron_ids.min(), self.neuron_ids.max()+1)
-        im = ax.pcolormesh(self.hist_edges, neuron_ids, self.fr_vec)
+        im = ax.pcolor(self.hist_edges, neuron_ids, self.fr_vec,
+                       edgecolors='none')
         ax.set_ylabel('Neuron IDs')
         ax.set_xlabel('Time (ms)')
         plt.colorbar(im)
@@ -241,3 +313,4 @@ class Analysis():
     def histc(vals, edges, num_neurons):
         cnt = np.histogram(vals, bins=edges)[0]
         return cnt/(num_neurons*np.diff(edges)[0])
+    
