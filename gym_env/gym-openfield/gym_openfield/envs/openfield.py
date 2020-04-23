@@ -35,7 +35,7 @@ class OpenFieldEnv(gym.Env):
 
         self.viewer = None
 
-        self.action_space = spaces.Discrete(40)         # Should read from a corresponding parameter file
+        self.action_space = spaces.Box(low=np.array([-10.0, -10.0]), high = np.array([10.0, 10.0]), dtype=np.float32)         # Should read from a corresponding parameter file
         self.observation_space = spaces.Box(self.low, self.high, dtype=np.float32)
         
         self.last_action = 0.0
@@ -50,14 +50,24 @@ class OpenFieldEnv(gym.Env):
         return [seed]
 
     def step(self, action):
-        assert self.action_space.contains(action), "%r (%s) invalid" % (action, type(action))
+       # assert self.action_space.contains(action), "%r (%s) invalid" % (action, type(action))
         
         # action = 30
-        
+        if len(action)==1:
+            print('openfield-env: ', 'action vector has only one element. Neutral action is chosen!')
+            action = np.array([0., 0.])
+#        else:
+#            print('openfield-env: ', 'action vector has %d elements. ' %len(action))
+#            action = action[0]
+        velocity = np.array(action)
+
+        self.action = np.arctan2(action[0], action[1])        
         position = self.state
+        '''
         self.action = 2*np.pi*action/40
         velocity = 0.05*np.array([np.sin(2*np.pi*action/40),
                              np.cos(2*np.pi*action/40)])
+        '''
         # velocity = np.clip(velocity, -self.max_speed, self.max_speed)
         position += velocity
         # position = np.clip(position, self.min_position, self.max_position)
