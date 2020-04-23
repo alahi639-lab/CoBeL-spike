@@ -1,7 +1,6 @@
-name: clliaa
+name: cobel-spike
 channels:
   - default
-  - conda-forge
 dependencies:
   - ca-certificates=2019.1.23=0
   - certifi=2019.3.9=py37_0
