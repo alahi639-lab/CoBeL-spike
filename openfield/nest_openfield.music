@@ -1,13 +1,6 @@
 stoptime=100.
 rtf=1.0
-music_timestep=0.001
-[reward]
-  binary=zmq_cont_adapter
-  args=
-  np=1
-  message_type=GymObservation
-  zmq_topic=
-  zmq_addr=tcp://localhost:5557
+music_timestep=0.0001
 [sensor]
   binary=zmq_cont_adapter
   args=
@@ -16,16 +9,16 @@ music_timestep=0.001
   zmq_topic=
   zmq_addr=tcp://localhost:5556
 [discretize]
-  binary=discretize_adapter
+  binary=discretize_adapter_pois
   args=
   np=1
   grid_positions_filename=grid_pos.json
 [nest]
-  binary=../actor_critic_network/network.py
+  binary=../actor_critic_network/network_new_adapt_test.py
   args=-t 400. -n 25 -m 3 -p network_params.json
   np=1
-[argmax]
-  binary=argmax_adapter
+[vecsum]
+  binary=vecsum_adapter
   args=
   np=1
 [command]
@@ -34,11 +27,10 @@ music_timestep=0.001
   np=1
   min=0
   max=2
-  message_type=GymCommand
+  message_type=FloatArray
   zmq_topic=
   zmq_addr=tcp://*:5555
 sensor.out->discretize.in[2]
-discretize.out->nest.in[25]
-reward.out->nest.reward_in[1]
-nest.out->argmax.in[40]
-argmax.out->command.in[1]
+discretize.out->nest.p_in[441]
+nest.p_out->vecsum.in[40]
+vecsum.out->command.in[2]
