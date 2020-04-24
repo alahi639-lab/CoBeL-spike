@@ -28,7 +28,7 @@ try:
 except TypeError:
     raise ValueError('Please provide a network parameter file.')
     
-with open('network_params2.json', 'r') as fl:
+with open('network_params_spikingnet.json', 'r') as fl:
     net_dict = json.load(fl)
 
 with open('sim_params.json', 'r') as fl:
