@@ -7,7 +7,7 @@
                 },
                 "ext_inputs": {
                     "model": "music_event_in_proxy",
-                    "model_params": {"port_name": "p_in"},
+                    "model_params": {"port_name": "p_in"}
                 },
                 "inp_conn": {
                     "conn_spec": {
