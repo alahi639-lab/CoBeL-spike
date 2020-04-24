@@ -2,4 +2,4 @@
 
 rm -r ./mc
 gymz-controller gym openfield.json &
-mpirun -np 6 music nest_openfield.music
+mpirun -np 5 music nest_openfield.music
