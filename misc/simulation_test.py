@@ -12,8 +12,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 import json
+import timeit
 from network import Network
 from analysis import Analysis
+
+start = timeit.default_timer()
 
 with open('network_params.json', 'r') as fl:
     net_dict = json.load(fl)
@@ -49,7 +52,7 @@ an.plot_rat_pos()
 
 #''' Place cell firing rate and place-to-action projection weights
 #Parameter impact: rat's trajectory
-fr_vec = np.arange(60, 80, 10)#np.array([80])#
+fr_vec = np.arange(60, 65, 10)#np.array([80])#
 w_vec = np.array([30])#np.arange(50, 200, 50)#
 
 combvec = np.array(np.meshgrid(fr_vec, w_vec)).reshape(2, -1)
@@ -120,3 +123,5 @@ for idx in range(combvec.shape[1]):
 #num_neurons = [[11, 11], 40]
 #extent = np.array([[4, 4], None])
 #model_neuron = np.array(['parrot_neuron', 'iaf_psc_exp']
+stop = timeit.default_timer()
+print('Time: {}'.format(stop-start))
