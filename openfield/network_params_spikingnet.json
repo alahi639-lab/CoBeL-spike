@@ -20,7 +20,7 @@
                         "rule": "all_to_all"
                     },
                     "syn_spec": {
-                        "weight": 100.0
+                        "weight": 80.0
                     }
                 },
                 "trg_conn_rnd": {
@@ -32,8 +32,8 @@
                 "spatial_prop":{
                                 "nrows": 21,
                                 "ncols": 21,
-                                "width": 4,
-                                "height": 4,
+                                "width": 2.4,
+                                "height": 2.4,
                                 "max_fr": 70.0
                 },
                 "sinks": {
