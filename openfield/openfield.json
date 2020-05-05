@@ -1,4 +1,4 @@
-{
+  {
     "All":
     {
         "seed": 12,
@@ -11,7 +11,6 @@
     {
         "env": "openfield-v0",
         "user_defined": "gym_openfield",
-        "env_params": {"max_episode_steps": 10000},
         "reward_recep_field": 0.1,
         "initial_reward": -1.0,
         "final_reward": -0.4,
@@ -20,13 +19,13 @@
         "monitor_dir": "./",
         "monitor_args":
         {
-            "write_upon_reset": true,
+            "write_upon_reset": false,
             "video_callable": false
         }
     },
     "EnvRunner":
     {
-        "update_interval": 0.02,
+        "update_interval": 0.0001,
         "inter_trial_duration": 0.4
     }
 }
