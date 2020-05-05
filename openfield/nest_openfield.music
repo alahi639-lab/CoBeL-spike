@@ -1,4 +1,4 @@
-stoptime=100.
+stoptime=10.
 rtf=1.0
 music_timestep=0.0001
 [sensor]
