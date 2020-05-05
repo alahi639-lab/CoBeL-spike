@@ -10,6 +10,7 @@ import numpy as np
 import gym
 from gym import spaces
 from gym.utils import seeding
+import json
 
 class OpenFieldEnv(gym.Env):
     metadata = {
@@ -44,6 +45,14 @@ class OpenFieldEnv(gym.Env):
         self.reward_recep_field = 0.1
 
         self.seed()
+        
+        self.trial_num = 0
+        self.cnt = 0
+        
+        self.file = open('report_det.dat', 'w')
+        self.file.write('trial\tx\ty\n')
+        
+        self._read_json_p()
 
     def seed(self, seed=None):
         self.np_random, seed = seeding.np_random(seed)
@@ -69,25 +78,38 @@ class OpenFieldEnv(gym.Env):
                              np.cos(2*np.pi*action/40)])
         '''
         # velocity = np.clip(velocity, -self.max_speed, self.max_speed)
-        position += velocity
+        # position += velocity # until 28.04.20
+        tmp_pos = position + velocity
         # position = np.clip(position, self.min_position, self.max_position)
         # if (position==self.min_position and velocity<0): velocity = 0
-        if (position[0]>=self.xmax_position or 
-            position[0]<=self.xmin_position or
-            position[1]>=self.ymax_position or
-            position[1]<=self.ymin_position):
-            position -= velocity
+        if not (tmp_pos[0]>=self.xmax_position or 
+            tmp_pos[0]<=self.xmin_position or
+            tmp_pos[1]>=self.ymax_position or
+            tmp_pos[1]<=self.ymin_position):
+            position += velocity
 
         field_geom_mean = np.sqrt((self.xmax_position-self.xmin_position)*\
                                   (self.ymax_position-self.ymin_position))
         rew_territory = field_geom_mean*self.reward_recep_field
         done = bool(np.linalg.norm(position - self.goal_position)<=rew_territory)
+        # done = False
         reward = -1.0
 
         self.state = position
+        self.cnt += 1
+        
+        if self.cnt > self.steps_to_stop:
+            print(self.cnt)
+            self.file.close()
+        else:
+            self.file.write('{:d}\t{:.4f}\t{:.4f}\n'.format(self.trial_num,
+                                              position[0],
+                                              position[1]))
+            
         return np.array(self.state), reward, done, {}
 
     def reset(self):
+        self.trial_num += 1
         self.state = np.array([0., 0.])
         return np.array(self.state)
 
@@ -158,3 +180,10 @@ class OpenFieldEnv(gym.Env):
         if self.viewer:
             self.viewer.close()
             self.viewer = None
+            
+    def _read_json_p(self):
+        with open('network_params.json', 'r') as fl:
+            net_dict = json.load(fl)
+        simtime = net_dict['kernel_params']['simtime']*1000
+        dt = net_dict['kernel_params']['dt']
+        self.steps_to_stop = simtime/dt
