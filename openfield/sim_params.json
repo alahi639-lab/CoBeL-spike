@@ -1,7 +1,7 @@
 {
-    "data_path": "../data/nestsim/exploratory-behavior-check-pc21-21/weight/w100-normal-10/data",
+    "data_path": "../data/nestsim/rand/data",
     "local_num_threads": 1,
-    "master_rng_seed": 1,
+    "master_rng_seed": 100,
     "sim_resolution": 0.1,
     "overwrite_files": true,
     "print_time": false,
