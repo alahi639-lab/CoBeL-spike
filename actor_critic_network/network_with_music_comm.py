@@ -273,6 +273,31 @@ class Network:
 #            nest.Connect(src_ids,
 #                         self.pop_dict[trg]['ids'],
 #                         **self.net_dict[src]['trg_conn'])
+
+    def connect_populations_fortest(self, pop, ac_id):
+        
+        par_rnd_dic = self.net_dict[pop]['trg_conn_rnd']
+        if par_rnd_dic['flag']:            
+            self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = \
+            {'distribution': par_rnd_dic['dist'],
+             'mu': float(self.net_dict[pop]['trg_conn']['syn_spec']['weight']),
+             'sigma': par_rnd_dic['std']}
+        trg = self.net_dict[pop]['targets']
+
+        if isinstance(trg, list):
+            for trgs in trg:
+                print('Not implemented!')
+                break
+        elif trg:
+            print(self.net_dict[pop]['trg_conn'])            
+            if pop=='place':
+                nest.Connect(self.pop_dict[pop]['ids'],
+                             [self.pop_dict[trg]['ids'][ac_id]],
+                             **self.net_dict[pop]['trg_conn'])
+            else:
+                nest.Connect(self.pop_dict[pop]['ids'],
+                             self.pop_dict[trg]['ids'],
+                             **self.net_dict[pop]['trg_conn'])
             
     def compute_act_pop_wmat(self, scale=1):
         
@@ -358,7 +383,9 @@ class Network:
             sel_dir = \
             np.abs(self.pop_dict[trg]['prop_dic']['action_phase']-phase)<np.pi/2
             sel_trg_id = np.array(self.pop_dict[trg]['ids'])[sel_dir]
-        
+        # print('place ids: ', sel_src_id-min(self.pop_dict[src]['ids']))
+        # print('action ids: ', sel_trg_id-min(self.pop_dict[trg]['ids']))
+        # print('action phases: ', self.pop_dict[trg]['prop_dic']['action_phase'])
         conn_tmp = nest.GetConnections(sel_src_id.tolist(), sel_trg_id.tolist())
         nest.SetStatus(conn_tmp, {'weight': 0.0})
         
@@ -548,6 +575,7 @@ class Network:
             # Connecting populations to populations
             
             self.connect_populations(pop)
+            # self.connect_populations_fortest(pop, 0)
             
             self.connect_devices(pop)
             
@@ -562,7 +590,7 @@ class Network:
         
         # self.update_placecells_fr()
         
-        # self.remove_boundary_conn()
+        self.remove_boundary_conn()
         
 #     def navigate(self):
         
