@@ -281,6 +281,65 @@ def calc_stdp_window():
     ax.set_ylabel(r'\DeltaW')
     plt.show()
     
+def calc_stdp_DA_window():
+    
+    dt = np.arange(-50, 51, 1)
+    da_t = np.arange(0., 9000., 500.)
+    
+    for dd in da_t:
+        ISI = []
+        W = []
+        for d in dt:
+            nest.ResetKernel()
+            nest.CopyModel('iaf_psc_alpha', 'iaf_psc_alpha_here',
+                       params={'C_m':200.})
+            neuron_1 = nest.Create('iaf_psc_alpha_here', 1)
+            neuron_2 = nest.Create('iaf_psc_alpha_here', 1,
+                                   params={'tau_minus': 20.})
+            neuron_DA = nest.Create('parrot_neuron', 1)
+            w_rec = nest.Create('weight_recorder', 1)
+            vol_trans = nest.Create('volume_transmitter', 1)
+    #        dc_curr_1 = nest.Create('dc_generator', 1, {'amplitude':350., 'start': 10.})
+    #        dc_curr_2 = nest.Create('dc_generator', 1, {'amplitude':350., 'start': 0.})
+            spk_gen1 = nest.Create('spike_generator', 1, {'spike_times': np.array([200., 9500.])})
+            spk_gen2 = nest.Create('spike_generator', 1, {'spike_times': np.array([200+d, 9900.])})
+            spk_genDA = nest.Create('spike_generator', 1, {'spike_times': np.array([200.+dd])})
+            nest.Connect(spk_gen1, neuron_1, syn_spec={'weight':2000})
+            nest.Connect(spk_gen2, neuron_2, syn_spec={'weight':2000})
+            nest.Connect(spk_genDA, neuron_DA)
+            nest.Connect(neuron_DA, vol_trans)
+            # nest.Connect(dc_curr_1, neuron_1)
+            # nest.Connect(dc_curr_2, neuron_2)
+            spk_det = nest.Create('spike_detector', 1, {'to_file': False})
+            nest.Connect(neuron_1, spk_det)
+            nest.Connect(neuron_2, spk_det)
+            nest.CopyModel('stdp_dopamine_synapse', 'stdp_synapse_rec',
+                           {'weight_recorder': w_rec[0],
+                            'vt': vol_trans[0],
+                            'weight': 1.0,
+                            'Wmax': 2.0,
+                            'tau_plus': 20.,
+                            'tau_c': 2000.})
+        #    nest.CopyModel('stdp_triplet_synapse', 'stdp_synapse_rec', {'weight_recorder': w_rec[0],
+        #                                                                'weight': 1.0})
+            nest.Connect(neuron_1, neuron_2, syn_spec={'model': 'stdp_synapse_rec'})
+            nest.Simulate(10000.0)
+            spks = nest.GetStatus(spk_det)[0]['events']
+            ids = spks['senders']
+            spks1 = spks['times'][ids==1]
+            spks2 = spks['times'][ids==2]
+            weights = nest.GetStatus(w_rec)[0]['events']['weights']
+            print(nest.GetStatus(w_rec)[0]['events'])
+            ISI.append(spks2[0] - spks1[0])
+            W.append(weights[-1]-1)
+        fig, ax = plt.subplots(figsize=(7,5))
+        ax.scatter(ISI, W)
+        ax.set_xlabel(r'$T_{post} - T_{pre}$')
+        ax.set_ylabel(r'$\Delta W$')
+        ax.set_title(r'$T_{DA} - T_{pre-post}=%d$' %(dd))
+        fig.savefig('diff%d.png' %(dd), format='png')
+#    plt.show()    
+    
 def IF_response_test():
     model = 'aeif_psc_alpha'
     params = {'a': 4.0,
@@ -478,4 +537,4 @@ class IF_curve():
 # stdp_test()
 # IF_response_test()
 #IF_response_fromfile_test()
-calc_stdp_window()
+calc_stdp_DA_window()
