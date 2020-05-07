@@ -121,7 +121,7 @@ $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 $ <path_to_repo>/openfield/run_sim_openfield.sh
 ```
 
-** Note that you should also activate the conda environment (`conda activate clliaa`).
+** Note that you should also activate the conda environment (`conda activate cobel-spike`).
 Similar to the example above, one can add this environment activation command to the
 `nest_vars.sh`, so that executing this file is sufficient for having all packages
 ready for running the simulation.
