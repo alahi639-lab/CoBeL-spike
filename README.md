@@ -12,7 +12,10 @@ updates the sensory input (e.g. agent's location) to the network.
 ```bash
 $ conda env create --file <path_to_repo>/environment.yml
 ```
-and 'activate' to this environment before continuing with step 2.
+and `activate` to this environment before continuing with step 2:
+```bash
+$ conda activate cobel-spike
+```
 
 2- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
 the instructions provided in the README file there.
@@ -23,12 +26,13 @@ Make sure that you have all dependencies required installed (on top of the insta
 In addition, you should make sure that the configuration options for installing NEST is set correctly.
 This means that you need to make sure that NEST has automatically found the path
 to the python in the environment you have just created (you can check it out after configuring NEST
-with 'cmake'). 
+with `cmake`). 
 
 Moreover, the NEST should be configured with MPI and the MUSIC you installed in step 2. Go to the following link 
 https://nest-simulator.readthedocs.io/en/stable/installation/install_options.html
 And look for how to connect NEST with MPI and MUSIC.
-'cmake' is required to do this configuration. In the build directory run cmake with the confiuration options as per instruction.
+`cmake` is required to do this configuration. In the build directory run `cmake`
+with the confiuration options as per instruction.
 The following syntax can be used as an example:
 ```bash
 $ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> -Dwith-mpi=ON -Dwith-music=</path/to/MUSIC_install_dir>
@@ -37,7 +41,7 @@ Then compile and install NEST as per instruction.
 
 4- Download and install MUSIC-adapters from https://github.com/mmohaghegh/music-adapters.
 The installation instruction is in README.rst. Make sure that you have all dependencies
-required installed (on top of the installation instruction page).
+required installed (you will find them on top of the installation instruction page).
 
 5- Install the "openfield" environemnt. To do this, you should execute the
 following commands in your terminal:
@@ -69,7 +73,7 @@ open `gym_wrapper.py` and add an extra import in the beginning of the file:
 7- Path variables for NEST are already set in `nest_vars.sh` in
 `<path/to/NEST_install dir>/bin`. You need to set the path variables for MUSIC 
 and MUSIC-adapters as well. One option is to edit `nest_vars.sh` file and add
-these paths in there. For example**:
+these paths in there. For example*:
 
 ```bash
     #!/bin/sh
@@ -121,7 +125,7 @@ $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 $ <path_to_repo>/openfield/run_sim_openfield.sh
 ```
 
-** Note that you should also activate the conda environment (`conda activate cobel-spike`).
+\* Note that you should also activate the conda environment (`conda activate cobel-spike`).
 Similar to the example above, one can add this environment activation command to the
 `nest_vars.sh`, so that executing this file is sufficient for having all packages
 ready for running the simulation.
