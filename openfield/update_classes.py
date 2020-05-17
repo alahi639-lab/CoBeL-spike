@@ -1,0 +1,180 @@
+"""
+
+This file helps in updating the MUSIC file or create a new MUSIC file from the JSON file.
+It creates a dictionary from the JSON file and a list from the MUSIC file. Then it compares the corrosponding parameters 
+and updates the list. Then the list is printed as a new MUSIC file or it is updated to the old MUSIC file.
+
+"""
+
+import json
+import numpy as np
+
+# Check_content class checks each corrosponding items from the JSON (dictionary) and music (list) file
+class Check_content:
+    
+    # Returns the string before equal(=) sign
+    def only_string(self,string):
+        only_str=''
+        for s in string:
+            if(s=='='):
+                break
+            only_str=only_str+s
+        return only_str
+    
+    # Returns the number after eqial(=) sign as a string
+    def only_number(self,string):
+        only_num=''
+        temp=0
+        for s in string:
+            if(temp==1):
+                if(s=='/n'):
+                    break
+                only_num=only_num+s
+            if(s=='='):
+                temp=1;
+        return only_num
+    
+    # Returns the number within sqarebrackets([]) as a string
+    def between_brackets(self,string):
+        phrase=''
+        temp=0
+        for s in string:
+            if(temp==1):
+                if(s==']'):
+                    break
+                phrase=phrase+s
+            if(s=='['):
+                temp=1
+        return phrase 
+    
+    # Checks and update,if requires, the simulation time parameter from JSON dictionary to MUSIC list
+    def check_simtime(self,data_json,data_music):
+        len=np.size(data_music)
+        simulation_time=(data_json['kernel_params']['simtime'])/1000
+        for i in range(len):
+            string=self.only_string(data_music[i])
+            ##Check stop time
+            if(string == 'stoptime'):
+                stoptime_m=self.only_number(data_music[i])
+                if(float(stoptime_m)!=simulation_time):
+                    data_music[i]=string+'='+str(simulation_time)+'\n'
+                    break
+        return(data_music)
+                 
+    # Checks and update,if requires, the timestep parameter from JSON dictionary to MUSIC list
+    def check_dt(self,data_json,data_music):
+        len=np.size(data_music)
+        simulation_timestep=data_json['kernel_params']['dt']/1000
+        for i in range(len):
+            string=self.only_string(data_music[i])
+            ##Check stop time
+            if(string == 'music_timestep'):
+                stoptime_m=self.only_number(data_music[i])
+                if(float(stoptime_m)!=simulation_timestep):
+                    data_music[i]=string+'='+str(simulation_timestep)+'\n'
+                    break
+        return(data_music)
+    
+    # Checks and update,if requires, the parameter for number of processor for nest from JSON dictionary to MUSIC list
+    def check_nest_numberOfprocessor(self,data_json,data_music):
+        len=np.size(data_music)
+        temp=0
+        simulation_np_nest=data_json['kernel_params']['np_nest']
+        for i in range(len):
+            header=self.between_brackets(data_music[i])
+            if(header == 'nest'):
+                temp=1
+            if(temp==1):
+                string=self.only_string(data_music[i])
+                if(string=='  np'):
+                    number_of_processor_m=self.only_number(data_music[i])
+                    temp=0
+                    if(int(number_of_processor_m)!=simulation_np_nest):
+                        data_music[i]=string+'='+str(simulation_np_nest)+'\n'
+                        break
+        return(data_music)
+    
+    # Checks and update,if requires, the number of neurons from input_params of JSON dictionary to MUSIC list
+    def check_input_num_neurons(self,data_json,data_music):
+        len=np.size(data_music)
+        simulation_inp_params_num_neurons=data_json['input_params']['num_neurons']
+        for i in range(len):
+            location=data_music[i].find('nest.in')
+            if(location!=-1):
+                input_num_neurons_m=self.between_brackets(data_music[i][location:])
+                if((input_num_neurons_m.isnumeric())== False):
+                    raise TypeError("Number of input neurons in MUSIC file is not proper..")
+                data_music[i]=data_music[i][0:(location-1)]+'nest.in['+str(simulation_inp_params_num_neurons)+']\n'
+                break
+        return(data_music)
+        
+    # Checks and update,if requires, the number of neurons from actor_params of JSON dictionary to MUSIC list
+    def check_actor_num_neurons(self,data_json,data_music):
+        len=np.size(data_music)
+        simulation_actor_params_num_neurons=data_json['actor_params']['num_neurons']
+        for i in range(len):
+            location=data_music[i].find('action.in')
+            if(location!=-1):
+                input_num_neurons_m=self.between_brackets(data_music[i][location:])
+                if((input_num_neurons_m.isnumeric())== False):
+                    raise TypeError("Number of actor neurons in MUSIC file is not proper..")
+                data_music[i]=data_music[i][0:(location-1)]+'action.in['+str(simulation_actor_params_num_neurons)+']\n'
+                break
+        return(data_music)
+
+# File_operation opens, updates and closes the actual JSON and MUSIC file and convert it into python readable format
+class File_operation(Check_content):
+    data_json=None
+    data_music=None
+    # Constructor that loads the files and convert it into python readable format for later use
+    def __init__(self,file_json,file_music):
+        try:
+            f = open(file_json)
+            print('JSON file loaded...')
+        except FileNotFoundError:
+            print('JSON file not found. Please check the directory provided is right or if the file is in same folder as this python code')
+        except:
+            print('Other error regarding the JSON file')
+        self.data_json = json.load(f)
+        f.close()
+        try:
+            g = open(file_music)
+            print('MUSIC file read...')
+        except FileNotFoundError:
+            print('MUSIC file not found. Please check the directory provided is right or if the file is in same folder as this python code')
+        except:
+            print('Other error regarding the JSON file')
+        self.data_music = g.readlines()
+        g.close()
+        
+    # Updates/create a new MUSIC file after the required changes from the JSON file
+    def update_musicfile(self,new_file_music):
+        try:
+            g = open(new_file_music,'w+')
+            for item in self.data_music:
+                g.write(item)
+            g.close()
+            print('MUSIC file udpadated/created from the JSON file...')
+        except:
+            print('Error is creating/updating MUSIC file')
+    
+    ###----- 
+    # This segment calls the functions of the inherited class Check_content to update the list created from the MUSIC file
+            
+    def update_simtime(self):
+        self.data_music=Check_content().check_simtime(self.data_json,self.data_music)
+        
+    def update_simdt(self):
+        self.data_music=Check_content().check_dt(self.data_json,self.data_music)
+
+    def update_nest_number_of_processor(self):
+        self.data_music=Check_content().check_nest_numberOfprocessor(self.data_json,self.data_music)
+
+    def update_input_num_neurons(self):
+        self.data_music=Check_content().check_input_num_neurons(self.data_json,self.data_music)
+    
+    def update_actor_num_neurons(self):
+        self.data_music=Check_content().check_actor_num_neurons(self.data_json,self.data_music)
+    
+    ###-----
+
