@@ -400,6 +400,7 @@ class Network:
                        'withtime': True,
                        'to_memory': to_mem,
                        'to_file': True,
+                       'use_gid_in_filename': False,
                        'label': os.path.join(self.data_path, pop)}
                        
         spk_det = nest.Create(recorder_type, params=spk_det_dic)

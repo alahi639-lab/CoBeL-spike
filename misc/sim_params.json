@@ -1,5 +1,5 @@
 {
-    "data_path": "../data/nestsim/data",
+    "data_path": "../data/nestsim/discrete-update-recurrent-change-1ms-step/data",
     "local_num_threads": 1,
     "master_rng_seed": 1,
     "sim_resolution": 0.1,

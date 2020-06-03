@@ -27,8 +27,8 @@
                 },
                 "arange_spatial": true,
                 "spatial_prop":{
-                                "nrows": 21,
-                                "ncols": 21,
+                                "nrows": 41,
+                                "ncols": 41,
                                 "width": 4,
                                 "height": 4,
                                 "max_fr": 100.0

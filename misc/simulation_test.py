@@ -52,8 +52,10 @@ an.plot_rat_pos()
 
 #''' Place cell firing rate and place-to-action projection weights
 #Parameter impact: rat's trajectory
-fr_vec = np.arange(60, 65, 10)#np.array([80])#
+fr_vec = np.arange(80, 85, 10)#np.array([80])#
 w_vec = np.array([30])#np.arange(50, 200, 50)#
+w_plus = 50
+w_minus = -200
 
 combvec = np.array(np.meshgrid(fr_vec, w_vec)).reshape(2, -1)
 
@@ -63,6 +65,8 @@ for idx in range(combvec.shape[1]):
     w = combvec[1, idx]
     net_dict['place']['spatial_prop']['max_fr'] = m_fr
     net_dict['place']['trg_conn']['syn_spec']['weight'] = w
+    net_dict['action']['orientation_sel_dic']['winh'] = w_minus
+    net_dict['action']['orientation_sel_dic']['wexc'] = w_plus
     net = Network(sim_dict=sim_dict, net_dict=net_dict)
     net.setup()
     #net.test_action_neurons_multinp(inp_fr=100, inp_w=30)
