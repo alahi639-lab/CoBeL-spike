@@ -1,6 +1,17 @@
-stoptime=10.
+stoptime=100.0
 rtf=1.0
 music_timestep=0.0001
+[reward]
+  binary=zmq_cont_adapter
+  args=
+  np=1
+  message_type=GymObservation
+  zmq_topic=
+  zmq_addr=tcp://localhost:5557
+[dopspike]
+  binary=dopspike_adapter
+  args=
+  np=1
 [sensor]
   binary=zmq_cont_adapter
   args=
@@ -31,6 +42,8 @@ music_timestep=0.0001
   zmq_topic=
   zmq_addr=tcp://*:5555
 sensor.out->discretize.in[2]
+reward.out->dopspike.in[1]
+dopspike.out->nest.p_in_dop[1]
 discretize.out->nest.p_in[441]
 nest.p_out->vecsum.in[40]
 vecsum.out->command.in[2]
