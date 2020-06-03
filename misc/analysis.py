@@ -13,6 +13,7 @@ import pandas as pd
 import os
 import matplotlib.animation as manimation
 import json
+import copy
 
 class posfile_json():
     
@@ -53,7 +54,7 @@ class posfile_json():
         self.vert_lim = np.array([0, 1])*self.env_extent['height'] -\
                self.env_extent['height']/2
         
-    def plot_rat_pos(self, fl_suffix='line'):
+    def plot_rat_pos(self, fl_suffix='line', frm='pdf'):
         
         if not hasattr(self, 'pos_data'):
             self.read_pos_file()
@@ -79,11 +80,13 @@ class posfile_json():
             ax.set_ylim(self.vert_lim)
             ax.legend()
             fig.savefig(os.path.join(self.fig_path,
-                                     'ratpos-{:s}-tr{:d}.pdf'.format(fl_suffix, ind+1)),
-                        format='pdf')
+                                     'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix,
+                                                                    ind+1,
+                                                                    frm)),
+                        format=frm)
             plt.close(fig)
             
-    def plot_rat_pos_arrow(self, fl_suffix='arrow'):
+    def plot_rat_pos_arrow(self, fl_suffix='arrow', frm='pdf'):
         
         if not hasattr(self, 'pos_data'):
             self.read_pos_file()
@@ -98,9 +101,9 @@ class posfile_json():
             # ax.plot(rat_pos[:, 0], rat_pos[:, 1],
             #         color='blue', label='traversed path')
             ax.quiver(rat_pos[:-1, 0], rat_pos[:-1, 1], 
-                  rat_pos[1:, 0] - rat_pos[:-1, 0],
-                  rat_pos[1:, 1] - rat_pos[:-1, 1],
-                  scale_units='xy', angles='xy', scale=1)
+                      rat_pos[1:, 0] - rat_pos[:-1, 0],
+                      rat_pos[1:, 1] - rat_pos[:-1, 1],
+                      scale_units='xy', angles='xy', scale=1)
             ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o',
                     color='green', label='initial position')
             ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o',
@@ -113,11 +116,70 @@ class posfile_json():
             ax.set_ylim(self.vert_lim)
             ax.legend()
             fig.savefig(os.path.join(self.fig_path,
-                                     'ratpos-{:s}-tr{:d}.pdf'.format(fl_suffix, ind+1)),
-                        format='pdf')
+                                     'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix,
+                                                                    ind+1,
+                                                                    frm)),
+                        format=frm)
             plt.close(fig)
             
-    def plot_dir_dist(self, fl_suffix='phase_dist'):
+    def plot_pos_action(self, fl_suffix='pos-action', frm='pdf',
+                        path_dic={'data_path': None,
+                                  'filename': None}):
+        
+        if not hasattr(self, 'pos_data'):
+            self.read_pos_file()
+            
+        if not hasattr(self, 'vert_lim'):
+            self.get_xy_lims()
+            
+        st_time = 0.0
+        sim_res = 0.1
+        
+        spk_obj = spikefile_nest(path_dic['data_path'],
+                                 path_dic['filename'],
+                                 self.file_path)
+        spk_obj.calc_avg_fr()
+        
+        for ind, p_data in enumerate(self.pos_data):
+            
+            rat_pos = np.array(p_data)
+            time_vec = np.arange(st_time, st_time + rat_pos.shape[0], 1)*sim_res
+            
+            fr = spk_obj.fr_vec[:, (spk_obj.hist_edges>=time_vec[0]) & \
+                                    (spk_obj.hist_edges<time_vec[-1])]
+            time_hist = spk_obj.hist_edges[(spk_obj.hist_edges>=time_vec[0]) & \
+                                          (spk_obj.hist_edges<time_vec[-1])]
+            
+            fig, ax = plt.subplots(nrows=2, ncols=1, sharex=True)
+            
+            neuron_ids = np.arange(spk_obj.neuron_ids.min(),
+                                   spk_obj.neuron_ids.max()+1)
+            im = ax[0].pcolor(time_hist, neuron_ids, fr,
+                              edgecolors='none')
+            ax[0].set_ylabel('Neuron IDs')
+            
+            ax[1].plot(time_vec, rat_pos[:, 0], color='red', label='x')
+            ax[1].plot(time_vec, rat_pos[:, 1], color='blue', label='y')
+            ax[1].set_xlabel('Time (ms)')
+            ax[1].set_ylabel('Coordinate (a.u.)')
+            # ax[1].set_xlim(self.horiz_lim)
+            ax[1].set_ylim(self.vert_lim)
+            ax[1].legend()
+            
+            fig.subplots_adjust(right=0.8)
+            cbar_ax = fig.add_axes([0.85, 0.15, 0.05, 0.7])
+            plt.colorbar(im, cax=cbar_ax)
+            
+            fig.savefig(os.path.join(self.fig_path,
+                                     'ratpos+fr-{:s}-tr{:d}.{}'.format(fl_suffix,
+                                                                       ind+1,
+                                                                       frm)),
+                        format=frm)
+            plt.close(fig)
+            
+            st_time = st_time + rat_pos.shape[0]
+            
+    def plot_dir_dist(self, fl_suffix='phase_dist', frm='pdf'):
         
         for ind, p_data in enumerate(self.pos_data):
             
@@ -138,11 +200,13 @@ class posfile_json():
             ax.set_xlabel('Movement direction (degree)')
             ax.set_ylabel('Probability')
             fig.savefig(os.path.join(self.fig_path,
-                                     'ratmovvec-{:s}-tr{:d}.pdf'.format(fl_suffix, ind+1)),
-                        format='pdf')
+                                     'ratmovvec-{:s}-tr{:d}.{}'.format(fl_suffix,
+                                                                       ind+1,
+                                                                       frm)),
+                        format=frm)
             plt.close(fig)
             
-    def plot_dir_dist_nonzero(self, fl_suffix='phase_dist'):
+    def plot_dir_dist_nonzero(self, fl_suffix='phase_dist', frm='pdf'):
         
         for ind, p_data in enumerate(self.pos_data):
             
@@ -164,8 +228,10 @@ class posfile_json():
             ax.set_xlabel('Movement direction (degree)')
             ax.set_ylabel('Probability')
             fig.savefig(os.path.join(self.fig_path,
-                                     'ratmovvec-{:s}-tr{:d}.pdf'.format(fl_suffix, ind+1)),
-                        format='pdf')
+                                     'ratmovvec-{:s}-tr{:d}.{}'.format(fl_suffix,
+                                                                       ind+1,
+                                                                       frm)),
+                        format=frm)
             plt.close(fig)
             
     def save_movie_hr_highs_hdf(self, fps=15, time_step=0.01, tr_key='rep_0',
@@ -178,41 +244,11 @@ class posfile_json():
         for ind, p_data in enumerate(self.pos_data):
             self.fig = plt.figure()
             self.ax = self.fig.add_subplot()
-        # self.time_step = time_step
-        # self.max_time = max_time
-        # self.min_time = min_time
         
-        # self.ax.set_xlabel = 'x'
-        # self.ax.set_ylabel = 'y'
-        
-            # fl_name = fl_name + str(int(ind)) + 'ms.mp4'
             self.mov_fl_path = fl_name + '-part{}.mp4'.format(ind)
-        
-        # if not self.max_time:
-        #     max_time = self.id_spks['spk_time'].max()
-        #     self.cnt_st = 0
-        # else:
-        #     max_time = self.max_time
-        #     self.cnt_st = int(self.min_time/self.time_step)
             self.p_data_tmp = p_data
             nframes = len(p_data)
-        # self.mov_fl_path = fl_name + str(int(self.time_step*1000)) + 'ms.mp4'
-        
-        
-#        fig_hs, ax_hs = plt.subplots()
-#        self.line = ax_hs.scatter([], [])
-        
-        # self.locs = pd.read_csv(os.path.join(self.path[0], tr_key, self.path[1], self.neuron_locs_fl),  delimiter=' ', names=['x', 'y'])
-#        print('Loading file %s' %os.path.join(self.path, self.spk_fl_name))      
-#        id_spks = pd.read_csv(os.path.join(self.path, self.spk_fl_name), delimiter=' ', names=['Neuron ID', 'spk_time'])
 
-        # self.id_spks = self.id_spks[(self.id_spks.spk_time>=self.min_time) & 
-        #                        (self.id_spks.spk_time<=self.max_time)]
-        # self.id_spks = self.id_spks.drop_duplicates(subset=['Neuron ID', 'spk_time'], keep='first')
-        # self.id_spks = self.id_spks.apply(np.round, decimals=2, axis=0)
-        
-#        self.line=self.ax.plot([],[],'bo')
-        # self.create_fig()
             if inc_raster:
                 self.plot_spk_loc_hr_frs_raster()
             else:
@@ -227,56 +263,15 @@ class posfile_json():
         self.line.set_data(self.p_data_tmp[cnt, 0],
                            self.p_data_tmp[cnt, 1],
                            color='red', marker='o')
-        
-#         if cnt == 0:
-#             self.id_list = []
-#             self.id_ = np.array([])
-#         st = (self.cnt_st+cnt)*self.time_step
-#         end = (self.cnt_st+1+cnt)*self.time_step
-# #        id_ = self.extract_neuron_ids(self.id_spks, st, end)
-# #        while end<=max_time:
-#         if self.id_.size==0:
-#             self.line.set_data(self.locs['x'].values, self.locs['y'].values)
-#             self.line.set_color('blue')
-#         else:
-#             self.line.set_data(self.locs['x'].values, self.locs['y'].values)
-#             self.line.set_color('blue')
-#             self.line.set_data(self.locs.iloc[self.id_list[cnt-1]]['x'], self.locs.iloc[self.id_list[cnt-1]]['y'])
-#             self.line.set_color('red')
-# #            self.scat.set_color('red')
-# #            self.locs.iloc[id_list[cnt-1]].plot.scatter(ax=self.ax, x='x', y='y', color='red')
-# #        st = (self.cnt_st+cnt)*self.time_step
-# #        end = (self.cnt_st+1+cnt)*self.time_step
-#         st_aligned = st%(self.osa_dur+self.tsa_dur)
-#         is_tsa = (st_aligned//self.tsa_dur) == (st_aligned//(self.tsa_dur+self.osa_dur))
-#         is_osa = (st_aligned//self.tsa_dur)-1 == (st_aligned//(self.tsa_dur+self.osa_dur))
-#         if is_tsa:
-#             status = 'Theta'
-#         elif is_osa:
-#             status = 'Offline'
-#         else:
-#             status = 'Strange!'
-#         if st%1==0:
-#             print('Current simulation time: %.3f, %s!' %(st, status))
-#         self.id_ = self.extract_neuron_ids(self.id_spks, st, end)
-#         self.id_list.append(self.id_)
-#         try:
-#             self.line.set_data(self.locs['x'].values, self.locs['y'].values)
-#             self.line.set_color('blue')
-#             self.line.set_data(self.locs.iloc[self.id_]['x'], self.locs.iloc[self.id_]['y'])
-#             self.line.set_color('red')
-# #            self.scat.set_color('red')
-# #            self.locs.iloc[id_].plot.scatter(ax=self.ax, x='x', y='y', color='red')
-#         except:
-#             print('No new spike event!')
-#         self.ax.set_title('Time = %.3f (s), %s' %(st, status))
-#         return self.line,
+    
     
     def hs_init(self):
         self.line, = self.ax.plot(self.p_data_tmp[0, 0],
                                   self.p_data_tmp[0, 1],
                                   color='blue', marker='o')
         return self.line,
+    
+
 
 class spikefile_nest():
     
@@ -308,6 +303,9 @@ class spikefile_nest():
         
     def calc_avg_fr(self, bin_size=50):
         
+        if not hasattr(self, 'spk_data'):
+            self.read_spike_files()
+        
         self.time_vec = np.arange(start=0., stop=self.max_time, step=bin_size)
         self.hist_edges = (self.time_vec[:-1] + self.time_vec[1:])/2
         self.fr_vec = np.zeros(shape=(self.neuron_ids.max()+self.neuron_ids.min()+1,\
@@ -338,7 +336,7 @@ class spikefile_nest():
                                                      bins=hist_edges,
                                                      density=True)[0]
     
-    def plot_avg_fr(self, fig_filename):
+    def plot_avg_fr(self, fig_filename, frm='pdf'):
         
         if not hasattr(self, 'fr_vec'):
             self.calc_avg_fr()
@@ -349,7 +347,7 @@ class spikefile_nest():
         ax.plot(self.hist_edges, self.fr_vec.T)
         ax.set_ylabel('Firing rate (spk/s)')
         ax.set_xlabel('Time (ms)')
-        fig.savefig(figfile_path+'.pdf', format='pdf')
+        fig.savefig(figfile_path+'.{}'.format(frm), format=frm)
         
         
         fig, ax = plt.subplots()
@@ -360,9 +358,9 @@ class spikefile_nest():
         ax.set_xlabel('Time (ms)')
         # ax.set_xlim([0, 5000])
         plt.colorbar(im)
-        fig.savefig(figfile_path+'_colorplot'+'.pdf', format='pdf')
+        fig.savefig(figfile_path+'_colorplot'+'.{}'.format(frm), format=frm)
         
-    def plot_isi(self, fig_filename):
+    def plot_isi(self, fig_filename, frm='pdf'):
         
         figfile_path = os.path.join(self.fig_path, fig_filename)
         
@@ -370,14 +368,14 @@ class spikefile_nest():
         ax.plot(self.hist_edges_isi, self.hist_vals_isi.T)
         ax.set_ylabel('Probability')
         ax.set_xlabel('Interspike interval (ms)')
-        fig.savefig(figfile_path+'.pdf', format='pdf')
+        fig.savefig(figfile_path+'.{}'.format(frm), format=frm)
         
         fig, ax = plt.subplots()
         neuron_ids = np.arange(self.neuron_ids.min(), self.neuron_ids.max()+1)
         ax.pcolormesh(self.hist_edges_isi, neuron_ids, self.hist_vals_isi)
         ax.set_ylabel('Probability')
         ax.set_xlabel('Interspike interval (ms)')
-        fig.savefig(figfile_path+'_colorplot'+'.pdf', format='pdf')
+        fig.savefig(figfile_path+'_colorplot.{}'.format(frm), format=frm)
         
 class actionvec():
     
@@ -426,6 +424,151 @@ class actionvec():
         ax.set_ylabel('Neuron ID')
         plt.colorbar(im)
         fig.savefig(figfile_path+'_colorplot'+'.png', format='png')
+            
+class Weight():
+    
+    def __init__(self, data_path, filename, fig_path, times=[0]):
+        
+        self.file_path = os.path.join(data_path, filename)
+        self.data_path = data_path
+        
+        if not os.path.exists(self.file_path):
+            print('Could not find {}. Check whether the data file exists' + \
+                  ' and whether the path to the file is correct!'.format(filename))
+        
+        if not os.path.exists(fig_path):
+            os.makedirs(fig_path)
+        
+        self.fig_path = fig_path
+        
+        self.times = times
+    
+    def read_files(self):
+        
+        data = pd.read_csv(self.file_path, sep='\t',
+                           names=['pre', 'post', 'time', 'weight', 'N'])
+        
+        self.data = data.drop('N', axis=1)
+        
+        # self.data_grp = data.groupby(by=['pre', 'post'])
+        self.get_init_ws()
+        self.get_action_vecs()
+        self.get_place_fields()
+        
+        w_min = data.weight.values.min()
+        w_max = data.weight.values.max()
+        self.w_range = np.array([w_min, w_max])
+        
+    def get_init_ws(self, filename='initial_weights.dat'):
+        
+        self.init_ws = pd.read_csv(os.path.join(self.data_path, filename),
+                                   sep='\t')
+    
+    def get_action_vecs(self, filename='actionID_dir.dat'):
+        
+        self.action_vecs = pd.read_csv(os.path.join(self.data_path, filename),
+                                       sep='\t')
+        
+        self.post_ids = self.action_vecs.id.values
+        self.action_dirs = self.action_vecs.to_numpy()[:, 1:].T
+
+    def get_place_fields(self, filename='placeID_pos.dat'):
+        
+        self.place_fields = pd.read_csv(os.path.join(self.data_path, filename),
+                                        sep='\t')
+        
+        self.pre_ids = self.place_fields.id.values
+        self.place_locs = self.place_fields.to_numpy()[:, 1:]
+        
+        self.x_range = np.array([0, np.diff(np.unique(self.place_locs[:, 0]))[0]])
+        self.y_range = np.array([0, np.diff(np.unique(self.place_locs[:, 1]))[0]])
+    
+    def plot_vector_field(self, fl_suffix='', frm='pdf'):
+        
+        if not hasattr(self, 'times'):
+            self.get_update_times()
+        
+        for time in self.times:
+            if time == 0:
+                
+                W = self.get_init_weight_matrix(self.init_ws)
+                
+            else:
+                
+                if not hasattr(self, 'init_w_test'):
+                    self.get_init_weight_matrix(self.init_ws)
+                
+                W = self.get_weight_matrix(time)
+                
+            
+            W = Weight.normalize(W, self.w_range)
+            vector_field = self.action_dirs.dot(W)
+            vector_field = Weight.normalize_vec(vector_field, self.x_range,
+                                            self.y_range)
+            
+            fig, ax = plt.subplots()
+            ax.quiver(self.place_locs[:, 0], self.place_locs[:, 1], 
+                      vector_field[0, :], vector_field[1, :],
+                      scale_units='xy', angles='xy', scale=1)
+            ax.set_xlim((self.place_locs[:, 0].min()-.5,
+                         self.place_locs[:, 0].max()+.5))
+            ax.set_xlim((self.place_locs[:, 1].min()-.5,
+                         self.place_locs[:, 1].max()+.5))
+            ax.set_xlabel('x (a.u.)')
+            ax.set_ylabel('y (a.u.)')
+            ax.set_title('t = {} ms'.format(time))
+            fig.savefig(os.path.join(self.fig_path,
+                                     'vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)),
+                        format=frm)
+            plt.close(fig)
+    
+    def get_update_times(self):
+        # self.times = [0, 10000]
+        
+        self.plot_vector_field()
+        
+    def get_weight_matrix(self, T):
+        
+        data_grp = self.data[self.data.time < T].groupby(by=['pre', 'post'])
+        grp_keys = data_grp.groups.keys()
+        
+        W = copy.deepcopy(self.init_w_mat)
+        
+        for id_pr, pre in enumerate(self.pre_ids):
+            for id_po, post in enumerate(self.post_ids):
+                
+                if (pre, post) in grp_keys:
+                    W[id_po, id_pr] = data_grp.get_group((pre, post)).weight.values[-1]
+                    
+        return W
+    
+    def get_init_weight_matrix(self, W):
+        
+        self.init_w_mat = np.zeros(shape=(self.post_ids.size, self.pre_ids.size))
+        
+        for id_pr, pre in enumerate(self.pre_ids):
+            for id_po, post in enumerate(self.post_ids):
+                self.init_w_mat[id_po, id_pr] = W.weight.values[
+                    (W['post']==post) & (W['pre']==pre)][0]
+                
+        return self.init_w_mat
+    
+    @staticmethod
+    def normalize(var, var_range):
+        min_ = var_range[0]
+        max_ = var_range[1]
+        return (var - min_)/(max_ - min_)
+    
+    @staticmethod
+    def normalize_vec(var, rangex, rangey):
+        var = var/var.max()
+        min_ = rangex[0]
+        max_ = rangex[1]
+        var[0, :] = var[0, :]*(max_ - min_)
+        min_ = rangey[0]
+        max_ = rangey[1]
+        var[1, :] = var[1, :]*(max_ - min_)
+        return var
 
 class Analysis():
     
@@ -468,7 +611,7 @@ class Analysis():
                     
 #        return self.data_dic
     
-    def plot_raster_avgfr(self, fl_suffix=''):
+    def plot_raster_avgfr(self, fl_suffix='', frm='pdf'):
         
         if not hasattr(self, 'data_dic'):
             self.read_spike_files()
@@ -494,11 +637,11 @@ class Analysis():
             ax[1].set_ylabel('Firing rate (Hz)')
             ax[0].set_title(pop)
             
-            fig.savefig(os.path.join(self.fig_path, pop)+fl_suffix+'.pdf',
-                        format='pdf')
+            fig.savefig(os.path.join(self.fig_path, pop)+fl_suffix+'.'+frm,
+                        format=frm)
             plt.close(fig)
             
-    def plot_rat_pos(self, fl_suffix=''):
+    def plot_rat_pos(self, fl_suffix='', frm='pdf'):
         
         rat_pos = np.array(self.net_obj.rat_pos_all)
         fig, ax = plt.subplots()
@@ -513,11 +656,11 @@ class Analysis():
         ax.set_xlabel('x (a.u.)')
         ax.set_ylabel('y (a.u.)')
         ax.legend()
-        fig.savefig(os.path.join(self.fig_path, 'ratpos-')+fl_suffix+'.pdf',
-                        format='pdf')
+        fig.savefig(os.path.join(self.fig_path, 'ratpos-')+fl_suffix+'.'+frm,
+                        format=frm)
         plt.close(fig)
         
-    def plot_rat_pos_arrow(self, fl_suffix=''):
+    def plot_rat_pos_arrow(self, fl_suffix='', frm='pdf'):
         
         rat_pos = np.array(self.net_obj.rat_pos_all)
         fig, ax = plt.subplots()
@@ -537,7 +680,7 @@ class Analysis():
         ax.set_ylabel('y (a.u.)')
         ax.legend()
         fig.savefig(os.path.join(self.fig_path, 'ratpos-')+fl_suffix+'.pdf',
-                        format='pdf')
+                        format=frm)
         plt.close(fig)
             
     def compute_avgrf(self, pop):
@@ -560,4 +703,3 @@ class Analysis():
     def histc(vals, edges, num_neurons):
         cnt = np.histogram(vals, bins=edges)[0]
         return cnt/(num_neurons*np.diff(edges)[0])
-    
