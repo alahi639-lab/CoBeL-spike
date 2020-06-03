@@ -152,7 +152,23 @@ class Network:
                                              par_def+dev_from_def,
                                              size=len(pop_ids))
             nest.SetStatus(pop_ids, par_rnd_dic['par'], par_rnd)
+            
+        if '->' in self.net_dict[pop]['targets']:
+            self.setup_neuromodulation(pop)
+            
+    def setup_neuromodulation(self, pop):
         
+        pre_pop = self.net_dict[pop]['targets'].split('->')[0]
+        orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'])
+        if 'dopamine' in orig_synmodel:
+            vol_trans = nest.Create('volume_transmitter', 1)
+            nest.Connect(self.pop_dict[pop]['ids'], vol_trans)
+            new_synmode = orig_synmodel+'_with_vt'
+            nest.CopyModel(orig_synmodel, new_synmode, {'vt': vol_trans[0]})
+            nest.SetDefaults(new_synmode,
+                             self.net_dict[pre_pop]['syn_params'])
+            self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'] = new_synmode
+    
     def create_topological_pop(self, pop):
         
         spatial_dict = self.net_dict[pop]['spatial_prop']
@@ -173,7 +189,20 @@ class Network:
         self.ymin = locations[:, 1].min()
         self.ymax = locations[:, 1].max()
         
+        self._write_id_pos_file(pop_ids, locations)
+        
         return topp_info, pop_ids
+    
+    def _write_id_pos_file(self, ids, pos):
+        
+        f_id = open(os.path.join(self.data_path, 'placeID_pos.dat'), 'w')
+        f_id.write('id\tx\ty\n')
+        
+        for idx, nid in enumerate(ids):
+            
+            f_id.write('{}\t{}\t{}\n'.format(nid, pos[idx, 0], pos[idx, 1]))
+            
+        f_id.close()
 
     def create_input(self, pop):
         
@@ -222,9 +251,26 @@ class Network:
         a0 = self.net_dict['action']['orientation_sel_dic']['mov_step']
         N = len(self.pop_dict['action']['ids'])
         dir_angle = np.linspace(0, np.pi*2*(1-1/N), N)
-        action = a0*np.vstack((np.sin(dir_angle), np.cos(dir_angle)))
+        action = np.vstack((np.sin(dir_angle), np.cos(dir_angle)))
         self.pop_dict['action']['prop_dic']['action_vec'] = action
         self.pop_dict['action']['prop_dic']['action_phase'] = dir_angle
+        
+        self._write_id_phase_to_file()
+        
+    def _write_id_phase_to_file(self):
+        
+        fl_id = open(os.path.join(self.data_path, 'actionID_dir.dat'), 'w')
+        fl_id.write('id\tx\ty\n')
+        
+        action_dir = self.pop_dict['action']['prop_dic']['action_vec']
+        
+        for idx, n_id in enumerate(self.pop_dict['action']['ids']):
+            
+            fl_id.write('{}\t{}\t{}\n'.format(n_id,
+                                              action_dir[0, idx],
+                                              action_dir[1, idx]))
+            
+        fl_id.close()
         
     def connect_populations(self, pop):
         
@@ -264,7 +310,7 @@ class Network:
                 break
 #                nest.Connect(self.pop_dict[src]['ids'],
 #                             self.pop_dict[trgs]['ids'])
-        elif trg:
+        elif trg and (not '->' in trg):
 #            #REMOVED FOR TESTING
             nest.Connect(self.pop_dict[pop]['ids'],
                          self.pop_dict[trg]['ids'],
@@ -316,7 +362,7 @@ class Network:
         self.w_mat_action = winh/N + wexc*w_phase_dep
         self.w_mat_action[np.arange(N), np.arange(N)] = 0
         self.w_mat_action = self.w_mat_action*scale
-    
+            
     def set_act_pop_wmat(self):
         
         act_gids = self.pop_dict['action']['ids']
@@ -429,15 +475,30 @@ class Network:
                                  {'music_channel': i})
             elif 'spike' in s_:
                 if 'params' in sinks[s_]:
-                    spk_det_dic = sinks[s_]['params']
+                    p_dic = sinks[s_]['params']
                 else:
-                    spk_det_dic = {'withgid': True,
-                           'withtime': True,
-                           'to_memory': False,
-                           'to_file': True,
-                           'label': os.path.join(self.data_path, pop)}
-                s_id = nest.Create(s_, params=spk_det_dic)
+                    p_dic = {'withgid': True,
+                            'withtime': True,
+                            'to_memory': False,
+                            'to_file': True,
+                            'use_gid_in_filename': False,
+                            'label': os.path.join(self.data_path, pop)}
+                s_id = nest.Create(s_, params=p_dic)
                 nest.Connect(self.pop_dict[pop]['ids'], s_id)
+                
+            elif 'weight' in s_:
+                if 'params' in sinks[s_]:
+                    w_rec = nest.Create(s_, params=sinks[s_]['params'])
+                else:
+                    p_dic = {'withgid': True,
+                             'withtime': True,
+                             'to_memory': False,
+                             'to_file': True,
+                             'use_gid_in_filename': False,
+                             'label': os.path.join(self.data_path, pop)}
+                s_id = nest.Create(s_, params=p_dic)
+                nest.SetDefaults(self.net_dict[pop]['trg_conn']['syn_spec']['model'],
+                               {'weight_recorder': s_id[0]})
             self.pop_dict[pop]['recorder'] = {s_: deepcopy(s_id)}
                 
         
@@ -546,6 +607,28 @@ class Network:
         
         self.pop_dict[pop]['input_id'] = inp_id
         
+    def save_initial_weights(self):
+        
+        f_id = open(os.path.join(self.data_path, 'initial_weights.dat'), 'w')
+        f_id.write('pre\tpost\tweight\n')
+        
+        conns = nest.GetConnections()
+        
+        for row in conns:
+            
+            stat_tmp = nest.GetStatus([row])[0]
+            f_id.write('{}\t{}\t{}\n'.format(stat_tmp['source'],
+                                             stat_tmp['target'],
+                                             stat_tmp['weight']))
+            
+        f_id.close()
+        
+    def test_dopamine_signal(self):
+        
+        nest.Connect(self.pop_dict['dopamine']['ids'],
+                     self.pop_dict['action']['ids'],
+                     syn_spec = {'weight': 1000.0})
+        
     def create_network(self):
         
         self._istest_(False)
@@ -653,6 +736,8 @@ class Network:
         
         self.setup_nest()
         self.create_network()
+        self.save_initial_weights()
+        # self.test_dopamine_signal()
         
     def simulate(self, time):
         
