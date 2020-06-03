@@ -48,6 +48,9 @@ class OpenFieldEnv(gym.Env):
         
         self.trial_num = 0
         self.cnt = 0
+        self.cnt_begin = 0
+        self.done = False
+        self.cnt_rew_deliver = 5
         
         self.file = open('report_det.dat', 'w')
         self.file.write('trial\tx\ty\n')
@@ -60,11 +63,15 @@ class OpenFieldEnv(gym.Env):
 
     def step(self, action):
        # assert self.action_space.contains(action), "%r (%s) invalid" % (action, type(action))
-        
         # action = 30
+        # if not self.done:
         if len(action)==1:
             print('openfield-env: ', 'action vector has only one element. Neutral action is chosen!')
             action = np.array([0., 0.])
+            nest_running = False
+        else:
+            nest_running = True
+            self.cnt_begin += 1
 #        else:
 #            print('openfield-env: ', 'action vector has %d elements. ' %len(action))
 #            action = action[0]
@@ -82,35 +89,86 @@ class OpenFieldEnv(gym.Env):
         tmp_pos = position + velocity
         # position = np.clip(position, self.min_position, self.max_position)
         # if (position==self.min_position and velocity<0): velocity = 0
-        if not (tmp_pos[0]>=self.xmax_position or 
-            tmp_pos[0]<=self.xmin_position or
-            tmp_pos[1]>=self.ymax_position or
-            tmp_pos[1]<=self.ymin_position):
+        
+        if tmp_pos[0]>self.xmax_position:
+            tmp_pos[0]=self.xmax_position
+        elif tmp_pos[0]<self.xmin_position:
+            tmp_pos[0]=self.xmin_position
+        elif tmp_pos[1]>self.ymax_position:
+            tmp_pos[1]=self.ymax_position
+        elif tmp_pos[1]<self.ymin_position:
+            tmp_pos[1]=self.ymin_position
+        else:
             position += velocity
+        
+        # if not (tmp_pos[0]>self.xmax_position or 
+        #     tmp_pos[0]<self.xmin_position or
+        #     tmp_pos[1]>self.ymax_position or
+        #     tmp_pos[1]<self.ymin_position):
+        #     position += velocity
 
         field_geom_mean = np.sqrt((self.xmax_position-self.xmin_position)*\
                                   (self.ymax_position-self.ymin_position))
         rew_territory = field_geom_mean*self.reward_recep_field
         done = bool(np.linalg.norm(position - self.goal_position)<=rew_territory)
+        
+        # if done:
+        #     reward = -1
+        # else:
+        reward = -1
+        
         # done = False
-        reward = -1.0
+        # if done_:
+        #     self.cnt_d = self.cnt
+        
+        # done = False
+        # if hasattr(self, 'cnt_d') and self.cnt > (self.cnt_d+100):
+        #     done = True
+        
+        # reward = -1
+        # if self.done:
+        #     reward = 1.
+        
+        # if abs(self.cnt - self.steps_to_stop-2000) < 1e-6:
+        #     done = True
+        
+        # if self.cnt>100 & self.cnt<110:
+        # # print('cnt: {}, stop: {}'.format(self.cnt, self.steps_to_stop))
+        # # if self.cnt > 1000:
+        #     reward = 1.0
+        # else:
+        #     reward = -1.0
 
         self.state = position
         self.cnt += 1
         
+        # if (self.cnt_begin%self.max_tr_dur)==0 & self.cnt_begin!=0:
+        #     done = True
+        
         if self.cnt > self.steps_to_stop:
-            print(self.cnt)
+            # print(self.cnt)
             self.file.close()
-        else:
+        elif nest_running:
             self.file.write('{:d}\t{:.4f}\t{:.4f}\n'.format(self.trial_num,
-                                              position[0],
-                                              position[1]))
+                                                            position[0],
+                                                            position[1]))
+                
+        # else:
+            # done = False
+            # if self.cnt_rew_deliver == 0:
+            #     self.done = False
+            #     done = True
+            # else:
+            #     self.cnt_rew_deliver -= 1
+            # reward = 1
             
         return np.array(self.state), reward, done, {}
 
     def reset(self):
         self.trial_num += 1
         self.state = np.array([0., 0.])
+        # self.done = False
+        # self.cnt_rew_deliver = 5
         return np.array(self.state)
 
     def _height(self, xs):
@@ -187,3 +245,4 @@ class OpenFieldEnv(gym.Env):
         simtime = net_dict['kernel_params']['simtime']*1000
         dt = net_dict['kernel_params']['dt']
         self.steps_to_stop = simtime/dt
+        self.max_tr_dur = 10*1000/dt
