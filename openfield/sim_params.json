@@ -1,7 +1,7 @@
 {
-    "data_path": "../data/nestsim/rand/data",
+    "data_path": "../data/nestsim/20-06-02-random-exp-rep11-gui-1e-2/data",
     "local_num_threads": 1,
-    "master_rng_seed": 100,
+    "master_rng_seed": 110,
     "sim_resolution": 0.1,
     "overwrite_files": true,
     "print_time": false,

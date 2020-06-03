@@ -20,8 +20,14 @@
                         "rule": "all_to_all"
                     },
                     "syn_spec": {
-                        "weight": 80.0
+                        "model": "stdp_dopamine_synapse",
+                        "weight": 30.0
                     }
+                },
+                "syn_params": {
+                        "A_plus": 0.001,
+                        "A_minus": -0.001,
+                        "tau_n": 0.1
                 },
                 "trg_conn_rnd": {
                     "flag": true,
@@ -36,6 +42,40 @@
                                 "height": 2.4,
                                 "max_fr": 70.0
                 },
+                "sinks": {
+                    "spike_detector": {},
+                    "weight_recorder": {}
+                    }                
+    },
+    "dopamine": {
+                "model": "parrot_neuron",
+                "model_params": {},
+                "mdl_par_rand": {
+                    "flag": false
+                },
+                "ext_inputs": {
+                    "model": "music_event_in_proxy",
+                    "model_params": {"port_name": "p_in_dop"}
+                },
+                "inp_conn": {
+                    "conn_spec": {
+                        "rule": "one_to_one"
+                    }
+                },
+                "targets": "place->action",
+                "num_neurons": 1,
+                "trg_conn": {
+                    "conn_spec": {
+                        "rule": "all_to_all"
+                    },
+                    "syn_spec": {
+                        "weight": 1.0
+                    }
+                },
+                "trg_conn_rnd": {
+                    "flag": false
+                },
+                "arange_spatial": false,
                 "sinks": {
                     "spike_detector": {}
                     }                
@@ -71,8 +111,8 @@
                 },
                 "orientation_sel_dic": {
                                         "exp_coef": 20.0,
-                                        "winh": -300.0,
-                                        "wexc": 100.0,
+                                        "winh": -400.0,
+                                        "wexc": 50.0,
                                         "mov_step": 0.08
 
                 }
