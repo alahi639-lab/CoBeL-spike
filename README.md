@@ -65,7 +65,7 @@ $ pip install -e .
 As an alternative to step 6, you can go to the following path:
 
 ```bash
-$ cd <path_to_miniconda>/envs/clliaa/lib/python3.7/site-packages/gymz
+$ cd <path_to_miniconda>/envs/cobel-spike/lib/python3.7/site-packages/gymz
 ```
 open `gym_wrapper.py` and add an extra import in the beginning of the file:
 `import gym_openfield`
