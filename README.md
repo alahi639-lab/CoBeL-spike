@@ -81,7 +81,7 @@ these paths in there. For example*:
     # Activating the related conda environment
     #/home/nest/miniconda3/bin/conda init
     #exec bash
-    conda activate clliaa
+    conda activate cobel-spike
     
     # NEST is installed here. When you relocate NEST, change this variable.
     export NEST_INSTALL_DIR=<path/to/NEST_install_dir>
