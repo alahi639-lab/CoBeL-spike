@@ -11,6 +11,7 @@ from analysis import posfile_json as pos
 from analysis import actionvec as act
 from analysis import Weight as W
 
+import numpy as np
 import json
 import os
 
@@ -40,15 +41,14 @@ pos_obj.plot_rat_pos_arrow(frm='png')
 pos_obj.plot_dir_dist_nonzero(frm='png')
 
 
-pos_obj.plot_pos_action(frm='png', path_dic={'data_path': net_dict['data_path'],
-                                              'filename': 'action-0.gdf'})
+# pos_obj.plot_pos_action(frm='png', path_dic={'data_path': net_dict['data_path'],
+#                                               'filename': 'action-0.gdf'})
 
 # act_obj = act(data_path='../openfield', filename='action_traces.dat',
 #               fig_path=fig_p)
 # act_obj.plot(fig_filename='action_vecs')
 
 w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv',
-              fig_path=fig_p, times = [0, 1.3e3, 1.4e3, 1.5e3,
-                                       38e3, 38.5e3, 39e3, 40e3])
+              fig_path=fig_p, times = np.arange(0, 11e3, 1e3))
 w_obj.read_files()
 w_obj.plot_vector_field(frm='png')

@@ -66,7 +66,7 @@ class OpenFieldEnv(gym.Env):
         # action = 30
         # if not self.done:
         if len(action)==1:
-            print('openfield-env: ', 'action vector has only one element. Neutral action is chosen!')
+            # print('openfield-env: ', 'action vector has only one element. Neutral action is chosen!')
             action = np.array([0., 0.])
             nest_running = False
         else:
@@ -145,13 +145,14 @@ class OpenFieldEnv(gym.Env):
         # if (self.cnt_begin%self.max_tr_dur)==0 & self.cnt_begin!=0:
         #     done = True
         
-        if self.cnt > self.steps_to_stop:
-            # print(self.cnt)
-            self.file.close()
-        elif nest_running:
-            self.file.write('{:d}\t{:.4f}\t{:.4f}\n'.format(self.trial_num,
-                                                            position[0],
-                                                            position[1]))
+        # if self.cnt > self.steps_to_stop:
+        #     # print(self.cnt)
+        #     self.file.close()
+        # else:
+        # elif nest_running:
+        self.file.write('{:d}\t{:f}\t{:f}\n'.format(self.trial_num,
+                                                        position[0],
+                                                        position[1]))
                 
         # else:
             # done = False
