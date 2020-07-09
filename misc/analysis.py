@@ -11,9 +11,10 @@ import numpy as np
 from scipy import stats
 import pandas as pd
 import os
-import matplotlib.animation as manimation
+import matplotlib.animation as animation
 import json
 import copy
+import sys
 
 class posfile_json():
     
@@ -271,19 +272,45 @@ class posfile_json():
                                   color='blue', marker='o')
         return self.line,
     
-
-
-class spikefile_nest():
+class posfile_adapter():
     
-    def __init__(self, data_path, filename, fig_path):
+    def __init__(self, data_path, filename, fig_path=None):
         
         self.file_path = os.path.join(data_path, filename)
         if not os.path.exists(self.file_path):
             print('Could not find {}. Check whether the data file exists' + \
                   ' and whether the path to the file is correct!'.format(filename))
         
-        if not os.path.exists(fig_path):
-            os.makedirs(fig_path)
+        if fig_path is not None:
+            if not os.path.exists(fig_path):
+                os.makedirs(fig_path)
+                
+        self.fig_path = fig_path
+        # self.bin_width = 50.0
+        # self.ms_scale = 1000.0
+        with open('../openfield/network_params_spikingnet.json', 'r') as fl:
+            tmp_dict = json.load(fl)
+        self.env_extent = tmp_dict['place']['spatial_prop']
+        self.fl_type = filename.split('.')[-1]
+        
+    def read_pos_file(self):
+        
+        tmp = pd.read_csv(self.file_path, sep='\t')
+        self.pos_time = tmp.time.values*1000
+        self.pos_xy = tmp.values[:, 1:]
+
+class spikefile_nest():
+    
+    def __init__(self, data_path, filename, fig_path=None):
+        
+        self.file_path = os.path.join(data_path, filename)
+        if not os.path.exists(self.file_path):
+            print('Could not find {}. Check whether the data file exists' + \
+                  ' and whether the path to the file is correct!'.format(filename))
+        
+        if fig_path is not None:
+            if not os.path.exists(fig_path):
+                os.makedirs(fig_path)
         
         self.fig_path = fig_path
         self.bin_width = 50.0
@@ -301,7 +328,7 @@ class spikefile_nest():
         self.spk_data = grp
         self.max_time = spk_data.time.values.max()
         
-    def calc_avg_fr(self, bin_size=50):
+    def calc_avg_fr(self, bin_size=1):
         
         if not hasattr(self, 'spk_data'):
             self.read_spike_files()
@@ -316,6 +343,19 @@ class spikefile_nest():
             tmp_spks = self.spk_data.get_group(k_).time.values
             self.fr_vec[k_, :] = np.histogram(tmp_spks, bins= self.time_vec)[0]
         self.fr_vec = self.fr_vec*1000/bin_size
+        
+        self.smooth_avg_fr()
+        
+    def smooth_avg_fr(self, win_size=20):
+        
+        window = np.ones(win_size)
+        window = window/window.size
+        
+        self.fr_vec_smth = np.zeros_like(self.fr_vec)
+        
+        for k_ in self.neuron_ids:
+            self.fr_vec_smth[k_, :] = np.convolve(self.fr_vec[k_, :],
+                                                  window, mode='same')
         
     def calc_isi(self, stop_isi=100., bin_size=1.):
         
@@ -427,7 +467,7 @@ class actionvec():
             
 class Weight():
     
-    def __init__(self, data_path, filename, fig_path, times=[0]):
+    def __init__(self, data_path, filename, fig_path=None, times=[0]):
         
         self.file_path = os.path.join(data_path, filename)
         self.data_path = data_path
@@ -436,8 +476,9 @@ class Weight():
             print('Could not find {}. Check whether the data file exists' + \
                   ' and whether the path to the file is correct!'.format(filename))
         
-        if not os.path.exists(fig_path):
-            os.makedirs(fig_path)
+        if fig_path is not None:
+            if not os.path.exists(fig_path):
+                os.makedirs(fig_path)
         
         self.fig_path = fig_path
         
@@ -445,6 +486,8 @@ class Weight():
     
     def read_files(self):
         
+        print('Reading weight file: {}'.format(self.file_path))
+
         data = pd.read_csv(self.file_path, sep='\t',
                            names=['pre', 'post', 'time', 'weight', 'N'])
         
@@ -482,34 +525,19 @@ class Weight():
         
         self.x_range = np.array([0, np.diff(np.unique(self.place_locs[:, 0]))[0]])
         self.y_range = np.array([0, np.diff(np.unique(self.place_locs[:, 1]))[0]])
-    
+        
     def plot_vector_field(self, fl_suffix='', frm='pdf'):
         
-        if not hasattr(self, 'times'):
-            self.get_update_times()
-        
         for time in self.times:
-            if time == 0:
-                
-                W = self.get_init_weight_matrix(self.init_ws)
-                
-            else:
-                
-                if not hasattr(self, 'init_w_test'):
-                    self.get_init_weight_matrix(self.init_ws)
-                
-                W = self.get_weight_matrix(time)
-                
-            
-            W = Weight.normalize(W, self.w_range)
-            vector_field = self.action_dirs.dot(W)
-            vector_field = Weight.normalize_vec(vector_field, self.x_range,
-                                            self.y_range)
             
             fig, ax = plt.subplots()
+            
+            vector_field = self.vector_field(time)
+            
             ax.quiver(self.place_locs[:, 0], self.place_locs[:, 1], 
-                      vector_field[0, :], vector_field[1, :],
-                      scale_units='xy', angles='xy', scale=1)
+                  vector_field[0, :], vector_field[1, :],
+                  scale_units='xy', angles='xy', scale=1)
+            
             ax.set_xlim((self.place_locs[:, 0].min()-.5,
                          self.place_locs[:, 0].max()+.5))
             ax.set_xlim((self.place_locs[:, 1].min()-.5,
@@ -517,10 +545,33 @@ class Weight():
             ax.set_xlabel('x (a.u.)')
             ax.set_ylabel('y (a.u.)')
             ax.set_title('t = {} ms'.format(time))
+            
             fig.savefig(os.path.join(self.fig_path,
                                      'vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)),
                         format=frm)
             plt.close(fig)
+            
+    
+    def vector_field(self, time):
+        
+        if time == 0:
+            
+            W = self.get_init_weight_matrix(self.init_ws)
+            
+        else:
+            
+            if not hasattr(self, 'init_w_test'):
+                self.get_init_weight_matrix(self.init_ws)
+            
+            W = self.get_weight_matrix(time)
+            
+        
+        W = Weight.normalize(W, self.w_range)
+        weight_field = self.action_dirs.dot(W)
+        weight_field = Weight.normalize_vec(weight_field, self.x_range,
+                                        self.y_range)
+        
+        return weight_field
     
     def get_update_times(self):
         # self.times = [0, 10000]
@@ -569,7 +620,210 @@ class Weight():
         max_ = rangey[1]
         var[1, :] = var[1, :]*(max_ - min_)
         return var
+    
+class MultipleAnalysis():
+    
+    def __init__(self, path_dict={'nest_data_path': '', 'other_data_path': ''},
+                 flname_dict={'place': '', 'action': '', 'loc': '',
+                              'weight': '', 'dopamine': ''},
+                 fig_path=''):
+        
+        self.weight = Weight(data_path=path_dict['nest_data_path'],
+                             filename=flname_dict['weight'],
+                             fig_path=fig_path)
+        
+        self.action = spikefile_nest(path_dict['nest_data_path'],
+                                     flname_dict['action'],
+                                     fig_path=fig_path)
+        
+        self.place = spikefile_nest(path_dict['nest_data_path'],
+                                    flname_dict['place'],
+                                    fig_path=fig_path)
+        
+        self.dopamine = spikefile_nest(path_dict['nest_data_path'],
+                                       flname_dict['dopamine'])
+        
+        self.pos = posfile_adapter(path_dict['other_data_path'],
+                                   flname_dict['loc'],
+                                   fig_path=fig_path)
+        
+        self.fig_path = fig_path
+        
+        self.action.calc_avg_fr()
+        self.place.calc_avg_fr()
+        self.weight.read_files()
+        self.pos.read_pos_file()
+    
+    
+    def anim_init(self):
+        
+        st_time = self.time_bins[0]
+        
+        self.ax[0, 0].set_xlim((self.weight.place_locs[:, 0].min()-.5,
+                                self.weight.place_locs[:, 0].max()+.5))
+        
+        self.ax[0, 0].set_ylim((self.weight.place_locs[:, 1].min()-.5,
+                                self.weight.place_locs[:, 1].max()+.5))
+        
+        self.dot_pos, = self.ax[0, 0].plot(self.pos.pos_xy[0, 0],
+                                           self.pos.pos_xy[0, 1],
+                                           color='blue', marker='o')
+        
+        self.line_pos, =  self.ax[0, 0].plot(self.pos.pos_xy[0, 0],
+                                             self.pos.pos_xy[0, 1],
+                                             color='blue', linestyle='-')
+        
+        weight_field = self.weight.vector_field(time = st_time)
+        self.vec_field = self.ax[1, 0].quiver(self.weight.place_locs[:, 0],
+                                              self.weight.place_locs[:, 1],
+                                              weight_field[0, :],
+                                              weight_field[1, :],
+                                              scale_units='xy',
+                                              angles='xy',
+                                              scale=1)
+        
+        # self.action_pcolor = self.ax[0, 1].pcolor()
+        fr_range = (self.action.fr_vec_smth.min(), self.action.fr_vec_smth.max())
+        
+        fr_mat = self.action.fr_vec_smth[:, (self.action.hist_edges>=st_time) & \
+                                            (self.action.hist_edges<st_time+self.frame_dur_fr)]
+            
+        time_vec = self.action.hist_edges[(self.action.hist_edges>=st_time) & \
+                                          (self.action.hist_edges<st_time+self.frame_dur_fr)]
+        time_vec -= st_time
+            
+        neuron_ids = np.arange(self.action.neuron_ids.min(),
+                               self.action.neuron_ids.max()+1)
+            
+        self.action_pcolor = self.ax[0, 1].pcolormesh(time_vec, neuron_ids, fr_mat,
+                                                      edgecolors=None,
+                                                      vmin=fr_range[0],
+                                                      vmax=fr_range[1])
+        plt.colorbar(self.action_pcolor, ax=self.ax[0, 1])
+        
+        fr_range = (self.place.fr_vec_smth.min(), self.place.fr_vec_smth.max())
+        
+        fr_mat = self.place.fr_vec_smth[:, (self.place.hist_edges>=st_time) & \
+                                           (self.place.hist_edges<st_time+self.frame_dur_fr)]
+            
+        time_vec = self.place.hist_edges[(self.place.hist_edges>=st_time) & \
+                                         (self.place.hist_edges<st_time+self.frame_dur_fr)]
+        time_vec -= st_time
+            
+        neuron_ids = np.arange(self.place.neuron_ids.min(),
+                               self.place.neuron_ids.max()+1)
+            
+        self.place_pcolor = self.ax[1, 1].pcolormesh(time_vec, neuron_ids, fr_mat,
+                                                    edgecolors=None,
+                                                    vmin=fr_range[0],
+                                                    vmax=fr_range[1])
+        plt.colorbar(self.place_pcolor, ax=self.ax[1, 1])
+            
+    def update(self, cnt):
+        
+        sys.stdout.write('\r{:.1f}%'.format(cnt/self.nframes*100))
+        sys.stdout.flush()
+        T = self.time_bins[cnt]
+        
+        self.fig.suptitle('Time = {} ms'.format(T))
+        
+        
+        if (cnt == 0) | (cnt==self.nframes-1):
+            weight_field = self.weight.vector_field(time = T)
+            self.vec_field.set_UVC(weight_field[0, :],
+                                   weight_field[1, :])
+            self.ax[1, 0].set_title('Update at {} ms'.format(T))
+        
+        self.dot_pos.set_data(self.pos.pos_xy[abs(self.pos.pos_time-T)<1e-2, 0],
+                              self.pos.pos_xy[abs(self.pos.pos_time-T)<1e-2, 1])
+        
+        if cnt!=0:
+            
+            self.line_pos.set_data(self.pos.pos_xy[(self.pos.pos_time <= T) &
+                                                   (self.pos.pos_time >=self.time_bins[0]), 0],
+                                   self.pos.pos_xy[(self.pos.pos_time <= T) &
+                                                   (self.pos.pos_time >=self.time_bins[0]), 1])
+            
+            if (T-self.time_bins[0])>self.frame_dur_fr:
+            
+                fr_mat = self.action.fr_vec_smth[:, (self.action.hist_edges>=T-self.frame_dur_fr) & \
+                                                      (self.action.hist_edges<T)]
+                                            
+                self.action_pcolor.set_array(fr_mat.ravel())
+                
+                fr_mat = self.place.fr_vec_smth[:, (self.place.hist_edges>=T-self.frame_dur_fr) & \
+                                                    (self.place.hist_edges<T)]
+                                            
+                self.place_pcolor.set_array(fr_mat.ravel())
+            
+        
+        return self.line_pos, self.dot_pos, self.vec_field, self.action_pcolor, self.place_pcolor
+        
+    def animate(self, frame_dur=50, mov_st_time=0, mov_end_time=10e3,
+                frame_dur_fr=500, bin_size=1, fl_suffix=''):
 
+        self.frame_dur = frame_dur
+        self.frame_dur_fr = frame_dur_fr
+                
+        Writer = animation.writers['ffmpeg']
+        writer = Writer(fps=15, metadata=dict(artist='Nejad'), bitrate=1800)
+        
+        # self.action.calc_avg_fr(bin_size=bin_size)
+        # self.place.calc_avg_fr(bin_size=bin_size)
+        # self.weight.read_files()
+        # self.pos.read_pos_file()
+        
+        self.time_bins = np.hstack((np.arange(mov_st_time, mov_end_time, frame_dur),
+                                    mov_end_time))
+        
+        self.nframes = self.time_bins.size
+        
+        self.fig, self.ax = plt.subplots(nrows=2, ncols=2)
+        # print(mov_st_time)
+        self.anim_init()
+        
+        anim = animation.FuncAnimation(self.fig, self.update,
+                                       frames=self.nframes, interval=50,
+                                       blit=False, repeat=False)
+        
+        anim.save(os.path.join(self.fig_path, 'pos-vecfield-frs-{}.mp4'.format(fl_suffix)),
+                  writer=writer)
+        
+    def animate_tr_by_tr_DA(self, frame_dur=100):
+                
+        self.dopamine.read_spike_files()
+        dop_spks = self.dopamine.spk_data.get_group(0).time.values
+        ids = np.hstack((np.where(np.abs(np.diff(dop_spks)-0.1)>1e-2)[0], -1))
+        reward_times_end = np.hstack((dop_spks[ids], self.pos.pos_time[-1]))
+        reward_times_st  = np.hstack((0, dop_spks[ids]))
+            
+        for idx, ts in enumerate(reward_times_st):
+            
+            print('\nRendering animation for trial #{} distinguished by DA spike times'.format(idx+1))
+            
+            self.animate(frame_dur=frame_dur, mov_st_time=ts,
+                         mov_end_time=reward_times_end[idx],
+                         fl_suffix='DA_spk-tr{}'.format(idx+1))
+            
+    def animate_tr_by_tr_loc(self, frame_dur=100):
+        
+        init_pos = np.where((self.pos.pos_xy[:, 0] == 0) &\
+                            (self.pos.pos_xy[:, 1] == 0))[0]
+            
+        init_pos_ex_begin = self.pos.pos_time[init_pos[1:][np.diff(init_pos)>1]]
+        
+        end_times = np.hstack((init_pos_ex_begin, self.pos.pos_time[-1]))
+        start_times = np.hstack((0.0, init_pos_ex_begin))
+        
+        for idx, ts in enumerate(start_times):
+            
+            print('\nRendering animation for trial #{} distinguished by location data'.format(idx+1))
+            
+            self.animate(frame_dur=frame_dur, mov_st_time=ts,
+                         mov_end_time=end_times[idx],
+                         fl_suffix='locfl-tr{}'.format(idx+1))
+        # plt.show()
+'''
 class Analysis():
     
     def __init__(self, net_obj):
@@ -703,3 +957,4 @@ class Analysis():
     def histc(vals, edges, num_neurons):
         cnt = np.histogram(vals, bins=edges)[0]
         return cnt/(num_neurons*np.diff(edges)[0])
+'''
