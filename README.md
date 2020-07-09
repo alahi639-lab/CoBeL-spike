@@ -65,7 +65,7 @@ $ pip install -e .
 As an alternative to step 6, you can go to the following path:
 
 ```bash
-$ cd <path_to_miniconda>/envs/clliaa/lib/python3.7/site-packages/gymz
+$ cd <path_to_miniconda>/envs/cobel-spike/lib/python3.7/site-packages/gymz
 ```
 open `gym_wrapper.py` and add an extra import in the beginning of the file:
 `import gym_openfield`
@@ -81,7 +81,7 @@ these paths in there. For example*:
     # Activating the related conda environment
     #/home/nest/miniconda3/bin/conda init
     #exec bash
-    conda activate clliaa
+    conda activate cobel-spike
     
     # NEST is installed here. When you relocate NEST, change this variable.
     export NEST_INSTALL_DIR=<path/to/NEST_install_dir>
