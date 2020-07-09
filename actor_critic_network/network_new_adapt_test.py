@@ -192,7 +192,7 @@ print('simulate')
 comm.Barrier()
 start = datetime.now()
 
-nest.Simulate(to_ms(params['kernel_params']['simtime']))
+nest.Simulate(params['kernel_params']['simtime'])
 
 end = datetime.now()
 dt = end - start
