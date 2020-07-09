@@ -6,11 +6,12 @@
 
     "kernel_params":
     {
-        "simtime": 10.0,
+        "simtime": 20000.0,
         "dt": 0.1,
         "delay": 1.0,
         "sigma": 0.0,
         "neuron_model": "threshold_lin_rate_ipn",
+        "np_nest": 1,
         "seed": 9
     },
 

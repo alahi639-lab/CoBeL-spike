@@ -29,7 +29,7 @@ from update_classes import File_operation as f
 
 file_json='network_params.json'
 file_music='nest_openfield.music'
-new_file_music='new_sample_music.music'
+new_file_music='nest_openfield.music'
 
 ###------------------------------------###
 

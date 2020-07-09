@@ -1,4 +1,4 @@
-stoptime=10.0
+stoptime=100.0
 rtf=1.0
 [reward]
   binary=zmq_cont_adapter

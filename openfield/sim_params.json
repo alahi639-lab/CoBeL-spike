@@ -1,5 +1,5 @@
 {
-    "data_path": "../data/nestsim/20-06-17-random-exp-rep4/data",
+    "data_path": "../data/nestsim/20-07-09-random-exp-rep1/data",
     "local_num_threads": 1,
     "master_rng_seed": 120,
     "sim_resolution": 0.1,

@@ -25,8 +25,8 @@
                     }
                 },
                 "syn_params": {
-                        "A_plus": 0.001,
-                        "A_minus": -0.001,
+                        "A_plus": 0.05,
+                        "A_minus": -0.05,
                         "tau_n": 0.1
                 },
                 "trg_conn_rnd": {
@@ -113,7 +113,8 @@
                                         "exp_coef": 20.0,
                                         "winh": -400.0,
                                         "wexc": 50.0,
-                                        "mov_step": 0.08
+                                        "mov_step": 0.0001,
+                                        "tau": 0.05
 
                 }
     }
