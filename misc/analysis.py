@@ -36,6 +36,8 @@ class posfile_json():
         
     def read_pos_file(self):
         
+        print('Reading json position file: {} ...'.format(self.file_path))
+        
         if self.fl_type=='json':
             tmp = pd.read_json(self.file_path)
             self.pos_data = tmp.loc['obervation']
@@ -295,6 +297,8 @@ class posfile_adapter():
         
     def read_pos_file(self):
         
+        print('Reading position file: {} ...'.format(self.file_path))
+        
         tmp = pd.read_csv(self.file_path, sep='\t')
         self.pos_time = tmp.time.values*1000
         self.pos_xy = tmp.values[:, 1:]
@@ -317,6 +321,8 @@ class spikefile_nest():
         self.ms_scale = 1000.0
         
     def read_spike_files(self):
+        
+        print('Reading spiking data: {}'.format(self.file_path))
         
         spk_data = pd.read_csv(self.file_path, sep='\t',
                                names=['id', 'time'],
@@ -665,6 +671,12 @@ class MultipleAnalysis():
         self.ax[0, 0].set_ylim((self.weight.place_locs[:, 1].min()-.5,
                                 self.weight.place_locs[:, 1].max()+.5))
         
+        self.ax[1, 0].set_xlim((self.weight.place_locs[:, 0].min()-.5,
+                                self.weight.place_locs[:, 0].max()+.5))
+        
+        self.ax[1, 0].set_ylim((self.weight.place_locs[:, 1].min()-.5,
+                                self.weight.place_locs[:, 1].max()+.5))
+        
         self.dot_pos, = self.ax[0, 0].plot(self.pos.pos_xy[0, 0],
                                            self.pos.pos_xy[0, 1],
                                            color='blue', marker='o')
@@ -789,6 +801,8 @@ class MultipleAnalysis():
         anim.save(os.path.join(self.fig_path, 'pos-vecfield-frs-{}.mp4'.format(fl_suffix)),
                   writer=writer)
         
+        plt.close(self.fig)
+        
     def animate_tr_by_tr_DA(self, frame_dur=100):
                 
         self.dopamine.read_spike_files()
@@ -822,7 +836,98 @@ class MultipleAnalysis():
             self.animate(frame_dur=frame_dur, mov_st_time=ts,
                          mov_end_time=end_times[idx],
                          fl_suffix='locfl-tr{}'.format(idx+1))
-        # plt.show()
+            
+class BehavioralPerformance():
+
+    def __init__(self, path_dict={'nest_data_path': '', 'other_data_path': ''},
+                 flname_dict={'loc': '', 'dopamine': ''},
+                 fig_path=''):
+        self.dopamine = spikefile_nest(path_dict['nest_data_path'],
+                                       flname_dict['dopamine'])
+        
+        self.pos = posfile_adapter(path_dict['other_data_path'],
+                                   flname_dict['loc'],
+                                   fig_path=fig_path)
+        
+        self.fig_path = fig_path
+        self.data_path = path_dict['other_data_path']
+        self.pos.read_pos_file()
+        self.dopamine.read_spike_files()
+        
+    def extract_trs_DA(self):
+        
+        dop_spks = self.dopamine.spk_data.get_group(0).time.values
+        ids = np.hstack((np.where(np.abs(np.diff(dop_spks)-0.1)>1e-2)[0], -1))
+        reward_times_end = np.hstack((dop_spks[ids], self.pos.pos_time[-1]))
+        reward_times_st  = np.hstack((0, dop_spks[ids]))
+        
+        return reward_times_st, reward_times_end
+        
+    def extract_trs_locfl(self):
+        
+        init_pos = np.where((self.pos.pos_xy[:, 0] == 0) &\
+                            (self.pos.pos_xy[:, 1] == 0))[0]
+            
+        init_pos_ex_begin = self.pos.pos_time[init_pos[1:][np.diff(init_pos)>1]]
+        
+        end_times = np.hstack((init_pos_ex_begin, self.pos.pos_time[-1]))
+        start_times = np.hstack((0.0, init_pos_ex_begin))
+        
+        return start_times, end_times
+        
+        # self.tr_duration = end_times - start_times
+        
+        # self.tr_length = np.zeros_like(start_times)
+        
+        # for i in range(reward_times_end.size):
+        #     self.tr_length[i] = self.get_tr_length(reward_times_st[i],
+        #                                               reward_times_end[i])
+        
+    def get_tr_length(self, start, end):
+        
+        time_int_bin = (self.pos.pos_time >= start) & (self.pos.pos_time < end)
+        
+        x_tmp = self.pos.pos_xy[time_int_bin, 0]
+        y_tmp = self.pos.pos_xy[time_int_bin, 1]
+        
+        return np.sqrt(np.diff(x_tmp)**2 + np.diff(y_tmp)**2).sum()
+        
+    def get_performance(self, func):
+        
+        start, end = func()
+        
+        self.tr_duration = end - start
+        
+        self.tr_length = np.zeros_like(start)
+        
+        self.trs = np.arange(start.size)
+        
+        for i in range(start.size):
+            self.tr_length[i] = self.get_tr_length(start[i], end[i])
+            self.tr_duration = end - start
+            
+    def plot_performance(self, fl_suffix='', frm='pdf'):
+        
+        if not hasattr(self, 'tr_duration'):
+            print('Run get_performance first!')
+        
+        fig, ax = plt.subplots(nrows=2, ncols=1, sharex=True)
+        
+        ax[0].bar(self.trs, self.tr_duration)
+        ax[1].bar(self.trs, self.tr_length)
+        
+        ax[1].set_xlabel('Trial #')
+        ax[0].set_ylabel('Trial duration (ms)')
+        ax[1].set_ylabel('Trial length (a.u.)')
+        
+        fig.savefig(os.path.join(self.fig_path,
+                                 'performance-{}.{}'.format(fl_suffix, frm)),
+                    format=frm)
+        stacked_data = pd.DataFrame(np.hstack((self.trs.reshape(-1, 1),
+                                               self.tr_duration.reshape(-1, 1),
+                                               self.tr_length.reshape(-1, 1))),
+                                    columns = ['trial', 'duration', 'distance'])
+        stacked_data.to_csv(os.path.join(self.data_path, 'behvavior_data.txt'))
 '''
 class Analysis():
     
