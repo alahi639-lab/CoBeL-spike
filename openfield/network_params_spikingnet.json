@@ -27,20 +27,23 @@
                 "syn_params": {
                         "A_plus": 0.05,
                         "A_minus": -0.05,
-                        "tau_n": 0.1
+                        "tau_n": 0.1,
+                        "Wmax": 60.0
                 },
                 "trg_conn_rnd": {
                     "flag": true,
                     "dist": "normal",
-                    "std": 10.0
+                    "std": 5.0
                 },
                 "arange_spatial": true,
                 "spatial_prop":{
-                                "nrows": 21,
-                                "ncols": 21,
-                                "width": 2.4,
-                                "height": 2.4,
-                                "max_fr": 70.0
+                                "nrows": 31,
+                                "ncols": 31,
+                                "width": 4.0,
+                                "height": 4.0,
+                                "row_sigma": 0.2,
+                                "col_sigma": 0.2,
+                                "max_fr": 140.0
                 },
                 "sinks": {
                     "spike_detector": {},
