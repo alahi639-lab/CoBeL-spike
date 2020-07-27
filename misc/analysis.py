@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""
-Created on Wed Nov 27 08:33:00 2019
-
-@author: mohagmnr
-"""
 
 import matplotlib.pyplot as plt
 from matplotlib import cm
@@ -19,6 +14,8 @@ import sys
 class posfile_json():
     
     def __init__(self, data_path, filename, fig_path):
+        
+        print("Starting processing agent's location using json file ...\n")
         
         self.file_path = os.path.join(data_path, filename)
         if not os.path.exists(self.file_path):
@@ -36,7 +33,7 @@ class posfile_json():
         
     def read_pos_file(self):
         
-        print('Reading json position file: {} ...'.format(self.file_path))
+        print('\tposfile_json: Reading json position file: {} ...\n'.format(self.file_path))
         
         if self.fl_type=='json':
             tmp = pd.read_json(self.file_path)
@@ -58,6 +55,8 @@ class posfile_json():
                self.env_extent['height']/2
         
     def plot_rat_pos(self, fl_suffix='line', frm='pdf'):
+        
+        print("\tposfile_json: Plotting (line) agent's position ...\n")
         
         if not hasattr(self, 'pos_data'):
             self.read_pos_file()
@@ -90,6 +89,8 @@ class posfile_json():
             plt.close(fig)
             
     def plot_rat_pos_arrow(self, fl_suffix='arrow', frm='pdf'):
+        
+        print("\tposfile_json: Plotting (arrow) agent's position ...\n")
         
         if not hasattr(self, 'pos_data'):
             self.read_pos_file()
@@ -128,6 +129,8 @@ class posfile_json():
     def plot_pos_action(self, fl_suffix='pos-action', frm='pdf',
                         path_dic={'data_path': None,
                                   'filename': None}):
+        
+        print("\tposfile_json: Plotting agent's position and action vs. time ...\n")
         
         if not hasattr(self, 'pos_data'):
             self.read_pos_file()
@@ -184,6 +187,8 @@ class posfile_json():
             
     def plot_dir_dist(self, fl_suffix='phase_dist', frm='pdf'):
         
+        print("\tposfile_json: Plotting the distribution of agent's movement direction ...\n")
+        
         for ind, p_data in enumerate(self.pos_data):
             
             rat_pos = np.array(p_data)
@@ -237,46 +242,48 @@ class posfile_json():
                         format=frm)
             plt.close(fig)
             
-    def save_movie_hr_highs_hdf(self, fps=15, time_step=0.01, tr_key='rep_0',
-                                fl_name='./movie_hr_hold_prev_state',
-                                inc_raster=False, min_time=None, max_time=None):
+    # def save_movie_hr_highs_hdf(self, fps=15, time_step=0.01, tr_key='rep_0',
+    #                             fl_name='./movie_hr_hold_prev_state',
+    #                             inc_raster=False, min_time=None, max_time=None):
         
-        # self.fig = plt.figure()
-        # self.ax = self.fig.add_subplot()
+    #     # self.fig = plt.figure()
+    #     # self.ax = self.fig.add_subplot()
         
-        for ind, p_data in enumerate(self.pos_data):
-            self.fig = plt.figure()
-            self.ax = self.fig.add_subplot()
+    #     for ind, p_data in enumerate(self.pos_data):
+    #         self.fig = plt.figure()
+    #         self.ax = self.fig.add_subplot()
         
-            self.mov_fl_path = fl_name + '-part{}.mp4'.format(ind)
-            self.p_data_tmp = p_data
-            nframes = len(p_data)
+    #         self.mov_fl_path = fl_name + '-part{}.mp4'.format(ind)
+    #         self.p_data_tmp = p_data
+    #         nframes = len(p_data)
 
-            if inc_raster:
-                self.plot_spk_loc_hr_frs_raster()
-            else:
-                anim = manimation.FuncAnimation(self.fig, self.plot_spk_location_highres_hs, 
-                                                init_func=self.hs_init, frames=nframes,
-                                                interval=1, blit=True)
-            anim.save(self.mov_fl_path, fps=fps, extra_args=['-vcodec', 'libx264'])
-            plt.close(self.fig)
+    #         if inc_raster:
+    #             self.plot_spk_loc_hr_frs_raster()
+    #         else:
+    #             anim = manimation.FuncAnimation(self.fig, self.plot_spk_location_highres_hs, 
+    #                                             init_func=self.hs_init, frames=nframes,
+    #                                             interval=1, blit=True)
+    #         anim.save(self.mov_fl_path, fps=fps, extra_args=['-vcodec', 'libx264'])
+    #         plt.close(self.fig)
         
-    def plot_spk_location_highres_hs(self, cnt):
+    # def plot_spk_location_highres_hs(self, cnt):
         
-        self.line.set_data(self.p_data_tmp[cnt, 0],
-                           self.p_data_tmp[cnt, 1],
-                           color='red', marker='o')
+    #     self.line.set_data(self.p_data_tmp[cnt, 0],
+    #                        self.p_data_tmp[cnt, 1],
+    #                        color='red', marker='o')
     
     
-    def hs_init(self):
-        self.line, = self.ax.plot(self.p_data_tmp[0, 0],
-                                  self.p_data_tmp[0, 1],
-                                  color='blue', marker='o')
-        return self.line,
+    # def hs_init(self):
+    #     self.line, = self.ax.plot(self.p_data_tmp[0, 0],
+    #                               self.p_data_tmp[0, 1],
+    #                               color='blue', marker='o')
+    #     return self.line,
     
 class posfile_adapter():
     
     def __init__(self, data_path, filename, fig_path=None):
+        
+        print("Starting processing agent's location using the file from adapters ...\n")
         
         self.file_path = os.path.join(data_path, filename)
         if not os.path.exists(self.file_path):
@@ -297,15 +304,69 @@ class posfile_adapter():
         
     def read_pos_file(self):
         
-        print('Reading position file: {} ...'.format(self.file_path))
+        print('\tposfile_adapter: Reading file: {} ...\n'.format(self.file_path))
         
         tmp = pd.read_csv(self.file_path, sep='\t')
         self.pos_time = tmp.time.values*1000
         self.pos_xy = tmp.values[:, 1:]
+        
+    def extract_trs_locfl(self):
+        
+        print('\tposfile_adapter: Extracting trials from the position file: {} ...\n'.format(self.file_path))
+        
+        init_pos = np.where((self.pos_xy[:, 0] == 0) &\
+                            (self.pos_xy[:, 1] == 0))[0]
+            
+        init_pos_ex_begin = self.pos_time[init_pos[1:][np.diff(init_pos)>1]]
+        
+        end_times = np.hstack((init_pos_ex_begin, self.pos_time[-1]))
+        start_times = np.hstack((0.0, init_pos_ex_begin))
+        
+        return start_times, end_times
+    
+    def plot_rat_pos(self, fl_suffix='line', frm='pdf',
+                           vert_lim=(-1.2, 1.2), horiz_lim=(-1.2, 1.2)):
+        
+        print("\tposfile_adapter: Plotting (line) agent's position ...\n")
+        
+        self.horiz_lim = horiz_lim
+        self.vert_lim  = vert_lim
+        
+        if not hasattr(self, 'pos_data'):
+            self.read_pos_file()
+            
+        st, end = self.extract_trs_locfl()
+        
+        for ind in range(st.size):
+            
+            sel_time = (self.pos_time >= st[ind]) & (self.pos_time < end[ind])
+            rat_pos = self.pos_xy[sel_time]
+        
+            fig, ax = plt.subplots()
+            ax.plot(rat_pos[:, 0], rat_pos[:, 1],
+                    color='blue', label='traversed path')
+            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o',
+                    color='green', label='initial position')
+            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o',
+                    color='red', label='final position')
+            
+            ax.set_xlabel('x (a.u.)')
+            ax.set_ylabel('y (a.u.)')
+            ax.set_xlim(self.horiz_lim)
+            ax.set_ylim(self.vert_lim)
+            ax.legend()
+            fig.savefig(os.path.join(self.fig_path,
+                                     'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix,
+                                                                    ind+1,
+                                                                    frm)),
+                        format=frm)
+            plt.close(fig)
 
 class spikefile_nest():
     
     def __init__(self, data_path, filename, fig_path=None):
+        
+        print("Starting processing spiking data from {} ...\n".format(filename))
         
         self.file_path = os.path.join(data_path, filename)
         if not os.path.exists(self.file_path):
@@ -322,7 +383,7 @@ class spikefile_nest():
         
     def read_spike_files(self):
         
-        print('Reading spiking data: {}'.format(self.file_path))
+        print('\tspikefile_nest: Reading file: {}'.format(self.file_path))
         
         spk_data = pd.read_csv(self.file_path, sep='\t',
                                names=['id', 'time'],
@@ -335,6 +396,8 @@ class spikefile_nest():
         self.max_time = spk_data.time.values.max()
         
     def calc_avg_fr(self, bin_size=1):
+        
+        print('\tspikefile_nest: Calculating average firing rate, bin={}ms ...\n'.format(bin_size))
         
         if not hasattr(self, 'spk_data'):
             self.read_spike_files()
@@ -354,6 +417,9 @@ class spikefile_nest():
         
     def smooth_avg_fr(self, win_size=20):
         
+        print('\tspikefile_nest: Smoothing average firing rate,'+
+              ' window={}ms ...\n'.format(win_size))
+        
         window = np.ones(win_size)
         window = window/window.size
         
@@ -364,6 +430,9 @@ class spikefile_nest():
                                                   window, mode='same')
         
     def calc_isi(self, stop_isi=100., bin_size=1.):
+        
+        print('\tspikefile_nest: Calculating ISI distribution,'+
+              ' bin={}  & max(ISI)>={}'.format(bin_size, stop_isi))
         
         hist_edges = np.arange(start=0., stop=stop_isi, step=bin_size)
         self.hist_edges_isi = (hist_edges[:-1] + hist_edges[1:])/2
@@ -384,6 +453,9 @@ class spikefile_nest():
     
     def plot_avg_fr(self, fig_filename, frm='pdf'):
         
+        print('\tspikefile_nest: Plotting average firing rate'+
+              ' and saving it as {}.{}'.format(fig_filename, frm))
+        
         if not hasattr(self, 'fr_vec'):
             self.calc_avg_fr()
         
@@ -398,7 +470,7 @@ class spikefile_nest():
         
         fig, ax = plt.subplots()
         neuron_ids = np.arange(self.neuron_ids.min(), self.neuron_ids.max()+1)
-        im = ax.pcolor(self.hist_edges, neuron_ids, self.fr_vec,
+        im = ax.pcolor(self.hist_edges, neuron_ids, self.fr_vec_smth,
                        edgecolors='none')
         ax.set_ylabel('Neuron IDs')
         ax.set_xlabel('Time (ms)')
@@ -407,6 +479,9 @@ class spikefile_nest():
         fig.savefig(figfile_path+'_colorplot'+'.{}'.format(frm), format=frm)
         
     def plot_isi(self, fig_filename, frm='pdf'):
+        
+        print('\tspikefile_nest: Plotting ISI distribution'+
+              ' and saving it as {}.{}'.format(fig_filename, frm))
         
         figfile_path = os.path.join(self.fig_path, fig_filename)
         
@@ -475,6 +550,8 @@ class Weight():
     
     def __init__(self, data_path, filename, fig_path=None, times=[0]):
         
+        print("Starting connections weights data from {} ...\n".format(filename))
+        
         self.file_path = os.path.join(data_path, filename)
         self.data_path = data_path
         
@@ -492,7 +569,7 @@ class Weight():
     
     def read_files(self):
         
-        print('Reading weight file: {}'.format(self.file_path))
+        print('\tWeight: Reading weight file: {}\n'.format(self.file_path))
 
         data = pd.read_csv(self.file_path, sep='\t',
                            names=['pre', 'post', 'time', 'weight', 'N'])
@@ -510,10 +587,14 @@ class Weight():
         
     def get_init_ws(self, filename='initial_weights.dat'):
         
+        print('\tWeight: Getting initial weights ...\n')
+        
         self.init_ws = pd.read_csv(os.path.join(self.data_path, filename),
                                    sep='\t')
     
     def get_action_vecs(self, filename='actionID_dir.dat'):
+        
+        print('\tWeight: Getting action vectors from {} ...\n'.format(filename))
         
         self.action_vecs = pd.read_csv(os.path.join(self.data_path, filename),
                                        sep='\t')
@@ -522,6 +603,8 @@ class Weight():
         self.action_dirs = self.action_vecs.to_numpy()[:, 1:].T
 
     def get_place_fields(self, filename='placeID_pos.dat'):
+        
+        print('\tWeight: Getting place fields from {} ...\n'.format(filename))
         
         self.place_fields = pd.read_csv(os.path.join(self.data_path, filename),
                                         sep='\t')
@@ -535,6 +618,11 @@ class Weight():
     def plot_vector_field(self, fl_suffix='', frm='pdf'):
         
         for time in self.times:
+            
+            flname = 'vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            
+            print('\tWeight: Plotting vector field for time {}'.format(time)+
+              ' and saving it as {} ...\n'.format(flname))
             
             fig, ax = plt.subplots()
             
@@ -552,13 +640,29 @@ class Weight():
             ax.set_ylabel('y (a.u.)')
             ax.set_title('t = {} ms'.format(time))
             
-            fig.savefig(os.path.join(self.fig_path,
-                                     'vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)),
-                        format=frm)
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
             
+    def get_times_from_DA(self, dop_flname):
+        
+        print('\tWeight: Getting time points for vector fields'+
+              ' from dopamine spikes stored in {} ...\n'.format(dop_flname))
+        
+        self.dopamine = spikefile_nest(self.data_path, dop_flname)
+        
+        try:
+            self.dopamine.read_spike_files()
+            dop_spks = self.dopamine.spk_data.get_group(0).time.values
+            ids = np.hstack((np.where(np.abs(np.diff(dop_spks)-0.1)>1e-2)[0], -1))
+            self.times = np.hstack((0, dop_spks[ids],
+                                    dop_spks[ids]+10))
+        except ValueError:
+            print("Reward was not found in this session!")
     
     def vector_field(self, time):
+        
+        print('\tWeight: Getting time points for vector fields'+
+              ' from dopamine spikes stored in {} ...\n'.format(dop_flname))
         
         if time == 0:
             
@@ -586,6 +690,8 @@ class Weight():
         
     def get_weight_matrix(self, T):
         
+        print('\tWeight: Computing weight matrix for t={}ms\n'.format(T))
+        
         data_grp = self.data[self.data.time < T].groupby(by=['pre', 'post'])
         grp_keys = data_grp.groups.keys()
         
@@ -600,6 +706,8 @@ class Weight():
         return W
     
     def get_init_weight_matrix(self, W):
+        
+        print('\tWeight: Computing weight matrix for t=0 ms\n')
         
         self.init_w_mat = np.zeros(shape=(self.post_ids.size, self.pre_ids.size))
         
@@ -654,6 +762,8 @@ class MultipleAnalysis():
                                    fig_path=fig_path)
         
         self.fig_path = fig_path
+        
+        self.max_num_anims_per_session = 5
         
         self.action.calc_avg_fr()
         self.place.calc_avg_fr()
@@ -819,7 +929,7 @@ class MultipleAnalysis():
                          mov_end_time=reward_times_end[idx],
                          fl_suffix='DA_spk-tr{}'.format(idx+1))
             
-    def animate_tr_by_tr_loc(self, frame_dur=100):
+    def animate_tr_by_tr_loc(self, frame_dur=100, summary=True):
         
         init_pos = np.where((self.pos.pos_xy[:, 0] == 0) &\
                             (self.pos.pos_xy[:, 1] == 0))[0]
@@ -828,6 +938,14 @@ class MultipleAnalysis():
         
         end_times = np.hstack((init_pos_ex_begin, self.pos.pos_time[-1]))
         start_times = np.hstack((0.0, init_pos_ex_begin))
+        
+        if summary & (start_times.size >= self.max_num_anims_per_session):
+            
+            print('Too many successful trials! Animating only for the first'+
+                  ' {} trials and the last one ...'.format(self.max_num_anims_per_session))
+            
+            start_times = np.hstack((start_times[0:5], start_times[-1]))
+            end_times = np.hstack((end_times[0:5], end_times[-1]))               
         
         for idx, ts in enumerate(start_times):
             
@@ -852,7 +970,11 @@ class BehavioralPerformance():
         self.fig_path = fig_path
         self.data_path = path_dict['other_data_path']
         self.pos.read_pos_file()
-        self.dopamine.read_spike_files()
+        
+        try:
+            self.dopamine.read_spike_files()
+        except ValueError:
+            print("Reward was not found!")
         
     def extract_trs_DA(self):
         
