@@ -12,7 +12,8 @@ main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
 
 par_fl_names = ['network_params.json',
                 'network_params_spikingnet.json',
-                'sim_params.json']
+                'sim_params.json',
+                'grid_pos.json']
 
 for fl_name in par_fl_names:
     # if not os.path.exists(os.path.join(main_data_dir, fl_name)):
