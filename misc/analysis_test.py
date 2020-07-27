@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Created on Tue Apr  7 11:46:18 2020
-
-@author: Mohammad
-"""
 
 from analysis import spikefile_nest as spk
 from analysis import posfile_json as pos
@@ -24,17 +18,17 @@ with open('../openfield/sim_params.json', 'r') as fl:
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1],
                       'fig-{}/'.format(seed))
-
-# spk_obj = spk(data_path=net_dict['data_path'], filename='place-0.gdf',
-#               fig_path=fig_p)
-# spk_obj.read_spike_files()
-# spk_obj.plot_avg_fr(fig_filename='place', frm='png')
-
-# spk_obj = spk(data_path=net_dict['data_path'], filename='action-0.gdf',
-#               fig_path=fig_p)
-# spk_obj.read_spike_files()
-# spk_obj.plot_avg_fr(fig_filename='action', frm='png')
-
+'''
+spk_obj = spk(data_path=net_dict['data_path'], filename='place-0.gdf',
+              fig_path=fig_p)
+spk_obj.read_spike_files()
+spk_obj.plot_avg_fr(fig_filename='place', frm='png')
+'''
+spk_obj = spk(data_path=net_dict['data_path'], filename='action-0.gdf',
+              fig_path=fig_p)
+spk_obj.read_spike_files()
+spk_obj.plot_avg_fr(fig_filename='action', frm='png')
+'''
 pos_obj = pos(data_path='../openfield', filename='report_det.dat',
               fig_path=fig_p)
 pos_obj.read_pos_file()
@@ -43,7 +37,7 @@ pos_obj.plot_rat_pos(frm='png')
 # pos_obj.plot_rat_pos_arrow(frm='png')
 # pos_obj.plot_dir_dist_nonzero(frm='png')
 
-
+'''
 # # pos_obj.plot_pos_action(frm='png', path_dic={'data_path': net_dict['data_path'],
 # #                                               'filename': 'action-0.gdf'})
 
