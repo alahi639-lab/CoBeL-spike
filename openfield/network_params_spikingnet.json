@@ -25,8 +25,8 @@
                     }
                 },
                 "syn_params": {
-                        "A_plus": 0.05,
-                        "A_minus": -0.05,
+                        "A_plus": 0.005,
+                        "A_minus": -0.005,
                         "tau_n": 0.1,
                         "Wmax": 60.0
                 },
@@ -37,13 +37,13 @@
                 },
                 "arange_spatial": true,
                 "spatial_prop":{
-                                "nrows": 31,
-                                "ncols": 31,
-                                "width": 4.0,
-                                "height": 4.0,
+                                "nrows": 21,
+                                "ncols": 21,
+                                "width": 2.4,
+                                "height": 2.4,
                                 "row_sigma": 0.2,
                                 "col_sigma": 0.2,
-                                "max_fr": 140.0
+                                "max_fr": 70.0
                 },
                 "sinks": {
                     "spike_detector": {},
