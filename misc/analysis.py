@@ -661,8 +661,7 @@ class Weight():
     
     def vector_field(self, time):
         
-        print('\tWeight: Getting time points for vector fields'+
-              ' from dopamine spikes stored in {} ...\n'.format(dop_flname))
+        print('\tWeight: Computing weight matrix for vector field ...')
         
         if time == 0:
             
