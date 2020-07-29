@@ -8,6 +8,7 @@ and updates the list. Then the list is printed as a new MUSIC file or it is upda
 
 import json
 import numpy as np
+from colorama import Fore, Style
 
 # Check_content class checks each corrosponding items from the JSON (dictionary) and music (list) file
 class Check_content:
@@ -99,12 +100,12 @@ class Check_content:
         len=np.size(data_music)
         simulation_inp_params_num_neurons=data_json['input_params']['num_neurons']
         for i in range(len):
-            location=data_music[i].find('nest.in')
+            location=data_music[i].find('nest.p_in[')
             if(location!=-1):
                 input_num_neurons_m=self.between_brackets(data_music[i][location:])
                 if((input_num_neurons_m.isnumeric())== False):
                     raise TypeError("Number of input neurons in MUSIC file is not proper..")
-                data_music[i]=data_music[i][0:(location-1)]+'nest.in['+str(simulation_inp_params_num_neurons)+']\n'
+                data_music[i]=data_music[i][0:(location)]+'nest.p_in['+str(simulation_inp_params_num_neurons)+']\n'
                 break
         return(data_music)
         
@@ -113,12 +114,12 @@ class Check_content:
         len=np.size(data_music)
         simulation_actor_params_num_neurons=data_json['actor_params']['num_neurons']
         for i in range(len):
-            location=data_music[i].find('action.in')
+            location=data_music[i].find('vecsum.in[')
             if(location!=-1):
                 input_num_neurons_m=self.between_brackets(data_music[i][location:])
                 if((input_num_neurons_m.isnumeric())== False):
                     raise TypeError("Number of actor neurons in MUSIC file is not proper..")
-                data_music[i]=data_music[i][0:(location-1)]+'action.in['+str(simulation_actor_params_num_neurons)+']\n'
+                data_music[i]=data_music[i][0:(location)]+'vecsum.in['+str(simulation_actor_params_num_neurons)+']\n'
                 break
         return(data_music)
 
@@ -126,6 +127,7 @@ class Check_content:
 class File_operation(Check_content):
     data_json=None
     data_music=None
+    data_music_old=None
     # Constructor that loads the files and convert it into python readable format for later use
     def __init__(self,file_json,file_music):
         try:
@@ -146,6 +148,15 @@ class File_operation(Check_content):
             print('Other error regarding the JSON file')
         self.data_music = g.readlines()
         g.close()
+        try:
+            g = open(file_music)
+        except FileNotFoundError:
+            print('MUSIC file not found. Please check the directory provided is right or if the file is in same folder as this python code')
+        except:
+            print('Other error regarding the JSON file')
+        self.data_music_old = g.readlines()
+        g.close()
+        
         
     # Updates/create a new MUSIC file after the required changes from the JSON file
     def update_musicfile(self,new_file_music):
@@ -157,7 +168,7 @@ class File_operation(Check_content):
             print('MUSIC file udpadated/created from the JSON file...')
         except:
             print('Error is creating/updating MUSIC file')
-    
+
     ###----- 
     # This segment calls the functions of the inherited class Check_content to update the list created from the MUSIC file
             
@@ -177,4 +188,17 @@ class File_operation(Check_content):
         self.data_music=Check_content().check_actor_num_neurons(self.data_json,self.data_music)
     
     ###-----
+
+    # Prints the changes in parameters and return number of changes
+    def print_changes(self):
+        counter=0
+        for i in range(np.size(self.data_music)):
+            if(self.data_music_old[i]!=self.data_music[i]):
+                if(counter==0):
+                    print("The following paratemetrs are updated to the new MUSIC file (in green and old value in red) from the JSON file:")
+                counter+=1
+                print(Fore.RED + self.data_music_old[i])
+                print(Fore.GREEN + self.data_music[i])
+        print(Style.RESET_ALL) 
+        return counter
 

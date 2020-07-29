@@ -18,11 +18,16 @@ List of functions in the class to update the parameters with their description i
     update_input_num_neurons           | updating the number of neurons from input_params
     update_actor_num_neurons           | updating the number of neurons from actor_params
 
+List of extra functions:
+   print_changes                       | Highlight the changes in the MUSIC file
+   
 **Look at the Example section below for example of how to use the functions from File_operation class.
-*Also note that in the JSON file, the time is in milisecond and in music it is in second.
+**Also note that in the JSON file, the time is in milisecond and in music it is in second.
+**Note that no new MUSIC file will be created if there is no diffeence between the JSON and current MUSIC file.
 
 """
 # Import the class
+import warnings
 from update_classes import File_operation as f
 
 ###---  Input the file names here.  ---###
@@ -41,12 +46,31 @@ test1 = f(file_json,file_music)
 # update the simulation time, simulation time step, number of processor used by nest, number of neurons from input and actor parms
 test1.update_simtime()
 test1.update_simdt()
-test1.update_nest_number_of_processor()
+#test1.update_nest_number_of_processor()
 test1.update_input_num_neurons()
 test1.update_actor_num_neurons()
 
 ###-----
 
-# Finally commite changes to the MUSIC file
-test1.update_musicfile(new_file_music)
+# Prints the changes in Music file
+number_of_updates=test1.print_changes()
+
+# Generate warning while replacing old music file
+
+if (number_of_updates==0):
+    print ("No chnage in MUSIC file require")
+else:
+    print ("There are " + str(number_of_updates) + " change(s) in the MUSIC file")
+    if(file_music==new_file_music):
+        warnings.warn("Replacing old music file.......")
+    else:
+        warnings.warn("Creating new music file.......")
+    # Finally commite changes to the MUSIC file
+    test1.update_musicfile(new_file_music)
+
+    
+
+
+
+
 
