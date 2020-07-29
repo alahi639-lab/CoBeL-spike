@@ -28,6 +28,8 @@ with open('sim_params.json', 'w') as fl:
 
 parent_data_dir = os.path.join(*net_dict['data_path'].split('/')[0:-1])
 
+os.makedirs(parent_data_dir, exist_ok=True)
+
 # Creating json file that stores all data paths within a session
 
 fl_path = os.path.join(parent_data_dir, 'data_paths.json')
