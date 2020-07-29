@@ -27,6 +27,7 @@
                 "syn_params": {
                         "A_plus": 0.005,
                         "A_minus": -0.005,
+                        "tau_c": 200.0,
                         "tau_n": 0.1,
                         "Wmax": 60.0
                 },
