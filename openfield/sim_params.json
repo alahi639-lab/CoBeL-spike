@@ -1,1 +1,1 @@
-{"data_path": "../data/nestsim/20-07-23-W60-rewparupdate-rep4-100s/data-tr10", "local_num_threads": 1, "master_rng_seed": 10, "sim_resolution": 0.1, "overwrite_files": true, "print_time": false, "info_message": false}
+{"data_path": "../data/nestsim/20-07-29-W60-rewparupdate-RL5e-3-ET2e2-ITOsame-rep1-100s/data-tr3", "local_num_threads": 1, "master_rng_seed": 3, "sim_resolution": 0.1, "overwrite_files": true, "print_time": false, "info_message": false}
