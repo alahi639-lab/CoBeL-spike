@@ -122,8 +122,12 @@ $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 
 9- To run the simulation:
 ```bash
-$ <path_to_repo>/openfield/run_sim_openfield.sh
+$ <path_to_repo>/openfield/run_sim_openfield_recursive.sh <first_rng_seed_number> <last_rng_seed_number>
 ```
+This shell script receives first and last random number generators (rngs) as input
+arguments and run the simulation for all rngs between these two (including the two).
+With this random numbers generated in nest will be different from one to the other,
+ which can mimic e.g. variability across different agents.
 
 \* Note that you should also activate the conda environment (`conda activate cobel-spike`).
 Similar to the example above, one can add this environment activation command to the
