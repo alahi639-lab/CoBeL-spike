@@ -20,8 +20,9 @@ $ conda activate cobel-spike
 2- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
 the instructions provided in the README file there.
 
-3- Download NEST simulator from https://github.com/jakobj/nest-simulator/tree/project/closed-loop-learning
+3- Download NEST simulator from https://github.com/nest/nest-simulator/releases/ 
 and install it by following instructions from https://nest-simulator.readthedocs.io/en/stable/installation/linux_install.html.
+CoBeL-spike works with NEST versions <= 2.20.
 Make sure that you have all dependencies required installed (on top of the installation instruction webpage). 
 In addition, you should make sure that the configuration options for installing NEST is set correctly.
 This means that you need to make sure that NEST has automatically found the path
