@@ -36,7 +36,8 @@ And look for how to connect NEST with MPI and MUSIC.
 with the confiuration options as per instruction.
 The following syntax can be used as an example:
 ```bash
-$ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> -Dwith-mpi=ON -Dwith-music=</path/to/MUSIC_install_dir>
+$ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> \ 
+-Dwith-mpi=ON -Dwith-music=</path/to/MUSIC_install_dir>
 ```
 Then compile and install NEST as per instruction.
 
@@ -140,3 +141,37 @@ ready for running the simulation.
 $ git clone <http>
 ```
 If required, provide the Git username and password.
+
+** How to compile on a high-performance computer (HPC) **
+
+Here we provide the instructions on how to compile and use this system on a HPC.
+The modules and versions provided here are based on the state of CNS HPC on
+18.08.2020. The scheduling system on the HPC is SLURM and the commands for loading
+ modules, specifying resources in the job description and commands for submitting,
+ monitoring and etc. is based on SLURM.
+
+1- Loading the necessary modules:
+
+```bash
+$ module load GCCcore/7.3.0 binutils/2.30-GCCcore-7.3.0 GCC/7.3.0-2.30 \ 
+numactl/2.0.11-GCCcore-7.3.0 XZ/5.2.4-GCCcore-7.3.0 zlib/1.2.11-GCCcore-7.3.0 \
+libxml2/2.9.8-GCCcore-7.3.0 libpciaccess/0.14-GCCcore-7.3.0 hwloc/1.11.10-GCCcore-7.3.0 \
+OpenMPI/2.1.2-GCC-7.3.0-2.30 ncurses/6.1-GCCcore-7.3.0 bzip2/1.0.6-GCCcore-7.3.0 \
+cURL/7.60.0-GCCcore-7.3.0 CMake/3.12.1-GCCcore-7.3.0 M4/1.4.18-GCCcore-7.3.0 \
+Autoconf/2.69-GCCcore-7.3.0 Automake/1.16.1-GCCcore-7.3.0 libtool/2.4.6-GCCcore-7.3.0 \
+Autotools/20180311-GCCcore-7.3.0 GSL/2.5-GCC-7.3.0-2.30 JsonCpp/0.10.7-GCC-7.3.0-2.30 \
+OpenPGM/5.2.122-GCCcore-7.3.0 libsodium/1.0.16-GCCcore-7.3.0 util-linux/2.32-GCCcore-7.3.0 \
+ZeroMQ/4.3.2-GCCcore-7.3.0 OpenBLAS/0.3.1-GCC-7.3.0-2.30
+```
+
+Once you loaded all these modules, to avoid typing in the long list of modules needed
+also every time you need to run, you can save the list of the loaded module and 
+later restore it:
+*Save*
+```bash
+$ module save <name_of_bundle>
+```
+*Restore*
+```bash
+$ module restore <name_of_bundle>
+```
