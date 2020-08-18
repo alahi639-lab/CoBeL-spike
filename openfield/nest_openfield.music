@@ -1,4 +1,4 @@
-stoptime=100.0
+stoptime=5.0
 rtf=1.0
 [reward]
   binary=zmq_cont_adapter
@@ -27,6 +27,7 @@ rtf=1.0
   np=1
   music_timestep=0.0001
   grid_positions_filename=grid_pos.json
+  representation_type=grid
 [nest]
   binary=../actor_critic_network/network_new_adapt_test.py
   args=-t 400. -n 25 -m 3 -p network_params.json
