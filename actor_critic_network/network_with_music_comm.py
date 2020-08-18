@@ -672,8 +672,11 @@ class Network:
         # Update place cells' firing rate
         
         # self.update_placecells_fr()
-        
-        self.remove_boundary_conn()
+        if self.sim_dict["PlToAcBoundConn"]:
+            print("Removing place->action connections on the env. boundry ...")
+            self.remove_boundary_conn()
+        else:
+            print("place->action connections on the env. boundry remained unchanged!")
         
 #     def navigate(self):
         
