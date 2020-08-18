@@ -1079,22 +1079,124 @@ class BP_comparison():
             
         self.grp_bh_data = self.all_bh_data.groupby(by='agent')
             
-    def get_num_success(self):
+    def get_success_stats(self):
         
         self.num_success = np.zeros_like(self.agent_ids)
+        self.med_time_to_reward = np.zeros_like(self.agent_ids)
+        self.med_dist_to_reward = np.zeros_like(self.agent_ids)
+        self.mean_time_to_reward = np.zeros_like(self.agent_ids)
+        self.mean_dist_to_reward = np.zeros_like(self.agent_ids)
         
         for i, a_id in enumerate(self.agent_ids):
             
             self.num_success[i] = self.grp_bh_data.get_group(a_id).trial.max()
+            self.med_time_to_reward[i] = self.grp_bh_data.get_group(a_id).duration.median()
+            self.med_dist_to_reward[i] = self.grp_bh_data.get_group(a_id).distance.median()
+            self.mean_time_to_reward[i] = self.grp_bh_data.get_group(a_id).duration.mean()
+            self.mean_dist_to_reward[i] = self.grp_bh_data.get_group(a_id).distance.mean()
+            
+        self.total_num_success = self.num_success.sum()
             
         return self.agent_ids, self.num_success
+        
+    def plot_success(self, ax, label, var, sort=False, sort_by=None):
+        
+        # if not hasattr(self, 'num_success'):
+        #     self.get_success_stats()
+            
+        if sort & (sort_by is None):         
+            Var = np.sort(var)[::-1]
+        elif sort & (sort_by is not None):
+            Var = var[np.argsort(sort_by)[::-1]]
+        else:           
+            Var = var
+        
+        ax.plot(self.agent_ids, Var, label=label)
+        
+class representation_vis():
     
-    def plot_success(self, ax, label):
+    def __init__(self, data_path, flname, fig_path):
         
-        if not hasattr(self, 'num_success'):
-            self.get_num_success()
+        with open(os.path.join(data_path, flname)) as fl:
+            self.cell_centers = np.array(json.load(fl))
+            
+        with open(os.path.join(data_path, "network_params_spikingnet.json")) as fl:
+            self.fr_max = json.load(fl)["place"]["spatial_prop"]["max_fr"]
+            
+        self.fig_path = fig_path
         
-        ax.plot(self.agent_ids, self.num_success, label=label)
+        if not os.path.exists(fig_path):
+            os.makedirs(fig_path)
+            
+        self.fig_path_sub = os.path.join(fig_path, "individual-fields")
+        
+        if not os.path.exists(self.fig_path_sub):
+            os.makedirs(self.fig_path_sub)
+    
+    def compute_grid_firingfield(self, pars):
+        
+        '''
+        pars[0]: horizontal offset of the grid
+        pars[1]: vertical offset of the grid
+        pars[2]: Lambda parameter
+        pars[3]: kappa parameter
+        '''
+        
+        i_ = np.arange(0, 3)
+        field = np.zeros((self.x.size, self.y.size))
+        for xi, x in enumerate(self.x):
+            for yi, y in enumerate(self.y):
+                X = np.array([x, y])
+                X0 = np.array([pars[0], pars[1]])
+                omega = 2*np.pi/(np.sin(np.pi/3)*pars[2])
+                phil = -np.pi/6 + i_*np.pi/3
+                kl = np.array([np.cos(phil), np.sin(phil)]).T
+                S = self.fr_max*np.exp(pars[3]*(np.sum(np.cos(omega*np.dot(kl, X-X0))) - 3)/3)
+                field[xi, yi] = S
+                
+        return field
+    
+    def compute_place_firingfield(self, x0, y0, par0, par1):
+        pass
+    
+    def plot_firing_maps(self, fl_suffix='', frm='pdf'):
+        
+        # self.x = np.linspace(self.cell_centers[:, 0].min() - 0.2,
+        #                      self.cell_centers[:, 0].max() + 0.2, 100)
+        # self.y = np.linspace(self.cell_centers[:, 1].min() - 0.2,
+        #                      self.cell_centers[:, 1].max() + 0.2, 100)
+        
+        self.x = np.linspace(-1.2 - 0.2,
+                             1.2 + 0.2, 100)
+        self.y = np.linspace(-1.2 - 0.2,
+                             1.2 + 0.2, 100)
+        
+        sum_field = np.zeros((self.x.size, self.y.size))
+        
+        fig_filepath = os.path.join(self.fig_path, "firing-field")
+        fig_filepath_sub = os.path.join(self.fig_path_sub, "firing-field")
+        
+        for i, center in enumerate(self.cell_centers):
+            
+            field = self.compute_grid_firingfield(center)
+            
+            sum_field += field
+            
+            fig, ax = plt.subplots()
+            im = ax.pcolor(self.x, self.y, field, edgecolors='none')
+            ax.set_ylabel('x (a.u.)')
+            ax.set_xlabel('y (a.u.)')
+            # ax.set_xlim([0, 5000])
+            plt.colorbar(im)
+            fig.savefig(fig_filepath_sub+'-unit{}.{}'.format(i, frm), format=frm)
+            
+        fig, ax = plt.subplots()
+        im = ax.pcolor(self.x, self.y, sum_field, edgecolors='none')
+        ax.set_ylabel('x (a.u.)')
+        ax.set_xlabel('y (a.u.)')
+        # ax.set_xlim([0, 5000])
+        plt.colorbar(im)
+        fig.savefig(fig_filepath+"-{}.{}".format(fl_suffix, frm), format=frm)
 
 '''
 class Analysis():
