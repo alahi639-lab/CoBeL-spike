@@ -6,6 +6,7 @@ from analysis import actionvec as act
 from analysis import Weight as W
 from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
+from analysis import representation_vis as RV
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,16 +19,20 @@ with open('../openfield/sim_params.json', 'r') as fl:
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1],
                       'fig-{}/'.format(seed))
-'''
+
 spk_obj = spk(data_path=net_dict['data_path'], filename='place-0.gdf',
               fig_path=fig_p)
 spk_obj.read_spike_files()
 spk_obj.plot_avg_fr(fig_filename='place', frm='png')
-'''
+
 spk_obj = spk(data_path=net_dict['data_path'], filename='action-0.gdf',
               fig_path=fig_p)
 spk_obj.read_spike_files()
 spk_obj.plot_avg_fr(fig_filename='action', frm='png')
+
+repres_vis = RV(os.path.join(*net_dict['data_path'].split('/')[0:-1]),
+                flname='grid_pos.json', fig_path=fig_p)
+repres_vis.plot_firing_maps(frm='png')
 '''
 pos_obj = pos(data_path='../openfield', filename='report_det.dat',
               fig_path=fig_p)
@@ -50,15 +55,15 @@ pos_obj.plot_rat_pos(frm='png')
 # w_obj.read_files()
 # w_obj.plot_vector_field(frm='png')
 
-'''
+# '''
 animation = MA({'nest_data_path': net_dict['data_path'],
                 'other_data_path': net_dict['data_path']},
                 {'place': 'place-0.gdf', 'action': 'action-0.gdf',
                 'weight': 'place-0.csv', 'loc': 'agents_location.dat',
                 'dopamine': 'dopamine-0.gdf'},
                 fig_path = fig_p)
-animation.animate_tr_by_tr_loc(frame_dur=10)
-'''
+animation.animate_tr_by_tr_loc(frame_dur=20)
+# '''
 beh_obj = BP({'nest_data_path': net_dict['data_path'],
               'other_data_path': net_dict['data_path']},
                {'loc': 'agents_location.dat',
