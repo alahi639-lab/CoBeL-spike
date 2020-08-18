@@ -142,7 +142,7 @@ $ git clone <http>
 ```
 If required, provide the Git username and password.
 
-** How to compile on a high-performance computer (HPC) **
+**How to use on a high-performance computer (HPC)**
 
 Here we provide the instructions on how to compile and use this system on a HPC.
 The modules and versions provided here are based on the state of CNS HPC on
