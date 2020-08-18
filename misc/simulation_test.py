@@ -52,10 +52,10 @@ an.plot_rat_pos()
 
 #''' Place cell firing rate and place-to-action projection weights
 #Parameter impact: rat's trajectory
-fr_vec = np.arange(80, 85, 10)#np.array([80])#
-w_vec = np.array([30])#np.arange(50, 200, 50)#
-w_plus = 50
-w_minus = -200
+fr_vec = np.arange(70, 85, 10)#np.array([80])#
+w_vec = np.arange(30, 55, 5)#np.array([30])#
+w_plus = 100
+w_minus = -300
 
 combvec = np.array(np.meshgrid(fr_vec, w_vec)).reshape(2, -1)
 
