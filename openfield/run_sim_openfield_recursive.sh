@@ -11,9 +11,9 @@ if [ $1 -le $2 ]; then
     python create_dirs.py           # Create the data directory    
     python update_music_file.py     # Make sure whether the updated parameters
                                     # are also updated in the music conf. file
+    python create_grid_positions.py # Create place cells selectivity map
     python copy_par_files.py        # Copy parameter files to the simulation
                                     # output directory for later comparisons
-    python create_grid_positions.py # Create place cells selectivity map
     
     gymz-controller gym openfield.json &
     gym_pid=$(echo $!)
