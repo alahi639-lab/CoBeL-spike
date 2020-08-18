@@ -21,7 +21,7 @@
                     },
                     "syn_spec": {
                         "model": "stdp_dopamine_synapse",
-                        "weight": 30.0
+                        "weight": 15.0
                     }
                 },
                 "syn_params": {
@@ -32,19 +32,20 @@
                         "Wmax": 60.0
                 },
                 "trg_conn_rnd": {
-                    "flag": true,
+                    "flag": false,
                     "dist": "normal",
                     "std": 5.0
                 },
                 "arange_spatial": true,
+                "representation_type": "grid",
                 "spatial_prop":{
                                 "nrows": 21,
                                 "ncols": 21,
                                 "width": 2.4,
                                 "height": 2.4,
-                                "row_sigma": 0.2,
-                                "col_sigma": 0.2,
-                                "max_fr": 70.0
+                                "row_sigma": 1,
+                                "col_sigma": 1,
+                                "max_fr": 300.0 
                 },
                 "sinks": {
                     "spike_detector": {},
@@ -96,7 +97,17 @@
                     "dev_from_def": 2.0
                 },
                 "num_neurons": 40,
-                "ext_inputs": false,
+                "ext_inputs": {
+                    "model": "noise_generator",
+                    "model_params": {"mean": 0.0,
+                                     "std": 0.0
+                    }
+                },
+                "inp_conn": {
+                    "conn_spec": {
+                        "rule": "all_to_all"
+                    }
+                },
                 "targets": "action",
                 "trg_conn": {
                     "conn_spec": {
