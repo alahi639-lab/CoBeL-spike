@@ -15,9 +15,19 @@ sig_y = net_dict['place']['spatial_prop']['row_sigma']
 width = net_dict['place']['spatial_prop']['width']
 height = net_dict['place']['spatial_prop']['height']
 
-for i, x in enumerate(np.linspace(-width/2, width/2, num_neurons_x)):
-    for j, y in enumerate(np.linspace(height/2, -height/2, num_neurons_y)):
-        pos.append([x, y, sig_x, sig_y])
+rep_type = net_dict['place']['representation_type']
+
+if rep_type is 'place':
+
+    for i, x in enumerate(np.linspace(-width/2, width/2, num_neurons_x)):
+        for j, y in enumerate(np.linspace(height/2, -height/2, num_neurons_y)):
+            pos.append([x, y, sig_x, sig_y])
+            
+else:
+    
+    for i, x in enumerate(np.linspace(-width/2, -width/2 + sig_x, num_neurons_x)):
+        for j, y in enumerate(np.linspace(height/2, height/2 - sig_x, num_neurons_y)):
+            pos.append([x, y, sig_x, sig_y])
 
 with open("grid_pos.json", "w") as f:
     json.dump(pos, f)
