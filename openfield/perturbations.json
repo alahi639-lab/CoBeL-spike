@@ -1,0 +1,10 @@
+{"perturbation_id": "place_population_action_tau",
+"place": {
+            "spatial_prop":{
+                            "nrows": 31,
+                            "ncols": 31
+            }
+},
+"action": {
+            "tau_syn_ex": 100.0
+}}
