@@ -29,7 +29,7 @@ rtf=1.0
   grid_positions_filename=grid_pos.json
   representation_type=grid
 [nest]
-  binary=/local/work/Projects/CoBeL-spike/cobel-spike/actor_critic_network/network_new_adapt_test.py
+  binary=../actor_critic_network/network_new_adapt_test.py
   args=-t 400. -n 25 -m 3 -p network_params.json
   np=1
   music_timestep=0.0001

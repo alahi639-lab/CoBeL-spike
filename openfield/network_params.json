@@ -17,7 +17,7 @@
 
     "input_params":
     {
-        "num_neurons": 961,
+        "num_neurons": 441,
         "tau": 1.0,
         "g": 1.0,
         "mean": 0.0,

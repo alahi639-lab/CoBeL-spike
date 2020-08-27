@@ -1,1 +1,1 @@
-{"data_path": "/local/work/Projects/CoBeL-spike/cobel-spike/data/nestsim/", "local_num_threads": 1, "master_rng_seed": 3, "sim_resolution": 0.1, "overwrite_files": true, "print_time": false, "info_message": false, "PlToAcBoundConn": false}
+{"data_path": "../data/nestsim/20-08-12-W60-gridplacetest-rep11/data-tr3", "local_num_threads": 1, "master_rng_seed": 3, "sim_resolution": 0.1, "overwrite_files": true, "print_time": false, "info_message": false, "PlToAcBoundConn": false}
