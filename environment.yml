@@ -23,6 +23,7 @@ dependencies:
   - pip:
     - backcall==0.1.0
     - click==7.0
+    - colorama==0.4.3
     - cycler==0.10.0
     - cython==0.29.7
     - decorator==4.4.0
