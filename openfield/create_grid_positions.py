@@ -17,7 +17,7 @@ height = net_dict['place']['spatial_prop']['height']
 
 rep_type = net_dict['place']['representation_type']
 
-if rep_type is 'place':
+if rep_type == 'place':
 
     for i, x in enumerate(np.linspace(-width/2, width/2, num_neurons_x)):
         for j, y in enumerate(np.linspace(height/2, -height/2, num_neurons_y)):
