@@ -478,6 +478,8 @@ class spikefile_nest():
         plt.colorbar(im)
         fig.savefig(figfile_path+'_colorplot'+'.{}'.format(frm), format=frm)
         
+        plt.close(fig)
+        
     def plot_isi(self, fig_filename, frm='pdf'):
         
         print('\tspikefile_nest: Plotting ISI distribution'+
@@ -1049,6 +1051,8 @@ class BehavioralPerformance():
                                                self.tr_length.reshape(-1, 1))),
                                     columns = ['trial', 'duration', 'distance'])
         stacked_data.to_csv(os.path.join(self.data_path, 'behvavior_data.txt'))
+        
+        plt.close(fig)
 
 class BP_comparison():
     
@@ -1121,7 +1125,9 @@ class representation_vis():
             self.cell_centers = np.array(json.load(fl))
             
         with open(os.path.join(data_path, "network_params_spikingnet.json")) as fl:
-            self.fr_max = json.load(fl)["place"]["spatial_prop"]["max_fr"]
+            tmp_dict = json.load(fl)
+            self.fr_max = tmp_dict["place"]["spatial_prop"]["max_fr"]
+            self.representation_type = tmp_dict['place']['representation_type']
             
         self.fig_path = fig_path
         
@@ -1156,8 +1162,23 @@ class representation_vis():
                 
         return field
     
-    def compute_place_firingfield(self, x0, y0, par0, par1):
-        pass
+    def compute_place_firingfield(self, pars):
+        
+        '''
+        pars[0]: horizontal offset of the grid
+        pars[1]: vertical offset of the grid
+        pars[2]: standard deviation (horizontal)
+        pars[3]: standard devitaion (vertical)
+        '''
+        
+        field = np.zeros((self.x.size, self.y.size))
+        for xi, x in enumerate(self.x):
+            for yi, y in enumerate(self.y):
+                i = ((x-pars[0])/pars[2])**2
+                j = ((y-pars[1])/pars[3])**2
+                field[xi, yi] = np.exp(-(i+j)/2)*self.fr_max
+                
+        return field
     
     def plot_firing_maps(self, fl_suffix='', frm='pdf'):
         
@@ -1178,7 +1199,10 @@ class representation_vis():
         
         for i, center in enumerate(self.cell_centers):
             
-            field = self.compute_grid_firingfield(center)
+            if self.representation_type == 'grid':
+                field = self.compute_grid_firingfield(center)
+            elif self.representation_type == 'place':
+                field = self.compute_place_firingfield(center)
             
             sum_field += field
             
@@ -1190,6 +1214,8 @@ class representation_vis():
             plt.colorbar(im)
             fig.savefig(fig_filepath_sub+'-unit{}.{}'.format(i, frm), format=frm)
             
+            plt.close(fig)
+            
         fig, ax = plt.subplots()
         im = ax.pcolor(self.x, self.y, sum_field, edgecolors='none')
         ax.set_ylabel('x (a.u.)')
@@ -1197,6 +1223,8 @@ class representation_vis():
         # ax.set_xlim([0, 5000])
         plt.colorbar(im)
         fig.savefig(fig_filepath+"-{}.{}".format(fl_suffix, frm), format=frm)
+        
+        plt.close(fig)
 
 '''
 class Analysis():
