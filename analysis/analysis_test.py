@@ -50,10 +50,10 @@ pos_obj.plot_rat_pos(frm='png')
 # #               fig_path=fig_p)
 # # act_obj.plot(fig_filename='action_vecs')
 
-# w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv',
-#               fig_path=fig_p, times = np.arange(0, 11e3, .5e3))
-# w_obj.read_files()
-# w_obj.plot_vector_field(frm='png')
+w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv',
+              fig_path=fig_p, times = np.arange(0, 11e3, .5e3))
+w_obj.read_files()
+w_obj.plot_vector_field(frm='png')
 
 # '''
 animation = MA({'nest_data_path': net_dict['data_path'],
