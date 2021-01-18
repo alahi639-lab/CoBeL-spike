@@ -64,13 +64,6 @@ the terminal:
 $ cd <path_to_unzipped_gymz>
 $ pip install -e .
 ```
-As an alternative to step 6, you can go to the following path:
-
-```bash
-$ cd <path_to_miniconda>/envs/cobel-spike/lib/python3.7/site-packages/gymz
-```
-open `gym_wrapper.py` and add an extra import in the beginning of the file:
-`import gym_openfield`
 
 7- Path variables for NEST are already set in `nest_vars.sh` in
 `<path/to/NEST_install dir>/bin`. You need to set the path variables for MUSIC 
@@ -124,7 +117,8 @@ $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 
 9- To run the simulation:
 ```bash
-$ <path_to_repo>/openfield/run_sim_openfield_recursive.sh <first_rng_seed_number> <last_rng_seed_number>
+$ cd <path_to_repo>/openfield
+$ ./run_sim_openfield_recursive.sh <first_rng_seed_number> <last_rng_seed_number>
 ```
 This shell script receives first and last random number generators (rngs) as input
 arguments and run the simulation for all rngs between these two (including the two).
