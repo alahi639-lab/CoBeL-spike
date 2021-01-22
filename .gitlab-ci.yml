@@ -4,8 +4,8 @@ stages:
   #- main
 cache:
   paths:
-  #- ./blender/
-  #- /root/miniconda3/
+  #- ./miniconda/
+  - /root/miniconda3/
   
 beforerun:
   stage: dependencies
