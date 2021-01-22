@@ -14,6 +14,7 @@ beforerun:
    - apt upgrade -y
    - apt install wget -y
    - mkdir -p condadir
+   - rm -r condadir
    - tmp=$(pwd)
    - tmp+=/condadir/
    - mkdir -p miniconda
