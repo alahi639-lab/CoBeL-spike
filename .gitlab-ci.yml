@@ -23,7 +23,7 @@ beforerun:
    - apt install build-essential libopenmpi-dev -y
    - conda create -n cobel-spike
    - conda activate cobel-spike
-   - DEBIAN_FRONTEND="noninteractive" 
+   - export DEBIAN_FRONTEND="noninteractive" 
    - apt-get -y install tzdata
    - conda install mpi4py
    - conda env update --file environment.yml
