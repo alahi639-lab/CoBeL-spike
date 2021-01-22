@@ -12,16 +12,16 @@ beforerun:
   script:
    - apt update
    - apt upgrade -y
-   - apt install wget -y
-   - mkdir -p condadir
-   - rm -r condadir
-   - tmp=$(pwd)
-   - tmp+=/condadir/
-   - mkdir -p miniconda
-   - cd ./miniconda
-   - wget "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
-   - bash ./Miniconda3-latest-Linux-x86_64.sh -b -p $tmp
-   - cd ..
+   #- apt install wget -y
+   #- mkdir -p condadir
+   #- rm -r condadir
+   #- tmp=$(pwd)
+   #- tmp+=/condadir/
+   #- mkdir -p miniconda
+   #- cd ./miniconda
+   #- wget "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
+   #- bash ./Miniconda3-latest-Linux-x86_64.sh -b -p $tmp
+   #- cd ..
    - source ./condadir/etc/profile.d/conda.sh
    - apt-get install python python3-dev python3-pip python3-venv python3-wheel -y
    - apt install build-essential libopenmpi-dev -y
