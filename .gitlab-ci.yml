@@ -33,6 +33,7 @@ beforerun:
    - conda env update --file environment.yml
    - python3 -c "import sys; print(sys.version)"
    - mkdir music_install_dir
+   - ldconfig
    - git clone https://github.com/INCF/MUSIC.git
    - cd ./MUSIC
    - chmod +x ./autogen.sh
