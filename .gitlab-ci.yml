@@ -41,6 +41,9 @@ beforerun:
    - cd ./MUSIC
    - ls
    - pwd
+   - export LD_LIBRARY_PATH="/usr/lib/openmpi/lib:$LD_LIBRARY_PATH"
+   - export CPATH="/usr/lib/openmpi/include:$CPATH"
+   - export PATH="/usr/include/mpi:$PATH"
    - chmod +x ./autogen.sh
    - bash ./autogen.sh
    - ./configure --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir
