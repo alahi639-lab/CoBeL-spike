@@ -34,7 +34,7 @@ beforerun:
    - python3 -c "import sys; print(sys.version)"
    - mkdir music_install_dir
    - git clone https://github.com/INCF/MUSIC.git
-   - cd ./music
+   - cd ./MUSIC
    - ./autogen.sh
    - ./configure --prefix=../music_install_dir
    - make
