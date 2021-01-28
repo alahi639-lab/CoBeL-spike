@@ -32,5 +32,12 @@ beforerun:
    - conda install mpi4py
    - conda env update --file environment.yml
    - python3 -c "import sys; print(sys.version)"
+   - mkdir music_install_dir
+   - git clone https://github.com/INCF/MUSIC.git
+   - cd ./music
+   - ./autogen.sh
+   - ./configure --prefix=../music_install_dir
+   - make
+   - make install
 
 
