@@ -35,6 +35,7 @@ beforerun:
    - mkdir music_install_dir
    - git clone https://github.com/INCF/MUSIC.git
    - cd ./MUSIC
+   - chmod +x ./autogen.sh
    - ./autogen.sh
    - ./configure --prefix=../music_install_dir
    - make
