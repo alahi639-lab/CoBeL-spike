@@ -35,7 +35,11 @@ beforerun:
    - mkdir music_install_dir
    - ldconfig
    - git clone https://github.com/INCF/MUSIC.git
+   - pwd
+   - ls 
    - cd ./MUSIC
+   - ls
+   - pwd
    - chmod +x ./autogen.sh
    - bash ./autogen.sh
    - ./configure --prefix=../music_install_dir
