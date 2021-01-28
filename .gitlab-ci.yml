@@ -29,7 +29,7 @@ beforerun:
    - conda create -n cobel-spike
    - conda activate cobel-spike
    - export DEBIAN_FRONTEND="noninteractive" 
-   - apt-get -y install tzdata
+   - apt-get -y install tzdata mpich
    - conda install mpi4py
    - conda env update --file environment.yml
    - python3 -c "import sys; print(sys.version)"
