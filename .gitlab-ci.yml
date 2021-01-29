@@ -46,7 +46,9 @@ beforerun:
    - export PATH="/usr/include/mpi:$PATH"
    - chmod +x ./autogen.sh
    - bash ./autogen.sh
+   - conda deactivate
    - ./configure --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir
+   - conda activate cobel-spike
    - make
    - make install
 
