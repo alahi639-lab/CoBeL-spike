@@ -51,5 +51,6 @@ beforerun:
    - conda activate cobel-spike
    - make
    - make install
+   - python3 -c "import music"
 
 
