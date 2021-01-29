@@ -47,7 +47,7 @@ beforerun:
    - chmod +x ./autogen.sh
    - bash ./autogen.sh
    - conda deactivate
-   - ./configure --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir
+   - ./configure --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir \ --with-python=/builds/cns/1-frameworks/cobel-spike/condadir/envs/cobel-spike/bin/python3
    - conda activate cobel-spike
    - make
    - make install
