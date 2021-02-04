@@ -59,6 +59,18 @@ beforerun:
    - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./  -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
    - make -j4
    - make install
+   - apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev libgsl-dev -y
+   - cd ..
+   - mkdir music_adapter
+   - mkdir music_adapter_install_dir
+   - cd ./music_adapter
+   - git clone https://github.com/mmohaghegh/music-adapters.git
+   - cd ./music-adapters
+   - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/music_adapter_install_dir -DMUSIC_ROOT_DIR=/builds/cns/1-frameworks/cobel-spike/music_install_dir ./
+   - make -j4
+   - make install
+   - cd ../../
+   
 
 
 
