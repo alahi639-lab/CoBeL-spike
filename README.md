@@ -17,6 +17,11 @@ and `activate` to this environment before continuing with step 2:
 $ conda activate cobel-spike
 ```
 
+On top the requirements in `environment.yml`, some visualizations of raw simulation data requires `ffmpeg`. To install this package:
+```bash
+$ sudo apt-get install ffmpeg
+```
+
 2- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
 the instructions provided in the README file there.
 
