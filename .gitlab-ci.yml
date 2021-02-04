@@ -70,6 +70,8 @@ beforerun:
    - make -j4
    - make install
    - cd ../../
+   - cd ./gym_env/gym-openfield
+   - pip install -e .
    
 
 
