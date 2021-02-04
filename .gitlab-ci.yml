@@ -6,7 +6,9 @@ cache:
   paths:
   #- ./miniconda/
   - ./condadir/
-  
+  - ./music_install_dir/
+  - ./music_adapter_install_dir/
+  - ./nest_install_dir/
 beforerun:
   stage: dependencies
   script:
