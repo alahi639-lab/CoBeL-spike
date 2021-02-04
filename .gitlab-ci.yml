@@ -23,7 +23,7 @@ beforerun:
    #- bash ./Miniconda3-latest-Linux-x86_64.sh -b -p $tmp
    #- cd ..
    - source ./condadir/etc/profile.d/conda.sh
-   - apt-get install python python3-dev python3-pip python3-venv python3-wheel git unzip cmake -y
+   - apt-get install python python3-dev python3-pip python3-venv python3-wheel git unzip cmake wget -y
    - apt install build-essential libopenmpi-dev autotools-dev -y
    - apt-get install automake -y 
    - conda create -n cobel-spike
