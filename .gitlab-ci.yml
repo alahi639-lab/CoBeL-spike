@@ -60,7 +60,7 @@ beforerun:
    - make -j4
    - make install
    - apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev libgsl-dev -y
-   - cd ..
+   - cd ../../
    - mkdir music_adapter
    - mkdir music_adapter_install_dir
    - cd ./music_adapter
