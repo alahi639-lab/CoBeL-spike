@@ -56,7 +56,7 @@ beforerun:
    - wget https://github.com/nest/nest-simulator/archive/v2.20.0.zip
    - unzip ./v2.20.0.zip
    - cd ./nest-simulator-2.20.0/
-   - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./ \ -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
+   - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./  -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
    - make -j4
    - make install
 
