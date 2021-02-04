@@ -23,7 +23,7 @@ beforerun:
    #- bash ./Miniconda3-latest-Linux-x86_64.sh -b -p $tmp
    #- cd ..
    - source ./condadir/etc/profile.d/conda.sh
-   - apt-get install python python3-dev python3-pip python3-venv python3-wheel git  -y
+   - apt-get install python python3-dev python3-pip python3-venv python3-wheel git unzip cmake -y
    - apt install build-essential libopenmpi-dev autotools-dev -y
    - apt-get install automake -y 
    - conda create -n cobel-spike
@@ -48,6 +48,17 @@ beforerun:
    #- conda activate cobel-spike
    - make
    - make install
-   - python3 -c "import music"
+  #  - python3 -c "import music"
+   - cd ..
+   - mkdir -p nest
+   - mkdir nest_install_dir
+   - cd nest
+   - wget https://github.com/nest/nest-simulator/archive/v2.20.0.zip
+   - unzip ./v2.20.0.zip
+   - cd ./nest-simulator-2.20.0/
+   - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./ \ -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
+   - make -j4
+   - make install
+
 
 
