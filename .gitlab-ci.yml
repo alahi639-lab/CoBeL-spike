@@ -28,60 +28,60 @@ beforerun:
    - apt-get install python python3-dev python3-pip python3-venv python3-wheel git unzip cmake wget -y
    - apt install build-essential libopenmpi-dev autotools-dev -y
    - apt-get install automake -y 
-   - conda create -n cobel-spike
+   #- conda create -n cobel-spike
    - conda activate cobel-spike
    - export DEBIAN_FRONTEND="noninteractive" 
    - apt-get -y install tzdata mpich
-   - conda install mpi4py
-   - conda env update --file environment.yml
+   #- conda install mpi4py
+   #- conda env update --file environment.yml
    - python3 -c "import sys; print(sys.version)"
-   - mkdir music_install_dir
+   #- mkdir music_install_dir
    - ldconfig
-   - git clone https://github.com/INCF/MUSIC.git
-   - pwd
-   - ls 
-   - cd ./MUSIC
-   - ls
-   - pwd
-   - chmod +x ./autogen.sh
-   - bash ./autogen.sh
+   #- git clone https://github.com/INCF/MUSIC.git
+   #- pwd
+   #- ls 
+   #- cd ./MUSIC
+   #- ls
+   #- pwd
+   #- chmod +x ./autogen.sh
+   #- bash ./autogen.sh
    #- conda deactivate
-   - ./configure --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir MPI_CXXFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_CFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_LDFLAGS="-pthread -L/usr//lib -L/usr/lib/x86_64-linux-gnu/openmpi/lib -lmpi_cxx -lmpi" MPI_CXX=g++
+   #- ./configure --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir MPI_CXXFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_CFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_LDFLAGS="-pthread -L/usr//lib -L/usr/lib/x86_64-linux-gnu/openmpi/lib -lmpi_cxx -lmpi" MPI_CXX=g++
    #- conda activate cobel-spike
-   - make
-   - make install
+   #- make
+   #- make install
   #  - python3 -c "import music"
-   - cd ..
-   - mkdir -p nest
-   - mkdir nest_install_dir
-   - cd nest
-   - wget https://github.com/nest/nest-simulator/archive/v2.20.0.zip
-   - unzip ./v2.20.0.zip
-   - cd ./nest-simulator-2.20.0/
-   - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./  -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
-   - make -j4
-   - make install
+   #- cd ..
+   #- mkdir -p nest
+   #- mkdir nest_install_dir
+   #- cd nest
+   #- wget https://github.com/nest/nest-simulator/archive/v2.20.0.zip
+   #- unzip ./v2.20.0.zip
+   #- cd ./nest-simulator-2.20.0/
+   #- cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./  -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
+   #- make -j4
+   #- make install
    - apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev libgsl-dev -y
-   - cd ../../
-   - mkdir music_adapter
-   - mkdir music_adapter_install_dir
-   - cd ./music_adapter
-   - git clone https://github.com/mmohaghegh/music-adapters.git
-   - cd ./music-adapters
-   - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/music_adapter_install_dir -DMUSIC_ROOT_DIR=/builds/cns/1-frameworks/cobel-spike/music_install_dir ./
-   - make -j4
-   - make install
-   - cd ../../
-   - ls
-   - cd ./gym_env/gym-openfield
-   - pip install -e .
-   - cd ../
-   - mkdir gymz
-   - cd gymz
-   - git clone https://github.com/mmohaghegh/python-gymz.git
-   - cd python-gymz
-   - pip install -e .
-   - cd ../../
+   #- cd ../../
+   #- mkdir music_adapter
+   #- mkdir music_adapter_install_dir
+   #- cd ./music_adapter
+   #- git clone https://github.com/mmohaghegh/music-adapters.git
+   #- cd ./music-adapters
+   #- cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/music_adapter_install_dir -DMUSIC_ROOT_DIR=/builds/cns/1-frameworks/cobel-spike/music_install_dir ./
+   #- make -j4
+   #- make install
+   #- cd ../../
+   #- ls
+   #- cd ./gym_env/gym-openfield
+   #- pip install -e .
+   #- cd ../
+   #- mkdir gymz
+   #- cd gymz
+   #- git clone https://github.com/mmohaghegh/python-gymz.git
+   #- cd python-gymz
+   #- pip install -e .
+   #- cd ../../
    - source ./vars.sh
    
 
