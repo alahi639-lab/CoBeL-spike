@@ -1,4 +1,4 @@
-image: ubuntu:18.04
+dimage: ubuntu:18.04
 stages:
   - dependencies
   #- main
@@ -9,11 +9,13 @@ cache:
   - ./music_install_dir/
   - ./music_adapter_install_dir/
   - ./nest_install_dir/
+  - ./apt-cache/
 beforerun:
   stage: dependencies
   script:
-   - apt update
-   - apt upgrade -y
+   - export APT_CACHE_DIR=`pwd`/apt-cache && mkdir -pv $APT_CACHE_DIR
+   - apt-get update
+   - apt-get upgrade -y
    #- apt install wget -y
    #- mkdir -p condadir
    #- rm -r condadir
@@ -25,13 +27,13 @@ beforerun:
    #- bash ./Miniconda3-latest-Linux-x86_64.sh -b -p $tmp
    #- cd ..
    - source ./condadir/etc/profile.d/conda.sh
-   - apt-get install python python3-dev python3-pip python3-venv python3-wheel git unzip cmake wget -y
-   - apt install build-essential libopenmpi-dev autotools-dev -y
-   - apt-get install automake -y 
+   - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install python python3-dev python3-pip python3-venv python3-wheel git unzip cmake wget -y
+   - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install build-essential libopenmpi-dev autotools-dev -y
+   - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install automake -y 
    #- conda create -n cobel-spike
    - conda activate cobel-spike
    - export DEBIAN_FRONTEND="noninteractive" 
-   - apt-get -y install tzdata mpich
+   - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install -y tzdata mpich
    #- conda install mpi4py
    #- conda env update --file environment.yml
    - python3 -c "import sys; print(sys.version)"
@@ -61,7 +63,7 @@ beforerun:
    #- cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./  -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
    #- make -j4
    #- make install
-   - apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev libgsl-dev -y
+   - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev libgsl-dev -y
    #- cd ../../
    #- mkdir music_adapter
    #- mkdir music_adapter_install_dir
