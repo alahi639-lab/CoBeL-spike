@@ -50,9 +50,8 @@ class TestCoBeLSpike(unittest.TestCase):
         if p_val < 0.05:
             print("fail")
             return False
-        else:
-            print("success")
-            return True
+        print("success")
+        return True
 
     def test_duration(self):
         """
