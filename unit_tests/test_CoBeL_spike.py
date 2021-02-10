@@ -7,16 +7,14 @@ Created on Wed Feb  3 15:42:06 2021
 """
 
 
-import sys
-sys.path.append("./")
+
 
 import unittest
 import numpy as np
 import pandas as pd
 import json
 
-import subprocess
-import shlex
+import os
 
 param1 = 1
 param2 = 1
@@ -37,16 +35,20 @@ class TestCoBeLSpike(unittest.TestCase):
             diff_shuffle[i] = \
                 pooled_dur[:ref_dur.size].mean() - \
                 pooled_dur[ref_dur.size:].mean()
-        p_val = np.min((np.sum(diff_shuffle>diff)/NUM_ITER),
-                       (np.sum(diff_shuffle<diff)/NUM_ITER))
+            p_val = np.min((np.sum(diff_shuffle>diff)/NUM_ITER,
+                       np.sum(diff_shuffle<diff)/NUM_ITER))
         if p_val < 0.05:
+            print("fail")
             return False
         else:
+            print("success")
             return True
     def test_duration(self):
         flag = False
-        subprocess.call(shlex.split('./openfield/run_sim_openfield_recursive.sh ', param1,' ', param2))
-        REF_DATA_PATH = "./unit_tests/reference_datafiles/behavior_data_GT.txt"
+        os.chdir('openfield')
+        call_result = os.system('./run_sim_openfield_recursive.sh {} {}' .format(param1, param2))
+        os.chdir('..')
+        REF_DATA_PATH = "unit_tests/reference_datafiles/behavior_data_GT.txt"
         #IT MUST READ FROM SIM_PARAMS.JSON FOR THE FOLLOWING DATA.
         computed_file = "data/nestsim/20-12-14-W60-placetest-rep7/data-tr1/behvavior_data.txt"  # data from this file must be used
         flag = self._compare_data([REF_DATA_PATH, computed_file])
