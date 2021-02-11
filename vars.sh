@@ -1,10 +1,9 @@
-
 #!/bin/sh
     
 # Activating the related conda environment
 #/home/nest/miniconda3/bin/conda init
 #exec bash
-conda activate cobel-spike
+# conda activate cobel-spike
     
 # NEST is installed here. When you relocate NEST, change this variable.
 export NEST_INSTALL_DIR=/builds/cns/1-frameworks/cobel-spike/nest_install_dir
