@@ -87,8 +87,10 @@ beforerun:
    #- cd ../../
    - source ./vars.sh
    - cd ./openfield
-   - chmod +x ./run_sim_openfield_recursive.sh
-   - ./run_sim_openfield_recursive.sh 42 141
+  #  - chmod +x ./run_sim_openfield_recursive.sh
+  #  - ./run_sim_openfield_recursive.sh 42 141
+   - python3 ./unit_tests/test_CoBeL_spike.py
+
    
 
 
