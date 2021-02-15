@@ -241,9 +241,9 @@ class OpenFieldEnv(gym.Env):
             self.viewer = None
             
     def _read_json_p(self):
-        with open('network_params.json', 'r') as fl:
+        with open('sim_params.json', 'r') as fl:
             net_dict = json.load(fl)
-        simtime = net_dict['kernel_params']['simtime']*1000
-        dt = net_dict['kernel_params']['dt']
+        simtime = net_dict['simtime']*1000
+        dt = net_dict['dt']
         self.steps_to_stop = simtime/dt
         self.max_tr_dur = 10*1000/dt

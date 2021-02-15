@@ -49,13 +49,13 @@ pos_obj.plot_rat_pos(frm='png')
 # # act_obj = act(data_path='../openfield', filename='action_traces.dat',
 # #               fig_path=fig_p)
 # # act_obj.plot(fig_filename='action_vecs')
-
+'''
 w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv',
               fig_path=fig_p, times = np.arange(0, 11e3, .5e3))
 w_obj.read_files()
 w_obj.plot_vector_field(frm='png')
 
-# '''
+#
 animation = MA({'nest_data_path': net_dict['data_path'],
                 'other_data_path': net_dict['data_path']},
                 {'place': 'place-0.gdf', 'action': 'action-0.gdf',
@@ -63,7 +63,8 @@ animation = MA({'nest_data_path': net_dict['data_path'],
                 'dopamine': 'dopamine-0.gdf'},
                 fig_path = fig_p)
 animation.animate_tr_by_tr_loc(frame_dur=20)
-# '''
+#
+'''
 beh_obj = BP({'nest_data_path': net_dict['data_path'],
               'other_data_path': net_dict['data_path']},
                {'loc': 'agents_location.dat',
