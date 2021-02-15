@@ -1,1 +1,1 @@
-{"sim_resolution": 0.1, "data_path": "../data/nestsim/20-12-14-W60-placetest-rep7/data-tr1", "info_message": false, "PlToAcBoundConn": false, "print_time": false, "overwrite_files": true, "master_rng_seed": 1, "local_num_threads": 1}
+{"data_path": "../data/nestsim/20-08-12-W60-gridplacetest-rep11/data-tr2", "local_num_threads": 1, "master_rng_seed": 2, "sim_resolution": 0.1, "overwrite_files": true, "print_time": false, "info_message": false, "PlToAcBoundConn": false, "simtime": 5000.0, "dt": 0.2, "np_nest": 1, "input_rng_seed": 9}
