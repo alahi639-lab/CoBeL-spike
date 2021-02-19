@@ -14,6 +14,7 @@ cache:
 beforerun:
   stage: dependencies
   script:
+   - export DEBIAN_FRONTEND="noninteractive" 
    - export APT_CACHE_DIR=`pwd`/apt-cache && mkdir -pv $APT_CACHE_DIR
    - apt-get update
    - apt-get upgrade -y
@@ -32,7 +33,6 @@ beforerun:
    - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install automake cython libgsl-dev libltdl-dev libncurses-dev libreadline-dev python-all-dev python-numpy python-scipy python-matplotlib python-nose openmpi-bin libopenmpi-dev -y 
    #- conda create -n cobel-spike
    - conda activate cobel-spike
-   - export DEBIAN_FRONTEND="noninteractive" 
    - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install -y tzdata mpich
    - conda install mpi4py
    - conda env update --file environment.yml
