@@ -85,6 +85,8 @@ beforerun:
    - cd python-gymz
    - pip install -e .
    - cd ..
+   - ls
+   - pwd
    - source ./vars.sh
    - cd ./openfield
    - chmod +x ./run_sim_openfield_recursive.sh
