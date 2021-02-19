@@ -84,7 +84,7 @@ beforerun:
    - git clone https://github.com/mmohaghegh/python-gymz.git
    - cd python-gymz
    - pip install -e .
-   - cd ..
+   - cd ../../../
    - ls
    - pwd
    - source ./vars.sh
