@@ -50,7 +50,7 @@ beforerun:
    - make install
   #  - python3 -c "import music"
    - cd ..
-   - cd ./music_install_dir/share/music-1.1.16/examples && pdw && ls && mpirun -np 4 music demo.music
+   - cd ./music_install_dir/share/music-1.1.16/examples && pwd && ls && mpirun -np 4 music demo.music
    - cd ../../../../
    - mkdir -p nest
    - rm -r nest_install_dir
