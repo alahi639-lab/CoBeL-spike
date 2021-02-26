@@ -51,7 +51,7 @@ beforerun:
    - make install   
   #  - python3 -c "import music"
    - cd ..
-   - cd ./music_install_dir/share/music-1.1.16/examples && pwd && ls && mpirun -np 4  /usr/local/bin/music demo.music
+   - mpirun -np 4  /usr/local/bin/music ./MUSIC/examples/demo.music
    - cd ../../../../
    - mkdir -p nest
    - rm -r nest_install_dir
