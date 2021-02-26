@@ -43,14 +43,15 @@ beforerun:
    - cd ./MUSIC
    - ls
    - pwd
+   - export LD_LIBRARY_PATH=/usr/local/lib
    - chmod +x ./autogen.sh
    - bash ./autogen.sh
-   - ./configure --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir MPI_CXXFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_CFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_LDFLAGS="-pthread -L/usr//lib -L/usr/lib/x86_64-linux-gnu/openmpi/lib -lmpi_cxx -lmpi" MPI_CXX=g++
+   - ./configure  MPI_CXXFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_CFLAGS="-I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi/opal/mca/event/libevent2022/libevent/include -I/usr/lib/x86_64-linux-gnu/openmpi/include -pthread" MPI_LDFLAGS="-pthread -L/usr//lib -L/usr/lib/x86_64-linux-gnu/openmpi/lib -lmpi_cxx -lmpi" MPI_CXX=g++
    - make
-   - make install
+   - make install   
   #  - python3 -c "import music"
    - cd ..
-   - cd ./music_install_dir/share/music-1.1.16/examples && pwd && ls && mpirun -np 4 /builds/cns/1-frameworks/cobel-spike/music_install_dir/bin/music demo.music
+   - cd ./music_install_dir/share/music-1.1.16/examples && pwd && ls && mpirun -np 4  /usr/local/bin/music demo.music
    - cd ../../../../
    - mkdir -p nest
    - rm -r nest_install_dir
