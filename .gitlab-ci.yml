@@ -50,6 +50,8 @@ beforerun:
    - make
    - make install   
   #  - python3 -c "import music"
+   - make check
+  #  - make clean
    - cd ..
    - mpirun -np 4  /usr/local/bin/music ./MUSIC/examples/demo.music
    - cd ../../../../
