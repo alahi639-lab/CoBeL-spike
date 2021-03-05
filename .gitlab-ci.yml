@@ -33,6 +33,7 @@ beforerun:
    - conda activate cobel-spike
    - conda install readline ncurses matplotlib scipy
    - conda env update --file environment.yml
+   - rm -r music_install_dir
    - mkdir music_install_dir
    - git clone https://github.com/INCF/MUSIC.git
    - cd ./MUSIC
@@ -57,7 +58,7 @@ beforerun:
    - ldconfig
   #  - cd ../../../../
    - mkdir -p nest
-  #  - rm -r nest_install_dir
+   - rm -r nest_install_dir
    - mkdir nest_install_dir
    - cd nest
    - wget https://github.com/nest/nest-simulator/archive/v2.20.0.zip
@@ -69,7 +70,7 @@ beforerun:
    - ldconfig
    - cd ../../
    - mkdir music_adapter
-  #  - rm -r music_adapter_install_dir
+   - rm -r music_adapter_install_dir
    - mkdir music_adapter_install_dir
    - cd ./music_adapter
    - git clone https://github.com/mmohaghegh/music-adapters.git
