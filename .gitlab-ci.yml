@@ -96,7 +96,7 @@ beforerun:
    - chmod +x ./actor_critic_network/network_new_adapt_test.py
    - cd ./openfield
    - chmod +x ./run_sim_openfield_recursive.sh
-   - ./run_sim_openfield_recursive.sh 42 141
+  #  - ./run_sim_openfield_recursive.sh 42 141
    - cd ..
    - python3 ./unit_tests/test_CoBeL_spike.py
 
