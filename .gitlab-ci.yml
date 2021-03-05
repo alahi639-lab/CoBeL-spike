@@ -36,7 +36,7 @@ beforerun:
    - bash ./build.sh
    - ldconfig
    - cd ..
-   - mpirun -np 4  /usr/local/bin/music ./MUSIC/examples/demo.music
+   - mpirun --allow-run-as-root -np 4  /usr/local/bin/music ./MUSIC/examples/demo.music
    - mkdir -p condadir
    - tmp=$(pwd)
    - tmp+=/condadir/
