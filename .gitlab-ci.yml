@@ -33,7 +33,10 @@ beforerun:
   #  - python3 -c "import music"
   #  - make check
   #  - make clean
-   - bash ./build.sh
+   - ./autogen.sh
+   - ./configure
+   - make -j4
+   - make install
    - ldconfig
    - cd ..
    - mpirun --allow-run-as-root -np 4  /usr/local/bin/music ./MUSIC/examples/demo.music
