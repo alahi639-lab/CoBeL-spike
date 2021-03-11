@@ -53,7 +53,7 @@ pos_obj.plot_rat_pos(frm='png')
 w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv',
               fig_path=fig_p, times = np.arange(0, 11e3, .5e3))
 w_obj.read_files()
-w_obj.plot_vector_field(frm='png')
+#w_obj.plot_vector_field(frm='png')
 
 # '''
 animation = MA({'nest_data_path': net_dict['data_path'],
@@ -62,7 +62,7 @@ animation = MA({'nest_data_path': net_dict['data_path'],
                 'weight': 'place-0.csv', 'loc': 'agents_location.dat',
                 'dopamine': 'dopamine-0.gdf'},
                 fig_path = fig_p)
-animation.animate_tr_by_tr_loc(frame_dur=20)
+#animation.animate_tr_by_tr_loc(frame_dur=20)
 # '''
 beh_obj = BP({'nest_data_path': net_dict['data_path'],
               'other_data_path': net_dict['data_path']},
