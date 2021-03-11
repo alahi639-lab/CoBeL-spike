@@ -15,7 +15,8 @@ beforerun:
   stage: dependencies
   script:
    - export DEBIAN_FRONTEND="noninteractive" 
-  #  - export APT_CACHE_DIR=`pwd`/apt-cache && mkdir -pv $APT_CACHE_DIR
+   - rm -r $APT_CACHE_DIR
+   - export APT_CACHE_DIR=`pwd`/apt-cache && mkdir -pv $APT_CACHE_DIR
    - apt-get update
    - apt-get upgrade -y
    - apt install wget -y
