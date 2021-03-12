@@ -86,12 +86,12 @@ beforerun:
   #  - cd ./gym_env/gym-openfield
   #  - pip install -e .
   #  - cd ../../
-   - mkdir gymz
-   - cd gymz
-   - git clone https://github.com/mmohaghegh/python-gymz.git
-   - cd python-gymz
-   - pip install -e .
-   - cd ../../
+  #  - mkdir gymz
+  #  - cd gymz
+  #  - git clone https://github.com/mmohaghegh/python-gymz.git
+  #  - cd python-gymz
+  #  - pip install -e .
+  #  - cd ../../
    - ls
    - pwd
    - source ./vars.sh
