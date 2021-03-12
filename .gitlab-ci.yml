@@ -2,14 +2,14 @@ image: ubuntu:18.04
 stages:
   - dependencies
   #- main
-# cache:
-#   paths:
-#   #- ./miniconda/
-#   - ./condadir/
-#   - ./music_install_dir/
-#   - ./music_adapter_install_dir/
-#   - ./nest_install_dir/
-#   - ./apt-cache/
+cache:
+  paths:
+  #- ./miniconda/
+  - ./condadir/
+  - ./music_install_dir/
+  - ./music_adapter_install_dir/
+  - ./nest_install_dir/
+  - ./apt-cache/
   
 beforerun:
   stage: dependencies
