@@ -32,7 +32,7 @@ beforerun:
   #  - cd ..
    - source ./condadir/etc/profile.d/conda.sh
   #  - conda create -n cobel-spike
-  #  - conda activate cobel-spike
+   - conda activate cobel-spike
   #  - conda install readline ncurses matplotlib scipy
   #  - conda env update --file environment.yml
   # #  - rm -r music_install_dir
