@@ -16,6 +16,7 @@ beforerun:
   script:
    - export DEBIAN_FRONTEND="noninteractive" 
    - export APT_CACHE_DIR=`pwd`/apt-cache && mkdir -pv $APT_CACHE_DIR
+   - rm -rf $APT_CACHE_DIR condadir miniconda music_install_dir MUSIC nest_install_dir nest music_adapter music_adapter_install_dir gymz
    - apt-get update
    - apt-get upgrade -y
    - apt install wget -y
