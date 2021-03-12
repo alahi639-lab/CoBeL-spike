@@ -15,8 +15,9 @@ beforerun:
   stage: dependencies
   script:
    - export DEBIAN_FRONTEND="noninteractive" 
-   - export APT_CACHE_DIR=`pwd`/apt-cache && mkdir -pv $APT_CACHE_DIR
+   - export APT_CACHE_DIR=`pwd`/apt-cache
    - rm -rf $APT_CACHE_DIR condadir miniconda music_install_dir MUSIC nest_install_dir nest music_adapter music_adapter_install_dir gymz
+   - mkdir -pv $APT_CACHE_DIR
    - apt-get update
    - apt-get upgrade -y
    - apt install wget -y
