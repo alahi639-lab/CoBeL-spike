@@ -460,18 +460,18 @@ class spikefile_nest():
             self.calc_avg_fr()
         
         figfile_path = os.path.join(self.fig_path, fig_filename)
-        
+        '''
         fig, ax = plt.subplots()
         ax.plot(self.hist_edges, self.fr_vec.T)
         ax.set_ylabel('Firing rate (spk/s)')
         ax.set_xlabel('Time (ms)')
         fig.savefig(figfile_path+'.{}'.format(frm), format=frm)
-        
+        '''
         
         fig, ax = plt.subplots()
         neuron_ids = np.arange(self.neuron_ids.min(), self.neuron_ids.max()+1)
         im = ax.pcolor(self.hist_edges, neuron_ids, self.fr_vec_smth,
-                       edgecolors='none')
+                       shading="auto", edgecolors='none')
         ax.set_ylabel('Neuron IDs')
         ax.set_xlabel('Time (ms)')
         # ax.set_xlim([0, 5000])
@@ -771,7 +771,6 @@ class MultipleAnalysis():
         self.weight.read_files()
         self.pos.read_pos_file()
     
-    
     def anim_init(self):
         
         st_time = self.time_bins[0]
@@ -955,6 +954,44 @@ class MultipleAnalysis():
             self.animate(frame_dur=frame_dur, mov_st_time=ts,
                          mov_end_time=end_times[idx],
                          fl_suffix='locfl-tr{}'.format(idx+1))
+            
+    def plot_rat_pos_tr_by_tr_loc(self, fl_suffix='line', frm='pdf'):
+        
+        init_pos = np.where((self.pos.pos_xy[:, 0] == 0) &\
+                            (self.pos.pos_xy[:, 1] == 0))[0]
+            
+        init_pos_ex_begin = self.pos.pos_time[init_pos[1:][np.diff(init_pos)>1]]
+        
+        end_times = np.hstack((init_pos_ex_begin, self.pos.pos_time[-1]))
+        start_times = np.hstack((0.0, init_pos_ex_begin))
+        
+        for idx, ts in enumerate(start_times):
+            
+            print("\nRat's trajectory for trial #{} determined by location data".format(idx+1))
+        
+            fig, ax = plt.subplots()
+            ax.set_xlim((self.weight.place_locs[:, 0].min()-.5,
+                         self.weight.place_locs[:, 0].max()+.5))
+            
+            ax.set_ylim((self.weight.place_locs[:, 1].min()-.5,
+                         self.weight.place_locs[:, 1].max()+.5))
+            
+            ax.plot(self.pos.pos_xy[:, 0], self.pos.pos_xy[:, 1],
+                    color='blue', label='traversed path')
+            ax.plot(self.pos.pos_xy[0, 0], self.pos.pos_xy[0, 1], marker='o',
+                    color='green', label='initial position')
+            ax.plot(self.pos.pos_xy[-1, 0], self.pos.pos_xy[-1, 1], marker='o',
+                    color='red', label='final position')
+            
+            ax.set_xlabel('x (a.u.)')
+            ax.set_ylabel('y (a.u.)')
+            ax.legend()
+            fig.savefig(os.path.join(self.fig_path,
+                                     'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix,
+                                                                    idx+1,
+                                                                    frm)),
+                        format=frm)
+            plt.close(fig)
             
 class BehavioralPerformance():
 
@@ -1180,7 +1217,8 @@ class representation_vis():
                 
         return field
     
-    def plot_firing_maps(self, fl_suffix='', frm='pdf'):
+    def plot_firing_maps(self, fl_suffix='', frm='pdf',
+                         save=True, plot_inds=True):
         
         # self.x = np.linspace(self.cell_centers[:, 0].min() - 0.2,
         #                      self.cell_centers[:, 0].max() + 0.2, 100)
@@ -1206,15 +1244,16 @@ class representation_vis():
             
             sum_field += field
             
-            fig, ax = plt.subplots()
-            im = ax.pcolor(self.x, self.y, field, edgecolors='none')
-            ax.set_ylabel('x (a.u.)')
-            ax.set_xlabel('y (a.u.)')
-            # ax.set_xlim([0, 5000])
-            plt.colorbar(im)
-            fig.savefig(fig_filepath_sub+'-unit{}.{}'.format(i, frm), format=frm)
-            
-            plt.close(fig)
+            if plot_inds:
+                fig, ax = plt.subplots()
+                im = ax.pcolor(self.x, self.y, field, edgecolors='none')
+                ax.set_ylabel('x (a.u.)')
+                ax.set_xlabel('y (a.u.)')
+                # ax.set_xlim([0, 5000])
+                plt.colorbar(im)
+                fig.savefig(fig_filepath_sub+'-unit{}.{}'.format(i, frm), format=frm)
+                
+                plt.close(fig)
             
         fig, ax = plt.subplots()
         im = ax.pcolor(self.x, self.y, sum_field, edgecolors='none')
@@ -1222,9 +1261,11 @@ class representation_vis():
         ax.set_xlabel('y (a.u.)')
         # ax.set_xlim([0, 5000])
         plt.colorbar(im)
-        fig.savefig(fig_filepath+"-{}.{}".format(fl_suffix, frm), format=frm)
-        
-        plt.close(fig)
+        if save:
+            fig.savefig(fig_filepath+"-{}.{}".format(fl_suffix, frm), format=frm)
+            plt.close(fig)
+        else:
+            pass
 
 '''
 class Analysis():
