@@ -76,43 +76,43 @@ and MUSIC-adapters as well. One option is to edit `nest_vars.sh` file and add
 these paths in there. For example*:
 
 ```bash
-    #!/bin/sh
-    
-    # Activating the related conda environment
-    #/home/nest/miniconda3/bin/conda init
-    #exec bash
-    conda activate cobel-spike
-    
-    # NEST is installed here. When you relocate NEST, change this variable.
-    export NEST_INSTALL_DIR=<path/to/NEST_install_dir>
-    
-    # MUSIC is installed here.
-    export MUSIC_INSTALL_DIR=<path/to/MUSIC_install_dir>
-    
-    # MUSIC adapters installed here.
-    export MUSIC_AD_INSTALL_DIR=<path/to/MUSIC-ADAPTERS_install_dir>
-    
-    # NEST finds standard *.sli files $NEST_DATA_DIR/sli
-    export NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
-    
-    # NEST finds help files $NEST_DOC_DIR/help
-    export NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
-    
-    # The path where NEST looks for user modules.
-    export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
-    
-    # The path where the PyNEST bindings are installed.
-    export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.7/site-packages
-    
-    # The path where python-music bindings are installed.
-    export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.7/site-packages
-    
-    export PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
-    
-    export LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
-    
-    # Make nest / sli /... executables visible.
-    export PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$PATH
+#!/bin/sh
+
+# Activating the related conda environment
+#/home/nest/miniconda3/bin/conda init
+#exec bash
+conda activate cobel-spike
+
+# NEST is installed here. When you relocate NEST, change this variable.
+export NEST_INSTALL_DIR=<path/to/NEST_install_dir>
+
+# MUSIC is installed here.
+export MUSIC_INSTALL_DIR=<path/to/MUSIC_install_dir>
+
+# MUSIC adapters installed here.
+export MUSIC_AD_INSTALL_DIR=<path/to/MUSIC-ADAPTERS_install_dir>
+
+# NEST finds standard *.sli files $NEST_DATA_DIR/sli
+export NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
+
+# NEST finds help files $NEST_DOC_DIR/help
+export NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
+
+# The path where NEST looks for user modules.
+export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
+
+# The path where the PyNEST bindings are installed.
+export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.7/site-packages
+
+# The path where python-music bindings are installed.
+export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.7/site-packages
+
+export PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
+
+export LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
+
+# Make nest / sli /... executables visible.
+export PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$PATH
 ```
 
 8- Finally, you should execute `nest_vars.sh`:
@@ -147,7 +147,7 @@ Here we provide the instructions on how to compile and use this system on a HPC.
 The modules and versions provided here are based on the state of CNS HPC on
 18.08.2020. The scheduling system on the HPC is SLURM and the commands for loading
  modules, specifying resources in the job description and commands for submitting,
- monitoring and etc. is based on SLURM.
+ monitoring and etc. is based on SLURM (https://slurm.schedmd.com/overview.html).
 
 1- Loading the necessary modules:
 
@@ -166,6 +166,7 @@ NASM/2.13.03-GCCcore-7.3.0 Yasm/1.3.0-GCCcore-7.3.0
 Once you loaded all these modules, to avoid typing in the long list of modules needed
 also every time you need to run, you can save the list of the loaded module and 
 later restore it:
+
 *Save*
 ```bash
 $ module save <name_of_bundle>
@@ -179,21 +180,19 @@ $ module restore <name_of_bundle>
 
 3- Download and extract `cppzmq` from https://github.com/zeromq/cppzmq/releases/tag/v4.7.1.
 
-4- Create the conda environment as instrcuted in step 1 of **How to use** and activate it once it is created.
-
-5- Create a conda environment using the `environment.yml`:
+4- Create a conda environment using the `environment.yml`:
 ```bash
 $ conda env create --file <path_to_repo>/environment.yml
 ```
-and `activate` to this environment:
+and `activate` it:
 ```bash
 $ conda activate cobel-spike
 ```
 
-6- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
+5- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
 the instructions provided in the README file there.
 
-7- Download NEST simulator from https://github.com/nest/nest-simulator/releases/ 
+6- Download NEST simulator from https://github.com/nest/nest-simulator/releases/ 
 and install it by following instructions from https://nest-simulator.readthedocs.io/en/stable/installation/linux_install.html.
 CoBeL-spike works with NEST versions <= 2.20.
 Make sure that you have all dependencies required installed (on top of the installation instruction webpage). 
@@ -214,7 +213,7 @@ $ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> \
 ```
 Then compile and install NEST as per instruction.
 
-7- Download and extract `cppzmq` from https://github.com/zeromq/cppzmq/releases/tag/v4.7.1.
+7- Download `cppzmq` from https://github.com/zeromq/cppzmq/releases/tag/v4.7.1 and extract it.
 
 8- Download and install MUSIC-adapters from https://github.com/mmohaghegh/music-adapters.
 Make sure that you have all dependencies
@@ -222,7 +221,7 @@ required installed (you will find them on top of the installation instruction pa
 
 `cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> -DMUSIC_ROOT_DIR=</path/to/MUSIC_install_dir> -DZMQ_INCLUDE_DIR=</path/to/where/cppzmq/in/step/7/was/extracted>/cppzmq-4.7.1/ </path/to/music-adapters/src>`
 
-5- Install the "openfield" environemnt. To do this, you should execute the
+9- Install the "openfield" environemnt. To do this, you should execute the
 following commands in your terminal:
 
 ```bash
@@ -232,7 +231,7 @@ $ pip install -e .
 
 Make sure that you have activated the conda environment created in step 1.
 
-6- You need to update gymz python package installed in step 1 to enable it so that it can deal with
+10- You need to update gymz python package installed in step 1 to enable it so that it can deal with
 environments that are not by default in openAIgym. To do so you need to download the updated version of 
 gymz from https://github.com/mmohaghegh/python-gymz and run the following commands in
 the terminal:
@@ -242,54 +241,54 @@ $ cd <path_to_unzipped_gymz>
 $ pip install -e .
 ```
 
-7- Path variables for NEST are already set in `nest_vars.sh` in
+11- Path variables for NEST are already set in `nest_vars.sh` in
 `<path/to/NEST_install dir>/bin`. You need to set the path variables for MUSIC 
 and MUSIC-adapters as well. One option is to edit `nest_vars.sh` file and add
 these paths in there. For example*:
 
 ```bash
-    #!/bin/sh
-    
-    # Activating the related conda environment
-    #/home/nest/miniconda3/bin/conda init
-    #exec bash
-    conda activate cobel-spike
-    
-    # NEST is installed here. When you relocate NEST, change this variable.
-    export NEST_INSTALL_DIR=<path/to/NEST_install_dir>
-    
-    # MUSIC is installed here.
-    export MUSIC_INSTALL_DIR=<path/to/MUSIC_install_dir>
-    
-    # MUSIC adapters installed here.
-    export MUSIC_AD_INSTALL_DIR=<path/to/MUSIC-ADAPTERS_install_dir>
+#!/bin/sh
 
-    export FFMPEG=<path/to/FFmpeg_install_dir>/bin
-    
-    # NEST finds standard *.sli files $NEST_DATA_DIR/sli
-    export NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
-    
-    # NEST finds help files $NEST_DOC_DIR/help
-    export NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
-    
-    # The path where NEST looks for user modules.
-    export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
-    
-    # The path where the PyNEST bindings are installed.
-    export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.7/site-packages
-    
-    # The path where python-music bindings are installed.
-    export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.7/site-packages
-    
-    export PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
-    
-    export LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
-    
-    # Make nest / sli /... executables visible.
-    export PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$FFMPEG:$PATH
+# Activating the related conda environment
+#/home/nest/miniconda3/bin/conda init
+#exec bash
+conda activate cobel-spike
+
+# NEST is installed here. When you relocate NEST, change this variable.
+export NEST_INSTALL_DIR=<path/to/NEST_install_dir>
+
+# MUSIC is installed here.
+export MUSIC_INSTALL_DIR=<path/to/MUSIC_install_dir>
+
+# MUSIC adapters installed here.
+export MUSIC_AD_INSTALL_DIR=<path/to/MUSIC-ADAPTERS_install_dir>
+
+export FFMPEG=<path/to/FFmpeg_install_dir>/bin
+
+# NEST finds standard *.sli files $NEST_DATA_DIR/sli
+export NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
+
+# NEST finds help files $NEST_DOC_DIR/help
+export NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
+
+# The path where NEST looks for user modules.
+export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
+
+# The path where the PyNEST bindings are installed.
+export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.7/site-packages
+
+# The path where python-music bindings are installed.
+export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.7/site-packages
+
+export PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
+
+export LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
+
+# Make nest / sli /... executables visible.
+export PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$FFMPEG:$PATH
 ```
 
-8- Finally, you should execute `nest_vars.sh`:
+12- Finally, you should execute `nest_vars.sh`:
 ```bash
 $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 ```
