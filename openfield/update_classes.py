@@ -51,7 +51,7 @@ class Check_content:
     # Checks and update,if requires, the simulation time parameter from JSON dictionary to MUSIC list
     def check_simtime(self,data_json,data_music):
         len=np.size(data_music)
-        simulation_time=(data_json['kernel_params']['simtime'])/1000
+        simulation_time=(data_json['simtime'])/1000
         for i in range(len):
             string=self.only_string(data_music[i])
             ##Check stop time
@@ -65,7 +65,7 @@ class Check_content:
     # Checks and update,if requires, the timestep parameter from JSON dictionary to MUSIC list
     def check_dt(self,data_json,data_music):
         len=np.size(data_music)
-        simulation_timestep=data_json['kernel_params']['dt']/1000
+        simulation_timestep=(data_json['dt'])/1000
         for i in range(len):
             string=self.only_string(data_music[i])
             ##Check stop time
@@ -80,7 +80,7 @@ class Check_content:
     def check_nest_numberOfprocessor(self,data_json,data_music):
         len=np.size(data_music)
         temp=0
-        simulation_np_nest=data_json['kernel_params']['np_nest']
+        simulation_np_nest=(data_json['np_nest'])
         for i in range(len):
             header=self.between_brackets(data_music[i])
             if(header == 'nest'):
@@ -98,7 +98,9 @@ class Check_content:
     # Checks and update,if requires, the number of neurons from input_params of JSON dictionary to MUSIC list
     def check_input_num_neurons(self,data_json,data_music):
         len=np.size(data_music)
-        simulation_inp_params_num_neurons=data_json['input_params']['num_neurons']
+        simulation_place_spacial_prop_nrows=data_json['place']['spatial_prop']['nrows']
+        simulation_place_spacial_prop_ncols=data_json['place']['spatial_prop']['ncols']
+        simulation_inp_params_num_neurons= simulation_place_spacial_prop_nrows*simulation_place_spacial_prop_ncols
         for i in range(len):
             location=data_music[i].find('nest.p_in[')
             if(location!=-1):
@@ -112,7 +114,7 @@ class Check_content:
     # Checks and update,if requires, the number of neurons from actor_params of JSON dictionary to MUSIC list
     def check_actor_num_neurons(self,data_json,data_music):
         len=np.size(data_music)
-        simulation_actor_params_num_neurons=data_json['actor_params']['num_neurons']
+        simulation_actor_params_num_neurons=data_json['action']['num_neurons']
         for i in range(len):
             location=data_music[i].find('vecsum.in[')
             if(location!=-1):
@@ -121,6 +123,21 @@ class Check_content:
                     raise TypeError("Number of actor neurons in MUSIC file is not proper..")
                 data_music[i]=data_music[i][0:(location)]+'vecsum.in['+str(simulation_actor_params_num_neurons)+']\n'
                 break
+        return(data_music)
+    
+    def check_representation_type(self,data_json,data_music):
+        len=np.size(data_music)
+        temp=0
+        simulation_representation_type=data_json['place']['representation_type']
+        for i in range(len):
+            header=self.between_brackets(data_music[i])
+            if(header == 'discretize'):
+                temp=1
+            if(temp==1):
+                location=data_music[i].find('  representation_type=')
+                if (location!=-1):
+                    data_music[i]=data_music[i][0:(location)]+'  representation_type='+simulation_representation_type+'\n'
+                    break
         return(data_music)
 
 # File_operation opens, updates and closes the actual JSON and MUSIC file and convert it into python readable format
@@ -186,6 +203,9 @@ class File_operation(Check_content):
     
     def update_actor_num_neurons(self):
         self.data_music=Check_content().check_actor_num_neurons(self.data_json,self.data_music)
+        
+    def update_representation_type(self):
+        self:data_music=Check_content().check_representation_type(self.data_json,self.data_music)
     
     ###-----
 
@@ -195,10 +215,11 @@ class File_operation(Check_content):
         for i in range(np.size(self.data_music)):
             if(self.data_music_old[i]!=self.data_music[i]):
                 if(counter==0):
-                    print("The following paratemetrs are updated to the new MUSIC file (in green and old value in red) from the JSON file:")
+                    print("The following paratemetrs are updated to the new MUSIC file (new in green and old value in red) from the JSON file:")
                 counter+=1
                 print(Fore.RED + self.data_music_old[i])
                 print(Fore.GREEN + self.data_music[i])
         print(Style.RESET_ALL) 
         return counter
+
 

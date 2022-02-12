@@ -19,7 +19,7 @@ def to_ms(t):
 
 #######################################
 # Load parameters
-
+"""
 params_fn = 'network_params.json'
 
 try:
@@ -27,7 +27,7 @@ try:
         params = json.load(f)
 except TypeError:
     raise ValueError('Please provide a network parameter file.')
-    
+"""    
 with open('network_params_spikingnet.json', 'r') as fl:
     net_dict = json.load(fl)
 
@@ -192,7 +192,7 @@ print('simulate')
 comm.Barrier()
 start = datetime.now()
 
-nest.Simulate(params['kernel_params']['simtime'])
+nest.Simulate(sim_dict['simtime'])
 
 end = datetime.now()
 dt = end - start

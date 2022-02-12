@@ -10,8 +10,7 @@ with open('sim_params.json', 'r') as fl:
 data_dir = net_dict['data_path']
 main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
 
-par_fl_names = ['network_params.json',
-                'network_params_spikingnet.json',
+par_fl_names = ['network_params_spikingnet.json',
                 'sim_params.json',
                 'grid_pos.json']
 
