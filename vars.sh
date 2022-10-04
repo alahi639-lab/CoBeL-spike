@@ -6,13 +6,13 @@
 # conda activate cobel-spike
     
 # NEST is installed here. When you relocate NEST, change this variable.
-export NEST_INSTALL_DIR=/builds/cns/1-frameworks/cobel-spike/nest_install_dir
+export NEST_INSTALL_DIR=/builds/cns/1-frameworks/cobel-spike/packages/nest-install
     
 # MUSIC is installed here.
-export MUSIC_INSTALL_DIR=/builds/cns/1-frameworks/cobel-spike/music_install_dir
+export MUSIC_INSTALL_DIR=/builds/cns/1-frameworks/cobel-spike/packages/music-install
     
 # MUSIC adapters installed here.
-export MUSIC_AD_INSTALL_DIR=/builds/cns/1-frameworks/cobel-spike/music_adapter_install_dir
+export MUSIC_AD_INSTALL_DIR=/builds/cns/1-frameworks/cobel-spike/packages/music-adapters-install
     
 # NEST finds standard *.sli files $NEST_DATA_DIR/sli
 export NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
@@ -24,10 +24,10 @@ export NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
 export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
     
 # The path where the PyNEST bindings are installed.
-export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.7/site-packages
+export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.6/site-packages
     
 # The path where python-music bindings are installed.
-export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.7/site-packages
+export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.6/site-packages
     
 export PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
     

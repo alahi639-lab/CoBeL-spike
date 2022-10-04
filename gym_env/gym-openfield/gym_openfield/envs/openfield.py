@@ -11,6 +11,7 @@ import gym
 from gym import spaces
 from gym.utils import seeding
 import json
+import os
 
 class OpenFieldEnv(gym.Env):
     metadata = {
@@ -19,13 +20,10 @@ class OpenFieldEnv(gym.Env):
     }
 
     def __init__(self, goal_velocity = 0):
-        self.xmin_position = -1.2
-        self.xmax_position = 1.2
-        self.ymin_position = -1.2
-        self.ymax_position = 1.2
+        self._read_json_p()
         self.min_position = np.array([self.xmin_position, self.xmax_position])
         self.max_speed = 0.07
-        self.goal_position = np.array([0.5, 0.5])
+        self.goal_position = np.array([self.goal_x, self.goal_y])
         # self.goal_velocity = goal_velocity
         
         # self.force=0.001
@@ -36,59 +34,52 @@ class OpenFieldEnv(gym.Env):
 
         self.viewer = None
 
-        self.action_space = spaces.Box(low=np.array([-10.0, -10.0]), high = np.array([10.0, 10.0]), dtype=np.float32)         # Should read from a corresponding parameter file
+        self.action_space = spaces.Box(low=np.array([-10.0, -10.0, 0.0]), high = np.array([10.0, 10.0, 10000.0]), dtype=np.float32)         # Should read from a corresponding parameter file
         self.observation_space = spaces.Box(self.low, self.high, dtype=np.float32)
         
         self.last_action = 0.0
         self.action = 0.0
         
-        self.reward_recep_field = 0.1
+#        self.reward_recep_field = 0.1
 
         self.seed()
         
-        self.trial_num = 0
+        self.trial_num = 1
         self.cnt = 0
         self.cnt_begin = 0
         self.done = False
         self.cnt_rew_deliver = 5
+        self.prev_tr_dur = 0.0
         
-        self.file = open('report_det.dat', 'w')
-        self.file.write('trial\tx\ty\n')
+        self.f_tr_loc = open(os.path.join(self.data_path, 'locs_time.dat'), 'w')
+        self.f_tr_loc.write('trial\ttime\tx\ty\n')
         
-        self._read_json_p()
+        self.f_tr_time_rew = open(os.path.join(self.data_path, 'trial_time_rew.dat'), 'w')
+        self.f_tr_time_rew.write('trial\ttime\treward\n')
+
 
     def seed(self, seed=None):
         self.np_random, seed = seeding.np_random(seed)
         return [seed]
 
     def step(self, action):
-       # assert self.action_space.contains(action), "%r (%s) invalid" % (action, type(action))
-        # action = 30
-        # if not self.done:
         if len(action)==1:
             # print('openfield-env: ', 'action vector has only one element. Neutral action is chosen!')
             action = np.array([0., 0.])
             nest_running = False
+            runtime = 0.0
         else:
+            runtime = action[-1]
+            action = action[0:-1]
             nest_running = True
             self.cnt_begin += 1
-#        else:
-#            print('openfield-env: ', 'action vector has %d elements. ' %len(action))
-#            action = action[0]
-        velocity = np.array(action)
 
+        velocity = np.array(action)
+        
         self.action = np.arctan2(action[0], action[1])        
         position = self.state
-        '''
-        self.action = 2*np.pi*action/40
-        velocity = 0.05*np.array([np.sin(2*np.pi*action/40),
-                             np.cos(2*np.pi*action/40)])
-        '''
-        # velocity = np.clip(velocity, -self.max_speed, self.max_speed)
-        # position += velocity # until 28.04.20
+        
         tmp_pos = position + velocity
-        # position = np.clip(position, self.min_position, self.max_position)
-        # if (position==self.min_position and velocity<0): velocity = 0
         
         if tmp_pos[0]>self.xmax_position:
             tmp_pos[0]=self.xmax_position
@@ -100,76 +91,45 @@ class OpenFieldEnv(gym.Env):
             tmp_pos[1]=self.ymin_position
         else:
             position += velocity
-        
-        # if not (tmp_pos[0]>self.xmax_position or 
-        #     tmp_pos[0]<self.xmin_position or
-        #     tmp_pos[1]>self.ymax_position or
-        #     tmp_pos[1]<self.ymin_position):
-        #     position += velocity
 
         field_geom_mean = np.sqrt((self.xmax_position-self.xmin_position)*\
                                   (self.ymax_position-self.ymin_position))
+        field_geom_mean = 1
         rew_territory = field_geom_mean*self.reward_recep_field
         done = bool(np.linalg.norm(position - self.goal_position)<=rew_territory)
+        if self.hide_goal == True:
+            done = False
         
-        # if done:
-        #     reward = -1
-        # else:
         reward = -1
         
-        # done = False
-        # if done_:
-        #     self.cnt_d = self.cnt
+        self.f_tr_loc.write('{:d}\t{:.5f}\t{:.5f}\t{:.5f}\n'.format(self.trial_num,
+                                                                    runtime,
+                                                                    position[0],
+                                                                    position[1]))
         
-        # done = False
-        # if hasattr(self, 'cnt_d') and self.cnt > (self.cnt_d+100):
-        #     done = True
-        
-        # reward = -1
-        # if self.done:
-        #     reward = 1.
-        
-        # if abs(self.cnt - self.steps_to_stop-2000) < 1e-6:
-        #     done = True
-        
-        # if self.cnt>100 & self.cnt<110:
-        # # print('cnt: {}, stop: {}'.format(self.cnt, self.steps_to_stop))
-        # # if self.cnt > 1000:
-        #     reward = 1.0
-        # else:
-        #     reward = -1.0
+        if done:
+            reward = 1
+            self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.trial_num,
+                                                                     runtime,
+                                                                     reward))
+            self.trial_num += 1
+            self.prev_tr_dur = runtime
+        elif runtime - self.prev_tr_dur >= self.max_tr_dur:
+            self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.trial_num,
+                                                                     runtime,
+                                                                     reward))
+            self.prev_tr_dur = runtime
+            self.trial_num += 1
+            done = True
 
         self.state = position
         self.cnt += 1
         
-        # if (self.cnt_begin%self.max_tr_dur)==0 & self.cnt_begin!=0:
-        #     done = True
-        
-        # if self.cnt > self.steps_to_stop:
-        #     # print(self.cnt)
-        #     self.file.close()
-        # else:
-        # elif nest_running:
-        self.file.write('{:d}\t{:f}\t{:f}\n'.format(self.trial_num,
-                                                        position[0],
-                                                        position[1]))
-                
-        # else:
-            # done = False
-            # if self.cnt_rew_deliver == 0:
-            #     self.done = False
-            #     done = True
-            # else:
-            #     self.cnt_rew_deliver -= 1
-            # reward = 1
             
         return np.array(self.state), reward, done, {}
 
     def reset(self):
-        self.trial_num += 1
-        self.state = np.array([0., 0.])
-        # self.done = False
-        # self.cnt_rew_deliver = 5
+        self.state = np.array([self.start_x, self.start_y])
         return np.array(self.state)
 
     def _height(self, xs):
@@ -246,4 +206,23 @@ class OpenFieldEnv(gym.Env):
         simtime = net_dict['simtime']*1000
         dt = net_dict['dt']
         self.steps_to_stop = simtime/dt
-        self.max_tr_dur = 10*1000/dt
+        self.max_tr_dur = net_dict['max_tr_dur']/1000.
+        self.sim_env = net_dict['sim_env']
+        self.env_limit_dic = net_dict['environment'][self.sim_env]
+        if self.sim_env == 'openfield':
+            self.xmin_position = float(self.env_limit_dic['xmin_position'])
+            self.xmax_position = float(self.env_limit_dic['xmax_position'])
+            self.ymin_position = float(self.env_limit_dic['ymin_position'])
+            self.ymax_position = float(self.env_limit_dic['ymax_position'])
+        else:
+            print("environment {} undefined".format(self.sim_env))
+        
+        self.start_x = float(net_dict['start']['x_position'])
+        self.start_y = float(net_dict['start']['y_position'])
+        
+        self.hide_goal=  net_dict['goal']['hide_goal']
+        self.reward_recep_field = net_dict['goal']['reward_recep_field']
+        self.goal_x = net_dict['goal']['x_position']
+        self.goal_y = net_dict['goal']['y_position']      
+        
+        self.data_path = net_dict['data_path']

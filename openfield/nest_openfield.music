@@ -1,4 +1,4 @@
-stoptime=5.0
+stoptime=6.2
 rtf=1.0
 [reward]
   binary=zmq_cont_adapter
@@ -7,7 +7,7 @@ rtf=1.0
   music_timestep=0.0001
   message_type=GymObservation
   zmq_topic=
-  zmq_addr=tcp://localhost:5557
+  zmq_addr=tcp://localhost:1557
 [dopspike]
   binary=dopspike_adapter
   args=
@@ -20,16 +20,23 @@ rtf=1.0
   music_timestep=0.0001
   message_type=GymObservation
   zmq_topic=
-  zmq_addr=tcp://localhost:5556
-[discretize]
+  zmq_addr=tcp://localhost:1556
+[discretize_p]
   binary=discretize_adapter_pois
   args=
   np=1
   music_timestep=0.0001
   grid_positions_filename=grid_pos.json
   representation_type=place
+[discretize_b]
+  binary=discretize_adapter_pois
+  args=
+  np=1
+  music_timestep=0.0001
+  grid_positions_filename=grid_pos.json
+  representation_type=border
 [nest]
-  binary=../actor_critic_network/network_new_adapt_test.py
+  binary=../actor_critic_network/network_runner.py
   args=-t 400. -n 25 -m 3 -p network_params.json
   np=1
   music_timestep=0.0001
@@ -47,10 +54,13 @@ rtf=1.0
   max=2
   message_type=FloatArray
   zmq_topic=
-  zmq_addr=tcp://*:5555
-sensor.out->discretize.in[2]
+  zmq_addr=tcp://*:1555
+sensor.out->discretize_p.in[2]
+sensor.out->discretize_b.in[2]
 reward.out->dopspike.in[1]
-dopspike.out->nest.p_in_dop[1]
-discretize.out->nest.p_in[441]
+dopspike.out->nest.p_in_dop_p[1]
+dopspike.out->nest.p_in_dop_b[1]
+discretize_p.out->nest.p_in_p[441]
+discretize_b.out->nest.p_in_b[8]
 nest.p_out->vecsum.in[40]
 vecsum.out->command.in[3]

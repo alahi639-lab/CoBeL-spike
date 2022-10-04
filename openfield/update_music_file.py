@@ -77,7 +77,7 @@ else:
 test2 = f(file_json_2,file_music)
 
 #Update from nest_openfield_spikingnet.json
-test2.update_input_num_neurons()
+# test2.update_input_num_neurons()
 test2.update_actor_num_neurons()
 test2.update_representation_type()
 

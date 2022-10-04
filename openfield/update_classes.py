@@ -48,6 +48,23 @@ class Check_content:
                 temp=1
         return phrase 
     
+    def check_port(self, data_json, data_music, port):
+        len = np.size(data_music)
+        incr = 0
+        for i in range(len):
+            unstripped = self.only_string(data_music[i])
+            string=self.only_string(data_music[i]).strip()
+            # Check port
+            if(string == 'zmq_addr'):
+                old_address = data_music[i].split('=')[1]
+                splt = old_address.rsplit(':', 1)
+                base = splt[0]
+                cport = port + incr
+                new_address = base + ':' + str(cport)
+                data_music[i] = unstripped + '=' + new_address + '\n'
+                incr += 1
+        return(data_music)
+
     # Checks and update,if requires, the simulation time parameter from JSON dictionary to MUSIC list
     def check_simtime(self,data_json,data_music):
         len=np.size(data_music)
@@ -98,9 +115,20 @@ class Check_content:
     # Checks and update,if requires, the number of neurons from input_params of JSON dictionary to MUSIC list
     def check_input_num_neurons(self,data_json,data_music):
         len=np.size(data_music)
-        simulation_place_spacial_prop_nrows=data_json['place']['spatial_prop']['nrows']
-        simulation_place_spacial_prop_ncols=data_json['place']['spatial_prop']['ncols']
-        simulation_inp_params_num_neurons= simulation_place_spacial_prop_nrows*simulation_place_spacial_prop_ncols
+        if (data_json['place']['border_cells']['flag']):
+            simulation_inp_params_num_neurons = 8
+        else:
+            simulation_inp_params_num_neurons = 0
+        simulation_inp_params_num_neurons = (simulation_inp_params_num_neurons + 
+                                             data_json['place']['place_cells']['p_nrows']*
+                                             data_json['place']['place_cells']['p_ncols'])
+        simulation_inp_params_num_neurons = (simulation_inp_params_num_neurons +
+                                             np.dot(data_json['place']['grid_cells']['g_nrows'],
+                                                    data_json['place']['grid_cells']['g_ncols']))
+        
+#        simulation_place_spacial_prop_nrows=data_json['place']['spatial_prop']['nrows']
+#        simulation_place_spacial_prop_ncols=data_json['place']['spatial_prop']['ncols']
+#        simulation_inp_params_num_neurons= simulation_place_spacial_prop_nrows*simulation_place_spacial_prop_ncols
         for i in range(len):
             location=data_music[i].find('nest.p_in[')
             if(location!=-1):
@@ -191,6 +219,9 @@ class File_operation(Check_content):
             
     def update_simtime(self):
         self.data_music=Check_content().check_simtime(self.data_json,self.data_music)
+
+    def update_port(self, port):
+        self.data_music=Check_content().check_port(self.data_json, self.data_music, port)
         
     def update_simdt(self):
         self.data_music=Check_content().check_dt(self.data_json,self.data_music)
@@ -205,7 +236,7 @@ class File_operation(Check_content):
         self.data_music=Check_content().check_actor_num_neurons(self.data_json,self.data_music)
         
     def update_representation_type(self):
-        self:data_music=Check_content().check_representation_type(self.data_json,self.data_music)
+        self.data_music=Check_content().check_representation_type(self.data_json,self.data_music)
     
     ###-----
 
@@ -221,5 +252,4 @@ class File_operation(Check_content):
                 print(Fore.GREEN + self.data_music[i])
         print(Style.RESET_ALL) 
         return counter
-
 

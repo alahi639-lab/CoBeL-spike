@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
-from analysis import spikefile_nest as spk
-from analysis import posfile_adapter as pos
-from analysis import actionvec as act
+from analysis import SpikefileNest as spk
+from analysis import PositionFileAdapter as pos
+from analysis import ActionVector as act
 from analysis import Weight as W
 from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP

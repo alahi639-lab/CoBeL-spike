@@ -1,80 +1,11 @@
-image: ubuntu:18.04
-stages:
-  - dependencies
-  - test
-cache:
-  paths:
-  - ./condadir/
-  - ./music_install_dir/
-  - ./music_adapter_install_dir/
-  - ./nest_install_dir/
-  - ./apt-cache/
-  - ./gymz/
-  
-beforerun:
-  stage: dependencies
+build:
+  image: docker
+  services:
+    - docker:dind
   script:
-  ## Prepare for CI and remove cached directories:
-  #  - export DEBIAN_FRONTEND="noninteractive" && export APT_CACHE_DIR=`pwd`/apt-cache
-  #  - rm -rf $APT_CACHE_DIR condadir miniconda music_install_dir MUSIC nest_install_dir nest music_adapter music_adapter_install_dir gymz
-
-  ## Install required ubuntu packages:
-  #  - apt-get update && apt-get upgrade -y
-  #  - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install wget python3 python3-dev python3-pip python-pip python3-venv python3-wheel git unzip cmake wget pkg-config libjsoncpp-dev libzmq3-dev libblas-dev libgsl-dev build-essential  autotools-dev automake cython libgsl-dev libltdl-dev libncurses-dev libreadline-dev python-all-dev python-numpy python-nose tzdata libopenmpi-dev -y --fix-missing
-
-  ## Install Mini Conda:
-  #  - mkdir -p condadir && export tmp=`pwd`/condadir/ && mkdir -p miniconda && cd ./miniconda
-  #  - wget "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
-  #  - bash ./Miniconda3-latest-Linux-x86_64.sh -u -b -p $tmp && cd ..
-
-  ## Install Python Conda packages:
-  #  - source ./condadir/etc/profile.d/conda.sh
-  #  - conda create -n cobel-spike
-  #  - conda activate cobel-spike
-  #  - conda install readline ncurses matplotlib scipy && conda env update --file environment.yml
-
-  ## Install MUSIC:
-  #  - mkdir music_install_dir && git clone https://github.com/INCF/MUSIC.git && cd ./MUSIC
-  #  - ./autogen.sh && ./configure  --prefix=/builds/cns/1-frameworks/cobel-spike/music_install_dir
-  #  - make -j4 && make install && ldconfig && cd ../
-
-  ## Install Nest:
-  #  - mkdir -p nest nest_install_dir && cd nest
-  #  - wget https://github.com/nest/nest-simulator/archive/v2.20.0.zip && unzip ./v2.20.0.zip && cd ./nest-simulator-2.20.0/
-  #  - cmake -Dwith-python=3 -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/nest_install_dir ./  -Dwith-mpi=ON -Dwith-music=/builds/cns/1-frameworks/cobel-spike/music_install_dir
-  #  - make -j4 && make install && ldconfig && cd ../../
-
-  ## Install Music Adapter:
-  #  - mkdir -p music_adapter music_adapter_install_dir && cd ./music_adapter
-  #  - git clone https://github.com/mmohaghegh/music-adapters.git && cd ./music-adapters
-  #  - cmake -DCMAKE_INSTALL_PREFIX:PATH=/builds/cns/1-frameworks/cobel-spike/music_adapter_install_dir -DMUSIC_ROOT_DIR=/builds/cns/1-frameworks/cobel-spike/music_install_dir ./
-  #  - make -j4 && make install && ldconfig && cd ../../
-  
-  ## Install GYM Openfield:
-  #  - cd ./gym_env/gym-openfield && pip install -e . && cd ../../
-  
-  ## Install python GYMZ:
-  #  - mkdir -p gymz && cd gymz
-  #  - git clone https://github.com/mmohaghegh/python-gymz.git
-  #  - cd python-gymz && pip install -e . && cd ../../
-  
-  ## Run a sample:
-  #  - source ./vars.sh
-  #  - chmod +x ./actor_critic_network/network_new_adapt_test.py && chmod +x ./openfield/run_sim_openfield_recursive.sh
-  # - ./openfield/run_sim_openfield_recursive.sh 42 141
-
-  ## Done!
-  - echo "Done with preparing the dependencies! (step 1)"
-test:
-  stage: test
-  script:
-   - export DEBIAN_FRONTEND="noninteractive" && export APT_CACHE_DIR=`pwd`/apt-cache
-   - apt-get update && apt-get upgrade -y
-   - apt-get -o dir::cache::archives="$APT_CACHE_DIR" install python3 python3-dev python3-pip python-pip python3-venv python3-wheel git unzip cmake wget pkg-config libjsoncpp-dev libzmq3-dev libblas-dev libgsl-dev build-essential  autotools-dev automake cython libgsl-dev libltdl-dev libncurses-dev libreadline-dev python-all-dev python-numpy python-nose tzdata libopenmpi-dev -y --fix-missing
-   - source ./condadir/etc/profile.d/conda.sh && conda activate cobel-spike
-   - source ./vars.sh
-   - chmod +x ./actor_critic_network/network_new_adapt_test.py
-   - cd ./openfield && chmod +x ./run_sim_openfield_recursive.sh && cd ..
-   - python3 ./unit_tests/test_CoBeL_spike.py
-   - echo "Done with running the tests! (step 2)"
-
+    - docker build -t cobel-spike .
+    - docker run --workdir=/cobel-spike/openfield cobel-spike ./run_sim_openfield_recursive.sh 1 1
+    #- docker save cobel-spike -o cobel-spike.tar
+  #artifacts:
+    #paths:
+     # - /builds/cns/1-frameworks/cobel-spike/cobel-spike.tar

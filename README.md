@@ -8,7 +8,24 @@ updates the sensory input (e.g. agent's location) to the network.
 
 **How to use**
 
-1- Create a conda environment using the `environment.yml`:
+0- Make sure that you have already installed the follow dependencies:
+```bash
+$ sudo apt install -y \
+cython \
+libgsl-dev \
+libltdl-dev \
+libncurses-dev \
+libreadline-dev \
+openmpi-bin \
+libopenmpi-dev
+
+$ sudo apt-get install ffmpeg
+$ sudo apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev
+```
+
+1- Creation of virtual environments: You can create either a conda environment or a python environment.
+ 
+Create a conda environment using the `environment.yml`:
 ```bash
 $ conda env create --file <path_to_repo>/environment.yml
 ```
@@ -17,10 +34,13 @@ and `activate` to this environment before continuing with step 2:
 $ conda activate cobel-spike
 ```
 
-On top the requirements in `environment.yml`, some visualizations of raw simulation data requires `ffmpeg`. To install this package:
+Create a python environment using the `environment.txt`:
 ```bash
-$ sudo apt-get install ffmpeg
+$ python3 -m venv <path_to_dependencies>/cobel
+$ source <path_to_dependencies>/cobel/bin/activate
+$ pip install -r <path_to_repo>/environment.txt
 ```
+
 
 2- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
 the instructions provided in the README file there.
@@ -28,6 +48,12 @@ the instructions provided in the README file there.
 3- Download NEST simulator from https://github.com/nest/nest-simulator/releases/ 
 and install it by following instructions from https://nest-simulator.readthedocs.io/en/stable/installation/linux_install.html.
 CoBeL-spike works with NEST versions <= 2.20.
+
+Alternatively you can:
+```bash
+wget https://github.com/nest/nest-simulator/archive/v2.20.0.tar.gz
+tar -xzvf nest-simulator-2.20.0.tar.gz
+```
 Make sure that you have all dependencies required installed (on top of the installation instruction webpage). 
 In addition, you should make sure that the configuration options for installing NEST is set correctly.
 This means that you need to make sure that NEST has automatically found the path
@@ -140,7 +166,87 @@ ready for running the simulation.
 $ git clone <http>
 ```
 If required, provide the Git username and password.
+  
 
+
+**How to use with Docker**
+
+*1- Install Docker*  
+Download and install Docker. Instructions how to install docker are provided in the following link: https://docs.docker.com/get-docker/ .
+  
+  
+*2- Create the image*  
+In order to get a working docker container you need the docker image for CoBeL-spike. Get this repository and run the following command.
+```bash
+$ docker build -t cobel-spike path/to/this/repository
+```
+  
+*3- Create the container*  
+The following steps show how to create the container from the image build previously. 3.1 shows how to create an interactively container which you can use like your terminal. If you don't need an interactively container and just want to run a single command inside a container follow the steps provided with 3.2.
+  
+*3.1- Create an interactively container*  
+The following command creates and runs an interactively container from the image cobel-spike.
+```bash
+$ docker run -it --name=cobel-spike-container cobel-spike /bin/bash
+```
+In order to exit the container type. 
+```bash
+$ exit
+```
+To reuse this container use the following command. Make sure the container is running before trying to access the container again. See *5- Managing the images and containers* for more info. 
+```bash
+$ docker exec -it cobel-spike-container /bin/bash
+```
+  
+*3.2- Run a single job inside a container*  
+To create a container from the image cobel-spike which perfoms a single task run the following command inside your terminal.  
+```bash
+$ docker run --workdir=path/to/the/working/directory --name=nameOfTheContainer cobel-spike COMMAND 
+```
+The workdir option specifies the directory of the container and is optional. With the name option you give the container a name. This option is as well optional but recommended in order to manage the different containers better. Check https://docs.docker.com/engine/reference/run for more options. In COMMAND you can specify any command.  
+In the following is an example how to run the script run_sim_openfield_recursive.sh.  
+```bash
+$ docker run --workdir=/cobel-spike/openfield --name=cobel-spike_job_1_1 cobel-spike ./run_sim_openfield_recursive.sh 1 1
+```
+  
+  
+*4- Get data from the container*  
+ To transfer any data from the container to the host system use the following command.  
+ ```bash
+ $ docker cp CONTAINER:path/container path/host
+ ```
+ To transfer the results from simulation from the container cobel-spike-container to your current host directoy use the following command.  
+ ```bash
+ $ docker cp cobel-spike-container:/cobel-spike/data . 
+ ```  
+  
+  
+*5- Managing the images and containers*
+```bash
+#List all images
+$ docker images
+
+#List all containers
+$ docker container ls -a 
+
+#List running containers
+$ docker container ls
+
+#Start a container
+$ docker start CONTAINER
+
+#Stop a container 
+$ docker stop CONTAINER
+
+#Remove an image
+$ docker image rm IMAGE
+
+#Remove a container
+$ docker rm CONTAINER
+```  
+  
+  
+  
 **How to use on a high-performance computer (HPC)**
 
 Here we provide the instructions on how to compile and use this system on a HPC.
@@ -193,15 +299,15 @@ $ conda activate cobel-spike
 the instructions provided in the README file there.
 
 6- Download NEST simulator from https://github.com/nest/nest-simulator/releases/ 
-and install it by following instructions from https://nest-simulator.readthedocs.io/en/stable/installation/linux_install.html.
 CoBeL-spike works with NEST versions <= 2.20.
 Make sure that you have all dependencies required installed (on top of the installation instruction webpage). 
 In addition, you should make sure that the configuration options for installing NEST is set correctly.
 This means that you need to make sure that NEST has automatically found the path
 to the python in the environment you have just created (you can check it out after configuring NEST
 with `cmake`). 
+Install NEST by following instructions from https://nest-simulator.readthedocs.io/en/stable/installation/linux_install.html.
 
-Moreover, the NEST should be configured with MPI and the MUSIC you installed in step 2. Go to the following link 
+The NEST should be configured with MPI and the MUSIC you installed in step 2. Go to the following link 
 https://nest-simulator.readthedocs.io/en/stable/installation/install_options.html
 And look for how to connect NEST with MPI and MUSIC.
 `cmake` is required to do this configuration. In the build directory run `cmake`
@@ -213,11 +319,12 @@ $ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> \
 ```
 Then compile and install NEST as per instruction.
 
-7- Download `cppzmq` from https://github.com/zeromq/cppzmq/releases/tag/v4.7.1 and extract it.
+7- Download `cppzmq` from https://github.com/zeromq/cppzmq/releases/tag/v4.7.1 and JUST extract it.
 
-8- Download and install MUSIC-adapters from https://github.com/mmohaghegh/music-adapters.
+8- Download MUSIC-adapters from https://github.com/mmohaghegh/music-adapters.
 Make sure that you have all dependencies
 required installed (you will find them on top of the installation instruction page).
+For the installation use cmake comand as follow:
 
 `cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> -DMUSIC_ROOT_DIR=</path/to/MUSIC_install_dir> -DZMQ_INCLUDE_DIR=</path/to/where/cppzmq/in/step/7/was/extracted>/cppzmq-4.7.1/ </path/to/music-adapters/src>`
 
@@ -287,8 +394,21 @@ export LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
 # Make nest / sli /... executables visible.
 export PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$FFMPEG:$PATH
 ```
+Depending on your system, you may edit the file as:
+
+```bash
+# The path where NEST looks for user modules.
+export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib64/nest
+
+# The path where the PyNEST bindings are installed.
+export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib64/python3.7/site-packages
+```
 
 12- Finally, you should execute `nest_vars.sh`:
 ```bash
 $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 ```
+
+If you can not import nest in your python, you might need the openmpi:
+`conda install openmpi`, 
+then execute `nest_vars.sh` again.

@@ -1,7 +1,7 @@
 from setuptools import setup
 
 setup(name="gym_openfield",
-      version="0.0.2",
+      version="0.0.4",
       url="https://github.com/tuzzer/gym-maze",
       author="...",
       license="MIT",
