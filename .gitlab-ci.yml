@@ -4,8 +4,4 @@ build:
     - docker:dind
   script:
     - docker build -t cobel-spike .
-    - docker run --workdir=/cobel-spike/openfield cobel-spike ./run_sim_openfield_recursive.sh 1 1
-    #- docker save cobel-spike -o cobel-spike.tar
-  #artifacts:
-    #paths:
-     # - /builds/cns/1-frameworks/cobel-spike/cobel-spike.tar
+    - docker run --rm --workdir=/cobel-spike/openfield cobel-spike ./run_sim_openfield_recursive.sh 1 1
