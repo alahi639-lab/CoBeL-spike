@@ -8,6 +8,7 @@ import re
 import pert12
 import sys
 
+
 class Pert:
     """
     A class to enable running the project multiple times with defined variations.
@@ -21,7 +22,9 @@ class Pert:
         with X being the first letter of the first nested key, abc being the
         name of the last nested key and Y being the value.
     """
-    def __init__(self, network_params_spikingnet, openfield, sim_params, nest_openfield_music, pert_list, start_seed, end_seed):
+
+    def __init__(self, network_params_spikingnet, openfield, sim_params, nest_openfield_music, pert_list, start_seed,
+                 end_seed):
         self.network_params_spikingnet = network_params_spikingnet
         self.openfield = openfield
         self.sim_params = sim_params
@@ -33,7 +36,7 @@ class Pert:
         self.start_seed = start_seed
         self.end_seed = end_seed
         self.jobqueue = []
-        self.port_nums = np.arange(1, 9) # TODO: list of increments
+        self.port_nums = np.arange(1, 9)  # TODO: list of increments
         self.current_port_id = 0
 
         self.iterate_pert_list()
@@ -54,8 +57,9 @@ class Pert:
                 self._iterate_pert_list(pert_dict[key], keys)
             else:
                 self._handle_pert_instance(keys, pert_dict.get(key))
-        
+
     """ Used for iterate_pert_list """
+
     def _get_base_dict_and_key(self, keys):
         base = self._get_base(keys[0])
         base_dict = base
@@ -65,6 +69,7 @@ class Pert:
         return base_dict, key
 
     """ Used for iterate_pert_list """
+
     def _handle_pert_instance(self, keys, pert_value):
         base_dict, key = self._get_base_dict_and_key(keys)
         # base_dict[key] now represents pert_value
@@ -74,16 +79,15 @@ class Pert:
                 pert_list = np.array(pert_value)
                 if base_list.shape == pert_list.shape and base_list.dtype == pert_list.dtype:
                     base_dict[key] = pert_value
-                else: # value represents pertubation
+                else:  # value represents pertubation
                     self.pert_keys.append(keys)
                     self.pert_values.append(pert_value)
                 return
-                    
+
         if isinstance(base_dict.get(key), type(pert_value)):
-            base_dict[key] = pert_value
-            # same types, just override
-            
-            
+            base_dict[key] = pert_value  # same types, just override
+
+
         elif isinstance(pert_value, list):
             self.pert_keys.append(keys)
             self.pert_values.append(pert_value)
@@ -93,12 +97,9 @@ class Pert:
             pass
 
     def _get_base(self, key):
-        _dict = {
-            'nest_openfield_music': self.nest_openfield_music,
-            'network_params_spikingnet': self.network_params_spikingnet,
-            'openfield': self.openfield,
-            'sim_params': self.sim_params
-        }
+        _dict = {'nest_openfield_music': self.nest_openfield_music,
+                 'network_params_spikingnet': self.network_params_spikingnet, 'openfield': self.openfield,
+                 'sim_params': self.sim_params}
         return _dict[key]
 
     def _set_pertubations(self):
@@ -117,7 +118,7 @@ class Pert:
             self.jobqueue.append(pert_id)
 
             # build folders
-            baseport = 1550 # change
+            baseport = 1550  # change
             port = tmp_port
             tmp_port += 10
             dir = os.path.join(self.target_dir, pert_id + "_scr")
@@ -128,9 +129,9 @@ class Pert:
                 data = json.load(file)
                 print(data)
                 data['RewardSender']['socket'] = port
-                data['ObservationSender']['socket'] = port+1
-                data['CommandReceiver']['socket'] = port+2
-                
+                data['ObservationSender']['socket'] = port + 1
+                data['CommandReceiver']['socket'] = port + 2
+
                 file.seek(0)
                 json.dump(data, file)
                 from update_classes import File_operation as f
@@ -148,7 +149,7 @@ class Pert:
         base_dict[key] = value
         id_block = '%s-%s:%s' % (keys[1][0].capitalize(), key, str(base_dict[key]))
         return (value, id_block)
-    
+
     def _get_current_port(self):
         port = self.port_nums(self.current_port_id)
         self.current_port_id += 1
@@ -159,11 +160,12 @@ class Pert:
     """
     Runs a pertubation instance. Deprecated?
     """
+
     def _run(self, pert_id):
         scr_dir = os.path.join(self.target_dir, pert_id + "_scr")
         self.build_scr_folder(scr_dir, pert_id)
         self.run_sim(scr_dir, pert_id)
-    
+
     def build_scr_folder(self, scr_dir, pert_id):
         """
         assign new perturbation vaue(s)
@@ -171,83 +173,75 @@ class Pert:
         define and create directories for scripts and results
         the scripts would be deleted after the simulation
         """
-        
-        
+
         if os.path.exists(scr_dir):
             try:
                 shutil.rmtree(scr_dir)
             except OSError as e:
-                print('Error: %s - %s' % (e.filename, e.strerror))
-                # TODO: Handle Error
-        
-        rslt_dir = os.path.join(self.target_dir, pert_id+"_rslt")
+                print('Error: %s - %s' % (e.filename, e.strerror))  # TODO: Handle Error
+
+        rslt_dir = os.path.join(self.target_dir, pert_id + "_rslt")
         openfield_dir = os.path.join(scr_dir, 'openfield')
-        
-        print("Creating the directory '{}' ".format(openfield_dir) + 
-        "for this set of simulations ...")
+
+        print("Creating the directory '{}' ".format(openfield_dir) + "for this set of simulations ...")
         # TODO: Does directory exist
         os.makedirs(openfield_dir, exist_ok=True)
-        print("Creating the directory '{}' ".format(rslt_dir) + 
-        "for this set of simulations ...")
+        print("Creating the directory '{}' ".format(rslt_dir) + "for this set of simulations ...")
         os.makedirs(rslt_dir, exist_ok=True)
 
         # change the "data_path" in 'sim_params.json' which will be
         # saved in the new folder
-        
+
         # TODO: Absolute path
-        self.sim_params['data_path'] = os.path.join( '../../', pert_id+"_rslt/data-tr1")
+        self.sim_params['data_path'] = os.path.join('../../', pert_id + "_rslt/data-tr1")
         # copying the files  to a new folder in order to make paralel simulations 
         # possible.
-        par_files = ['network_params_spikingnet.json' , 
-                    'openfield.json', 'sim_params.json']
-        
+        par_files = ['network_params_spikingnet.json', 'openfield.json', 'sim_params.json']
+
         par_alias = [self.network_params_spikingnet, self.openfield, self.sim_params]
-        
+
         print("Storing updated files to the simulation directory ...")
 
         for i in range(len(par_alias)):
-            with open(os.path.join(scr_dir+'/openfield',
-                                par_files[i]),'w') as fl:
+            with open(os.path.join(scr_dir + '/openfield', par_files[i]), 'w') as fl:
                 json.dump(par_alias[i], fl)
-        with open(os.path.join(scr_dir+'/openfield','nest_openfield.music'), 'w') as f:
+        with open(os.path.join(scr_dir + '/openfield', 'nest_openfield.music'), 'w') as f:
             for item in self.nest_openfield_music:
                 f.write("%s" % item)
 
         print("Copying other parameter files ...")
 
-        other_files = ['create_dirs.py', 'create_grid_positions.py', 'hostfile',
-                'copy_par_files.py','update_classes.py','update_music_file.py',
-                'update_random_seed.py', 'run_sim_openfield.sh',
-                'run_sim_openfield_recursive.sh', 'hostfile']
+        other_files = ['create_dirs.py', 'create_grid_positions.py', 'hostfile', 'copy_par_files.py',
+                       'update_classes.py', 'update_music_file.py', 'update_random_seed.py', 'run_sim_openfield.sh',
+                       'run_sim_openfield_recursive.sh', 'hostfile']
 
         print("Copying shell, python and music scripts ...")
 
         for f in other_files:
-            print('Copying {} to {} ...'.format(f, scr_dir+"/openfield"))
-            shutil.copy2(os.path.join('./', f),
-                        os.path.join(scr_dir+"/openfield", f))
-        
+            print('Copying {} to {} ...'.format(f, scr_dir + "/openfield"))
+            shutil.copy2(os.path.join('./', f), os.path.join(scr_dir + "/openfield", f))
+
         print("Copying other folders ...")
 
-        if not os.path.exists(scr_dir+'/analysis'):
-        #copy anlysis folder
-            shutil.copytree("../analysis", scr_dir+'/analysis')
+        if not os.path.exists(scr_dir + '/analysis'):
+            # copy anlysis folder
+            shutil.copytree("../analysis", scr_dir + '/analysis')
 
-        if not os.path.exists(scr_dir+'/actor_critic_network'):
-            #copy actor_critic_network folder
-            shutil.copytree("../actor_critic_network", scr_dir+'/actor_critic_network')
-        
-        if not os.path.exists(scr_dir+'/gym_env'):
-            #copy gym_env folder
-            shutil.copytree("../gym_env", scr_dir+'/gym_env')
-        
-        if not os.path.exists(scr_dir+'/hpc'):
-            #copy hpc folder
-            shutil.copytree("../hpc", scr_dir+'/hpc')
+        if not os.path.exists(scr_dir + '/actor_critic_network'):
+            # copy actor_critic_network folder
+            shutil.copytree("../actor_critic_network", scr_dir + '/actor_critic_network')
 
-        if not os.path.exists(scr_dir+'/misc'):
-            #copy misc folder
-            shutil.copytree("../misc", scr_dir+'/misc')
+        if not os.path.exists(scr_dir + '/gym_env'):
+            # copy gym_env folder
+            shutil.copytree("../gym_env", scr_dir + '/gym_env')
+
+        if not os.path.exists(scr_dir + '/hpc'):
+            # copy hpc folder
+            shutil.copytree("../hpc", scr_dir + '/hpc')
+
+        if not os.path.exists(scr_dir + '/misc'):
+            # copy misc folder
+            shutil.copytree("../misc", scr_dir + '/misc')
 
     def run_parallel(self):
         try:
@@ -275,7 +269,6 @@ class Pert:
             os.system('./parallell.sh ' + rsn + ' '.join(locations))
             self.jobqueue = self.jobqueue[size:]
 
-
     def run_sim(self, scr_dir, pert_id):
         """
         Runs the simulation
@@ -291,10 +284,10 @@ class Pert:
         rsn_start = self.start_seed
         rsn_end = self.end_seed
         rsn = str(rsn_start) + " " + str(rsn_end)
-        os.system('time ./run_sim_openfield_recursive.sh '+rsn)
-        os.system('cp tracklength_log_file.txt '+ os.path.join( '../../', pert_id+"_rslt/"))
+        os.system('time ./run_sim_openfield_recursive.sh ' + rsn)
+        os.system('cp tracklength_log_file.txt ' + os.path.join('../../', pert_id + "_rslt/"))
         os.chdir("../..")
-        for i in np.arange(rsn_start,rsn_end)+1:
+        for i in np.arange(rsn_start, rsn_end) + 1:
             dummy1 = 'data-tr%i' % i
             dummy2 = 'data-tr%i_test' % i
             resultpath = os.path.join('.', '%s_rslt' % pert_id)
@@ -306,14 +299,12 @@ class Pert:
         os.chdir("../../openfield/")
         return
 
-
     def nest_openfield_music_update(nest_openfield_music_line, adr_pert_val):
         """
         Return an updated port line by adding adr_pert_val to it
         """
         crnt_val = int(re.findall(r"\d+", nest_openfield_music_line)[0])
-        return nest_openfield_music_line.replace(str(crnt_val), str(int(crnt_val)+adr_pert_val))
-
+        return nest_openfield_music_line.replace(str(crnt_val), str(int(crnt_val) + adr_pert_val))
 
     # nest_openfield_music[29] = nest_openfield_music[29].replace('place',flag_list["network_params_spikingnet['place']['representation_type']"][1:-1])
 
@@ -321,13 +312,14 @@ class Pert:
     # if they are already existed in parameter files.
     def test_pert_list(pert_list):
         for key in pert_list:
-            exec('test='+key)
+            exec('test=' + key)
         return
+
 
 def main():
     with open('network_params_spikingnet.json', 'r') as fl:
         network_params_spikingnet = json.load(fl)
-        
+
     with open('openfield.json', 'r') as fl:
         openfield = json.load(fl)
 
@@ -336,11 +328,12 @@ def main():
 
     with open('nest_openfield.music', 'r') as fl:
         nest_openfield_music = fl.readlines()
-    
+
     pert_list = pert12.pert_list
     start_seed = pert12.start_seed
     end_seed = pert12.end_seed
     pert = Pert(network_params_spikingnet, openfield, sim_params, nest_openfield_music, pert_list, start_seed, end_seed)
+
 
 if __name__ == '__main__':
     main()

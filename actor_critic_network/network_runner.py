@@ -14,10 +14,10 @@ from mpi4py import MPI  # needs to be imported after NEST
 comm = MPI.COMM_WORLD
 with open('network_params_spikingnet.json', 'r') as fl:
     net_dict = json.load(fl)
-    
+
 with open('sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
-    
+
 net = Network(sim_dict=sim_dict, net_dict=net_dict)
 net.setup()
 comm.Barrier()

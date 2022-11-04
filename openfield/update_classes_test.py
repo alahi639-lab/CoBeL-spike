@@ -3,6 +3,7 @@ from update_classes import File_operation as f
 import io
 import shutil
 
+
 class TestUpdateClasses(unittest.TestCase):
     def setUp(self) -> None:
         self.musicfile = './nest_oopenfield_test_.music'
@@ -19,6 +20,7 @@ class TestUpdateClasses(unittest.TestCase):
             list(io.open("./nest_openfield_test.music")),
             list(io.open("./nest_openfield_expected.music"))
         )
+
 
 if __name__ == '__main__':
     unittest.main()

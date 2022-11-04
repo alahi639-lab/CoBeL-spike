@@ -16,22 +16,21 @@ import sys
 
 performed_analysis = {}
 
-
 main_data_path = '../data/nestsim/20-07-23-W60-rewparupdate-rep4-100s'
 with open(os.path.join(main_data_path, 'data_paths.json'), 'r') as fl:
     data_path_dic = json.load(fl)
 
 # for data_path in data_path_dic['data_path']:
-    
+
 data_path = data_path_dic['data_path'][int(sys.argv[1])]
-    
+
 p_a_list = []
 
 print('Processing data in {}'.format(data_path))
 
 seed = int(data_path.split('tr')[-1])
 fig_p = os.path.join(*data_path.split('/')[0:-1],
-                      'fig-{}/'.format(seed))
+                     'fig-{}/'.format(seed))
 '''
 spk_obj = spk(data_path=net_dict['data_path'], filename='place-0.gdf',
               fig_path=fig_p)
@@ -54,7 +53,7 @@ pos_obj.plot_rat_pos(frm='png')
 '''
 pos_obj = pos(data_path=data_path, filename='agents_location.dat',
               fig_path=fig_p)
-pos_obj.plot_rat_pos(frm='png') 
+pos_obj.plot_rat_pos(frm='png')
 p_a_list.append('locations')
 # # pos_obj.plot_pos_action(frm='png', path_dic={'data_path': net_dict['data_path'],
 # #                                               'filename': 'action-0.gdf'})
@@ -71,18 +70,18 @@ p_a_list.append('weight_vectorfield')
 # '''
 animation = MA({'nest_data_path': data_path,
                 'other_data_path': data_path},
-                {'place': 'place-0.gdf', 'action': 'action-0.gdf',
+               {'place': 'place-0.gdf', 'action': 'action-0.gdf',
                 'weight': 'place-0.csv', 'loc': 'agents_location.dat',
                 'dopamine': 'dopamine-0.gdf'},
-                fig_path = fig_p)
+               fig_path=fig_p)
 animation.animate_tr_by_tr_loc(frame_dur=50)
 p_a_list.append('animation')
 # '''
 beh_obj = BP({'nest_data_path': data_path,
               'other_data_path': data_path},
-               {'loc': 'agents_location.dat',
-                'dopamine': 'dopamine-0.gdf'},
-                fig_path = fig_p)
+             {'loc': 'agents_location.dat',
+              'dopamine': 'dopamine-0.gdf'},
+             fig_path=fig_p)
 beh_obj.get_performance(beh_obj.extract_trs_locfl)
 beh_obj.plot_performance()
 p_a_list.append('behavioral_performance')

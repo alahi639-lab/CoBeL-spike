@@ -21,8 +21,10 @@ import json
 import numpy as np
 import pandas as pd
 
+
 class TestCoBeLSpike(unittest.TestCase):
     """This function includes all the tests for unit test"""
+
     def _compare_data(self, data_paths):
         """
         #Function: _compare_data(self, data_paths) compares the distributions of the
@@ -46,7 +48,7 @@ class TestCoBeLSpike(unittest.TestCase):
             diff_shuffle[i] = \
                 pooled_dur[:ref_dur.size].mean() - \
                 pooled_dur[ref_dur.size:].mean()
-        p_val = np.min((np.sum(diff_shuffle > diff)/num_iter, np.sum(diff_shuffle < diff)/num_iter))
+        p_val = np.min((np.sum(diff_shuffle > diff) / num_iter, np.sum(diff_shuffle < diff) / num_iter))
         if p_val < 0.05:
             print("fail")
             return False
@@ -73,22 +75,21 @@ class TestCoBeLSpike(unittest.TestCase):
         param2 = 1
         flag = False
         os.chdir('openfield')
-        call_result = os.system('./run_sim_openfield_recursive.sh {} {}' .format(param1, param2))
+        call_result = os.system('./run_sim_openfield_recursive.sh {} {}'.format(param1, param2))
         if call_result == 0:
-            #exceptions can be handled
+            # exceptions can be handled
             pass
         ref_data_path = "../unit_tests/reference_datafiles/behavior_data_GT.txt"
-        #IT MUST READ FROM SIM_PARAMS.JSON FOR THE FOLLOWING DATA.
+        # IT MUST READ FROM SIM_PARAMS.JSON FOR THE FOLLOWING DATA.
         file_json = 'sim_params.json'
         file = open(file_json)
         data_json = json.load(file)
         file.close()
-        #computed_file = "data/nestsim/20-12-14-W60-placetest-rep7/data-tr1/behvavior_data.txt"
+        # computed_file = "data/nestsim/20-12-14-W60-placetest-rep7/data-tr1/behvavior_data.txt"
         computed_file = data_json['data_path'] + '/behvavior_data.txt'
         flag = self._compare_data([ref_data_path, computed_file])
         self.assertEqual(flag, True)
 
 
 if __name__ == '__main__':
-
     unittest.main()

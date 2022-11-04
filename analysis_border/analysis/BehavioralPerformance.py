@@ -9,12 +9,13 @@ import json
 from analysis import SpikefileNest
 from analysis import PositionFileAdapter
 
+
 class BehavioralPerformance():
     """ Computes some measures about the performance of the agent.
     """
 
     def __init__(self, path_dict={'nest_data_path': '', 'param_path': ''},
-                 flname_dict={'tr_time_pos': '', 
+                 flname_dict={'tr_time_pos': '',
                               'param_file': {'sim': '',
                                              'net': ''}},
                  fig_path='', rec_all_beh_data=True,
@@ -23,7 +24,7 @@ class BehavioralPerformance():
         with open(os.path.join(path_dict['param_path'],
                                flname_dict['param_file']['sim'])) as par_f:
             self.sim_params = json.load(par_f)
-            
+
         with open(os.path.join(path_dict['param_path'],
                                flname_dict['param_file']['net'])) as par_f:
             self.net_params = json.load(par_f)
@@ -40,8 +41,8 @@ class BehavioralPerformance():
             if file_exists and reset_summary_file:
                 os.remove(beh_data_flpath)
                 file_exists = False
-                
-            self.log_file = open(beh_data_flpath, 'a') # creates the text file
+
+            self.log_file = open(beh_data_flpath, 'a')  # creates the text file
             if not file_exists:
                 self.write_header()
 
@@ -51,7 +52,7 @@ class BehavioralPerformance():
         self.grp_data = self.data.groupby(by='trial')
         self.num_trials = self.grp_data.ngroups
         self.tr_ids = list(self.grp_data.groups.keys())
-        
+
     def get_performance(self):
         """ Computing the performance of the agent as trial duration and
         trajectory length as a function of trials.
@@ -61,20 +62,20 @@ class BehavioralPerformance():
             print('\nInsufficient number of trials ...\n')
         elif self.sim_params['max_num_trs'] < self.num_trials:
             self.num_trials = self.sim_params['max_num_trs']
-            self.tr_ids = np.arange(1, self.num_trials+1)
-            
+            self.tr_ids = np.arange(1, self.num_trials + 1)
+
         self.traj_length = np.zeros(self.num_trials)
-        self.tr_duration   = np.zeros(self.num_trials)
+        self.tr_duration = np.zeros(self.num_trials)
         for i, tr in enumerate(self.tr_ids):
             tmp = self.grp_data.get_group(tr).to_numpy()[:, 1:]
-            self.tr_duration[i] = (tmp[-1, 0] - tmp[0, 0])*1000
-            self.traj_length[i] = np.sum(np.sqrt(np.diff(tmp[:, 1])**2 + np.diff(tmp[:, 2])**2))
+            self.tr_duration[i] = (tmp[-1, 0] - tmp[0, 0]) * 1000
+            self.traj_length[i] = np.sum(np.sqrt(np.diff(tmp[:, 1]) ** 2 + np.diff(tmp[:, 2]) ** 2))
             if hasattr(self, 'log_file'):
                 self.write_data(tr, i)
-                
+
         if hasattr(self, 'log_file'):
             self.log_file.close()
-            
+
     def plot_performance(self, fl_suffix='', frm='pdf'):
         """ Plotting the computed performance.
         
@@ -94,7 +95,7 @@ class BehavioralPerformance():
         """
         if not hasattr(self, 'tr_duration'):
             self.get_performance()
-        
+
         fig, ax = plt.subplots(nrows=2, ncols=1, sharex=True)
         ax[0].bar(self.tr_ids, self.tr_duration)
         ax[1].bar(self.tr_ids, self.traj_length)
@@ -105,7 +106,7 @@ class BehavioralPerformance():
                                  'behavior_performance{}.{}'.format(fl_suffix, frm)),
                     format=frm)
         plt.close(fig)
-        
+
     def write_data(self, tr, i):
         """ Writing/appending the performance data and the parameters that were used 
         for the related simulation in a file.
@@ -141,7 +142,7 @@ class BehavioralPerformance():
                                                           grid_params['g_kappa'][1],
                                                           grid_params['g_lambda'][1],
                                                           grid_params['max_fr'][1]))
-        #self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format(grid_params['g_nrows'][2],
+        # self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format(grid_params['g_nrows'][2],
         #                                                  grid_params['g_ncols'][2],
         #                                                  grid_params['g_kappa'][2],
         #                                                  grid_params['g_lambda'][2],
@@ -160,8 +161,8 @@ class BehavioralPerformance():
         """
         self.log_file.write('{}\t{}\t'.format('seed', 'trial'))
         self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format('p_nrows', 'p_ncols',
-                                                         'p_row_sig', 'p_col_sig',
-                                                         'p_fr'))
+                                                          'p_row_sig', 'p_col_sig',
+                                                          'p_fr'))
         self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format('g0_nrows', 'g0_ncols',
                                                           'g0_kap', 'g0_lam',
                                                           'g0_fr'))
@@ -175,6 +176,5 @@ class BehavioralPerformance():
         #                                                   'g3_kap', 'g3_lam',
         #                                                   'g3_fr'))
         self.log_file.write('{}\t{}\t'.format('tr_dur', 'traj_len'))
-        
+
         self.log_file.write('\n')
- 

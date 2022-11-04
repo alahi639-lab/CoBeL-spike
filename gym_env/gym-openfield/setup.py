@@ -6,5 +6,5 @@ setup(name="gym_openfield",
       author="...",
       license="MIT",
       packages=["gym_openfield", "gym_openfield.envs"],
-      install_requires = ["gym", "numpy"]
-)
+      install_requires=["gym", "numpy"]
+      )

@@ -1,16 +1,27 @@
-FROM ubuntu:18.04
+FROM ubuntu:20.04
+
+ENV NEST_INSTALL_DIR=/packages/nest-install
+ENV MUSIC_INSTALL_DIR=/packages/music-install
+ENV MUSIC_AD_INSTALL_DIR=/packages/music-adapters-install
+ENV NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
+ENV NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
+ENV NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
+ENV NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.8/site-packages
+ENV MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.8/site-packages
+ENV PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
+ENV LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
+ENV PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$PATH
 
 #Install required ubuntu packages
 ADD 	. /cobel-spike
-RUN	apt-get -y update &&\
-	apt-get install -y python3-dev python3-wheel python3-pip cmake git unzip wget automake cython libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev &&\
-	update-alternatives --install /usr/bin/python python /usr/bin/python2.7 1 &&\
-	update-alternatives --install /usr/bin/python python /usr/bin/python3.6 2 &&\
-	update-alternatives  --set python /usr/bin/python3.6 &&\
+RUN	TZ=Europe/Berlin &&\
+	ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone &&\
+	apt-get update -y &&\
+	apt-get install -y python3-dev python3-wheel python3-pip cmake git unzip wget automake cython libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev python-is-python3  &&\
 #Preparations
+	pip install --upgrade pip wheel &&\
+	pip install -r cobel-spike/install/environment.txt &&\
 	mkdir packages &&\
-	pip3 install --upgrade pip wheel setuptools &&\
-	pip3 install -r cobel-spike/environment.txt &&\
 #Install MUSIC
 	cd packages &&\
 	git clone https://github.com/INCF/MUSIC.git &&\
@@ -41,7 +52,7 @@ RUN	apt-get -y update &&\
 	make install &&\
 #Install GYM Openfield
 	cd ../../cobel-spike/gym_env/gym-openfield &&\
-	pip3 install -e . &&\
+	pip install -e . &&\
 #Install python GYMZ
 	cd ../../../packages &&\
 	git clone https://github.com/mmohaghegh/python-gymz.git &&\
@@ -55,14 +66,4 @@ RUN	apt-get -y update &&\
 	apt-get clean &&\
 	apt-get -y autoremove
 
-ENV NEST_INSTALL_DIR=/packages/nest-install
-ENV MUSIC_INSTALL_DIR=/packages/music-install
-ENV MUSIC_AD_INSTALL_DIR=/packages/music-adapters-install
-ENV NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
-ENV NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
-ENV NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
-ENV NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.6/site-packages
-ENV MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.6/site-packages
-ENV PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
-ENV LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
-ENV PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$PATH
+

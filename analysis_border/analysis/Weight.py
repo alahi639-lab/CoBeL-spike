@@ -9,26 +9,28 @@ import numpy as np
 import matplotlib.pyplot as plt
 from .SpikefileNest import SpikefileNest
 
+
 class Weight():
     """
     Represents a weight file
     """
+
     def __init__(self, data_path, filename, fig_path=None, times=[0]):
-        print("Starting connections weights data from {} ...\n".format(filename))        
+        print("Starting connections weights data from {} ...\n".format(filename))
         self.file_path = os.path.join(data_path, filename)
-        self.data_path = data_path        
+        self.data_path = data_path
         if not os.path.exists(self.file_path):
-            print('Could not find {}. Check whether the data file exists' 
-                  ' and whether the path to the file is correct!'.format(filename))        
+            print('Could not find {}. Check whether the data file exists'
+                  ' and whether the path to the file is correct!'.format(filename))
         if fig_path is not None:
             if not os.path.exists(fig_path):
-                os.makedirs(fig_path)        
+                os.makedirs(fig_path)
         self.fig_path = fig_path
         self.read_sim_data()
         self.times = times
 
-    def read_sim_data(self,data_path='../openfield',
-                      sim_file ='sim_params.json'):
+    def read_sim_data(self, data_path='../openfield',
+                      sim_file='sim_params.json'):
         """
         reads the simulation parameters from the json file
 
@@ -89,7 +91,6 @@ class Weight():
         self.post_ids = self.action_vecs.id.values
         self.action_dirs = self.action_vecs.to_numpy()[:, 1:].T
 
-
     def get_place_fields(self, filename='borderID_pos.dat'):
         """
         Reads the place field file and writes it into the object.
@@ -97,7 +98,7 @@ class Weight():
         print('\tWeight: Getting place fields from {} ...\n'.format(filename))
 
         self.pre_fields = pd.read_csv(os.path.join(self.data_path, filename),
-                                        sep='\t')
+                                      sep='\t')
 
         self.pre_ids = self.pre_fields.id.values
         self.place_locs = self.pre_fields.to_numpy()[:, 1:]
@@ -105,34 +106,34 @@ class Weight():
         self.x_range = np.array([0, np.diff(np.unique(self.place_locs[:, 0]))[0]])
         self.y_range = np.array([0, np.diff(np.unique(self.place_locs[:, 1]))[0]])
 
-    def vector_border(self,ax):
+    def vector_border(self, ax):
         cl = "k"
         lw_ = 2
         ls = 'solid'
         ax.vlines(self.place_locs[:, 0].min(),
-                            self.place_locs[:, 1].min(),
-                            self.place_locs[:, 1].max(),
-                            color=cl,
-                            lw=lw_,
-                            linestyle = ls)
+                  self.place_locs[:, 1].min(),
+                  self.place_locs[:, 1].max(),
+                  color=cl,
+                  lw=lw_,
+                  linestyle=ls)
         ax.vlines(self.place_locs[:, 0].max(),
-                            self.place_locs[:, 1].min(),
-                            self.place_locs[:, 1].max(),
-                            color=cl,
-                            lw=lw_,
-                            linestyle = ls)
+                  self.place_locs[:, 1].min(),
+                  self.place_locs[:, 1].max(),
+                  color=cl,
+                  lw=lw_,
+                  linestyle=ls)
         ax.hlines(self.place_locs[:, 1].min(),
-                            self.place_locs[:, 0].min(),
-                            self.place_locs[:, 0].max(),
-                            color=cl,
-                            lw=lw_,
-                            linestyle = ls)
+                  self.place_locs[:, 0].min(),
+                  self.place_locs[:, 0].max(),
+                  color=cl,
+                  lw=lw_,
+                  linestyle=ls)
         ax.hlines(self.place_locs[:, 1].max(),
-                            self.place_locs[:, 0].min(),
-                            self.place_locs[:, 0].max(),
-                            color=cl,
-                            lw=lw_,
-                            linestyle = ls)
+                  self.place_locs[:, 0].min(),
+                  self.place_locs[:, 0].max(),
+                  color=cl,
+                  lw=lw_,
+                  linestyle=ls)
 
     def plot_vector_field_placecells(self, fl_suffix='', frm='pdf'):
         """
@@ -153,23 +154,23 @@ class Weight():
         """
         for time in self.times:
             flname = 'vectorfield_b-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
-            print('\tWeight: Plotting vector field for time {}'.format(time)+
-              ' and saving it as {} ...\n'.format(flname))
+            print('\tWeight: Plotting vector field for time {}'.format(time) +
+                  ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
-            vector_field = self.vector_field(time)           
+            vector_field = self.vector_field(time)
             ax.quiver(self.place_locs[:, 0],
                       self.place_locs[:, 1],
                       vector_field[0, :],
                       vector_field[1, :],
                       scale_units='xy',
                       angles='xy')
-            ax.set_xlim((self.place_locs[:, 0].min()-.5,
-                         self.place_locs[:, 0].max()+.5))
-            ax.set_xlim((self.place_locs[:, 1].min()-.5,
-                         self.place_locs[:, 1].max()+.5))
+            ax.set_xlim((self.place_locs[:, 0].min() - .5,
+                         self.place_locs[:, 0].max() + .5))
+            ax.set_xlim((self.place_locs[:, 1].min() - .5,
+                         self.place_locs[:, 1].max() + .5))
             ax.set_xlabel('x (a.u.)')
             ax.set_ylabel('y (a.u.)')
-            ax.set_title('t = {} ms'.format(time))            
+            ax.set_title('t = {} ms'.format(time))
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             border_flag = True
             if border_flag == True:
@@ -194,40 +195,43 @@ class Weight():
         None.
 
         """
-        for j in [2,3]:  
+        for j in [2, 3]:
             for k in range(self.temp_vec_field.shape[1]):
-                self.temp_vec_field[j,k] = vector_field[j-2,cell_num]
+                self.temp_vec_field[j, k] = vector_field[j - 2, cell_num]
         max_fr = self.place_locs[cell_num, 5]
-        print('maxfr',max_fr)
-        if self.place_locs[cell_num, 4] == 0: #place
+        print('maxfr', max_fr)
+        if self.place_locs[cell_num, 4] == 0:  # place
             print("border")
             for j in range(self.temp_vec_field.shape[1]):
-                d_x = ((self.temp_vec_field[0,j]-self.place_locs[cell_num, 0])/self.place_locs[cell_num, 2])**2
-                d_y = ((self.temp_vec_field[1,j]-self.place_locs[cell_num, 1])/self.place_locs[cell_num, 3])**2
-                self.temp_vec_field[2,j]=max_fr*self.temp_vec_field[2,j]*np.exp(-(d_x+d_y)/2)
-                self.temp_vec_field[3,j]=max_fr*self.temp_vec_field[3,j]*np.exp(-(d_x+d_y)/2)
-        elif self.place_locs[cell_num, 4] == 1: #grid
+                d_x = ((self.temp_vec_field[0, j] - self.place_locs[cell_num, 0]) / self.place_locs[cell_num, 2]) ** 2
+                d_y = ((self.temp_vec_field[1, j] - self.place_locs[cell_num, 1]) / self.place_locs[cell_num, 3]) ** 2
+                self.temp_vec_field[2, j] = max_fr * self.temp_vec_field[2, j] * np.exp(-(d_x + d_y) / 2)
+                self.temp_vec_field[3, j] = max_fr * self.temp_vec_field[3, j] * np.exp(-(d_x + d_y) / 2)
+        elif self.place_locs[cell_num, 4] == 1:  # grid
             i_ = np.arange(0, 3)
             for j in range(self.temp_vec_field.shape[1]):
-                omega = 2*np.pi/(np.sin(np.pi/3)*self.place_locs[cell_num, 2])
-                phil = -np.pi/6 + i_*np.pi/3
+                omega = 2 * np.pi / (np.sin(np.pi / 3) * self.place_locs[cell_num, 2])
+                phil = -np.pi / 6 + i_ * np.pi / 3
                 kl = np.array([np.cos(phil), np.sin(phil)]).T
-                S = max_fr*np.exp(self.place_locs[cell_num, 3]*(np.sum(np.cos(omega*np.dot(kl, self.temp_vec_field[0:2,j]-self.place_locs[cell_num, 0:2]))) - 3)/3)
-                self.temp_vec_field[2,j]=self.temp_vec_field[2,j]*S
-                self.temp_vec_field[3,j]=self.temp_vec_field[3,j]*S
-        elif self.place_locs[cell_num, 4] == 2: #border
+                S = max_fr * np.exp(self.place_locs[cell_num, 3] * (np.sum(
+                    np.cos(omega * np.dot(kl, self.temp_vec_field[0:2, j] - self.place_locs[cell_num, 0:2]))) - 3) / 3)
+                self.temp_vec_field[2, j] = self.temp_vec_field[2, j] * S
+                self.temp_vec_field[3, j] = self.temp_vec_field[3, j] * S
+        elif self.place_locs[cell_num, 4] == 2:  # border
             for j in range(self.temp_vec_field.shape[1]):
-                if self.place_locs[cell_num, 0] - self.place_locs[cell_num, 2] <= self.temp_vec_field[0,j] and self.temp_vec_field[0,j] <= self.place_locs[cell_num, 0] + self.place_locs[cell_num, 2]:
-                    if self.place_locs[cell_num, 1] - self.place_locs[cell_num, 3] <= self.temp_vec_field[1,j] and self.temp_vec_field[1,j] <= self.place_locs[cell_num, 1] + self.place_locs[cell_num, 3]:
-                        self.temp_vec_field[2,j]=self.temp_vec_field[2,j]*max_fr
-                        self.temp_vec_field[3,j]=self.temp_vec_field[3,j]*max_fr
+                if self.place_locs[cell_num, 0] - self.place_locs[cell_num, 2] <= self.temp_vec_field[0, j] and \
+                        self.temp_vec_field[0, j] <= self.place_locs[cell_num, 0] + self.place_locs[cell_num, 2]:
+                    if self.place_locs[cell_num, 1] - self.place_locs[cell_num, 3] <= self.temp_vec_field[1, j] and \
+                            self.temp_vec_field[1, j] <= self.place_locs[cell_num, 1] + self.place_locs[cell_num, 3]:
+                        self.temp_vec_field[2, j] = self.temp_vec_field[2, j] * max_fr
+                        self.temp_vec_field[3, j] = self.temp_vec_field[3, j] * max_fr
                 else:
-                    self.temp_vec_field[2,j] = 0
-                    self.temp_vec_field[3,j] = 0
+                    self.temp_vec_field[2, j] = 0
+                    self.temp_vec_field[3, j] = 0
         else:
             print("Representation unknown! Check the create_grid_positions.py")
 
-    def plot_vector_field_stack(self, fl_suffix='', frm='pdf',  plot_ind=True):
+    def plot_vector_field_stack(self, fl_suffix='', frm='pdf', plot_ind=True):
         '''
         summs up the individual vector fields
 
@@ -246,107 +250,109 @@ class Weight():
 
         '''
         self.get_times_from_DA(dop_flname='dopamine-0.gdf')
-        self.x_vect_pos = np.linspace(-1.2,1.2,16)
-        self.y_vect_pos = np.linspace(-1.2,1.2,16)
-        self.temp_vec_field = np.zeros([4,self.x_vect_pos.shape[0]*self.y_vect_pos.shape[0]])
+        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
         n = 0
         for j in range(self.x_vect_pos.shape[0]):
             for k in range(self.y_vect_pos.shape[0]):
-                self.temp_vec_field[0,n]=self.x_vect_pos[j]
-                self.temp_vec_field[1,n]=self.y_vect_pos[k]
-                n +=1
+                self.temp_vec_field[0, n] = self.x_vect_pos[j]
+                self.temp_vec_field[1, n] = self.y_vect_pos[k]
+                n += 1
 
         for time in self.times:
-            self.stack_vec_field = np.zeros([2,self.x_vect_pos.shape[0]*self.y_vect_pos.shape[0]])
-            path = os.path.join(self.fig_path, "vectorfield_b_"+str(int(time))+"ms")
-            os.system("mkdir "+path)
+            self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+            path = os.path.join(self.fig_path, "vectorfield_b_" + str(int(time)) + "ms")
+            os.system("mkdir " + path)
             fig, ax = plt.subplots()
-            vector_field = self.vector_field(time)            
-            for i in range(len(vector_field[0,:])):
-                flname = 'vectorfield_b-weight-{:.0f}ms-{}{}.{}'.format(time, fl_suffix,str(i), frm)
-                self.vector_grid(vector_field,i,self.place_locs[i, 4])
-                if self.place_locs[i, 4] !=2:
-                    self.stack_vec_field =self.stack_vec_field + self.temp_vec_field[2:4,:]
+            vector_field = self.vector_field(time)
+            for i in range(len(vector_field[0, :])):
+                flname = 'vectorfield_b-weight-{:.0f}ms-{}{}.{}'.format(time, fl_suffix, str(i), frm)
+                self.vector_grid(vector_field, i, self.place_locs[i, 4])
+                if self.place_locs[i, 4] != 2:
+                    self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
                 if plot_ind:
-                    print('\tWeight: Plotting vector field for time {}'.format(time)+
-                      ' and saving it as {} ...\n'.format(flname))
-                    clr = ['b','orange','g']
-                    scl = [10,5,2000]
+                    print('\tWeight: Plotting vector field for time {}'.format(time) +
+                          ' and saving it as {} ...\n'.format(flname))
+                    clr = ['b', 'orange', 'g']
+                    scl = [10, 5, 2000]
                     fig, ax = plt.subplots()
-                    ax.quiver(self.temp_vec_field[0,:],
-                              self.temp_vec_field[1,:],
+                    ax.quiver(self.temp_vec_field[0, :],
+                              self.temp_vec_field[1, :],
                               self.temp_vec_field[2, :],
                               self.temp_vec_field[3, :],
                               scale_units='xy',
                               angles='xy',
                               color=clr[int(self.place_locs[i, 4])],
-                              scale = scl[int(self.place_locs[i, 4])])
-                    if self.sim_dict['goal']['hide_goal']==False:
+                              scale=scl[int(self.place_locs[i, 4])])
+                    if self.sim_dict['goal']['hide_goal'] == False:
                         reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
                                                   self.sim_dict['goal']['y_position']),
-                                                  self.sim_dict['goal']['reward_recep_field'],
-                                                  color='r',
-                                                  alpha=0.1,
-                                                  label='reward zone')
+                                                 self.sim_dict['goal']['reward_recep_field'],
+                                                 color='r',
+                                                 alpha=0.1,
+                                                 label='reward zone')
                         ax.add_artist(reward_zone)
-                    ax.set_xlim((self.place_locs[:, 0].min()-.5,
-                                 self.place_locs[:, 0].max()+.5))
-                    ax.set_ylim((self.place_locs[:, 1].min()-.5,
-                                 self.place_locs[:, 1].max()+.5))
+                    ax.set_xlim((self.place_locs[:, 0].min() - .5,
+                                 self.place_locs[:, 0].max() + .5))
+                    ax.set_ylim((self.place_locs[:, 1].min() - .5,
+                                 self.place_locs[:, 1].max() + .5))
                     ax.set_xlabel('x (a.u.)')
                     ax.set_ylabel('y (a.u.)')
-                    ax.set_title('t = {} ms, scale: 1:{}'.format(time,scl[int(self.place_locs[i, 4])]))
-                    fig.savefig(os.path.join(path,flname), format=frm)
+                    ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl[int(self.place_locs[i, 4])]))
+                    fig.savefig(os.path.join(path, flname), format=frm)
                     plt.close(fig)
             flname = 'average-vectorfield_b-'
             'weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
-            print('\tWeight: Plotting stack-vector field for time {}'.format(time)+
-              ' and saving it as {} ...\n'.format(flname))
+            print('\tWeight: Plotting stack-vector field for time {}'.format(time) +
+                  ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
-            ax.quiver(self.temp_vec_field[0,:], self.temp_vec_field[1,:],
-                  self.stack_vec_field[0, :]/n, self.stack_vec_field[1, :]/n,
-                  scale_units='xy', angles='xy', scale=.5)
-            if self.sim_dict['goal']['hide_goal']==False:
-                    reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
-                                              self.sim_dict['goal']['y_position']),
-                                              self.sim_dict['goal']['reward_recep_field'],
-                                              color='r',
-                                              alpha=0.1,
-                                              label='reward zone')
-                    ax.add_artist(reward_zone)
-            ax.set_xlim((self.place_locs[:, 0].min()-.5,
-                         self.place_locs[:, 0].max()+.5))
-            ax.set_ylim((self.place_locs[:, 1].min()-.5,
-                         self.place_locs[:, 1].max()+.5))
+            ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
+                      self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
+                      scale_units='xy', angles='xy', scale=.5)
+            if self.sim_dict['goal']['hide_goal'] == False:
+                reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
+                                          self.sim_dict['goal']['y_position']),
+                                         self.sim_dict['goal']['reward_recep_field'],
+                                         color='r',
+                                         alpha=0.1,
+                                         label='reward zone')
+                ax.add_artist(reward_zone)
+            ax.set_xlim((self.place_locs[:, 0].min() - .5,
+                         self.place_locs[:, 0].max() + .5))
+            ax.set_ylim((self.place_locs[:, 1].min() - .5,
+                         self.place_locs[:, 1].max() + .5))
             ax.set_xlabel('x (a.u.)')
             ax.set_ylabel('y (a.u.)')
             ax.set_title('average-vectorfield_b-weight-{:.0f}ms-{} scale:2:1'.format(time, fl_suffix))
-            fig.savefig(os.path.join(self.fig_path,flname), format=frm)
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
-    def get_times_from_DA(self, dop_flname, plot_selective = True ,max_times = 4):
+
+    def get_times_from_DA(self, dop_flname, plot_selective=True, max_times=4):
         """
         geting time points, where the vector fields change, due to the STDP learning
         """
-        print('\tWeight: Getting time points for vector fields'+
+        print('\tWeight: Getting time points for vector fields' +
               ' from dopamine spikes stored in {} ...\n'.format(dop_flname))
         self.dopamine = SpikefileNest(self.data_path, dop_flname)
         try:
             self.dopamine.read_spike_files()
             dop_spks = self.dopamine.spk_data.get_group(0).time.values
-            ids = np.hstack((np.where(np.abs(np.diff(dop_spks)-0.1)>1e-2)[0], -1))
+            ids = np.hstack((np.where(np.abs(np.diff(dop_spks) - 0.1) > 1e-2)[0], -1))
             self.times = np.hstack((0, dop_spks[ids],
-                                    dop_spks[ids]+10))
+                                    dop_spks[ids] + 10))
         except ValueError:
             print("Reward was not found in this session!")
 
         max_num_trs = self.sim_dict['max_num_trs']
-        self.times = self.times[0:min(len(self.times),max_num_trs)]
+        self.times = self.times[0:min(len(self.times), max_num_trs)]
         if plot_selective:
-            if len(self.times)>max_times:
-                dummy1 = self.times[0:int((max_num_trs-max_times)/2)]
-                dummy2 = self.times[int((max_num_trs+max_times)/2):max_num_trs]
-                self.times= np.concatenate((dummy1, dummy2), axis=None)
+            if len(self.times) > max_times:
+                dummy1 = self.times[0:int((max_num_trs - max_times) / 2)]
+                dummy2 = self.times[int((max_num_trs + max_times) / 2):max_num_trs]
+                self.times = np.concatenate((dummy1, dummy2), axis=None)
                 print(self.times)
+
     def vector_field(self, time):
         """
         calculates the vectorfield_b at the given time
@@ -374,11 +380,11 @@ class Weight():
         weight_field = Weight.normalize_vec(weight_field,
                                             self.x_range,
                                             self.y_range)
-        
-#        for cell_num, cell in enumerate(self.place_locs):
-            # if cell[4] == 2:
-            #     weight_field[0][cell_num] = 0
-            #     weight_field[1][cell_num] = 0
+
+        #        for cell_num, cell in enumerate(self.place_locs):
+        # if cell[4] == 2:
+        #     weight_field[0][cell_num] = 0
+        #     weight_field[1][cell_num] = 0
         return weight_field
 
     def get_update_times(self):
@@ -406,22 +412,22 @@ class Weight():
         for id_pr, pre in enumerate(self.pre_ids):
             for id_po, post in enumerate(self.post_ids):
                 self.init_w_mat[id_po, id_pr] = W.weight.values[
-                    (W['post']==post) & (W['pre']==pre)][0]
+                    (W['post'] == post) & (W['pre'] == pre)][0]
         return self.init_w_mat
 
     @staticmethod
     def normalize(var, var_range):
         min_ = var_range[0]
         max_ = var_range[1]
-        return (var - min_)/(max_ - min_)
+        return (var - min_) / (max_ - min_)
 
     @staticmethod
     def normalize_vec(var, rangex, rangey):
-        var = var/var.max()
+        var = var / var.max()
         min_ = rangex[0]
         max_ = rangex[1]
-        var[0, :] = var[0, :]*(max_ - min_)
+        var[0, :] = var[0, :] * (max_ - min_)
         min_ = rangey[0]
         max_ = rangey[1]
-        var[1, :] = var[1, :]*(max_ - min_)
+        var[1, :] = var[1, :] * (max_ - min_)
         return var

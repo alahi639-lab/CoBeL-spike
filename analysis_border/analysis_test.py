@@ -9,12 +9,9 @@ from analysis import PositionFile as pos
 from analysis import ActionVector as act
 from analysis import Weight as W
 
-
 from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
-
-
 
 PLOT_AVR_FR_PLACE = True
 PLOT_VEC_FIELD_PLACE = True
@@ -24,6 +21,7 @@ ANIMATION = True
 
 # System call
 os.system("")
+
 
 # Class of different styles
 class style():
@@ -44,7 +42,7 @@ with open('../openfield/sim_params.json', 'r') as fl:
 
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1],
-                      'fig-{}/'.format(seed))
+                     'fig-{}/'.format(seed))
 
 
 # if seed == 1:
@@ -81,12 +79,11 @@ else:
 
 VIS_NAME = "'average firing rate of action neurons'"
 
-
 VIS_NAME = "'vector field (single)'"
 if PLOT_VEC_FIELD_PLACE:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='border-0.csv',
-                  fig_path=fig_p, times = np.array([0.0]))
+                  fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
         w_obj.plot_vector_field_placecells(frm='png')
         print_report(VIS_NAME, "done")
@@ -95,16 +92,11 @@ if PLOT_VEC_FIELD_PLACE:
 else:
     print_report(VIS_NAME, "not demanded!")
 
-
-
-
-
-
 VIS_NAME = "'vector field (stack)'"
 if PLOT_VEC_FIELD_STACK:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='border-0.csv',
-                  fig_path=fig_p, times = np.array([0.0]))
+                  fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
         w_obj.plot_vector_field_stack(frm='png')
         print_report(VIS_NAME, "done")
@@ -113,16 +105,14 @@ if PLOT_VEC_FIELD_STACK:
 else:
     print_report(VIS_NAME, "not demanded!")
 
-
-
 VIS_NAME = "'animation'"
 if ANIMATION:
     try:
         animation = MA({'nest_data_path': net_dict['data_path'],
                         'other_data_path': net_dict['data_path']},
-                        {'place': 'border-0.gdf', 'action': 'action-0.gdf',
+                       {'place': 'border-0.gdf', 'action': 'action-0.gdf',
                         'weight': 'border-0.csv', 'loc': 'agents_location.dat',
-                        'dopamine': 'dopamine-0.gdf'}, fig_path = fig_p)
+                        'dopamine': 'dopamine-0.gdf'}, fig_path=fig_p)
         animation.animate_tr_by_tr_loc(frame_dur=20)
         animation.plot_rat_pos_tr_by_tr_loc()
         print_report(VIS_NAME, "done")

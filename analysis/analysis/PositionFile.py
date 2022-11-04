@@ -7,18 +7,20 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
 
+
 class PositionFile():
     """
     Representing a position file.
     """
+
     def __init__(self, data_path, filename, fig_path, sim_file):
         print("Starting processing agent's location using json file ...\n")
 
         self.file_path = os.path.join(data_path, filename)
         if not os.path.exists(self.file_path):
             print('Could not find {}. Check whether the '
-                   'data file exists and whether the '
-                   'path to the file is correct!'.format(filename))
+                  'data file exists and whether the '
+                  'path to the file is correct!'.format(filename))
         if not os.path.exists(fig_path):
             os.makedirs(fig_path)
         self.fig_path = fig_path
@@ -30,8 +32,7 @@ class PositionFile():
         self.fl_type = filename.split('.')[-1]
         self.read_sim_data()
 
-    def read_sim_data(self, data_path='../openfield', 
-                      sim_file ='sim_params.json'):
+    def read_sim_data(self, data_path='../openfield', sim_file='sim_params.json'):
         """
         loads the simulation parameters from the json file
 
@@ -61,21 +62,21 @@ class PositionFile():
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
             self.ymin_position = float(self.env_limit_dic['ymin_position'])
             self.ymax_position = float(self.env_limit_dic['ymax_position'])
-            self.opn_fld_xlim=np.array([self.xmin_position,self.xmax_position])
-            self.opn_fld_ylim=np.array([self.ymin_position,self.ymax_position])    
-            self.hide_goal=  net_dict['goal']['hide_goal']
+            self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
+            self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
+            self.hide_goal = net_dict['goal']['hide_goal']
             self.reward_recep_field = net_dict['goal']['reward_recep_field']
             self.goal_x = net_dict['goal']['x_position']
-            self.goal_y = net_dict['goal']['y_position']   
+            self.goal_y = net_dict['goal']['y_position']
         else:
             print("environment {} undefined".format(self.sim_env))
 
-        self.opn_fld_xlim=np.array([self.xmin_position,self.xmax_position])
-        self.opn_fld_ylim=np.array([self.ymin_position,self.ymax_position])
-        self.hide_goal=  net_dict['goal']['hide_goal']
+        self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
+        self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
+        self.hide_goal = net_dict['goal']['hide_goal']
         self.reward_recep_field = net_dict['goal']['reward_recep_field']
         self.goal_x = net_dict['goal']['x_position']
-        self.goal_y = net_dict['goal']['y_position']    
+        self.goal_y = net_dict['goal']['y_position']
 
     def read_pos_file(self):
         """
@@ -97,22 +98,20 @@ class PositionFile():
             self.grp_data = tmp.groupby(by='trial')
             self.num_trials = self.grp_data.ngroups
             self.tr_ids = list(self.grp_data.groups.keys())
-            
+
             if self.sim_dict['max_num_trs'] > self.num_trials:
                 print('\nInsufficient number of trials ...\n')
-            
+
             elif self.sim_dict['max_num_trs'] < self.num_trials:
                 self.num_trials = self.sim_dict['max_num_trs']
-                self.tr_ids = np.arange(1, self.num_trials+1)
+                self.tr_ids = np.arange(1, self.num_trials + 1)
 
     def set_xy_lims(self):
         """
         Sets `self.horiz_lim` and `self.vert_lim`.
         """
-        self.horiz_lim = np.array([0, 1])*self.env_extent['width'] -\
-               self.env_extent['width']/2
-        self.vert_lim = np.array([0, 1])*self.env_extent['height'] -\
-               self.env_extent['height']/2
+        self.horiz_lim = np.array([0, 1]) * self.env_extent['width'] - self.env_extent['width'] / 2
+        self.vert_lim = np.array([0, 1]) * self.env_extent['height'] - self.env_extent['height'] / 2
 
     def plot_rat_pos(self, fl_suffix='line', frm='pdf'):
         print("\tposfile_json: Plotting (line) agent's position ...\n")
@@ -126,35 +125,25 @@ class PositionFile():
         for ind, tr in enumerate(self.tr_ids):
             tmp = self.grp_data.get_group(tr)
             rat_pos = tmp.to_numpy()[:, 2:]
-            tr_time = tmp.to_numpy()[:, 1]*1000 # ms
+            tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
             fig, ax = plt.subplots()
-            ax.set_title("Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr_time[0]),int(tr_time[-1]),int(tr_time[-1])-int(tr_time[0])))
-            ax.plot(rat_pos[:, 0], rat_pos[:, 1],
-                    color='blue', label='traversed path')
-            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o',
-                    color='green', label='initial position')
-            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o',
-                    color='red', label='final position')
+            ax.set_title("Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr_time[0]), int(tr_time[-1]),
+                                                                         int(tr_time[-1]) - int(tr_time[0])))
+            ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path')
+            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
+            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
             ax.set_xlabel('x (a.u.)')
             ax.set_ylabel('y (a.u.)')
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
-            if self.sim_dict['goal']['hide_goal']==False:
-                reward_zone = plt.Circle((self.sim_dict['goal']['x_position'], 
-                                          self.sim_dict['goal']['y_position']),
-                                          self.sim_dict['goal']['reward_recep_field'], 
-                                          color='r',
-                                          alpha=0.1,
-                                          fill=True,
-                                          label='reward zone')
+            if self.sim_dict['goal']['hide_goal'] == False:
+                reward_zone = plt.Circle((self.sim_dict['goal']['x_position'], self.sim_dict['goal']['y_position']),
+                                         self.sim_dict['goal']['reward_recep_field'], color='r', alpha=0.1, fill=True,
+                                         label='reward zone')
                 ax.add_patch(reward_zone)
-                
+
             ax.legend()
-            fig.savefig(os.path.join(self.fig_path,
-                                     'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix,
-                                                                    tr,
-                                                                    frm)),
-                        format=frm)
+            fig.savefig(os.path.join(self.fig_path, 'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix, tr, frm)), format=frm)
             plt.close(fig)
 
     def plot_rat_pos_arrow(self, fl_suffix='arrow', frm='pdf'):
@@ -177,36 +166,27 @@ class PositionFile():
         print("\tposfile_json: Plotting (arrow) agent's position ...\n")
         if not hasattr(self, 'pos_data'):
             self.read_pos_file()
-            
+
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
 
         for ind, p_data in enumerate(self.pos_data):
             rat_pos = np.array(p_data)
             fig, ax = plt.subplots()
-            ax.quiver(rat_pos[:-1, 0], rat_pos[:-1, 1], 
-                      rat_pos[1:, 0] - rat_pos[:-1, 0],
-                      rat_pos[1:, 1] - rat_pos[:-1, 1],
-                      scale_units='xy', angles='xy', scale=1)
-            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o',
-                    color='green', label='initial position')
-            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o',
-                    color='red', label='final position')
+            ax.quiver(rat_pos[:-1, 0], rat_pos[:-1, 1], rat_pos[1:, 0] - rat_pos[:-1, 0],
+                      rat_pos[1:, 1] - rat_pos[:-1, 1], scale_units='xy', angles='xy', scale=1)
+            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
+            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
             ax.set_xlabel('x (a.u.)')
             ax.set_ylabel('y (a.u.)')
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
             ax.legend()
-            fig.savefig(os.path.join(self.fig_path,
-                                     'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix,
-                                                                    ind+1,
-                                                                    frm)),
+            fig.savefig(os.path.join(self.fig_path, 'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix, ind + 1, frm)),
                         format=frm)
             plt.close(fig)
 
-    def plot_pos_action(self, fl_suffix='pos-action', frm='pdf',
-                        path_dic={'data_path': None,
-                                  'filename': None}):
+    def plot_pos_action(self, fl_suffix='pos-action', frm='pdf', path_dic={'data_path': None, 'filename': None}):
         print("\tposfile_json: Plotting agent's position and action vs. time ...\n")
         if not hasattr(self, 'pos_data'):
             self.read_pos_file()
@@ -216,22 +196,16 @@ class PositionFile():
 
         st_time = 0.0
         sim_res = 0.1
-        spk_obj = SpikefileNest(path_dic['data_path'],
-                                path_dic['filename'],
-                                self.file_path)
+        spk_obj = SpikefileNest(path_dic['data_path'], path_dic['filename'], self.file_path)
         spk_obj.calc_avg_fr()
         for ind, p_data in enumerate(self.pos_data):
             rat_pos = np.array(p_data)
-            time_vec = np.arange(st_time, st_time + rat_pos.shape[0], 1)*sim_res
-            fr = spk_obj.fr_vec[:, (spk_obj.hist_edges>=time_vec[0]) & \
-                                    (spk_obj.hist_edges<time_vec[-1])]
-            time_hist = spk_obj.hist_edges[(spk_obj.hist_edges>=time_vec[0]) & \
-                                          (spk_obj.hist_edges<time_vec[-1])]
+            time_vec = np.arange(st_time, st_time + rat_pos.shape[0], 1) * sim_res
+            fr = spk_obj.fr_vec[:, (spk_obj.hist_edges >= time_vec[0]) & (spk_obj.hist_edges < time_vec[-1])]
+            time_hist = spk_obj.hist_edges[(spk_obj.hist_edges >= time_vec[0]) & (spk_obj.hist_edges < time_vec[-1])]
             fig, ax = plt.subplots(nrows=2, ncols=1, sharex=True)
-            neuron_ids = np.arange(spk_obj.neuron_ids.min(),
-                                   spk_obj.neuron_ids.max()+1)
-            im = ax[0].pcolor(time_hist, neuron_ids, fr,
-                              edgecolors='none')
+            neuron_ids = np.arange(spk_obj.neuron_ids.min(), spk_obj.neuron_ids.max() + 1)
+            im = ax[0].pcolor(time_hist, neuron_ids, fr, edgecolors='none')
             ax[0].set_ylabel('Neuron IDs')
             ax[1].plot(time_vec, rat_pos[:, 0], color='red', label='x')
             ax[1].plot(time_vec, rat_pos[:, 1], color='blue', label='y')
@@ -242,10 +216,7 @@ class PositionFile():
             fig.subplots_adjust(right=0.8)
             cbar_ax = fig.add_axes([0.85, 0.15, 0.05, 0.7])
             plt.colorbar(im, cax=cbar_ax)
-            fig.savefig(os.path.join(self.fig_path,
-                                     'ratpos+fr-{:s}-tr{:d}.{}'.format(fl_suffix,
-                                                                       ind+1,
-                                                                       frm)),
+            fig.savefig(os.path.join(self.fig_path, 'ratpos+fr-{:s}-tr{:d}.{}'.format(fl_suffix, ind + 1, frm)),
                         format=frm)
             plt.close(fig)
             st_time = st_time + rat_pos.shape[0]
@@ -272,19 +243,15 @@ class PositionFile():
             rat_pos = np.array(p_data)
             x_vecs = np.diff(rat_pos[:, 0])
             y_vecs = np.diff(rat_pos[:, 1])
-            phases = np.arctan2(x_vecs, y_vecs)/np.pi*180
+            phases = np.arctan2(x_vecs, y_vecs) / np.pi * 180
             hist_edges = np.arange(-180, 180, 1)
-            hist_edges_phase = (hist_edges[:-1] + hist_edges[1:])/2
-            hist_vals_phase = np.histogram(phases, hist_edges,
-                                           density=True)[0]
+            hist_edges_phase = (hist_edges[:-1] + hist_edges[1:]) / 2
+            hist_vals_phase = np.histogram(phases, hist_edges, density=True)[0]
             fig, ax = plt.subplots()
             ax.bar(hist_edges_phase, hist_vals_phase)
             ax.set_xlabel('Movement direction (degree)')
             ax.set_ylabel('Probability')
-            fig.savefig(os.path.join(self.fig_path,
-                                     'ratmovvec-{:s}-tr{:d}.{}'.format(fl_suffix,
-                                                                       ind+1,
-                                                                       frm)),
+            fig.savefig(os.path.join(self.fig_path, 'ratmovvec-{:s}-tr{:d}.{}'.format(fl_suffix, ind + 1, frm)),
                         format=frm)
             plt.close(fig)
 
@@ -309,20 +276,15 @@ class PositionFile():
             rat_pos = np.array(p_data)
             x_vecs = np.diff(rat_pos[:, 0])
             y_vecs = np.diff(rat_pos[:, 1])
-            phases = np.arctan2(x_vecs[(x_vecs!=0) & (y_vecs!=0)],
-                                y_vecs[(x_vecs!=0) & (y_vecs!=0)])/np.pi*180
+            phases = np.arctan2(x_vecs[(x_vecs != 0) & (y_vecs != 0)],
+                                y_vecs[(x_vecs != 0) & (y_vecs != 0)]) / np.pi * 180
             hist_edges = np.arange(-180, 180, 1)
-            hist_edges_phase = (hist_edges[:-1] + hist_edges[1:])/2
-            hist_vals_phase = np.histogram(phases, hist_edges,
-                                           density=True)[0]
+            hist_edges_phase = (hist_edges[:-1] + hist_edges[1:]) / 2
+            hist_vals_phase = np.histogram(phases, hist_edges, density=True)[0]
             fig, ax = plt.subplots()
             ax.bar(hist_edges_phase, hist_vals_phase)
             ax.set_xlabel('Movement direction (degree)')
             ax.set_ylabel('Probability')
-            fig.savefig(os.path.join(self.fig_path,
-                                     'ratmovvec-{:s}-tr{:d}.{}'.format(fl_suffix,
-                                                                       ind+1,
-                                                                       frm)),
+            fig.savefig(os.path.join(self.fig_path, 'ratmovvec-{:s}-tr{:d}.{}'.format(fl_suffix, ind + 1, frm)),
                         format=frm)
             plt.close(fig)
-            

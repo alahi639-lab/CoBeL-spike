@@ -18,7 +18,7 @@ with open('../openfield/sim_params.json', 'r') as fl:
 
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1],
-                      'fig-{}/'.format(seed))
+                     'fig-{}/'.format(seed))
 
 repres_vis = RV(os.path.join(*net_dict['data_path'].split('/')[0:-1]),
                 flname='grid_pos.json', fig_path=fig_p)
