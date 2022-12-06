@@ -1,6 +1,6 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 30,
+  "max_num_trs": 10,
   "sim_env": "openfield",
   "goal": {
     "reward_recep_field": 0.2,
@@ -18,8 +18,8 @@
     }
   },
   "info_message": false,
-  "data_path": "../data/adapters-update-border5e-1k/tr1",
-  "input_rng_seed": 9,
+  "data_path": "../data/test/tr1",
+  "input_rng_seed": 1,
   "PlToAcBoundConn": true,
   "start": {
     "x_position": 0.0,
@@ -27,10 +27,10 @@
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 5000,
+  "max_tr_dur": 1000,
   "dt": 0.1,
   "master_rng_seed": 1,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 151000
+  "simtime": 1500
 }
