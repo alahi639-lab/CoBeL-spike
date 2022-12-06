@@ -75,6 +75,7 @@ test2 = f(file_json_2, file_music)
 # test2.update_input_num_neurons()
 test2.update_actor_num_neurons()
 test2.update_representation_type()
+test2.update_input_num_neurons()
 
 number_of_updates_2 = test2.print_changes()
 

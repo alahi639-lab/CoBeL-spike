@@ -8,6 +8,7 @@ and updates the list. Then the list is printed as a new MUSIC file or it is upda
 
 import json
 import numpy as np
+import re
 from colorama import Fore, Style
 
 
@@ -115,22 +116,61 @@ class Check_content:
 
     # Checks and update,if requires, the number of neurons from input_params of JSON dictionary to MUSIC list
     def check_input_num_neurons(self, data_json, data_music):
-        len = np.size(data_music)
-        if (data_json['place']['border_cells']['flag']):
-            simulation_inp_params_num_neurons = 8
-        else:
-            simulation_inp_params_num_neurons = 0
-        simulation_inp_params_num_neurons = (
-                    simulation_inp_params_num_neurons + data_json['place']['place_cells']['p_nrows'] *
-                    data_json['place']['place_cells']['p_ncols'])
-        simulation_inp_params_num_neurons = (
-                    simulation_inp_params_num_neurons + np.dot(data_json['place']['grid_cells']['g_nrows'],
-                                                               data_json['place']['grid_cells']['g_ncols']))
+        len_music_data = np.size(data_music)
 
+        # data about the total number of the cells 
+        n_place_cells = data_json['place']['num_neurons']
+        n_grid_cells = data_json['grid']['num_neurons']
+        n_border_cells= data_json['border']['num_neurons']
+        
+        simulation_inp_params_num_neurons = n_place_cells + n_grid_cells + n_border_cells
+        
+        # The lines that are added to the music file
+        data_line="discretize_p.out->nest.p_in_"
+        place_cells = f"{data_line}p[{n_place_cells}]\n"
+        grid_cells = f"{data_line}g[{n_grid_cells}]\n"
+        border_cells = f"{data_line}b[{n_border_cells}]\n"
+
+        cell_data = zip(['p', 'g', 'b'], [place_cells, grid_cells, border_cells], [n_place_cells, n_grid_cells, n_border_cells])
+
+        for cell_type, cell_line, n_cells in cell_data:
+            data_block_start = f"[discretize_{cell_type}]\n"
+            
+            # determine the index of the line containing data for this cell type
+            line_index = [data_music.index(l) for l in data_music if l.find(f"{data_line}{cell_type}") != -1]
+            # if the line cannot be found then add it to the end
+            if len(line_index) == 0 and n_cells > 0:
+                data_music.append(cell_line)
+            # if there are 0 cells of a cell type then remove the last line containing the amount of these cells
+            # and remove the field containg all the data about these cells
+            elif len(line_index) > 0 and n_cells == 0:
+                data_music.remove(line_index[0])
+                # remove the other data by determining the the index of the data block
+                # then remove the next 6 lines, wich is typically the length of the block
+                if data_block_start in data_music:
+                    data_block_index = data_music.index(data_block_start)
+                    del a[data_block_index: data_block_index + 7]
+
+            # else fill in the correct amount of cells for that line
+            elif len(line_index) > 0 and n_cells > 0:
+                data_music[line_index[0]] = cell_line
+            
+               
         #        simulation_place_spacial_prop_nrows=data_json['place']['spatial_prop']['nrows']
         #        simulation_place_spacial_prop_ncols=data_json['place']['spatial_prop']['ncols']
         #        simulation_inp_params_num_neurons= simulation_place_spacial_prop_nrows*simulation_place_spacial_prop_ncols
-        for i in range(len):
+        
+        for i in range(len_music_data):
+            location = data_music[i].find('nest.p_in[')
+            if (location != -1):
+                input_num_neurons_m = self.between_brackets(data_music[i][location:])
+                if ((input_num_neurons_m.isnumeric()) == False):
+                    raise TypeError("Number of input neurons in MUSIC file is not proper..")
+                data_music[i] = data_music[i][0:(location)] + 'nest.p_in[' + str(simulation_inp_params_num_neurons) + ']\n'
+        
+        len_music_data = np.size(data_music)
+
+        for i in range(len_music_data):
             location = data_music[i].find('nest.p_in[')
             if (location != -1):
                 input_num_neurons_m = self.between_brackets(data_music[i][location:])
@@ -222,7 +262,6 @@ class File_operation(Check_content):
         except:
             print('Error is creating/updating MUSIC file')
 
-    ###----- 
     # This segment calls the functions of the inherited class Check_content to update the list created from the MUSIC file
 
     def update_simtime(self):
@@ -238,9 +277,9 @@ class File_operation(Check_content):
         self.data_music = Check_content().check_nest_numberOfprocessor(self.data_json, self.data_music)
 
     def update_input_num_neurons(self):
-        self.data_json['grid']['num_neurons'] = np.dot(self.data_json['grid']['cell_prop']['g_nrows'], self.data_json['grid']['cell_prop']['g_ncols'])
-        self.data_json['place']['num_neurons'] = self.data_json['place']['cell_prop']['g_nrows'] * self.data_json['place']['cell_prop']['g_ncols']
-        self.data_json['border']['num_neurons'] = 8 if self.data_json['border']['cell_prop']['flag'] else 0
+        self.data_json['grid']['num_neurons'] = np.dot(self.data_json['grid']['cells_prop']['g_nrows'], self.data_json['grid']['cells_prop']['g_ncols'])
+        self.data_json['place']['num_neurons'] = self.data_json['place']['cells_prop']['p_nrows'] * self.data_json['place']['cells_prop']['p_ncols']
+        self.data_json['border']['num_neurons'] = 8 if self.data_json['border']['cells_prop']['flag'] else 0
         self.data_music = Check_content().check_input_num_neurons(self.data_json, self.data_music)
 
     def update_actor_num_neurons(self):

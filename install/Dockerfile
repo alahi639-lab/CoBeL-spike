@@ -17,10 +17,10 @@ ADD 	. /cobel-spike
 RUN	TZ=Europe/Berlin &&\
 	ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone &&\
 	apt-get update -y &&\
-	apt-get install -y python3-dev python3-wheel python3-pip cmake git unzip wget automake cython libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev python-is-python3  &&\
+	apt-get install --no-install-recommends -y python3-dev python3-wheel python3-pip cmake git unzip wget automake cython3 libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev python-is-python3 gcc libtool g++ make  &&\
 #Preparations
-	pip install --upgrade pip wheel &&\
-	pip install -r cobel-spike/install/environment.txt &&\
+	pip install --upgrade pip setuptools wheel &&\
+	pip install --no-cache-dir -r cobel-spike/install/environment.txt &&\
 	mkdir packages &&\
 #Install MUSIC
 	cd packages &&\
@@ -60,10 +60,8 @@ RUN	TZ=Europe/Berlin &&\
 	pip install -e . &&\
 #Cleanup
 	cd .. &&\
+	apt-get clean &&\
+	apt-get -y autoremove &&\
 	rm -rf /var/lib/apt/lists/* &&\
 	rm -r MUSIC nest-simulator-2.20.0 nest-build music-adapters music-adapters-build &&\
-	rm v2.20.0.tar.gz &&\
-	apt-get clean &&\
-	apt-get -y autoremove
-
-
+	rm v2.20.0.tar.gz

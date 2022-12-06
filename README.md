@@ -335,6 +335,21 @@ OpenPGM/5.2.122-GCCcore-7.3.0 libsodium/1.0.16-GCCcore-7.3.0 util-linux/2.32-GCC
 ZeroMQ/4.3.2-GCCcore-7.3.0 OpenBLAS/0.3.1-GCC-7.3.0-2.30 pkg-config/0.29.2-GCCcore-7.3.0 \
 NASM/2.13.03-GCCcore-7.3.0 Yasm/1.3.0-GCCcore-7.3.0
 ```
+*Note:* On other systems these modules or the specified versions may not be available.
+In this case they can be built via EasyBuild.
+When using EasyBuild remember to set the enviornment variables for the install folder and and to add that folder using the following commands:
+```bash
+# export [...]
+```
+
+
+It is also important that an OpenMPI version thatsupports C++ bindings is used. These only availabile by default for versions <= 2.0.0 or if the option `--enable-mpi-cxx` is added when running `./configure`. When using EasyBuild add the line `configopts += ' --enable-mpi-cxx'` to the `.eb` file.
+
+For JsonCpp it is important that a version 0.x.y is used because the interface has been changed in the 1.x.y versions.
+
+If OpenBLAS is not available then imkl (intel Math Kernel Library) can be used as an alternative.
+
+Python3 may not be activated by default. It is possible, that is has to be loaded as a module as well.
 
 Once you loaded all these modules, to avoid typing in the long list of modules needed
 also every time you need to run, you can save the list of the loaded module and
@@ -344,12 +359,16 @@ later restore it:
 
 ```bash
 $ module save <name_of_bundle>
+# or
+$ module s <name_of_bundle>
 ```
 
 *Restore*
 
 ```bash
 $ module restore <name_of_bundle>
+# or
+$ module r <name_of_bundle>
 ```
 
 2- Download the source code from https://ffmpeg.org/download.html and install this package according to the instructions
@@ -357,7 +376,7 @@ provided by the developer in the `INSTALL.md`.
 
 3- Download and extract `cppzmq` from https://github.com/zeromq/cppzmq/releases/tag/v4.7.1.
 
-4- Create a conda environment using the `environment.yml`:
+4.1- Create a conda environment using the `environment.yml`:
 
 ```bash
 $ conda env create --file <path_to_repo>/environment.yml
@@ -367,6 +386,18 @@ and `activate` it:
 
 ```bash
 $ conda activate cobel-spike
+```
+4.2 Alternativly create a python enviornment:
+
+```bash
+$ python3 env -m create <name_of_env>
+$ pip -r install <path_to_repo>/enviornment.txt
+```
+
+and `activate` it:
+
+```bash
+$ source <path_to_env>/bin/activate 
 ```
 
 5- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
@@ -396,16 +427,14 @@ $ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> \
 
 Then compile and install NEST as per instruction.
 
-7- Download `cppzmq` from https://github.com/zeromq/cppzmq/releases/tag/v4.7.1 and JUST extract it.
-
-8- Download MUSIC-adapters from https://github.com/mmohaghegh/music-adapters.
+7- Download MUSIC-adapters from https://github.com/mmohaghegh/music-adapters.
 Make sure that you have all dependencies
 required installed (you will find them on top of the installation instruction page).
 For the installation use cmake comand as follow:
 
 `cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> -DMUSIC_ROOT_DIR=</path/to/MUSIC_install_dir> -DZMQ_INCLUDE_DIR=</path/to/where/cppzmq/in/step/7/was/extracted>/cppzmq-4.7.1/ </path/to/music-adapters/src>`
 
-9- Install the "openfield" environemnt. To do this, you should execute the
+8- Install the "openfield" environemnt. To do this, you should execute the
 following commands in your terminal:
 
 ```bash
@@ -415,7 +444,7 @@ $ pip install -e .
 
 Make sure that you have activated the conda environment created in step 1.
 
-10- You need to update gymz python package installed in step 1 to enable it so that it can deal with
+9- You need to update gymz python package installed in step 1 to enable it so that it can deal with
 environments that are not by default in openAIgym. To do so you need to download the updated version of
 gymz from https://github.com/mmohaghegh/python-gymz and run the following commands in
 the terminal:
@@ -425,7 +454,7 @@ $ cd <path_to_unzipped_gymz>
 $ pip install -e .
 ```
 
-11- Path variables for NEST are already set in `nest_vars.sh` in
+10- Path variables for NEST are already set in `nest_vars.sh` in
 `<path/to/NEST_install dir>/bin`. You need to set the path variables for MUSIC
 and MUSIC-adapters as well. One option is to edit `nest_vars.sh` file and add
 these paths in there. For example*:
@@ -482,7 +511,7 @@ export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib64/nest
 export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib64/python3.7/site-packages
 ```
 
-12- Finally, you should execute `nest_vars.sh`:
+11- Finally, you should execute `nest_vars.sh`:
 
 ```bash
 $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
