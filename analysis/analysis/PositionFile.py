@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
+from analysis import PlotHelper
 
 
 class PositionFile():
@@ -112,8 +113,11 @@ class PositionFile():
         """
         self.horiz_lim = np.array([0, 1]) * self.env_extent['width'] - self.env_extent['width'] / 2
         self.vert_lim = np.array([0, 1]) * self.env_extent['height'] - self.env_extent['height'] / 2
+        self.horiz_lab = np.array([0, self.env_extent['width']])
+        self.vert_lab = np.array([0, self.env_extent['height']])
 
-    def plot_rat_pos(self, fl_suffix='line', frm='pdf'):
+    # Note: Must receive a *list* of formats, even if only a single element is contained
+    def plot_rat_pos(self, fl_suffix='line', formats=['pdf'], title=False, legend_loc='best'):
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
         if not hasattr(self, 'grp_data'):
@@ -127,23 +131,44 @@ class PositionFile():
             rat_pos = tmp.to_numpy()[:, 2:]
             tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
             fig, ax = plt.subplots()
-            ax.set_title("Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr_time[0]), int(tr_time[-1]),
+            if title:
+                ax.set_title("Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr_time[0]), int(tr_time[-1]),
                                                                          int(tr_time[-1]) - int(tr_time[0])))
-            ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path')
+            ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=2.5)
             ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
             ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
-            ax.set_xlabel('x (a.u.)')
-            ax.set_ylabel('y (a.u.)')
+            #ax.set_xlabel('x (a.u.)')
+            #ax.set_ylabel('y (a.u.)')
+            ax.set_aspect(1)
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
+            
+            # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
+            plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+            plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+            
             if self.sim_dict['goal']['hide_goal'] == False:
+                PlotHelper.add_reward_zone(ax)
+                '''
                 reward_zone = plt.Circle((self.sim_dict['goal']['x_position'], self.sim_dict['goal']['y_position']),
                                          self.sim_dict['goal']['reward_recep_field'], color='r', alpha=0.1, fill=True,
                                          label='reward zone')
                 ax.add_patch(reward_zone)
+                '''
 
-            ax.legend()
-            fig.savefig(os.path.join(self.fig_path, 'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix, tr, frm)), format=frm)
+            # "best" legend location = 0
+            # to draw the legend outside the axes requires bbox
+            #TODO: Which loc options should be allowed? right now it's either inside or outside 
+            if legend_loc == 'best':
+                ax.legend()
+            elif legend_loc == 'out':
+                ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
+            #else no legend
+            
+            plt.tight_layout()
+            
+            for frm in formats:
+                fig.savefig(os.path.join(self.fig_path, 'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix, tr, frm)), format=frm)
             plt.close(fig)
 
     def plot_rat_pos_arrow(self, fl_suffix='arrow', frm='pdf'):

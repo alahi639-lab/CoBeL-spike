@@ -16,6 +16,7 @@ import copy
 performed_analysis = {}
 
 main_data_path = '../data/nestsim/20-07-23-W60-rewparupdate-rep4-100s'
+main_data_path = '../data/test'          # !! The data path json file was updated to remove tr0 as well as tr1 duplicates
 with open(os.path.join(main_data_path, 'data_paths.json'), 'r') as fl:
     data_path_dic = json.load(fl)
 
@@ -60,28 +61,32 @@ for data_path in data_path_dic['data_path']:
 
     w_obj = W(data_path=data_path, filename='place-0.csv', fig_path=fig_p)
     w_obj.read_files()
-    w_obj.get_times_from_DA(dop_flname='dopamine-0.gdf')
-    w_obj.plot_vector_field(frm='pdf')
+    w_obj.get_times_from_DA(dop_flname='dopamine_b-0.gdf')  # !!
+    w_obj.plot_vector_field_stack(frm='pdf')
     p_a_list.append('weight_vectorfield')
-    # '''
+    '''  # Potentially an issue with ffmpeg not being installed on my local machine
     animation = MA({'nest_data_path': data_path,
                     'other_data_path': data_path},
                    {'place': 'place-0.gdf', 'action': 'action-0.gdf',
                     'weight': 'place-0.csv', 'loc': 'agents_location.dat',
-                    'dopamine': 'dopamine-0.gdf'},
+                    'dopamine': 'dopamine_b-0.gdf'},
                    fig_path=fig_p)
     animation.animate_tr_by_tr_loc(frame_dur=50)
     p_a_list.append('animation')
-    # '''
+    '''
+    
+    '''
     beh_obj = BP({'nest_data_path': data_path,
-                  'other_data_path': data_path},
+                  'other_data_path': data_path,
+                  'param_path': '../openfield/sim_params.json'},
                  {'loc': 'agents_location.dat',
-                  'dopamine': 'dopamine-0.gdf'},
+                  'dopamine': 'dopamine_b-0.gdf'},
                  fig_path=fig_p)
     beh_obj.get_performance(beh_obj.extract_trs_locfl)
     beh_obj.plot_performance()
     p_a_list.append('behavioral_performance')
-
+    '''
+    
     performed_analysis[data_path] = copy.deepcopy(p_a_list)
 
     with open(os.path.join(main_data_path, 'processed.json'), 'w') as fl:

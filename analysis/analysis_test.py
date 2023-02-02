@@ -1,5 +1,6 @@
 """
 This file analyses and visualizes the raw results of the simulation
+correct one!
 """
 import os
 import json
@@ -13,9 +14,9 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
-PLOT_FRINGMAP = False
+PLOT_FIRINGMAP = False
 PLOT_RATPOS = True
-PLOT_PERFORMANCE = True
+PLOT_PERFORMANCE = False
 ANIMATION = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
@@ -48,7 +49,7 @@ fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(s
 
 
 # if seed == 1:
-#     PLOT_FRINGMAP = True
+#     PLOT_FIRINGMAP = True
 
 
 def print_report(vis_name, error_type):
@@ -66,11 +67,11 @@ def print_report(vis_name, error_type):
 
 
 VIS_NAME = "'firingmap(s)'"
-if PLOT_FRINGMAP:
+if PLOT_FIRINGMAP:
     try:
         repres_vis = RV(os.path.join(*net_dict['data_path'].split('/')[0:-1]), flname='grid_pos.json', fig_path=fig_p,
                         cal_covarage=True, firing_rate_quota=0.75,
-                        param_file={'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'})
+                        param_file={'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}, resolution=50)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True)
         print_report(VIS_NAME, "done")
     except ValueError:
@@ -84,8 +85,7 @@ if PLOT_RATPOS:
         pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p,
                       sim_file='sim_params.json')
         pos_obj.read_pos_file()
-        pos_obj.plot_rat_pos(frm='png')
-        pos_obj.plot_rat_pos(frm='svg')
+        pos_obj.plot_rat_pos(formats=['png', 'svg'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -171,3 +171,4 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 # os.system("rm -rf "+net_dict['data_path'])
+print("DONE!!!!")

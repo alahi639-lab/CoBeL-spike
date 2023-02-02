@@ -8,11 +8,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
+
+
 class RepresentationVisualization():
     """ Plotting a representation of firing maps.
     """
 
-    def __init__(self, data_path, flname, fig_path, cal_covarage, firing_rate_quota, param_file):
+    def __init__(self, data_path, flname, fig_path, cal_covarage, firing_rate_quota, param_file, resolution=20):
         self.read_sim_data(data_path='../openfield', sim_file=param_file['sim'])
         with open(os.path.join(data_path, param_file['net'])) as fl:
             self.nps = json.load(fl)
@@ -28,10 +30,11 @@ class RepresentationVisualization():
             os.makedirs(self.fig_path_sub)
         self.cal_covarage = cal_covarage
         fig_margin = self.assign_fig_margin()
+        self.resolution = resolution #TODO: Check default resolution value
         self.x_pos = np.linspace(self.cell_centers[:, 0].min() - fig_margin,
-                                 self.cell_centers[:, 0].max() + fig_margin, 50)
+                                 self.cell_centers[:, 0].max() + fig_margin, resolution)
         self.y_pos = np.linspace(self.cell_centers[:, 1].min() - fig_margin,
-                                 self.cell_centers[:, 1].max() + fig_margin, 50)
+                                 self.cell_centers[:, 1].max() + fig_margin, resolution)
         ################
         #        self.x_pos = np.linspace(0,0.5, 50)
         #        self.y_pos = np.linspace(0,0.5, 50)
@@ -259,6 +262,7 @@ class RepresentationVisualization():
         None.
 
         """
+        
         list_coverage = []
         num_place = 0
         num_grid = 0
@@ -274,7 +278,8 @@ class RepresentationVisualization():
             if center[4] == 0:
                 num_place += 1
                 field = self.compute_place_firingfield(center)
-                ind_tl = "x_sigma={}, y_sigma={}".format(center[3], center[2])
+                ind_tl = r"$\sigma_x={}, \sigma_y={}$".format(center[3], center[2])
+#                ind_tl = "12"
                 if ind_tl not in total_tl_list:
                     total_tl_list.append(ind_tl)
             elif center[4] == 1:
@@ -288,7 +293,7 @@ class RepresentationVisualization():
                 ind_tl = "delta_x={}, delta_y={}, {}".format(center[3] * 2, center[2] * 2, 8)
             if self.cal_covarage and center[4] != 2:
                 field, covarage_rate = self.calculate_covarage(center, field)
-                coverage_text = '\n firin range quote = {}, field coverage={}'.format(
+                coverage_text = '\n firing range quota = {}, field coverage={}'.format(
                     np.round(1 - self.firing_rate_quota, 2), covarage_rate)
                 list_coverage.append(covarage_rate)
             if center[4] in [0, 1]:
@@ -330,7 +335,7 @@ class RepresentationVisualization():
                 ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
                           color='black')
                 # ax.set_xlim([0, 5000])
-                plt.colorbar(im)
+                plt.colorbar(im, label = "Firing Rate (Hz)")
                 fig.savefig(fig_filepath_sub + '-unit{}.{}'.format(i, frm), format=frm)
                 plt.close(fig)
         total_tl = str(total_tl_list)
@@ -350,6 +355,7 @@ class RepresentationVisualization():
         fig_options = [(None, ""), (0, "_0_")]
         for item in fig_options:
             fig, ax = plt.subplots(1, 1, figsize=(9, 7.25))  # the color bar range starts always from min value
+            ax.set_aspect(1)
             im = ax.pcolor(self.x_pos,
                            self.y_pos,
                            sum_field,
@@ -360,8 +366,8 @@ class RepresentationVisualization():
                        start_point[1],
                        marker='X',
                        color='r')
-            ax.set_ylabel('y (a.u.)')
-            ax.set_xlabel('x (a.u.)')
+            #ax.set_ylabel('y (a.u.)')
+            #ax.set_xlabel('x (a.u.)')
             if self.sim_dict['goal']['hide_goal'] == False:
                 reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
                                           self.sim_dict['goal']['y_position']),
@@ -371,7 +377,9 @@ class RepresentationVisualization():
                                          fill=True,
                                          label='reward zone')
                 ax.add_patch(reward_zone)
-            if self.nps['place']['border_cells']['flag']:
+                
+
+            if self.nps['border']['num_neurons']:
                 env_col = 'yellow'
                 env_lw = 3
             else:
@@ -412,4 +420,4 @@ class RepresentationVisualization():
             self.log_file = open(field_data_path, 'a')  # creates the text file
             if not file_exists:
                 self.write_header()
-            self.save_coverage_log()
+#            self.save_coverage_log()

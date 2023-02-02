@@ -148,4 +148,4 @@ if sim_dict['sim_env'] == 'openfield':
 plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
 #plt.savefig(fig_path)
 plt.show()
-#print(pos)
+print(pos)
