@@ -6,7 +6,7 @@ import sys
 import json
 import numpy as np
 import matplotlib.pyplot as plt
-
+from .PlotHelper import add_reward_zone
 
 
 
@@ -169,7 +169,8 @@ class RepresentationVisualization():
             for yi, y in enumerate(self.y_pos):
                 if pars[0] - pars[2] <= x and x <= pars[0] + pars[2]:
                     if pars[1] - pars[3] <= y and y <= pars[1] + pars[3]:
-                        field[xi, yi] = pars[5]
+                        # x and y are swapped here due to the way that pcolor works, see matplotlib page for details
+                        field[yi, xi] = pars[5]  
         return field
 
     def write_header(self):
@@ -316,14 +317,7 @@ class RepresentationVisualization():
                             start_point[1],
                             marker='X', color='r')
                 if not self.sim_dict['goal']['hide_goal']:
-                    reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
-                                              self.sim_dict['goal']['y_position']),
-                                             self.sim_dict['goal']['reward_recep_field'],
-                                             color='r',
-                                             alpha=0.1,
-                                             fill=True,
-                                             label='reward zone')
-                    ax.add_patch(reward_zone)
+                    add_reward_zone(ax, self.sim_dict)
                 ax.set_title(ind_tl + coverage_text)
 
                 ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1],
@@ -369,16 +363,8 @@ class RepresentationVisualization():
             #ax.set_ylabel('y (a.u.)')
             #ax.set_xlabel('x (a.u.)')
             if self.sim_dict['goal']['hide_goal'] == False:
-                reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
-                                          self.sim_dict['goal']['y_position']),
-                                         self.sim_dict['goal']['reward_recep_field'],
-                                         color='r',
-                                         alpha=0.1,
-                                         fill=True,
-                                         label='reward zone')
-                ax.add_patch(reward_zone)
+                add_reward_zone(ax, self.sim_dict)
                 
-
             if self.nps['border']['num_neurons']:
                 env_col = 'yellow'
                 env_lw = 3

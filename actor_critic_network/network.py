@@ -376,6 +376,10 @@ class Network:
         self.rmv_bnd_conn_finder(src, trg, 'xmin', 3 * np.pi / 2)
         self.rmv_bnd_conn_finder(src, trg, 'ymax', 0)
         self.rmv_bnd_conn_finder(src, trg, 'ymin', np.pi)
+        # Obstacle border cells - probably need to rewrite the other function first...
+#        self.rmv_bnd_conn_finder(src, trg, 'obs_left', np.pi / 2)
+#        self.rmv_bnd_conn_finder(src, trg, 'obs_right', 3 * np.pi / 2)
+#        self.rmv_bnd_conn_finder(src, trg, 'obs_bottom', 0)
 
     def rmv_bnd_conn_finder(self, src, trg, pos, phase):
 
@@ -394,20 +398,33 @@ class Network:
             rather than using attributes (xmax, xmin,...).
         '''
         src_id = np.array(self.pop_dict[src]['ids'])
-        if pos[0] == 'x':
-            if pos[-1] == 'x':
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmax) < self.epsilon
-                sel_src_id = src_id[sel_pos]
-            else:
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmin) < self.epsilon
-                sel_src_id = src_id[sel_pos]
-        else:
-            if pos[-1] == 'x':
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymax) < self.epsilon
-                sel_src_id = src_id[sel_pos]
-            else:
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymin) < self.epsilon
-                sel_src_id = src_id[sel_pos]
+       
+#        if pos[0] == 'x':
+#            if pos[-1] == 'x':
+#                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmax) < self.epsilon
+#                print('sel_pos = {}'.format(sel_pos))
+#                sel_src_id = src_id[sel_pos]
+#            else:
+#                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmin) < self.epsilon
+#                sel_src_id = src_id[sel_pos]
+#        else:
+#            if pos[-1] == 'x':
+#                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymax) < self.epsilon
+#                sel_src_id = src_id[sel_pos]
+#            else:
+#                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymin) < self.epsilon
+#                sel_src_id = src_id[sel_pos]
+
+        # TODO: This dict is used to test connection removal by referencing IDs. It will need to be updated!       
+        test_dict_border_ids = {'xmax':[888, 891, 892, 893],
+                                'xmin':[885, 889, 890, 894],
+                                'ymax':[886, 890, 892, 895],
+                                'ymin':[887, 889, 891]}
+        
+        tmp = np.array(test_dict_border_ids[pos])
+        sel_pos = np.isin(src_id,tmp)
+        print('sel_pos = {}'.format(sel_pos))
+        sel_src_id = src_id[sel_pos]
 
         if phase == 0:
             sel_dir = (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2) | (

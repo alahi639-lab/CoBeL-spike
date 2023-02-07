@@ -14,7 +14,7 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
-PLOT_FIRINGMAP = False
+PLOT_FIRINGMAP = True
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
 ANIMATION = False
@@ -71,7 +71,7 @@ if PLOT_FIRINGMAP:
     try:
         repres_vis = RV(os.path.join(*net_dict['data_path'].split('/')[0:-1]), flname='grid_pos.json', fig_path=fig_p,
                         cal_covarage=True, firing_rate_quota=0.75,
-                        param_file={'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}, resolution=50)
+                        param_file={'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}, resolution=20)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True)
         print_report(VIS_NAME, "done")
     except ValueError:

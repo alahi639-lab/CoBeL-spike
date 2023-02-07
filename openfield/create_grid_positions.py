@@ -96,13 +96,20 @@ if grid["num_neurons"]:
 
         np.random.RandomState(sim_dict['master_rng_seed'])
 
-# Check that the amount of border cells is greater then 0 (i.e. equal to 8)
+# Check that the amount of border cells is greater then 0 (i.e. equal to 8) (or 11, with 3 obstacle border cells)
 if border["num_neurons"]:
     xmid_pos, ymid_pos = (xmin_pos + xmax_pos) / 2, (ymin_pos + ymax_pos) / 2
     b_flag = border['cells_prop']['flag']
     b_width = border['cells_prop']['width']
     b_rep_index = border['cells_prop']['rep_index']
     b_fr = border['cells_prop']['max_fr']
+    
+    # The obstacle border cells need slightly different parameters than 
+    # edge border cells since their firing fields can't "spill out" of
+    # the environment, and their shape can be different
+    ob_width = b_width / 2 # "width" is really w/2 since it is the width in one direction from center
+    ob_y_offset = ymax_pos / 2 # Also using this as the vertical width for now
+    
 
     # If the flag is set to True hence border cells are desired,
     # then create bordercells at the corners and the centers of the edges of the enviornment
@@ -116,6 +123,10 @@ if border["num_neurons"]:
         border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
+        # Obstacle border cells:
+        border_pos.append([xmid_pos - ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
+        border_pos.append([xmid_pos + ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
+        border_pos.append([xmid_pos, ymid_pos - ob_width, ob_width * 2, ob_width, b_rep_index, b_fr])
 
 # add all the border cells to the list of all cells
 pos = pos + border_pos

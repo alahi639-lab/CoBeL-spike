@@ -8,7 +8,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from .SpikefileNest import SpikefileNest
-
+from .PlotHelper import add_reward_zone
 
 class Weight():
     """
@@ -287,13 +287,7 @@ class Weight():
                               color=clr[int(self.place_locs[i, 4])],
                               scale=scl[int(self.place_locs[i, 4])])
                     if self.sim_dict['goal']['hide_goal'] == False:
-                        reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
-                                                  self.sim_dict['goal']['y_position']),
-                                                 self.sim_dict['goal']['reward_recep_field'],
-                                                 color='r',
-                                                 alpha=0.1,
-                                                 label='reward zone')
-                        ax.add_artist(reward_zone)
+                        add_reward_zone(self.ax, self.sim_dict)
                     ax.set_xlim((self.place_locs[:, 0].min() - .5,
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
@@ -312,13 +306,7 @@ class Weight():
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
                       scale_units='xy', angles='xy', scale=.5)
             if self.sim_dict['goal']['hide_goal'] == False:
-                reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
-                                          self.sim_dict['goal']['y_position']),
-                                         self.sim_dict['goal']['reward_recep_field'],
-                                         color='r',
-                                         alpha=0.1,
-                                         label='reward zone')
-                ax.add_artist(reward_zone)
+                PlotHelper.add_reward_zone(self.ax, self.sim_dict)
             ax.set_xlim((self.place_locs[:, 0].min() - .5,
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
-from analysis import PlotHelper
+from .PlotHelper import add_reward_zone
 
 
 class PositionFile():
@@ -137,18 +137,26 @@ class PositionFile():
             ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=2.5)
             ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
             ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
-            #ax.set_xlabel('x (a.u.)')
-            #ax.set_ylabel('y (a.u.)')
             ax.set_aspect(1)
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
+            
+            # Draw the obstacle
+            # TODO: This is just a placeholder using explicit values
+#            plt.vlines([-0.1, 0.1], -0.1, 1.2, linewidths=6)
+#            plt.vlines(0.1, 0, 1.2)
+#            plt.hlines(-0.1, -0.1, 0.1, linewidths=6)
+            
+            #x,y = (-0,2. -0.2)
+            obs = plt.Rectangle((-0.2, -0.2), 0.4, 1.4)
+            ax.add_patch(obs)
             
             # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
             plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
             plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
             
             if self.sim_dict['goal']['hide_goal'] == False:
-                PlotHelper.add_reward_zone(ax)
+                add_reward_zone(ax, self.sim_dict)
                 '''
                 reward_zone = plt.Circle((self.sim_dict['goal']['x_position'], self.sim_dict['goal']['y_position']),
                                          self.sim_dict['goal']['reward_recep_field'], color='r', alpha=0.1, fill=True,
@@ -158,7 +166,6 @@ class PositionFile():
 
             # "best" legend location = 0
             # to draw the legend outside the axes requires bbox
-            #TODO: Which loc options should be allowed? right now it's either inside or outside 
             if legend_loc == 'best':
                 ax.legend()
             elif legend_loc == 'out':
