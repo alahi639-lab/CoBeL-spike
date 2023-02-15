@@ -376,7 +376,7 @@ class Network:
         self.rmv_bnd_conn_finder(src, trg, 'xmin', 3 * np.pi / 2)
         self.rmv_bnd_conn_finder(src, trg, 'ymax', 0)
         self.rmv_bnd_conn_finder(src, trg, 'ymin', np.pi)
-        # Obstacle border cells - probably need to rewrite the other function first...
+        # Obstacle border cells - right now these are disconnected by explicitly passing their IDs
 #        self.rmv_bnd_conn_finder(src, trg, 'obs_left', np.pi / 2)
 #        self.rmv_bnd_conn_finder(src, trg, 'obs_right', 3 * np.pi / 2)
 #        self.rmv_bnd_conn_finder(src, trg, 'obs_bottom', 0)

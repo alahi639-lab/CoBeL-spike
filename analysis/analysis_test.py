@@ -15,13 +15,13 @@ from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = False
+PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
 ANIMATION = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD_PLACE = True
-PLOT_VEC_FIELD_STACK = True
+PLOT_VEC_FIELD_PLACE = False
+PLOT_VEC_FIELD_STACK = False
 
 # System call
 os.system("")

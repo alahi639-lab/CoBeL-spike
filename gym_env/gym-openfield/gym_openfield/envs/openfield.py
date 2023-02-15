@@ -55,6 +55,11 @@ class OpenFieldEnv(gym.Env):
 
         self.f_tr_time_rew = open(os.path.join(self.data_path, 'trial_time_rew.dat'), 'w')
         self.f_tr_time_rew.write('trial\ttime\treward\n')
+        
+        # !!! Temp variables to test obstacle collision
+        self.obs_left_border = -0.2
+        self.obs_right_border = 0.2
+        self.obs_bottom_border = -0.2
 
     def seed(self, seed=None):
         self.np_random, seed = seeding.np_random(seed)
@@ -79,6 +84,23 @@ class OpenFieldEnv(gym.Env):
 
         tmp_pos = position + velocity
 
+        #!!! Placeholder for obstacle collision. Should be more configurable (new env or wrapper?)
+        # This doesn't handle potential tunneling issues, or corner cases. Needs some work!
+        
+        # Case 1: Start left of obstacle
+        if position[0] < self.obs_left_border and position[1] > self.obs_bottom_border:
+            if tmp_pos[0] > self.obs_left_border:
+                tmp_pos[0] = self.obs_left_border
+        # Case 2: Start right of obstacle
+        elif position[0] > self.obs_right_border  and position[1] > self.obs_bottom_border:
+            if tmp_pos[0] < self.obs_right_border:
+                tmp_pos[0] = self.obs_right_border
+        # Case 3: Start under obstacle
+        elif position[1] < self.obs_bottom_border and position[0] < self.obs_left_border and position[0] > self.obs_right_border:
+            if tmp_pos[1] > self.obs_bottom_border:
+                tmp_pos[1] = self.obs_bottom_border
+
+        # Can maybe use numpy.clip here?
         if tmp_pos[0] > self.xmax_position:
             tmp_pos[0] = self.xmax_position
         elif tmp_pos[0] < self.xmin_position:
@@ -118,7 +140,20 @@ class OpenFieldEnv(gym.Env):
         return np.array(self.state), reward, done, {}
 
     def reset(self):
-        self.state = np.array([self.start_x, self.start_y])
+        # !!! Here !!! is some hardcoded stuff to change start position in between trials
+        # Goal is in upper right and "obstacle" is in upper middle
+        # Using some temp variables to make moving the start position easier
+        shift = 0.5
+        if self.trial_num <= 6:
+            self.state = np.array([self.start_x, self.start_y]) # Lower right
+        elif self.trial_num <= 12:
+            self.state = np.array([self.start_x - shift, self.start_y]) # Lower middle
+        elif self.trial_num <= 18:
+            self.state = np.array([self.start_x - (shift * 2), self.start_y]) # Lower left
+        elif self.trial_num <= 24:
+            self.state = np.array([self.start_x - (shift * 2), self.start_y + shift]) #Middle left
+        else:
+            self.state = np.array([self.start_x - (shift * 2), self.start_y + (shift * 2)]) # Upper left
         return np.array(self.state)
 
     def _height(self, xs):
