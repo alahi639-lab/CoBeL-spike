@@ -14,14 +14,14 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
-PLOT_FIRINGMAP = True
-PLOT_RATPOS = True
+PLOT_FIRINGMAP = False
+PLOT_RATPOS = False
 PLOT_PERFORMANCE = False
 ANIMATION = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD_PLACE = False
-PLOT_VEC_FIELD_STACK = False
+PLOT_VEC_FIELD_PLACE = True
+PLOT_VEC_FIELD_STACK = True
 
 # System call
 os.system("")
@@ -163,7 +163,7 @@ if PLOT_VEC_FIELD_STACK:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
-        w_obj.plot_vector_field_stack(frm='png')
+        w_obj.plot_vector_field_stack(frm='png', plot_ind=False)
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
