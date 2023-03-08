@@ -124,9 +124,9 @@ if border["num_neurons"]:
         border_pos.append([xmax_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
         # Obstacle border cells. Trying to increase their max fr to prevent moving through the obstacle
-        border_pos.append([xmid_pos - ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
-        border_pos.append([xmid_pos + ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
-        border_pos.append([xmid_pos, ymid_pos - ob_width, ob_width * 2, ob_width, b_rep_index, b_fr])
+        #border_pos.append([xmid_pos - ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
+        #border_pos.append([xmid_pos + ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
+        #border_pos.append([xmid_pos, ymid_pos - ob_width, ob_width * 2, ob_width, b_rep_index, b_fr])
 
 # add all the border cells to the list of all cells
 pos = pos + border_pos
