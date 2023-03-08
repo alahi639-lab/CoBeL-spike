@@ -141,16 +141,6 @@ class PositionFile():
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
             
-            # Draw the obstacle
-            # TODO: This is just a placeholder using explicit values
-#            plt.vlines([-0.1, 0.1], -0.1, 1.2, linewidths=6)
-#            plt.vlines(0.1, 0, 1.2)
-#            plt.hlines(-0.1, -0.1, 0.1, linewidths=6)
-            
-            #x,y = (-0,2. -0.2)
-            obs = plt.Rectangle((-0.2, -0.2), 0.4, 1.4)
-            ax.add_patch(obs)
-            
             # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
             plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
             plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
