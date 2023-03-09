@@ -249,7 +249,7 @@ class Weight():
         None.
 
         '''
-        self.get_times_from_DA(dop_flname='dopamine-0.gdf')
+        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')    # TODO: There should be a variable for filenames
         self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])

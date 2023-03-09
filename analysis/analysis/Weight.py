@@ -8,7 +8,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from .SpikefileNest import SpikefileNest
-
+from .PlotHelper import add_reward_zone
 
 class Weight():
     """
@@ -27,6 +27,13 @@ class Weight():
                 os.makedirs(fig_path)
         self.fig_path = fig_path
         self.read_sim_data()
+        # Used to rewrite the environment limits to start from 0
+        env_limits = self.sim_dict['environment']['openfield']
+        self.h_limit = [env_limits['xmin_position'], env_limits['xmax_position']]
+        self.v_limit = [env_limits['ymin_position'], env_limits['ymax_position']]
+        self.h_label = [0, self.h_limit[1] - self.h_limit[0]]
+        self.v_label = [0, self.v_limit[1] - self.v_limit[0]]
+        
         self.times = times
 
     def read_sim_data(self, data_path='../openfield',
@@ -152,6 +159,7 @@ class Weight():
         None.
 
         """
+        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
         for time in self.times:
             flname = 'vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
             print('\tWeight: Plotting vector field for time {}'.format(time) +
@@ -172,10 +180,15 @@ class Weight():
             ax.set_xlabel('x (a.u.)')
             ax.set_ylabel('y (a.u.)')
             ax.set_title('t = {} ms'.format(time))
-            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+            ax.set_aspect(1)
+            # rewrite the environment limits to start from 0
+            plt.xticks(ticks=self.h_limit, labels=self.h_label)
+            plt.yticks(ticks=self.v_limit, labels=self.v_label)
+            
             border_flag = True
-            if border_flag == True:
+            if border_flag:
                 self.vector_border(ax)
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
 
     def vector_grid(self, vector_field, cell_num, rep_type):
@@ -200,9 +213,9 @@ class Weight():
             for k in range(self.temp_vec_field.shape[1]):
                 self.temp_vec_field[j, k] = vector_field[j - 2, cell_num]
         max_fr = self.place_locs[cell_num, 5]
-        print('maxfr', max_fr)
+        #print('maxfr', max_fr)
         if self.place_locs[cell_num, 4] == 0:  # place
-            print("place")
+            #print("place")
             for j in range(self.temp_vec_field.shape[1]):
                 d_x = ((self.temp_vec_field[0, j] - self.place_locs[cell_num, 0]) / self.place_locs[cell_num, 2]) ** 2
                 d_y = ((self.temp_vec_field[1, j] - self.place_locs[cell_num, 1]) / self.place_locs[cell_num, 3]) ** 2
@@ -234,7 +247,7 @@ class Weight():
 
     def plot_vector_field_stack(self, fl_suffix='', frm='pdf', plot_ind=True):
         '''
-        summs up the individual vector fields
+        sums up the individual vector fields
 
         Parameters
         ----------
@@ -250,7 +263,7 @@ class Weight():
         None.
 
         '''
-        self.get_times_from_DA(dop_flname='dopamine-0.gdf')
+        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
         self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
@@ -287,13 +300,7 @@ class Weight():
                               color=clr[int(self.place_locs[i, 4])],
                               scale=scl[int(self.place_locs[i, 4])])
                     if self.sim_dict['goal']['hide_goal'] == False:
-                        reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
-                                                  self.sim_dict['goal']['y_position']),
-                                                 self.sim_dict['goal']['reward_recep_field'],
-                                                 color='r',
-                                                 alpha=0.1,
-                                                 label='reward zone')
-                        ax.add_artist(reward_zone)
+                        add_reward_zone(ax, self.sim_dict)
                     ax.set_xlim((self.place_locs[:, 0].min() - .5,
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
@@ -301,10 +308,13 @@ class Weight():
                     ax.set_xlabel('x (a.u.)')
                     ax.set_ylabel('y (a.u.)')
                     ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl[int(self.place_locs[i, 4])]))
+                    ax.set_aspect(1)
+                    # rewrite the environment limits to start from 0
+                    plt.xticks(ticks=self.h_limit, labels=self.h_label)
+                    plt.yticks(ticks=self.v_limit, labels=self.v_label)
                     fig.savefig(os.path.join(path, flname), format=frm)
                     plt.close(fig)
-            flname = 'average-vectorfield-'
-            'weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            flname = 'average-vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
             print('\tWeight: Plotting stack-vector field for time {}'.format(time) +
                   ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
@@ -312,13 +322,7 @@ class Weight():
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
                       scale_units='xy', angles='xy', scale=.5)
             if self.sim_dict['goal']['hide_goal'] == False:
-                reward_zone = plt.Circle((self.sim_dict['goal']['x_position'],
-                                          self.sim_dict['goal']['y_position']),
-                                         self.sim_dict['goal']['reward_recep_field'],
-                                         color='r',
-                                         alpha=0.1,
-                                         label='reward zone')
-                ax.add_artist(reward_zone)
+                add_reward_zone(ax, self.sim_dict)
             ax.set_xlim((self.place_locs[:, 0].min() - .5,
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,
@@ -326,6 +330,10 @@ class Weight():
             ax.set_xlabel('x (a.u.)')
             ax.set_ylabel('y (a.u.)')
             ax.set_title('average-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(time, fl_suffix))
+            ax.set_aspect(1)
+            # rewrite the environment limits to start from 0
+            plt.xticks(ticks=self.h_limit, labels=self.h_label)
+            plt.yticks(ticks=self.v_limit, labels=self.v_label)
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
 

@@ -79,6 +79,7 @@ class OpenFieldEnv(gym.Env):
 
         tmp_pos = position + velocity
 
+        # Can maybe use numpy.clip here?
         if tmp_pos[0] > self.xmax_position:
             tmp_pos[0] = self.xmax_position
         elif tmp_pos[0] < self.xmin_position:

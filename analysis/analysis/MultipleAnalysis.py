@@ -10,6 +10,7 @@ import matplotlib.animation as animation
 from .SpikefileNest import SpikefileNest
 from .Weight import Weight
 from .PositionFileAdapter import PositionFileAdapter
+from .PlotHelper import add_reward_zone
 
 
 class MultipleAnalysis():
@@ -144,10 +145,11 @@ class MultipleAnalysis():
                                                      vmax=fr_range[1], shading='auto')
         plt.colorbar(self.place_pcolor, ax=self.ax[1, 1])
         if self.sim_dict['goal']['hide_goal'] == False:
-            reward_zone = plt.Circle((self.sim_dict['goal']['x_position'], self.sim_dict['goal']['y_position']),
-                                     self.sim_dict['goal']['reward_recep_field'], color='r', alpha=0.1,
-                                     label='reward zone')
-            self.ax[0, 0].add_patch(reward_zone)
+            add_reward_zone(self.ax[0, 0], self.sim_dict)  # This hasn't been tested yet because animations aren't working -rb 7.2.23
+#            reward_zone = plt.Circle((self.sim_dict['goal']['x_position'], self.sim_dict['goal']['y_position']),
+#                                     self.sim_dict['goal']['reward_recep_field'], color='r', alpha=0.1,
+#                                     label='reward zone')
+#            self.ax[0, 0].add_patch(reward_zone)
         plt.tight_layout()
 
     def __update(self, cnt):

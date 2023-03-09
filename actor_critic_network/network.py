@@ -394,6 +394,7 @@ class Network:
             rather than using attributes (xmax, xmin,...).
         '''
         src_id = np.array(self.pop_dict[src]['ids'])
+       
         if pos[0] == 'x':
             if pos[-1] == 'x':
                 sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmax) < self.epsilon
@@ -408,6 +409,17 @@ class Network:
             else:
                 sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymin) < self.epsilon
                 sel_src_id = src_id[sel_pos]
+
+        # TODO: This dict is used to test connection removal by referencing IDs. It will need to be updated!       
+#        test_dict_border_ids = {'xmax':[888, 891, 892, 893],
+#                                'xmin':[885, 889, 890, 894],
+#                                'ymax':[886, 890, 892, 895],
+#                                'ymin':[887, 889, 891]}
+        
+#        tmp = np.array(test_dict_border_ids[pos])
+#        sel_pos = np.isin(src_id,tmp)
+#        print('sel_pos = {}'.format(sel_pos))
+#        sel_src_id = src_id[sel_pos]
 
         if phase == 0:
             sel_dir = (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2) | (
