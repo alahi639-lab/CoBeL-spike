@@ -67,6 +67,7 @@ class SpikefileNest():
         self.neuron_ids = np.sort(spk_data.id.unique())
         self.spk_data = grp
         self.max_time = spk_data.time.values.max()
+        
 
     def calc_avg_fr(self, bin_size=1):
         """
@@ -135,7 +136,8 @@ class SpikefileNest():
             self.cv[k_] = stats.variation(diff)
             self.hist_vals_isi[k_, :] = np.histogram(diff, bins=hist_edges, density=True)[0]
 
-    def plot_avg_fr(self, fig_filename, frm='pdf'):
+
+    def plot_avg_fr(self, fig_filename, tr_times, frm='pdf'):
         """
         Calculate the average firing rate.
         Requires calc_avg_fr() to have run.
@@ -143,37 +145,42 @@ class SpikefileNest():
         Parameters
         ----------
         fig_filename: str
+        tr_times: list containing dictionaries in format {trial, start_time, end_time}
         frm: str
         """
         print('\tspikefile_nest: Plotting average firing rate' + ' and saving it as {}.{}'.format(fig_filename, frm))
 
         if not hasattr(self, 'fr_vec'):
             self.calc_avg_fr()
-
         figfile_path = os.path.join(self.fig_path, fig_filename)
-
+        os.makedirs(figfile_path, exist_ok=True)
         fig, ax = plt.subplots()
         neuron_ids = np.arange(self.neuron_ids.min(), self.neuron_ids.max() + 1)
         im = ax.pcolor(self.hist_edges, neuron_ids, self.fr_vec_smth, edgecolors='none')
         ax.set_ylabel('Neuron IDs')
         ax.set_xlabel('Time (ms)')
-        # ax.set_xlim([0, 5000])
         plt.colorbar(im)
-        fig.savefig(figfile_path + '_colorplot' + '.{}'.format(frm), format=frm)
-
+        for tr_time in tr_times:
+            ax.set_xlim([tr_time["start_time"], tr_time["end_time"]])
+            ax.set_xticks([tr_time["start_time"], tr_time["start_time"] + 0.5 *(tr_time["end_time"]-tr_time["start_time"]), tr_time["end_time"]])
+            ax.set_title(f"{fig_filename} plot for trial {tr_time['trial']}")
+            fig.savefig(figfile_path + f"/{fig_filename}_colorplot_tr_" + str(tr_time["trial"]) +'.{}'.format(frm), format=frm)
+        ax.set_xlim([tr_times[0]["start_time"], tr_times[-1]["end_time"]])
+        ax.set_xticks([tr_times[0]["start_time"], tr_times[0]["start_time"] + 0.5 *(tr_times[-1]["end_time"]-tr_times[0]["start_time"]), tr_times[-1]["end_time"]])
+        ax.set_title(f"{fig_filename} plot for all trials")
+        fig.savefig(figfile_path + f"/{fig_filename}_colorplot" +'.{}'.format(frm), format=frm)
         plt.close(fig)
 
-    """
-    Plot the ISI distribution.
-
-    Parameters
-    ----------
-    fig_filename: str
-    frm: str
-    """
 
     def plot_isi(self, fig_filename, frm='pdf'):
-
+        """
+        Plot the ISI distribution.
+    
+        Parameters
+        ----------
+        fig_filename: str
+        frm: str
+        """
         print('\tspikefile_nest: Plotting ISI distribution' + ' and saving it as {}.{}'.format(fig_filename, frm))
 
         figfile_path = os.path.join(self.fig_path, fig_filename)

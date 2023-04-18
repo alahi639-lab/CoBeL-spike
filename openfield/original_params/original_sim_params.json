@@ -27,10 +27,10 @@
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 1000,
+  "max_tr_dur": 5000,
   "dt": 0.1,
   "master_rng_seed": 1,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 1500
+  "simtime": 51000
 }

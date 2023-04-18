@@ -1,6 +1,7 @@
 """
 
 This Program helps to modify the parameters in the MUSIC file from the JSON file. 
+Now updates multiple config files including the Json file and the hostfile.
 
 **** How to use ****
 1. Assign the JSON file name to the variable 'file_json'
@@ -29,6 +30,7 @@ List of extra functions:
 """
 # Import the class
 import warnings
+import time
 from update_classes import File_operation as f
 
 ###---  Input the file names here.  ---###
@@ -46,10 +48,12 @@ test1 = f(file_json_1, file_music)
 ###----- Example section**
 
 # update the simulation time, simulation time step, number of processor used by nest, number of neurons from input and actor parms
+test1.update_simtime_json() # Updates TO sim_params.json (just to calculate simtime from num_trials * trial_duration)
 # Update from sim_params.json
 test1.update_simtime()
 test1.update_simdt()
 test1.update_nest_number_of_processor()
+obs = test1.get_obstacle_info()
 
 ###-----
 
@@ -59,41 +63,38 @@ number_of_updates_1 = test1.print_changes()
 # Generate warning while replacing old music file from sim_params.json
 
 if (number_of_updates_1 == 0):
-    print("No chnage in MUSIC file require from sim_params.json")
+    print("No change in MUSIC file require from sim_params.json")
 else:
     print("There are " + str(number_of_updates_1) + " change(s) in the MUSIC file from sim_params.json")
     if (file_music == new_file_music):
         warnings.warn("Replacing old music file.......")
     else:
         warnings.warn("Creating new music file.......")
-    # Finally commite changes to the MUSIC file
+    # Finally commit changes to the MUSIC file
     test1.update_musicfile(new_file_music)
 
 test2 = f(file_json_2, file_music)
 
 # Update from nest_openfield_spikingnet.json
-# test2.update_input_num_neurons()
 test2.update_actor_num_neurons()
 test2.update_representation_type()
-test2.update_input_num_neurons()
+test2.update_input_num_neurons(num_obs=obs)
 
 number_of_updates_2 = test2.print_changes()
-
 # Generate warning while replacing old music file from nest_openfield_spikingnet.json
 
 
 if (number_of_updates_2 == 0):
-    print("No chnage in MUSIC file require from nest_openfield_spikingnet.json")
+    print("No change in MUSIC file required from nest_openfield_spikingnet.json")
 else:
     print("There are " + str(number_of_updates_2) + " change(s) in the MUSIC file from nest_openfield_spikingnet.json")
     if (file_music == new_file_music):
         warnings.warn("Replacing old music file.......")
     else:
         warnings.warn("Creating new music file.......")
-    # Finally commite changes to the MUSIC file
+    # Finally commit changes to the MUSIC file
     test2.update_musicfile(new_file_music)
-'''
-#Deleting the objects
-del test1
-del test2
-'''
+    
+test2.update_jsonfile()
+test2.update_hostfile()
+time.sleep(2) # wait a bit so changes can be seen

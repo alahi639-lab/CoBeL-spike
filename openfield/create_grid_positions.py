@@ -23,6 +23,7 @@ fig_dir = os.path.join(main_data_dir, f'fig-{master_rng_seed}')
 fig_path = f'{fig_dir}/grid_poss.png'
 
 openfield_env = sim_dict['environment']['openfield']
+sim_obs_dict = sim_dict['environment']['obstacles']
 
 # Boundaries for the openfield enviornment
 xmin_pos, xmax_pos = openfield_env['xmin_position'], openfield_env['xmax_position']
@@ -31,10 +32,26 @@ openfield_xlim = np.array([xmin_pos, xmax_pos])
 openfield_ylim = np.array([ymin_pos, ymax_pos])
 
 # References to parameters for the different cell types
-place, grid, border = net_dict['place'], net_dict['grid'], net_dict['border']
+#place, grid, border = net_dict['place'], net_dict['grid'], net_dict['border']
+try:
+    place = net_dict['place']
+except KeyError:
+    place = {'num_neurons':0}
+try:
+    grid = net_dict['grid']
+except KeyError:
+    grid = {'num_neurons':0}
+try:
+    border = net_dict['border']
+except KeyError:
+    border = {'num_neurons':0}
+try:
+    obstacle = net_dict['obstacle']
+except KeyError:
+    obstacle = {'num_neurons':0}
 
 # Lists to store all the different types of cells
-pos, place_pos, grid_pos, border_pos = [], [], [], []
+pos, place_pos, grid_pos, border_pos, obs_pos = [], [], [], [], []
 
 # If a grid point is outside the enviornment let its position wrap around
 # essentially making the enviornment into a torus
@@ -59,7 +76,7 @@ if place["num_neurons"]:
     for x in np.linspace(- p_width / 2, p_width / 2, p_neurons_x):
         for y in np.linspace(p_height / 2, - p_height / 2, p_neurons_y):
             dummy = [float(x), float(y), float(p_sig_x), float(p_sig_y), p_rep_index, p_fr]
-            pos.append(dummy)       # add to list of all cells
+            #pos.append(dummy)       # add to list of all cells
             place_pos.append(dummy) # add to list of place cells
 
 # Check that the amount of grid cells is greater than 0
@@ -75,9 +92,12 @@ if grid["num_neurons"]:
     # each grid
     x_range, y_range = openfield_xlim[1] - openfield_xlim[0], openfield_ylim[1] - openfield_ylim[0]
     n_grids = len(g_nrows)
-    grid_start = zip(np.random.rand(n_grids) * x_range - openfield_xlim[0],
-            np.random.rand(n_grids) * y_range - openfield_ylim[0])
-   
+    grid_start = zip(np.random.rand(n_grids) * x_range - openfield_xlim[0], np.random.rand(n_grids) * y_range - openfield_ylim[0])
+    
+    grid_start = zip(np.random.rand(n_grids) * x_range, np.random.rand(n_grids) * y_range)
+
+    grid_start = zip(-1+0*np.random.rand(n_grids) * 0*x_range, -1+0*np.random.rand(n_grids) * y_range)
+
     # Iterate though the given parameters one grid at a time
     for start, row, col, lam, kap, fr in zip(grid_start, g_nrows, g_ncols, g_lambda, g_kappa, g_fr):
         # generate the points for that grid
@@ -91,12 +111,12 @@ if grid["num_neurons"]:
                     np.random.seed(sim_dict['master_rnd_seed'] + RS)
                     dummy[0] += np.random.unifrom(-dis, dis, 2)
                 grid_in_env(dummy)
-                pos.append(dummy)       # add to list of all cells
+                #pos.append(dummy)       # add to list of all cells
                 grid_pos.append(dummy)  # add to list of grid cells
 
         np.random.RandomState(sim_dict['master_rng_seed'])
 
-# Check that the amount of border cells is greater then 0 (i.e. equal to 8) (or 11, with 3 obstacle border cells)
+# Check that the amount of border cells is greater then 0 (i.e. equal to 8)
 if border["num_neurons"]:
     xmid_pos, ymid_pos = (xmin_pos + xmax_pos) / 2, (ymin_pos + ymax_pos) / 2
     b_flag = border['cells_prop']['flag']
@@ -104,32 +124,56 @@ if border["num_neurons"]:
     b_rep_index = border['cells_prop']['rep_index']
     b_fr = border['cells_prop']['max_fr']
     
-    # The obstacle border cells need slightly different parameters than 
-    # edge border cells since their firing fields can't "spill out" of
-    # the environment, and their shape can be different
-    ob_width = b_width / 2 # "width" is really w/2 since it is the width in one direction from center
-    ob_y_offset = ymax_pos / 2 # Also using this as the vertical width for now
-    
-
     # If the flag is set to True hence border cells are desired,
-    # then create bordercells at the corners and the centers of the edges of the enviornment
-    # and add them to the list of border cells
+    # then create bordercells at the corners and the centers of the edges of 
+    # the environment and add them to the list of border cells
+    # By convention, border cells should be added in a !clock-wise! order starting from the top
     if b_flag:
-        border_pos.append([xmin_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr])
         border_pos.append([xmid_pos, ymax_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmid_pos, ymin_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmax_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr]) 
-        border_pos.append([xmin_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmax_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
-        # Obstacle border cells. Trying to increase their max fr to prevent moving through the obstacle
-        #border_pos.append([xmid_pos - ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
-        #border_pos.append([xmid_pos + ob_width, ymid_pos + ob_y_offset, ob_width, ob_y_offset, b_rep_index, b_fr])
-        #border_pos.append([xmid_pos, ymid_pos - ob_width, ob_width * 2, ob_width, b_rep_index, b_fr])
+        border_pos.append([xmax_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr]) 
+        border_pos.append([xmax_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmid_pos, ymin_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmin_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmin_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr])
+        border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
 
-# add all the border cells to the list of all cells
+
+    
+if sim_obs_dict['flag']:
+    ob_width = obstacle['cells_prop']['width'] # firing field width
+    ob_rep_index = obstacle['cells_prop']['rep_index']
+    ob_fr = obstacle['cells_prop']['max_fr']
+    for center, vert, horiz in zip(sim_obs_dict["centers"], sim_obs_dict["vert_lengths"], sim_obs_dict["horiz_lengths"]):
+        delta_y = vert / 2.   # Get the length and width 
+        delta_x = horiz / 2.  # as distances from the center point
+        x = float(center[0])
+        y = float(center[1])
+        # The order these are added is important! These must also be given
+        # in !clock-wise! order starting from the top
+        obs_pos.append([x, y + delta_y, delta_x, ob_width, ob_rep_index, ob_fr]) # top
+        obs_pos.append([x + delta_x, y, ob_width, delta_y, ob_rep_index, ob_fr]) # right
+        obs_pos.append([x, y - delta_y, delta_x, ob_width, ob_rep_index, ob_fr]) # bottom
+        obs_pos.append([x - delta_x, y, ob_width, delta_y, ob_rep_index, ob_fr]) # left
+        border_x = (x - delta_x, x + delta_x)
+        border_y = (y - delta_y, y + delta_y)
+        
+        # This removes place cells which overlap with the obstacle
+        # TODO: This breaks borders and obstacles! Need to find alternative way to remove these cells
+#        del_list = []
+#        for p in place_pos:
+#            if x - delta_x < p[0] and p[0] < x + delta_x:
+#                if y - delta_y < p[1] and p[1] < y + delta_y:
+#                    print('REMOVING CELL {} AT COORDINATES: {}, {}'.format(place_pos.index(p), p[0], p[1]))
+#                    del_list.append(p)
+#        for d in del_list:
+#            place_pos.remove(d)
+        
+# Combine populations into complete list
+pos = pos + place_pos
+pos = pos + grid_pos
 pos = pos + border_pos
+pos = pos + obs_pos
 
 # write the data from all the cells to a file
 with open(out_all_cells, "w") as f:
@@ -144,11 +188,15 @@ grid_posx, grid_posy = [g[0] for g in grid_pos], [g[1] for g in grid_pos]
 # x and y positions of the border cells
 border_posx, border_posy = [b[0] for b in border_pos], [b[1] for b in border_pos]
 
+# x and y positions of the border cells
+obs_posx, obs_posy = [o[0] for o in obs_pos], [o[1] for o in obs_pos]
+
 # visualize all the cells in a plot
 plt.figure(figsize=(18, 12), dpi=100)
 plt.scatter(place_posx, place_posy, label=f'{len(place_pos)} Place Cells', marker='.')
 plt.scatter(grid_posx, grid_posy, label=f'{len(grid_pos)} Grid Cells', marker='*')
 plt.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', marker='o')
+plt.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s')
 plt.title('Location of cells')
 
 if sim_dict['sim_env'] == 'openfield':
@@ -157,6 +205,6 @@ if sim_dict['sim_env'] == 'openfield':
     plt.vlines(openfield_xlim[0], openfield_ylim[0], openfield_ylim[1], color='grey')
     plt.vlines(openfield_xlim[1], openfield_ylim[0], openfield_ylim[1], color='grey')
 plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-#plt.savefig(fig_path)
-plt.show()
-print(pos)
+plt.savefig(fig_path)
+#plt.show()
+#print(pos)

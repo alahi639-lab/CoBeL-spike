@@ -6,7 +6,7 @@ import sys
 import json
 import numpy as np
 import matplotlib.pyplot as plt
-from .PlotHelper import add_reward_zone
+from .PlotHelper import add_goal_zone, add_obstacles
 
 
 
@@ -207,10 +207,9 @@ class RepresentationVisualization():
         self.log_file.write('\n')
 
     def save_coverage_log(self):
-
         ############
-        place_params = self.nps['place']['place_cells']
-        grid_params = self.nps['place']['grid_cells']
+        place_params = self.nps['place']['cells_prop']
+        grid_params = self.nps['grid']['cells_prop']
         self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format(place_params['p_nrows'],
                                                           place_params['p_ncols'],
                                                           place_params['p_row_sigma'],
@@ -242,7 +241,7 @@ class RepresentationVisualization():
         return field, coverage_rate
 
     def plot_firing_maps(self, frm='pdf', save=True,
-                         plot_inds=True, pop_up=False):
+                         plot_inds=True, pop_up=False, show_obs=False):
         """
         plots sum of the firing maps of place and grid cells:
             - colorbar in range of 0 to max(fr)
@@ -292,6 +291,9 @@ class RepresentationVisualization():
             elif center[4] == 2:
                 field = self.compute_border_firingfield(center)
                 ind_tl = "delta_x={}, delta_y={}, {}".format(center[3] * 2, center[2] * 2, 8)
+            elif center[4] == 3:
+                field = self.compute_border_firingfield(center)
+                ind_tl = "delta_x={}, delta_y={}, {} - obstacle cell".format(center[3] * 2, center[2] * 2, 8)
             if self.cal_covarage and center[4] != 2:
                 field, covarage_rate = self.calculate_covarage(center, field)
 #                coverage_text = '\n firing range quota = {}, field coverage={}'.format(
@@ -318,7 +320,7 @@ class RepresentationVisualization():
                             start_point[1],
                             marker='X', color='r')
                 if not self.sim_dict['goal']['hide_goal']:
-                    add_reward_zone(ax, self.sim_dict)
+                    add_goal_zone(ax, self.sim_dict)
                 ax.set_title(ind_tl + coverage_text)
 
                 ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1],
@@ -329,6 +331,10 @@ class RepresentationVisualization():
                           color='black')
                 ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
                           color='black')
+                
+                if show_obs:
+                    add_obstacles(ax, self.sim_dict)
+                
                 # ax.set_xlim([0, 5000])
                 plt.colorbar(im, label = "Firing Rate (Hz)")
                 fig.savefig(fig_filepath_sub + '-unit{}.{}'.format(i, frm), format=frm)
@@ -343,10 +349,10 @@ class RepresentationVisualization():
         if self.cal_covarage:
             self.mean_coverage = sum(list_coverage) / len(list_coverage)
             self.mean_coverage = np.round(self.mean_coverage, 4)
-            mean_coverage_text = "\n#GridCells = {}, #PlaceCells = {},mean coverage = {}".format(num_place, num_grid,
+            mean_coverage_text = "\n#GridCells = {}, #PlaceCells = {},mean coverage = {}".format(num_grid, num_place,
                                                                                                  self.mean_coverage)
         else:
-            mean_coverage_text = "\n#GridCells = {}, #PlaceCells = {}".format(num_place, num_grid)
+            mean_coverage_text = "\n#GridCells = {}, #PlaceCells = {}".format(num_grid, num_place)
         fig_options = [(None, ""), (0, "_0_")]
         for item in fig_options:
             fig, ax = plt.subplots(1, 1, figsize=(9, 7.25))  # the color bar range starts always from min value
@@ -364,7 +370,7 @@ class RepresentationVisualization():
             #ax.set_ylabel('y (a.u.)')
             #ax.set_xlabel('x (a.u.)')
             if self.sim_dict['goal']['hide_goal'] == False:
-                add_reward_zone(ax, self.sim_dict)
+                add_goal_zone(ax, self.sim_dict)
                 
             if self.nps['border']['num_neurons']:
                 env_col = 'yellow'

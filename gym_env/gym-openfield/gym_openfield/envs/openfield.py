@@ -55,8 +55,11 @@ class OpenFieldEnv(gym.Env):
 
         self.f_tr_time_rew = open(os.path.join(self.data_path, 'trial_time_rew.dat'), 'w')
         self.f_tr_time_rew.write('trial\ttime\treward\n')
+        
+        
 
-    def seed(self, seed=None):
+
+    def seed(self, seed=None): 
         self.np_random, seed = seeding.np_random(seed)
         return [seed]
 
@@ -78,6 +81,25 @@ class OpenFieldEnv(gym.Env):
         position = self.state
 
         tmp_pos = position + velocity
+        
+        candidates = []
+        # Check is the line segment pos->tmp_pos doesn't cross any line segment defined by the obstacle
+        # TODO: if performance suffers, do a broad pass here
+        for obstacle in self.obstacle_list:
+            for i, point in enumerate(obstacle):
+                obs_segment = (obstacle[i], obstacle[i - 1]) # Points need to be listed sequentially!
+                if self._intersect(obs_segment[0], obs_segment[1], position, tmp_pos):
+                    candidates.append(self._calc_collision_point(obs_segment[0], obs_segment[1], position, tmp_pos))
+        
+        #This handles cases where multiple segments are crossed
+        if len(candidates) > 1:
+            best = candidates[0]
+            for candidate in candidates:
+                if math.dist(tmp_pos, candidate) < math.dist(tmp_pos, best):
+                    best = candidate
+            tmp_pos = best
+        elif len(candidates) == 1:
+            tmp_pos = candidates[0]
 
         # Can maybe use numpy.clip here?
         if tmp_pos[0] > self.xmax_position:
@@ -88,10 +110,10 @@ class OpenFieldEnv(gym.Env):
             tmp_pos[1] = self.ymax_position
         elif tmp_pos[1] < self.ymin_position:
             tmp_pos[1] = self.ymin_position
-        else:
-            position += velocity
 
-        field_geom_mean = np.sqrt((self.xmax_position - self.xmin_position) * (self.ymax_position - self.ymin_position))
+        position = tmp_pos
+
+        #field_geom_mean = np.sqrt((self.xmax_position - self.xmin_position) * (self.ymax_position - self.ymin_position))
         field_geom_mean = 1
         rew_territory = field_geom_mean * self.reward_recep_field
         done = bool(np.linalg.norm(position - self.goal_position) <= rew_territory)
@@ -117,9 +139,81 @@ class OpenFieldEnv(gym.Env):
         self.cnt += 1
 
         return np.array(self.state), reward, done, {}
+    
+    '''
+    Calculates the intersection point between two line segments, so that corrections
+    can be made if the agent attempts to move into an obstacle
+    '''
+    @staticmethod
+    def _calc_collision_point(obs1, obs2, traj1, traj2):
+        # TODO: Should this be moved to a parameter file?
+        OFFSET = .05 # Offset value which defines how far to displace the agent from the obstacle border in the case of a collision.
+        
+        # Get vectors for obstacle line segment and trajectory
+        obs_seg = np.subtract(obs2, obs1)
+        traj_seg = np.subtract(traj2, traj1)
+        
+        # Use 2d cross products to find distance along the line at which lines intersect
+        # TODO: it's theoretically possible to have some cases where determinant ~= 0
+        dist1 = (obs_seg[0] * (obs1[1] - traj1[1]) - obs_seg[1] * (obs1[0] - traj1[0])) / (traj_seg[1] * obs_seg[0] - traj_seg[0] * obs_seg[1])
+        dist2 = (traj_seg[0] * (obs1[1] - traj1[1]) - traj_seg[1] * (obs1[0] - traj1[0])) / (traj_seg[1] * obs_seg[0] - traj_seg[0] * obs_seg[1])
+        
+        if (dist1 >= 0 and dist1 <= 1 and dist2 >= 0 and dist2 <= 1):
+            dist1 = max(dist1 - OFFSET, 0)
+            x_int = traj1[0] + (dist1 * traj_seg[0])
+            y_int = traj1[1] + (dist1 * traj_seg[1])
+            return [x_int, y_int]
+        else:
+            # If this method is called at all, we expect a collision. This branch indicates some sort of bug, since we haven't found one!
+            raise NotImplementedError
+    
+    
+    #Checks if three given points are arranged in a counter-clockwise order. This is used for collision detection.
+    #https://bryceboe.com/2006/10/23/line-segment-intersection-algorithm/
+    @staticmethod
+    def _ccw(A, B, C):
+        return (C[1]-A[1])*(B[0]-A[0]) > (B[1]-A[1])*(C[0]-A[0])
+    
+    @staticmethod
+    def _intersect(A, B, C, D):
+        return OpenFieldEnv._ccw(A, C, D) != OpenFieldEnv._ccw(B, C, D) and OpenFieldEnv._ccw(A, B, C) != OpenFieldEnv._ccw(A, B, D)
 
     def reset(self):
         self.state = np.array([self.start_x, self.start_y])
+        # testing border/obstacle -> action connections
+#        shift = 0.6
+#        if self.trial_num <= 2:
+#            self.state = np.array([0, 1.05]) # Boundary ymax
+#        elif self.trial_num <= 4:
+#            self.state = np.array([1.05, 0]) # Boundary xmax
+#        elif self.trial_num <= 6:
+#            self.state = np.array([0, -1.05]) # Boundary ymin
+#        elif self.trial_num <= 8:
+#            self.state = np.array([-1.05, 0]) # Boundary xmin
+#        elif self.trial_num <= 10:
+#            self.state = np.array([0, 0.75]) # Obstacle ymax
+#        elif self.trial_num <= 12:
+#            self.state = np.array([0.25, 0]) # Obstacle xmax
+#        elif self.trial_num <= 14:
+#            self.state = np.array([0, -0.75]) # Obstacle ymin
+#        elif self.trial_num <= 16:
+#            self.state = np.array([-0.25, 0]) # Obstacle xmin
+        
+        # Testing path acquisition with obstacle
+#        shift = 0.6
+#        if self.trial_num <= 5:
+#            self.state = np.array([self.start_x, self.start_y]) # (0.6, 0)
+#        elif self.trial_num <= 10:
+#            self.state = np.array([self.start_x, self.start_y - shift])
+#        elif self.trial_num <= 15:
+#            self.state = np.array([self.start_x - shift, self.start_y - shift])
+#        elif self.trial_num <= 20:
+#            self.state = np.array([self.start_x - (shift*2), self.start_y - shift])
+#        elif self.trial_num <= 25:
+#            self.state = np.array([self.start_x - (shift*2), self.start_y])
+#        elif self.trial_num <= 30:
+#            self.state = np.array([self.start_x - (shift*2), self.start_y + shift])
+        
         return np.array(self.state)
 
     def _height(self, xs):
@@ -205,6 +299,23 @@ class OpenFieldEnv(gym.Env):
             self.ymax_position = float(self.env_limit_dic['ymax_position'])
         else:
             print("environment {} undefined".format(self.sim_env))
+        
+        # calculate points from obstacle data for collision detection
+        obs_dict = net_dict["environment"]["obstacles"]
+        self.obstacle_list = []
+        if obs_dict["flag"]:
+            for center, vert, horiz in zip(obs_dict["centers"], obs_dict["vert_lengths"], obs_dict["horiz_lengths"]):
+                delta_y = vert / 2. # Get the length and width 
+                delta_x = horiz / 2.  # as distances from the center point
+                
+                ll = (center[0] - delta_x, center[1] - delta_y) # lower left
+                lr = (center[0] + delta_x, center[1] - delta_y) # lower right
+                ur = (center[0] + delta_x, center[1] + delta_y) # upper right
+                ul = (center[0] - delta_x, center[1] + delta_y) # upper left
+                
+                # Note that the list of points needs to be given IN ORDER!
+                # Otherwise, the diagonals of the rectangle will be treated as the obstacle borders
+                self.obstacle_list.append([ll, lr, ur, ul])
 
         self.start_x = float(net_dict['start']['x_position'])
         self.start_y = float(net_dict['start']['y_position'])

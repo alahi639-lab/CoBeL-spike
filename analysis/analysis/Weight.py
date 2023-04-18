@@ -8,7 +8,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from .SpikefileNest import SpikefileNest
-from .PlotHelper import add_reward_zone
+from .PlotHelper import add_goal_zone
 
 class Weight():
     """
@@ -17,6 +17,7 @@ class Weight():
 
     def __init__(self, data_path, filename, fig_path=None, times=[0]):
         print("Starting connections weights data from {} ...\n".format(filename))
+        self.PlaceOrGrid = filename[0] # TODO: a better way of tracking this
         self.file_path = os.path.join(data_path, filename)
         self.data_path = data_path
         if not os.path.exists(self.file_path):
@@ -102,6 +103,10 @@ class Weight():
         """
         Reads the place field file and writes it into the object.
         """
+        #TODO: this is super placeholder
+        if self.PlaceOrGrid == 'g':
+            filename='gridID_pos.dat'
+        
         print('\tWeight: Getting place fields from {} ...\n'.format(filename))
 
         self.pre_fields = pd.read_csv(os.path.join(self.data_path, filename),
@@ -144,7 +149,7 @@ class Weight():
 
     def plot_vector_field_placecells(self, fl_suffix='', frm='pdf'):
         """
-        plots the vector feedforward weight of each cell and represents
+        plots the vector feedforward weight of each PlACE cell and represents
         an arrow at the topological position of that cell
 
         Parameters
@@ -161,7 +166,7 @@ class Weight():
         """
         self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
         for time in self.times:
-            flname = 'vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            flname = 'vectorfield-weight_p-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
             print('\tWeight: Plotting vector field for time {}'.format(time) +
                   ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
@@ -191,9 +196,53 @@ class Weight():
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
 
+    def plot_vector_field_gridcells(self, fl_suffix='', frm='pdf'):
+        """
+        plots the vector feedforward weight of each GRID cell and represents
+        an arrow at the topological position of that cell
+
+        Parameters
+        ----------
+        fl_suffix : str
+            DESCRIPTION. The default is ''.
+        frm : TYPE, format of the saved file
+            DESCRIPTION. The default is 'pdf'.
+
+        Returns
+        -------
+        None.
+
+        """
+        for time in self.times:
+            flname = 'vectorfield-weight_g-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            print('\tWeight: Plotting vector field for time {}'.format(time) +
+                  ' and saving it as {} ...\n'.format(flname))
+            fig, ax = plt.subplots()
+            vector_field = self.vector_field(time)
+            ax.quiver(self.place_locs[:, 0],
+                      self.place_locs[:, 1],
+                      vector_field[0, :],
+                      vector_field[1, :],
+                      scale_units='xy',
+                      angles='xy',
+                      scale=.2)
+            ax.set_xlim((self.place_locs[:, 0].min() - .5,
+                         self.place_locs[:, 0].max() + .5))
+            ax.set_xlim((self.place_locs[:, 1].min() - .5,
+                         self.place_locs[:, 1].max() + .5))
+            ax.set_xlabel('x (a.u.)')
+            ax.set_ylabel('y (a.u.)')
+            ax.set_title('t = {} ms'.format(time))
+            
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+            border_flag = True
+            if border_flag == True:
+                self.vector_border(ax)
+            plt.close(fig)
+
     def vector_grid(self, vector_field, cell_num, rep_type):
         """
-        calculatest the vectorfield of one grid cell in the environment
+        calculates the vectorfield of one grid cell in the environment
 
         Parameters
         ----------
@@ -245,7 +294,7 @@ class Weight():
         else:
             print("Representation unknown! Check the create_grid_positions.py")
 
-    def plot_vector_field_stack(self, fl_suffix='', frm='pdf', plot_ind=True):
+    def plot_vector_field_stack(self, fl_suffix='', frm='pdf', plot_ind=True, cell_type=None):
         '''
         sums up the individual vector fields
 
@@ -256,14 +305,20 @@ class Weight():
         frm : TYPE, optional
             DESCRIPTION. The default is 'pdf'.
         plot_ind : bool
-            DESCRIPTION. indicateds if individual vectorfields would be saved
+            DESCRIPTION. indicates if individual vectorfields would be saved
 
         Returns
         -------
         None.
 
         '''
-        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+        if cell_type == 'place':
+            self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+        elif cell_type == 'grid':
+            self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
+        else:
+            raise ValueError('cell_type must be provided to plot_vector_field_stack')
+        #self.get_times_from_DA(dop_flname='dopamine-0.gdf')
         self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
@@ -281,7 +336,7 @@ class Weight():
             fig, ax = plt.subplots()
             vector_field = self.vector_field(time)
             for i in range(len(vector_field[0, :])):
-                flname = 'vectorfield-weight-{:.0f}ms-{}{}.{}'.format(time, fl_suffix, str(i), frm)
+                flname = '{}_vectorfield-weight-{:.0f}ms-{}{}.{}'.format(cell_type, time, fl_suffix, str(i), frm)
                 self.vector_grid(vector_field, i, self.place_locs[i, 4])
                 if self.place_locs[i, 4] != 2:
                     self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
@@ -300,7 +355,7 @@ class Weight():
                               color=clr[int(self.place_locs[i, 4])],
                               scale=scl[int(self.place_locs[i, 4])])
                     if self.sim_dict['goal']['hide_goal'] == False:
-                        add_reward_zone(ax, self.sim_dict)
+                        add_goal_zone(ax, self.sim_dict)
                     ax.set_xlim((self.place_locs[:, 0].min() - .5,
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
@@ -314,15 +369,15 @@ class Weight():
                     plt.yticks(ticks=self.v_limit, labels=self.v_label)
                     fig.savefig(os.path.join(path, flname), format=frm)
                     plt.close(fig)
-            flname = 'average-vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
-            print('\tWeight: Plotting stack-vector field for time {}'.format(time) +
+            flname = 'average-{}-vectorfield-'.format(cell_type) + 'weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            print('\tWeight: Plotting {} stack-vector field for time {}'.format(cell_type, time) +
                   ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
             ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
                       scale_units='xy', angles='xy', scale=.5)
             if self.sim_dict['goal']['hide_goal'] == False:
-                add_reward_zone(ax, self.sim_dict)
+                add_goal_zone(ax, self.sim_dict)
             ax.set_xlim((self.place_locs[:, 0].min() - .5,
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,
@@ -420,8 +475,12 @@ class Weight():
 
         for id_pr, pre in enumerate(self.pre_ids):
             for id_po, post in enumerate(self.post_ids):
-                self.init_w_mat[id_po, id_pr] = W.weight.values[
-                    (W['post'] == post) & (W['pre'] == pre)][0]
+                try:
+                    self.init_w_mat[id_po, id_pr] = W.weight.values[
+                        (W['post'] == post) & (W['pre'] == pre)][0]
+                except IndexError:
+                    print(f'!!!!!!!!!!!!!!!! ValueError: post:{post} pre:{pre}')
+                    exit
         return self.init_w_mat
 
     @staticmethod

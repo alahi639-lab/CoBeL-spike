@@ -138,13 +138,20 @@ class Network:
     def create_pop(self, pop):
 
         par_rnd_dic = self.net_dict[pop]['mdl_par_rand']
-
+        #  TODO: all this does is create the ID_pos files. 
+        #  It should be rewritten to do that, since topologies 
+        #  are no longer needed to setup the networks
         if self.net_dict[pop]['arange_spatial']:
             topp_dic, pop_ids = self.create_topological_pop(pop)
         else:
             topp_dic = {}
             pop_ids = nest.Create(self.net_dict[pop]['model'], self.net_dict[pop]['num_neurons'],
                                   params=self.net_dict[pop]['model_params'])
+
+#        topp_dic = {}
+#        pop_ids = nest.Create(self.net_dict[pop]['model'], self.net_dict[pop]['num_neurons'],
+#                              params=self.net_dict[pop]['model_params'])
+            
         self.pop_dict[pop]['prop_dic'] = topp_dic
         self.pop_dict[pop]['ids'] = pop_ids
 
@@ -157,42 +164,7 @@ class Network:
 
         if '->' in self.net_dict[pop]['targets']:
             self.setup_neuromodulation(pop)
-
-    def setup_neuromodulation(self, pop):
-
-        pre_pop = self.net_dict[pop]['targets'].split('->')[0]
-        orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'])
-
-        if 'dopamine' in orig_synmodel:
-            vol_trans = nest.Create('volume_transmitter', 1)
-            nest.Connect(self.pop_dict[pop]['ids'], vol_trans)
-            new_synmode = orig_synmodel + '_with_vt'
-            nest.CopyModel(orig_synmodel, new_synmode, {'vt': vol_trans[0]})
-            nest.SetDefaults(new_synmode, self.net_dict[pre_pop]['syn_params'])
-            self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'] = new_synmode
-
-    def assign_border_cells(self, topp_info, pop_ids):
-
-        '''
-        makes a list of the border based on cell IDs
-
-        Parameters
-        ----------
-        topp_info : <class 'dict'>
-            topological positions of cells in nest
-        pop_ids : <class 'tuple'> 
-            ID of all place, grid and border cells
-
-        Returns
-        -------
-        None.
-
-        '''
-        self.border_id_list = []
-        for i, cell in enumerate(self.cell_props):
-            if cell[2] == 2:
-                pass  # self.border_id_list.append(pop_ids[i])
-
+            
     def create_topological_pop(self, pop):
         '''
         assigns topological coordinates to the cells of the populations
@@ -213,9 +185,12 @@ class Network:
         '''
 
         self.cell_center_list('../openfield/grid_pos.json', pop)
-        rep_index = self.net_dict[pop]["cells_prop"]["rep_index"]
-        layer_dict = {'extent': [2.4 + self.epsilon / 2, 2.4 + self.epsilon / 2], 'positions': self.cell_centers,
-                      'center': [0.0, 0.0], 'elements': self.net_dict[pop]['model']}
+                
+        layer_dict = {"positions": self.cell_centers,
+                      "extent" : [2.4 + self.epsilon / 2, 2.4 + self.epsilon / 2],
+#                      "center" : [0.0,0.0],
+                      "elements" : self.net_dict[pop]['model']}
+                    
         layer = topp.CreateLayer(layer_dict)
         pop_ids = nest.GetNodes(layer)[0]
 
@@ -232,6 +207,21 @@ class Network:
         #        self.assign_border_cells(topp_info, pop_ids)
 
         return topp_info, pop_ids
+
+
+    def setup_neuromodulation(self, pop):
+
+        pre_pop = self.net_dict[pop]['targets'].split('->')[0]
+        if self.net_dict[pre_pop]['num_neurons'] > 0:
+            orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'])
+
+            if 'dopamine' in orig_synmodel:
+                vol_trans = nest.Create('volume_transmitter', 1)
+                nest.Connect(self.pop_dict[pop]['ids'], vol_trans)
+                new_synmode = orig_synmodel + '_with_vt_{}'.format(pop)
+                nest.CopyModel(orig_synmodel, new_synmode, {'vt': vol_trans[0]})
+                nest.SetDefaults(new_synmode, self.net_dict[pre_pop]['syn_params'])
+                self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'] = new_synmode
 
     def _write_id_pos_file(self, ids, pos, pop):
 
@@ -317,30 +307,13 @@ class Network:
                 print('Not implemented!')
                 break
         elif trg and (not '->' in trg):
-
             nest.Connect(self.pop_dict[pop]['ids'], self.pop_dict[trg]['ids'], **self.net_dict[pop]['trg_conn'])
 
-        if pop == "border" or pop == "action":
-            nest.GetConnections(self.pop_dict[pop]["ids"])
-
-    def connect_populations_fortest(self, pop, ac_id):
-
-        par_rnd_dic = self.net_dict[pop]['trg_conn_rnd']
-        if par_rnd_dic['flag']:
-            self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = {'distribution': par_rnd_dic['dist'], 'mu': float(
-                self.net_dict[pop]['trg_conn']['syn_spec']['weight']), 'sigma': par_rnd_dic['std']}
-        trg = self.net_dict[pop]['targets']
-
-        if isinstance(trg, list):
-            for trgs in trg:
-                print('Not implemented!')
-                break
-        elif trg:
-            if pop == 'place':
-                nest.Connect(self.pop_dict[pop]['ids'], [self.pop_dict[trg]['ids'][ac_id]],
-                             **self.net_dict[pop]['trg_conn'])
-            else:
-                nest.Connect(self.pop_dict[pop]['ids'], self.pop_dict[trg]['ids'], **self.net_dict[pop]['trg_conn'])
+#        if pop == "border" or pop == "action":
+#            nest.GetConnections(self.pop_dict[pop]["ids"])
+#        print('-------------------------------------------------')
+#        print(pop)
+#        print(self.pop_dict[pop]["ids"])
 
     def compute_act_pop_wmat(self, scale=1):
 
@@ -369,58 +342,45 @@ class Network:
             pre = c[0] - min_act_gids
             post = c[1] - min_act_gids
             nest.SetStatus([c], {'weight': self.w_mat_action[post, pre]})
-
-    def remove_boundary_conn(self, src='border', trg='action'):
-
-        self.rmv_bnd_conn_finder(src, trg, 'xmax', np.pi / 2)
-        self.rmv_bnd_conn_finder(src, trg, 'xmin', 3 * np.pi / 2)
-        self.rmv_bnd_conn_finder(src, trg, 'ymax', 0)
-        self.rmv_bnd_conn_finder(src, trg, 'ymin', np.pi)
-
-    def rmv_bnd_conn_finder(self, src, trg, pos, phase):
-
-        '''
-        Finds connections according to the given criteria in order to project 
-        feed forward weights at the boundary areas in place cells into the env.
-        Inputs:
-            scr: string 
-                Keyword of the source region
-            trg: string
-                Keyword of the traget region
-            pos: string
-                Boundary
-            phase: Direction to which that the connections should be weakened.
-            This function should be rewritten based on dictionary structure
-            rather than using attributes (xmax, xmin,...).
-        '''
-        src_id = np.array(self.pop_dict[src]['ids'])
-       
-        if pos[0] == 'x':
-            if pos[-1] == 'x':
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmax) < self.epsilon
-                sel_src_id = src_id[sel_pos]
-            else:
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmin) < self.epsilon
-                sel_src_id = src_id[sel_pos]
-        else:
-            if pos[-1] == 'x':
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymax) < self.epsilon
-                sel_src_id = src_id[sel_pos]
-            else:
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymin) < self.epsilon
-                sel_src_id = src_id[sel_pos]
-
-        # TODO: This dict is used to test connection removal by referencing IDs. It will need to be updated!       
-#        test_dict_border_ids = {'xmax':[888, 891, 892, 893],
-#                                'xmin':[885, 889, 890, 894],
-#                                'ymax':[886, 890, 892, 895],
-#                                'ymin':[887, 889, 891]}
+     
+    def disconnect_border(self):
+        border_ids = self.pop_dict['border']['ids']
         
-#        tmp = np.array(test_dict_border_ids[pos])
-#        sel_pos = np.isin(src_id,tmp)
-#        print('sel_pos = {}'.format(sel_pos))
-#        sel_src_id = src_id[sel_pos]
+        obs_ids = []
+        try:
+            obs_ids = self.pop_dict['obstacle']['ids']
+        except KeyError:
+            obs_ids = [] # TODO can probably rewrite this using .get()
 
+        # This gets the ids in sets of three, which correspond 
+        # to the three border cells on each boundary of the 
+        # environment (corner + wall + corner)
+        border_id_blocks = [[border_ids[i - 1], border_ids[i], border_ids[i+1]] for i in range(0, 8, 2)]
+        phase = 0
+        for selected_border_ids in border_id_blocks:
+            # Get actions cells for current phase, then increment phase
+            # for the next set of desired action cells
+            selected_action_ids = self.disconnect_border_finder(phase)
+            conn_tmp = nest.GetConnections(selected_border_ids, selected_action_ids)
+            nest.SetStatus(conn_tmp, {'weight': 0.0})
+            phase += np.pi / 2
+            phase %= 2*np.pi
+        
+        
+        phase = np.pi
+        for obs_id in obs_ids:
+            selected_action_ids = self.disconnect_border_finder(phase)
+#            print('OBS ID: {}'.format(obs_id))
+#            print('ACTION IDS: {}'.format(selected_action_ids))
+#            print('PHASE: {}'.format(phase))
+            conn_tmp = nest.GetConnections([obs_id], selected_action_ids)
+            nest.SetStatus(conn_tmp, {'weight': 0.0})
+            phase += np.pi / 2
+            phase %= 2*np.pi # reset at boundary
+        
+    # gets the action cells associated with the given phase (direction)
+    # TODO: consider atan rewrite
+    def disconnect_border_finder(self, phase, trg='action'):
         if phase == 0:
             sel_dir = (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2) | (
                     np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) > 3 * np.pi / 2)
@@ -428,66 +388,8 @@ class Network:
         else:
             sel_dir = np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2
             sel_trg_id = np.array(self.pop_dict[trg]['ids'])[sel_dir]
-
-        conn_tmp = nest.GetConnections(sel_src_id.tolist(), sel_trg_id.tolist())
-        nest.SetStatus(conn_tmp, {'weight': 0.0})
-
-    def remove_boundary_conn_border(self, src='border', trg='action'):
-        '''
-        projects the weights into the environment of the border cells, if 
-        exist
-        '''
-
-        self.rmv_bnd_conn_finder_border(src, trg, 'xmax', np.pi / 2)
-        self.rmv_bnd_conn_finder_border(src, trg, 'xmin', 3 * np.pi / 2)
-        self.rmv_bnd_conn_finder_border(src, trg, 'ymax', 0)
-        self.rmv_bnd_conn_finder_border(src, trg, 'ymin', np.pi)
-
-    def rmv_bnd_conn_finder_border(self, src, trg, pos, phase):
-        '''
-        Finds connections according to the given criteria in order to project 
-        feed forward weights of the border cells into the env.
-        Inputs:
-            scr: string 
-                Keyword of the source region
-            trg: string
-                Keyword of the traget region
-            pos: string
-                Boundary
-            phase: Direction to which that the connections should be weakened.
-            This function should be rewritten based on dictionary structure
-            rather than using attributes (xmax, xmin,...).
-        '''
-        bor_id = np.array(self.border_id_list)
-        src_id = np.array(self.pop_dict[src]['ids'])
-
-        if pos[0] == 'x':
-            if pos[-1] == 'x':
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmax) < 1e-5
-                sel_src_id = src_id[sel_pos]
-            else:
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 0] - self.xmin) < 1e-5
-                sel_src_id = src_id[sel_pos]
-        else:
-            if pos[-1] == 'x':
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymax) < 1e-5
-                sel_src_id = src_id[sel_pos]
-            else:
-                sel_pos = np.abs(self.pop_dict[src]['prop_dic']['positions'][:, 1] - self.ymin) < 1e-5
-                sel_src_id = src_id[sel_pos]
-
-        sel_src_id = np.intersect1d(bor_id, sel_src_id)
-
-        if phase == 0:
-            sel_dir = (np.abs(self.pop_dict[trg]['prop_dic']['conne'] - phase) < np.pi / 2) | (
-                    np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) > 3 * np.pi / 2)
-            sel_trg_id = np.array(self.pop_dict[trg]['ids'])[sel_dir]
-        else:
-            sel_dir = np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2
-            sel_trg_id = np.array(self.pop_dict[trg]['ids'])[sel_dir]
-
-        conn_tmp = nest.GetConnections(sel_src_id.tolist(), sel_trg_id.tolist())
-        nest.SetStatus(conn_tmp, {'weight': 0.0})
+        return sel_trg_id.tolist()
+        
 
     def connect_devices(self, pop):
         self.pop_dict[pop]['recorder'] = {}
@@ -519,8 +421,8 @@ class Network:
                                    {'weight_recorder': s_id[0]})
                     self.net_dict[pop]['trg_conn']['syn_spec']['model'] = syn_name
             self.pop_dict[pop]['recorder'] = {s_: deepcopy(s_id)}
-        if pop == "border" or pop == "action":
-            nest.GetConnections(self.pop_dict[pop]["ids"])
+#        if pop == "border" or pop == "action":
+#            nest.GetConnections(self.pop_dict[pop]["ids"])
 
     def save_initial_weights(self):
 
@@ -537,23 +439,26 @@ class Network:
         for pop in self.net_dict.keys():
             if self.net_dict[pop]['num_neurons'] == 0:
                 del_list.append(self.net_dict[pop])
+                self.net_dict.pop(pop) #Note that the pop METHOD is being called here
 
     def create_network(self):
         self._istest_(False)
         self._remove_existing_gdffiles_()
         self.pop_dict = {}
-        self.del_zero_pops()
         for pop in self.net_dict.keys():
             # Creating populations of neurons
-            self.pop_dict[pop] = {}
-            self.create_pop(pop)
-            self.create_input(pop)
+            if self.net_dict[pop]['num_neurons'] > 0:
+                self.pop_dict[pop] = {}
+                self.create_pop(pop)
+                self.create_input(pop)
+            
+            if pop == 'action':
+                # Assigning actions vectors to action neurons
+                self.assign_action()
 
-        if pop == 'action':
-            # Assigning actions vectors to action neurons
-            self.assign_action()
+        #self.del_zero_pops()
+            
         for pop in self.net_dict.keys():
-            # self.connect_populations_fortest(pop, 0)
             self.connect_devices(pop)
             # Connecting populations to populations
             self.connect_populations(pop)
@@ -561,15 +466,12 @@ class Network:
             if pop == 'action':
                 self.compute_act_pop_wmat(scale=7)
                 self.set_act_pop_wmat()
-            if pop == 'border':  # or pop == 'place':
-                print("Removing " + pop + "->action connections on the env. boundry ...")
-                self.remove_boundary_conn(pop, 'action')
-        if hasattr(self, 'border_id_list'):  # and self.net_dict['border_cell']['flag']:
-            if len(self.border_id_list) != 0:
-                print("Removing border->action connections on the env. boundry ...")
-            #                self.remove_boundary_conn_border()
-            else:
-                print("border->action connections on the env. boundry remained unchanged!")
+#            if pop == 'border' or pop == 'obstacle':
+#                self.disconnect_border(pop)
+        print("Configuring " + pop + "->action connections...")
+#        self.disconnect_border_action()
+        self.disconnect_border()
+        
 
     def setup(self):
 

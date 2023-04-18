@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
-from .PlotHelper import add_reward_zone
+from .PlotHelper import add_goal_zone, add_obstacles
 
 
 class PositionFile():
@@ -46,7 +46,19 @@ class PositionFile():
 
         Returns
         -------
-        None.
+        None.#        obs_dict = net_dict["environment"]["obstacles"]
+#        self.obstacle_list = []
+#        if obs_dict["flag"]:
+#            for center, vert, horiz in zip(obs_dict["centers"], obs_dict["vert_lengths"], obs_dict["horiz_lengths"]):
+#                delta_y = vert / 2. # Get the length and width 
+#                delta_x = horiz / 2.  # as distances from the center point
+#                
+#                ll = (center[0] - delta_x, center[1] - delta_y) # lower left
+#                lr = (center[0] + delta_x, center[1] - delta_y) # lower right
+#                ur = (center[0] + delta_x, center[1] + delta_y) # upper right
+#                ul = (center[0] - delta_x, center[1] + delta_y) # upper left
+#                
+#                self.obstacle_list.append([ll, lr, ur, ul])
 
         """
         self.sim_file_path = os.path.join(data_path, sim_file)
@@ -106,6 +118,18 @@ class PositionFile():
             elif self.sim_dict['max_num_trs'] < self.num_trials:
                 self.num_trials = self.sim_dict['max_num_trs']
                 self.tr_ids = np.arange(1, self.num_trials + 1)
+  
+              
+    def get_times_from_pos_file(self):
+        tmp = pd.read_csv(self.file_path, sep='\t')
+        trial_times = []
+        for i in range(1, tmp["trial"].nunique()+1):
+            trial_data = tmp.loc[tmp["trial"] == i]
+            trial_times.append({"trial": i, 
+                                "start_time": int(trial_data["time"].values[0]*1000), 
+                                "end_time": int(trial_data["time"].values[-1]*1000)})
+        return trial_times
+
 
     def set_xy_lims(self):
         """
@@ -117,7 +141,7 @@ class PositionFile():
         self.vert_lab = np.array([0, self.env_extent['height']])
 
     # Note: Must receive a *list* of formats, even if only a single element is contained
-    def plot_rat_pos(self, fl_suffix='line', formats=['pdf'], title=False, legend_loc='best'):
+    def plot_rat_pos(self, fl_suffix='line', formats=['pdf'], title=False, legend_loc='best', show_obstacle=True):
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
         if not hasattr(self, 'grp_data'):
@@ -141,18 +165,15 @@ class PositionFile():
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
             
+            if show_obstacle:
+                add_obstacles(ax, self.sim_dict)
+            
             # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
             plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
             plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
             
             if self.sim_dict['goal']['hide_goal'] == False:
-                add_reward_zone(ax, self.sim_dict)
-                '''
-                reward_zone = plt.Circle((self.sim_dict['goal']['x_position'], self.sim_dict['goal']['y_position']),
-                                         self.sim_dict['goal']['reward_recep_field'], color='r', alpha=0.1, fill=True,
-                                         label='reward zone')
-                ax.add_patch(reward_zone)
-                '''
+                add_goal_zone(ax, self.sim_dict)
 
             # "best" legend location = 0
             # to draw the legend outside the axes requires bbox

@@ -8,7 +8,9 @@ and updates the list. Then the list is printed as a new MUSIC file or it is upda
 
 import json
 import numpy as np
-import re
+import traceback
+import os
+import difflib
 from colorama import Fore, Style
 
 
@@ -24,7 +26,7 @@ class Check_content:
             only_str = only_str + s
         return only_str
 
-    # Returns the number after eqial(=) sign as a string
+    # Returns the number after equal(=) sign as a string
     def only_number(self, string):
         only_num = ''
         temp = 0
@@ -66,6 +68,11 @@ class Check_content:
                 data_music[i] = unstripped + '=' + new_address + '\n'
                 incr += 1
         return (data_music)
+    
+    # Calculates the simtime in the sim_params.json file
+    def calc_simtime(self, data_json):
+        return data_json['max_num_trs'] * data_json['max_tr_dur'] + 1000 
+        
 
     # Checks and update,if requires, the simulation time parameter from JSON dictionary to MUSIC list
     def check_simtime(self, data_json, data_music):
@@ -115,72 +122,76 @@ class Check_content:
         return (data_music)
 
     # Checks and update,if requires, the number of neurons from input_params of JSON dictionary to MUSIC list
-    def check_input_num_neurons(self, data_json, data_music):
-        len_music_data = np.size(data_music)
+    def check_input_num_neurons(self, data_json, data_music, pops):
 
-        # data about the total number of the cells 
-        n_place_cells = data_json['place']['num_neurons']
-        n_grid_cells = data_json['grid']['num_neurons']
-        n_border_cells= data_json['border']['num_neurons']
+        music_string_dict = {
+        'place' : f"discretize_p.out->nest.p_in_p",       
+        'grid' : f"discretize_g.out->nest.p_in_g",
+        'border' : f"discretize_b.out->nest.p_in_b",
+        'obstacle': f"discretize_o.out->nest.p_in_o",
+        }
         
-        simulation_inp_params_num_neurons = n_place_cells + n_grid_cells + n_border_cells
+        cell_data = []
+        for pop in music_string_dict.keys():
+            cell_line = music_string_dict[pop]
+            num_cells = data_json[pop]['num_neurons']
+            cell_data.append((pop, cell_line, num_cells))
+        #cell_data = zip(['p', 'g', 'b'], [place_cells, grid_cells, border_cells], [n_place_cells, n_grid_cells, n_border_cells])
         
-        # The lines that are added to the music file
-        data_line="discretize_p.out->nest.p_in_"
-        place_cells = f"{data_line}p[{n_place_cells}]\n"
-        grid_cells = f"{data_line}g[{n_grid_cells}]\n"
-        border_cells = f"{data_line}b[{n_border_cells}]\n"
-
-        cell_data = zip(['p', 'g', 'b'], [place_cells, grid_cells, border_cells], [n_place_cells, n_grid_cells, n_border_cells])
-
         for cell_type, cell_line, n_cells in cell_data:
-            data_block_start = f"[discretize_{cell_type}]\n"
             
-            # determine the index of the line containing data for this cell type
-            line_index = [data_music.index(l) for l in data_music if l.find(f"{data_line}{cell_type}") != -1]
-            # if the line cannot be found then add it to the end
-            if len(line_index) == 0 and n_cells > 0:
-                data_music.append(cell_line)
+            sensor_line = "sensor.out->discretize_{}.in[2]\n".format(cell_type[0])
+            dopspike_line = f"dopspike.out->nest.p_in_dop_{cell_type[0]}[1]\n"
+            lines_to_check = [sensor_line, dopspike_line, cell_line]
+            full_line = f"{cell_line}[{n_cells}]\n"
+
+            data_block_start = f"[discretize_{cell_type[0]}]\n"
+            
+            if n_cells > 0:
+                for line in lines_to_check:
+                    # determine the index of the line containing data for this cell type
+                    line_index = [data_music.index(l) for l in data_music if l.find(line) != -1]
+                    # if the line cannot be found then add it to the end             
+                    if len(line_index) == 0:
+                        if line == cell_line:
+                            data_music.append(full_line)
+                        else:
+                            data_music.append(line)
+                            
+                    # else fill in the correct amount of cells for that line
+                    elif len(line_index) > 0:
+                        if line == cell_line:
+                            data_music[line_index[0]] = full_line
+                        else:
+                            data_music[line_index[0]] = line
+            
+                # Also check for MUSIC application data block and add it if not found
+                data_block_index = [data_music.index(l) for l in data_music if l.find(data_block_start) != -1]
+                if len(data_block_index) == 0:
+                    block_data_string = '[discretize_{}]\n  binary=discretize_adapter_pois\n  args=\n  np=1\n  music_timestep=0.0001\n  grid_positions_filename=grid_pos.json\n  representation_type={}'.format(cell_type[0], cell_type)
+                    block_data_lines = [line + '\n' for line in block_data_string.split('\n')] # Keeping the file structure as a list of lines will help with sorting later
+
+                    #Inserting at index 2 should prevent the data block from being inserted in the middle of another 
+                    data_music[2:2] = block_data_lines
+                
             # if there are 0 cells of a cell type then remove the last line containing the amount of these cells
-            # and remove the field containg all the data about these cells
-            elif len(line_index) > 0 and n_cells == 0:
-                data_music.remove(line_index[0])
+            # and remove the field containing all the data about these cells
+            elif n_cells == 0:
                 # remove the other data by determining the the index of the data block
-                # then remove the next 6 lines, wich is typically the length of the block
-                if data_block_start in data_music:
-                    data_block_index = data_music.index(data_block_start)
-                    del a[data_block_index: data_block_index + 7]
-
-            # else fill in the correct amount of cells for that line
-            elif len(line_index) > 0 and n_cells > 0:
-                data_music[line_index[0]] = cell_line
-            
-               
-        #        simulation_place_spacial_prop_nrows=data_json['place']['spatial_prop']['nrows']
-        #        simulation_place_spacial_prop_ncols=data_json['place']['spatial_prop']['ncols']
-        #        simulation_inp_params_num_neurons= simulation_place_spacial_prop_nrows*simulation_place_spacial_prop_ncols
+                # then remove the next 6 lines, which is typically the length of the block
+                data_block_index = [data_music.index(l) for l in data_music if l.find(data_block_start) != -1]
+                if len(data_block_index) > 0:
+                    del data_music[data_block_index[0]: data_block_index[0] + 7]
+                    
+                # also checks for single lines that should be removed
+                for line in lines_to_check:
+                    line_index = [data_music.index(l) for l in data_music if l.find(line) != -1]
+                    if len(line_index) > 0:
+                        for line_to_del in line_index:
+                            data_music.pop(line_to_del)
         
-        for i in range(len_music_data):
-            location = data_music[i].find('nest.p_in[')
-            if (location != -1):
-                input_num_neurons_m = self.between_brackets(data_music[i][location:])
-                if ((input_num_neurons_m.isnumeric()) == False):
-                    raise TypeError("Number of input neurons in MUSIC file is not proper..")
-                data_music[i] = data_music[i][0:(location)] + 'nest.p_in[' + str(simulation_inp_params_num_neurons) + ']\n'
-        
-        len_music_data = np.size(data_music)
-
-        for i in range(len_music_data):
-            location = data_music[i].find('nest.p_in[')
-            if (location != -1):
-                input_num_neurons_m = self.between_brackets(data_music[i][location:])
-                if ((input_num_neurons_m.isnumeric()) == False):
-                    raise TypeError("Number of input neurons in MUSIC file is not proper..")
-                data_music[i] = data_music[i][0:(location)] + 'nest.p_in[' + str(
-                    simulation_inp_params_num_neurons) + ']\n'
-                break
         return (data_music)
-
+        
     # Checks and update,if requires, the number of neurons from actor_params of JSON dictionary to MUSIC list
     def check_actor_num_neurons(self, data_json, data_music):
         len = np.size(data_music)
@@ -196,21 +207,23 @@ class Check_content:
                 break
         return (data_music)
 
-    def check_representation_type(self, data_json, data_music):
+    def check_representation_type(self, data_json, data_music, pops):
         len = np.size(data_music)
         temp = 0
-        simulation_representation_type = data_json['place']['representation_type']
-        for i in range(len):
-            header = self.between_brackets(data_music[i])
-            if (header == 'discretize'):
-                temp = 1
-            if (temp == 1):
-                location = data_music[i].find('  representation_type=')
-                if (location != -1):
-                    data_music[i] = data_music[i][
-                                    0:(location)] + '  representation_type=' + simulation_representation_type + '\n'
-                    break
+        for pop in pops:
+            simulation_representation_type = data_json[pop]['representation_type']
+            for i in range(len):
+                header = self.between_brackets(data_music[i])
+                if (header == 'discretize'):
+                    temp = 1
+                if (temp == 1):
+                    location = data_music[i].find('  representation_type=')
+                    if (location != -1):
+                        data_music[i] = data_music[i][
+                                        0:(location)] + '  representation_type=' + simulation_representation_type + '\n'
+                        break
         return (data_music)
+        
 
 
 # File_operation opens, updates and closes the actual JSON and MUSIC file and convert it into python readable format
@@ -229,6 +242,7 @@ class File_operation(Check_content):
                 'JSON file not found. Please check the directory provided is right or if the file is in same folder as this python code')
         except:
             print('Other error regarding the JSON file')
+        self.file_json = file_json
         self.data_json = json.load(f)
         f.close()
         try:
@@ -250,22 +264,69 @@ class File_operation(Check_content):
             print('Other error regarding the JSON file')
         self.data_music_old = g.readlines()
         g.close()
+        self.check_populations()
+        
+    # All this does now is get the number of obstacles
+    def get_obstacle_info(self):
+        if self.data_json['environment']['obstacles']['flag']:
+            return len(self.data_json['environment']['obstacles']['centers'])
+        else:
+            return 0
+        
+    def check_populations(self):
+        population_types = ['grid', 'place', 'border', 'obstacle']
+        self.desired_populations = []
+        for pop in population_types:
+            if pop in self.data_json.keys():
+                self.desired_populations.append(pop)
 
     # Updates/create a new MUSIC file after the required changes from the JSON file
     def update_musicfile(self, new_file_music):
         try:
+            self.data_music = self.sort_music_file(self.data_music)
             g = open(new_file_music, 'w+')
             for item in self.data_music:
                 g.write(item)
             g.close()
-            print('MUSIC file udpadated/created from the JSON file...')
+            print('MUSIC file updated/created from the JSON file...')
         except:
-            print('Error is creating/updating MUSIC file')
+            print('Error while creating/updating MUSIC file')
+            print(traceback.format_exc())
+    
+    # Updates the JSON params
+    def update_jsonfile(self):
+        try:
+            g = open(self.file_json, 'w+')
+            json.dump(self.data_json, g, indent=2)
+            print('JSON param file updated...')
+        except:
+            print('Error while creating/updating JSON file')
+            print(traceback.format_exc())
+    
+    # Updates the hostfile based on number of Music devices found in the Music file
+    def update_hostfile(self):
+        device_count = 0
+        for line in self.data_music:
+            if line[0] == '[':
+            #if '>' in line:
+                device_count += 1
+        try:
+            if os.path.exists("hostfile"):
+                os.remove("hostfile")
+            with open("hostfile", 'w') as f:
+                f.write('localhost slots={}\n'.format(device_count))
+            print('hostfile updated...')
+        except:
+            print('error while updating hostfile')
 
     # This segment calls the functions of the inherited class Check_content to update the list created from the MUSIC file
 
     def update_simtime(self):
         self.data_music = Check_content().check_simtime(self.data_json, self.data_music)
+        
+    def update_simtime_json(self):
+        self.data_json['simtime'] = Check_content().calc_simtime(self.data_json)
+        self.update_jsonfile()
 
     def update_port(self, port):
         self.data_music = Check_content().check_port(self.data_json, self.data_music, port)
@@ -276,30 +337,83 @@ class File_operation(Check_content):
     def update_nest_number_of_processor(self):
         self.data_music = Check_content().check_nest_numberOfprocessor(self.data_json, self.data_music)
 
-    def update_input_num_neurons(self):
-        self.data_json['grid']['num_neurons'] = np.dot(self.data_json['grid']['cells_prop']['g_nrows'], self.data_json['grid']['cells_prop']['g_ncols'])
-        self.data_json['place']['num_neurons'] = self.data_json['place']['cells_prop']['p_nrows'] * self.data_json['place']['cells_prop']['p_ncols']
-        self.data_json['border']['num_neurons'] = 8 if self.data_json['border']['cells_prop']['flag'] else 0
-        self.data_music = Check_content().check_input_num_neurons(self.data_json, self.data_music)
+    def update_input_num_neurons(self, num_obs=0):
+        if 'grid' in self.desired_populations:
+            self.data_json['grid']['num_neurons'] = int(np.dot(self.data_json['grid']['cells_prop']['g_nrows'], self.data_json['grid']['cells_prop']['g_ncols']))
+            if self.data_json['grid']['num_neurons'] == 0:
+                self.data_json['dopamine_g']['num_neurons'] = 0
+            else:
+                self.data_json['dopamine_g']['num_neurons'] = 1
+        if 'place' in self.desired_populations:
+            self.data_json['place']['num_neurons'] = self.data_json['place']['cells_prop']['p_nrows'] * self.data_json['place']['cells_prop']['p_ncols']
+            if self.data_json['place']['num_neurons'] == 0:
+                self.data_json['dopamine_p']['num_neurons'] = 0
+            else:
+                self.data_json['dopamine_p']['num_neurons'] = 1
+        if self.data_json['border']['cells_prop']['flag']:
+            self.data_json['border']['num_neurons'] = 8
+        else:
+            self.data_json['border']['num_neurons'] = 0
+        if 'obstacle' in self.desired_populations:
+            self.data_json['obstacle']['num_neurons'] = 4 * num_obs
+        else:
+            self.data_json['obstacle']['num_neurons'] = 0
+        self.data_music = Check_content().check_input_num_neurons(self.data_json, self.data_music, self.desired_populations)
 
     def update_actor_num_neurons(self):
         self.data_music = Check_content().check_actor_num_neurons(self.data_json, self.data_music)
 
     def update_representation_type(self):
-        self.data_music = Check_content().check_representation_type(self.data_json, self.data_music)
+        self.data_music = Check_content().check_representation_type(self.data_json, self.data_music, self.desired_populations)
+        
+    # Sorts a given music file into a format where changes are easily tracked - should maybe be static
+    def sort_music_file(self, data_music):
+        block1 = data_music[0:2] # The first two lines can remain fixed
+        block2lines = [line for line in data_music if (line[0] == '[' or line[0] == ' ')] # List of data block lines
+        # block 2 needs to preserve order of lines within the data block
+        block2 = []
+        for i, line in enumerate(block2lines):
+            if line.startswith('['):
+                subblock = [line]
+                for subline in block2lines[i+1:]: # Picking the data entries for each block
+                    if subline.startswith('['): # New block starts
+                        break
+                    elif subline.startswith('  '): # data entries start with 2 spaces
+                        subblock.append(subline)
+                block2.append(subblock)
+        block2 = sorted(block2) # sort the block using the first entries
+        block2 = [item for sublist in block2 for item in sublist] # Then flatten the list of subblocks back into a list of lines
+        data_music_sorted = block1
+        data_music_sorted.extend(block2)
+        block3 = data_music[len(data_music_sorted):] # Get the single line entries at the end of the file
+        block3 = sorted(block3)
+        data_music_sorted.extend(block3)
+        return data_music_sorted        
 
-    ###-----
-
-    # Prints the changes in parameters and return number of changes
     def print_changes(self):
-        counter = 0
-        for i in range(np.size(self.data_music)):
-            if (self.data_music_old[i] != self.data_music[i]):
-                if (counter == 0):
-                    print(
-                        "The following paratemetrs are updated to the new MUSIC file (new in green and old value in red) from the JSON file:")
-                counter += 1
-                print(Fore.RED + self.data_music_old[i])
-                print(Fore.GREEN + self.data_music[i])
-        print(Style.RESET_ALL)
+        d = difflib.Differ()
+        result = list(d.compare(self.data_music_old, self.data_music))
+        removed = [line[2:] for line in result if line.startswith('- ')]
+        added = [line[2:] for line in result if line.startswith('+ ')]
+        counter = max(len(removed),len(added)) # Since one change can be included in both lists, we use max instead of a sum
+        in_block = False
+        for line in removed:
+            if line.startswith('  ') or line.startswith('['): # Groups datablocks
+                in_block = True
+                print(Fore.RED + line, end='')
+            else:
+                if in_block:
+                    in_block = False
+                    print() # Print newline to seperate block
+                print(Fore.RED + line)
+        for line in added:
+            if line.startswith('  ') or line.startswith('['):
+                in_block=True
+                print(Fore.GREEN + line, end='')
+            else:
+                if in_block:
+                    in_block = False
+                    print() # Print newline to seperate block
+                print(Fore.GREEN + line)
+        print(Style.RESET_ALL) # reset colorama formatting
         return counter

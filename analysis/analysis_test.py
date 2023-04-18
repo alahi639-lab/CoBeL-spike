@@ -16,12 +16,16 @@ from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
 PLOT_RATPOS = True
-PLOT_PERFORMANCE = False
+PLOT_PERFORMANCE = True
 ANIMATION = False
+BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD_PLACE = False
-PLOT_VEC_FIELD_STACK = False
+PLOT_VEC_FIELD_STACK_PLACE = False
+PLOT_VEC_FIELD_GRID = False
+PLOT_VEC_FIELD_STACK_GRID = False
+PLOT_VEC_FIELD_ALL = False
 
 # System call
 os.system("")
@@ -47,6 +51,10 @@ with open('../openfield/sim_params.json', 'r') as fl:
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
 
+pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p,
+                      sim_file='sim_params.json')
+tr_times = pos_obj.get_times_from_pos_file()
+
 
 # if seed == 1:
 #     PLOT_FIRINGMAP = True
@@ -71,8 +79,8 @@ if PLOT_FIRINGMAP:
     try:
         repres_vis = RV(os.path.join(*net_dict['data_path'].split('/')[0:-1]), flname='grid_pos.json', fig_path=fig_p,
                         cal_covarage=True, firing_rate_quota=0.75,
-                        param_file={'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}, resolution=20)
-        repres_vis.plot_firing_maps(frm='png', plot_inds=True)
+                        param_file={'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}, resolution=50)
+        repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -82,10 +90,8 @@ else:
 VIS_NAME = "'trajectories'"
 if PLOT_RATPOS:
     try:
-        pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p,
-                      sim_file='sim_params.json')
         pos_obj.read_pos_file()
-        pos_obj.plot_rat_pos(formats=['png', 'svg'], title=False, legend_loc='out')
+        pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -99,7 +105,8 @@ if PLOT_PERFORMANCE:
                       'param_path': os.path.join(*net_dict['data_path'].split('/')[0:-1])},
                      {'tr_time_pos': 'locs_time.dat',
                       'param_file': {'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}},
-                     fig_path=fig_p, reset_summary_file=False)
+                     fig_path=fig_p, reset_summary_file=False)#####,
+                     ####what to plot = ['tr_dur','traj_len'])
         beh_obj.get_performance()
         beh_obj.plot_performance()
         print_report(VIS_NAME, "done")
@@ -110,24 +117,33 @@ else:
 
 VIS_NAME = "'animation'"
 if ANIMATION:
+    #try:
+        animation = MA( path_dict={'nest_data_path': net_dict['data_path'], 
+                                  'other_data_path': net_dict['data_path']},
+                        flname_dict=[['loc', 'place']],
+                        fig_path=fig_p, dpi=200)
+        animation.animate_tr_by_tr_loc(frame_dur=20, summary=False)
+        #animation.plot_rat_pos_tr_by_tr_loc()
+        print_report(VIS_NAME, "done")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+
+VIS_NAME = "'border'"
+if BORDER:
     try:
-        animation = MA({'nest_data_path': net_dict['data_path'], 'other_data_path': net_dict['data_path']},
-                       {'place': 'place-0.gdf', 'action': 'action-0.gdf', 'weight': 'place-0.csv',
-                        'loc': 'agents_location.dat', 'dopamine': 'dopamine-0.gdf'}, fig_path=fig_p)
-        animation.animate_tr_by_tr_loc(frame_dur=20)
-        animation.plot_rat_pos_tr_by_tr_loc()
+        spk_obj = spk(data_path=net_dict['data_path'], filename='border-0.gdf', fig_path=fig_p)
+        spk_obj.plot_avg_fr(fig_filename='border', tr_times=tr_times, frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
-else:
-    print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'average firing rate of place/grid cells'"
 if PLOT_AVR_FR_PLACE:
     try:
         spk_obj = spk(data_path=net_dict['data_path'], filename='place-0.gdf', fig_path=fig_p)
-        spk_obj.read_spike_files()
-        spk_obj.plot_avg_fr(fig_filename='place', frm='png')
+        spk_obj.plot_avg_fr(fig_filename='place', tr_times=tr_times, frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -138,15 +154,14 @@ VIS_NAME = "'average firing rate of action neurons'"
 if PLOT_AVR_FR_ACTION:
     try:
         spk_obj = spk(data_path=net_dict['data_path'], filename='action-0.gdf', fig_path=fig_p)
-        spk_obj.read_spike_files()
-        spk_obj.plot_avg_fr(fig_filename='action', frm='png')
+        spk_obj.plot_avg_fr(fig_filename='action',tr_times=tr_times, frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 
-VIS_NAME = "'vector field (single)'"
+VIS_NAME = "'vector field (place-single)'"
 if PLOT_VEC_FIELD_PLACE:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
@@ -158,8 +173,45 @@ if PLOT_VEC_FIELD_PLACE:
 else:
     print_report(VIS_NAME, "not demanded!")
 
-VIS_NAME = "'vector field (stack)'"
-if PLOT_VEC_FIELD_STACK:
+VIS_NAME = "'vector field (place-stack)'"
+if PLOT_VEC_FIELD_STACK_PLACE:
+    try:
+        w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
+        w_obj.read_files()
+        w_obj.plot_vector_field_stack(frm='png', cell_type='place')
+        print_report(VIS_NAME, "done")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+
+
+VIS_NAME = "'vector field (grid-single)'" 
+if PLOT_VEC_FIELD_GRID:
+    try:
+        w_obj = W(data_path=net_dict['data_path'], filename='grid-0.csv', fig_path=fig_p, times=np.array([0.0]))
+        w_obj.read_files()
+        w_obj.plot_vector_field_gridcells(frm='png')
+        print_report(VIS_NAME, "done")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+
+VIS_NAME = "'vector field (grid-stack)'"
+if PLOT_VEC_FIELD_STACK_GRID:
+    try:
+        w_obj = W(data_path=net_dict['data_path'], filename='grid-0.csv', fig_path=fig_p, times=np.array([0.0]))
+        w_obj.read_files()
+        w_obj.plot_vector_field_stack(frm='png', cell_type='grid')
+        print_report(VIS_NAME, "done")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+
+VIS_NAME = "'vector field (all)'"
+if PLOT_VEC_FIELD_STACK_GRID:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
@@ -169,6 +221,7 @@ if PLOT_VEC_FIELD_STACK:
         print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
+
 
 # os.system("rm -rf "+net_dict['data_path'])
 print("DONE!!!!")
