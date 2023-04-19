@@ -346,6 +346,7 @@ class RepresentationVisualization():
         total_tl = total_tl.replace('["', "")
         total_tl = total_tl.replace('"]', "")
         total_tl = total_tl.replace('", "', "\n")
+        total_tl = total_tl.replace(r'\\', "\\")
         if self.cal_covarage:
             self.mean_coverage = sum(list_coverage) / len(list_coverage)
             self.mean_coverage = np.round(self.mean_coverage, 4)
