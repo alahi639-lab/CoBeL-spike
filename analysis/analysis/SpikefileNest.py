@@ -56,7 +56,7 @@ class SpikefileNest():
         if not os.path.exists(self.fig_path):
             os.makedirs(self.fig_path)
 
-    # TODO: Make private
+    # TODO: Make privatespk
     def read_spike_files(self):
         print('\tspikefile_nest: Reading file: {}'.format(self.file_path))
 
@@ -66,7 +66,10 @@ class SpikefileNest():
 
         self.neuron_ids = np.sort(spk_data.id.unique())
         self.spk_data = grp
+        if len(spk_data.time.values) == 0:
+            raise ValueError
         self.max_time = spk_data.time.values.max()
+            
         
 
     def calc_avg_fr(self, bin_size=1):

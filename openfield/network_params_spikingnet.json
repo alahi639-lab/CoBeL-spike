@@ -45,14 +45,14 @@
       "height": 2.4
     },
     "cells_prop": {
-      "p_nrows": 21,
-      "p_ncols": 21,
+      "p_nrows": 3,
+      "p_ncols": 3,
       "p_row_sigma": 0.2,
       "p_col_sigma": 0.2,
       "rep_index": 0,
       "max_fr": 200
     },
-    "num_neurons": 441,
+    "num_neurons": 9,
     "sinks": {
       "spike_detector": {},
       "weight_recorder": {}
@@ -105,10 +105,10 @@
     },
     "cells_prop": {
       "g_nrows": [
-        0
+        3
       ],
       "g_ncols": [
-        0
+        3
       ],
       "g_kappa": [
         1
@@ -121,7 +121,7 @@
         15
       ]
     },
-    "num_neurons": 0,
+    "num_neurons": 9,
     "sinks": {
       "spike_detector": {},
       "weight_recorder": {}
@@ -278,7 +278,7 @@
       }
     },
     "targets": "grid->action",
-    "num_neurons": 0,
+    "num_neurons": 1,
     "trg_conn": {
       "conn_spec": {
         "rule": "all_to_all"

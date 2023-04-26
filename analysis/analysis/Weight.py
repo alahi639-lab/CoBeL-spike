@@ -17,7 +17,7 @@ class Weight():
 
     def __init__(self, data_path, filename, fig_path=None, times=[0]):
         print("Starting connections weights data from {} ...\n".format(filename))
-        self.PlaceOrGrid = filename[0] # TODO: a better way of tracking this
+        self.cell_type = filename.split('-')[0]
         self.file_path = os.path.join(data_path, filename)
         self.data_path = data_path
         if not os.path.exists(self.file_path):
@@ -72,7 +72,7 @@ class Weight():
 
         self.get_init_ws()
         self.get_action_vecs()
-        self.get_place_fields()
+        self.get_firing_fields(filename=(self.cell_type + 'ID_pos.dat'))
 
         w_min = data.weight.values.min()
         w_max = data.weight.values.max()
@@ -99,15 +99,12 @@ class Weight():
         self.post_ids = self.action_vecs.id.values
         self.action_dirs = self.action_vecs.to_numpy()[:, 1:].T
 
-    def get_place_fields(self, filename='placeID_pos.dat'):
+    def get_firing_fields(self, filename='placeID_pos.dat'):
         """
-        Reads the place field file and writes it into the object.
+        Reads the firing field file and writes it into the object.
         """
-        #TODO: this is super placeholder
-        if self.PlaceOrGrid == 'g':
-            filename='gridID_pos.dat'
         
-        print('\tWeight: Getting place fields from {} ...\n'.format(filename))
+        print('\tWeight: Getting firing fields from {} ...\n'.format(filename))
 
         self.pre_fields = pd.read_csv(os.path.join(self.data_path, filename),
                                       sep='\t')
@@ -182,8 +179,8 @@ class Weight():
                          self.place_locs[:, 0].max() + .5))
             ax.set_xlim((self.place_locs[:, 1].min() - .5,
                          self.place_locs[:, 1].max() + .5))
-            ax.set_xlabel('x (a.u.)')
-            ax.set_ylabel('y (a.u.)')
+            ax.set_xlabel('x')
+            ax.set_ylabel('y')
             ax.set_title('t = {} ms'.format(time))
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
@@ -230,8 +227,8 @@ class Weight():
                          self.place_locs[:, 0].max() + .5))
             ax.set_xlim((self.place_locs[:, 1].min() - .5,
                          self.place_locs[:, 1].max() + .5))
-            ax.set_xlabel('x (a.u.)')
-            ax.set_ylabel('y (a.u.)')
+            ax.set_xlabel('x')
+            ax.set_ylabel('y')
             ax.set_title('t = {} ms'.format(time))
             
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
@@ -360,8 +357,8 @@ class Weight():
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
                                  self.place_locs[:, 1].max() + .5))
-                    ax.set_xlabel('x (a.u.)')
-                    ax.set_ylabel('y (a.u.)')
+                    ax.set_xlabel('x')
+                    ax.set_ylabel('y')
                     ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl[int(self.place_locs[i, 4])]))
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
@@ -382,8 +379,8 @@ class Weight():
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,
                          self.place_locs[:, 1].max() + .5))
-            ax.set_xlabel('x (a.u.)')
-            ax.set_ylabel('y (a.u.)')
+            ax.set_xlabel('x')
+            ax.set_ylabel('y')
             ax.set_title('average-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(time, fl_suffix))
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
@@ -398,8 +395,8 @@ class Weight():
         """
         print('\tWeight: Getting time points for vector fields' +
               ' from dopamine spikes stored in {} ...\n'.format(dop_flname))
-        self.dopamine = SpikefileNest(self.data_path, dop_flname)
         try:
+            self.dopamine = SpikefileNest(self.data_path, dop_flname)
             self.dopamine.read_spike_files()
             dop_spks = self.dopamine.spk_data.get_group(0).time.values
             ids = np.hstack((np.where(np.abs(np.diff(dop_spks) - 0.1) > 1e-2)[0], -1))

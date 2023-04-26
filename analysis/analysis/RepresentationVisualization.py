@@ -80,8 +80,12 @@ class RepresentationVisualization():
             self.reward_recep_field = net_dict['goal']['reward_recep_field']
             self.goal_x = net_dict['goal']['x_position']
             self.goal_y = net_dict['goal']['y_position']
+            # Used to rewrite the environment limits to start from 0
+            self.h_label = [0, self.opn_fld_xlim[1] - self.opn_fld_xlim[0]]
+            self.v_label = [0, self.opn_fld_ylim[1] - self.opn_fld_ylim[0]]
         else:
             print("environment {} undefined".format(self.sim_env))
+            
 
         self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
         self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
@@ -274,20 +278,22 @@ class RepresentationVisualization():
             sys.stdout.write('\rvisualizing firing maps {} of {} spatial '
                              'selective cells'.format(i, len(self.cell_centers)))
             sys.stdout.flush()
-            coverage_text = ""
             if center[4] == 0:
-                num_place += 1
                 field = self.compute_place_firingfield(center)
-                ind_tl = r"$\sigma_x={}, \sigma_y={}$".format(center[3], center[2])
-#                ind_tl = "12"
-                if ind_tl not in total_tl_list:
-                    total_tl_list.append(ind_tl)
+                ind_tl = r'$N_{PC} = $'+'{}, '.format(num_place) 
+                cell_params = r"$\sigma_x={}, \sigma_y={}$".format(center[3], center[2])
+                num_place += 1
+                if cell_params not in total_tl_list:
+                    total_tl_list.append(cell_params)
+                ind_tl += cell_params
             elif center[4] == 1:
-                num_grid += 1
                 field = self.compute_grid_firingfield(center)
-                ind_tl = "lambda={}, kappa={}".format(center[3], center[2])
-                if ind_tl not in total_tl_list:
-                    total_tl_list.append(ind_tl)
+                ind_tl = r'$N_{GC} = $'+'{}, '.format(num_grid) 
+                cell_params = "lambda={}, kappa={}".format(center[3], center[2])
+                num_grid += 1
+                if cell_params not in total_tl_list:
+                    total_tl_list.append(cell_params)
+                ind_tl += cell_params
             elif center[4] == 2:
                 field = self.compute_border_firingfield(center)
                 ind_tl = "delta_x={}, delta_y={}, {}".format(center[3] * 2, center[2] * 2, 8)
@@ -298,7 +304,6 @@ class RepresentationVisualization():
                 field, covarage_rate = self.calculate_covarage(center, field)
 #                coverage_text = '\n firing range quota = {}, field coverage={}'.format(
 #                    np.round(1 - self.firing_rate_quota, 2), covarage_rate)
-                coverage_text = '\nfield coverage={}'.format(covarage_rate)
                 list_coverage.append(covarage_rate)
             if center[4] in [0, 1]:
                 sum_field += field
@@ -314,14 +319,14 @@ class RepresentationVisualization():
                                edgecolors='none',
                                vmin=0,
                                shading='auto')
-                ax.set_ylabel('y (a.u.)')
-                ax.set_xlabel('x (a.u.)')
+                ax.set_ylabel('y')
+                ax.set_xlabel('x')
                 plt.scatter(start_point[0],
                             start_point[1],
                             marker='X', color='r')
                 if not self.sim_dict['goal']['hide_goal']:
                     add_goal_zone(ax, self.sim_dict)
-                ax.set_title(ind_tl + coverage_text)
+                ax.set_title(ind_tl)
 
                 ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1],
                           color='black', label='environment')
@@ -331,6 +336,10 @@ class RepresentationVisualization():
                           color='black')
                 ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
                           color='black')
+                
+                # rewrite the environment limits to start from 0
+                plt.xticks(ticks=self.opn_fld_xlim, labels=self.h_label)
+                plt.yticks(ticks=self.opn_fld_ylim, labels=self.v_label)
                 
                 if show_obs:
                     add_obstacles(ax, self.sim_dict)
@@ -347,13 +356,20 @@ class RepresentationVisualization():
         total_tl = total_tl.replace('"]', "")
         total_tl = total_tl.replace('", "', "\n")
         total_tl = total_tl.replace(r'\\', "\\")
-        if self.cal_covarage:
-            self.mean_coverage = sum(list_coverage) / len(list_coverage)
-            self.mean_coverage = np.round(self.mean_coverage, 4)
-            mean_coverage_text = "\n#GridCells = {}, #PlaceCells = {},mean coverage = {}".format(num_grid, num_place,
-                                                                                                 self.mean_coverage)
+        
+        num_cells_text = '\n'
+        if num_place:
+            num_cells_text += ("$N_{PC} = $" + f"{num_place}")
+            if num_grid:
+                num_cells_text += r", $N_{GC} = $" + f"{num_grid}"
+        elif num_grid:
+            num_cells_text += (r"$N_{GC} = $" + f"{num_grid}")
         else:
-            mean_coverage_text = "\n#GridCells = {}, #PlaceCells = {}".format(num_grid, num_place)
+            raise ValueError # Why would you want to run this with no cell populations to visualize?
+            
+        #num_cells_text = '\n' + r"$N_{GC} = $" + f"{num_grid}, " + "$N_{PC} = $" + f"{num_place}"
+
+
         fig_options = [(None, ""), (0, "_0_")]
         for item in fig_options:
             fig, ax = plt.subplots(1, 1, figsize=(9, 7.25))  # the color bar range starts always from min value
@@ -387,8 +403,11 @@ class RepresentationVisualization():
                       color=env_col, lw=env_lw)
             ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
                       color=env_col, lw=env_lw)
-            ax.set_title(total_tl + mean_coverage_text)
-            plt.colorbar(im)
+            ax.set_title(total_tl + num_cells_text)
+            plt.colorbar(im, label = "Firing Rate (Hz)")
+            # rewrite the environment limits to start from 0
+            plt.xticks(ticks=self.opn_fld_xlim, labels=self.h_label)
+            plt.yticks(ticks=self.opn_fld_ylim, labels=self.v_label)
             if pop_up:
                 plt.show()
                 plt.close(fig)
