@@ -14,9 +14,13 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
+<<<<<<< HEAD
 
+=======
+PLOT_FIRINGMAP = True
+>>>>>>> Visualization improvements, primarily to firing field representations
 PLOT_RATPOS = True
-PLOT_PERFORMANCE = True
+PLOT_PERFORMANCE = False
 ANIMATION = False
 BORDER = False
 PLOT_FIRINGMAP = False
@@ -164,25 +168,25 @@ else:
 
 VIS_NAME = "'vector field (place-single)'"
 if PLOT_VEC_FIELD_PLACE:
-    try:
+#    try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
         w_obj.plot_vector_field_placecells(frm='png')
         print_report(VIS_NAME, "done")
-    except ValueError:
-        print_report(VIS_NAME, "error")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'vector field (place-stack)'"
 if PLOT_VEC_FIELD_STACK_PLACE:
-    try:
+#    try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
         w_obj.plot_vector_field_stack(frm='png', cell_type='place')
         print_report(VIS_NAME, "done")
-    except ValueError:
-        print_report(VIS_NAME, "error")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 

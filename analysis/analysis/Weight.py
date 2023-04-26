@@ -239,6 +239,7 @@ class Weight():
 #                         self.place_locs[:, 1].max() + .5))
             ax.set_xlim(self.h_limit)
             ax.set_ylim(self.v_limit)
+
             ax.set_xlabel('x')
             ax.set_ylabel('y')
             ax.set_title('t = {} ms'.format(time))
@@ -396,7 +397,9 @@ class Weight():
                                  self.place_locs[:, 1].max() + .5))
                     ax.set_xlabel('x')
                     ax.set_ylabel('y')
+
                     ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
+
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
                     plt.xticks(ticks=self.h_limit, labels=self.h_label)
@@ -495,6 +498,7 @@ class Weight():
             ax.set_xlabel('x')
             ax.set_ylabel('y')
             ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
+
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
