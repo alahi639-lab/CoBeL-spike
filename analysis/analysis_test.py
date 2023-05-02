@@ -17,6 +17,7 @@ from analysis import RepresentationVisualization as RV
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
 PLOT_FIRINGMAP = True
@@ -25,6 +26,9 @@ PLOT_FIRINGMAP = True
 PLOT_FIRINGMAP = False
 >>>>>>> Implemented border cell vector fields and improved vector field plotting
 =======
+=======
+
+>>>>>>> Fixed Animation
 PLOT_FIRINGMAP = True
 >>>>>>> plotting improvements and cleanup
 PLOT_RATPOS = True
@@ -41,6 +45,7 @@ PLOT_VEC_FIELD_GRID = True
 PLOT_VEC_FIELD_STACK_GRID = True
 PLOT_VEC_FIELD_BORDER = True
 PLOT_VEC_FIELD_ALL = False
+
 
 # System call
 os.system("")
@@ -135,7 +140,8 @@ if ANIMATION:
     #try:
         animation = MA( path_dict={'nest_data_path': net_dict['data_path'], 
                                   'other_data_path': net_dict['data_path']},
-                        flname_dict=[['loc', 'place']],
+                        flname_dict=[['loc', 'action', 'place']
+                                    ,['weight', 'grid', 'border']],
                         fig_path=fig_p, dpi=200)
         animation.animate_tr_by_tr_loc(frame_dur=20, summary=False)
         #animation.plot_rat_pos_tr_by_tr_loc()
