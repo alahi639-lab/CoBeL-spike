@@ -14,6 +14,7 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
+
 PLOT_FIRINGMAP = True
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
@@ -26,6 +27,7 @@ PLOT_VEC_FIELD_STACK_PLACE = False
 PLOT_VEC_FIELD_GRID = False
 PLOT_VEC_FIELD_STACK_GRID = False
 PLOT_VEC_FIELD_ALL = False
+
 
 # System call
 os.system("")
@@ -120,7 +122,8 @@ if ANIMATION:
     #try:
         animation = MA( path_dict={'nest_data_path': net_dict['data_path'], 
                                   'other_data_path': net_dict['data_path']},
-                        flname_dict=[['loc', 'place']],
+                        flname_dict=[['loc', 'action', 'place']
+                                    ,['weight', 'grid', 'border']],
                         fig_path=fig_p, dpi=200)
         animation.animate_tr_by_tr_loc(frame_dur=20, summary=False)
         #animation.plot_rat_pos_tr_by_tr_loc()
