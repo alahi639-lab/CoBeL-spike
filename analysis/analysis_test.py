@@ -15,10 +15,14 @@ from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
 PLOT_FIRINGMAP = True
 >>>>>>> Visualization improvements, primarily to firing field representations
+=======
+PLOT_FIRINGMAP = False
+>>>>>>> Implemented border cell vector fields and improved vector field plotting
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
 ANIMATION = False
@@ -28,8 +32,9 @@ PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD_PLACE = False
 PLOT_VEC_FIELD_STACK_PLACE = False
-PLOT_VEC_FIELD_GRID = False
+PLOT_VEC_FIELD_GRID = True
 PLOT_VEC_FIELD_STACK_GRID = False
+PLOT_VEC_FIELD_BORDER = True
 PLOT_VEC_FIELD_ALL = False
 
 # System call
@@ -183,7 +188,7 @@ if PLOT_VEC_FIELD_STACK_PLACE:
 #    try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
-        w_obj.plot_vector_field_stack(frm='png', cell_type='place')
+        w_obj.plot_vector_field_stack(frm='png', cell_type='place', plot_ind=False)
         print_report(VIS_NAME, "done")
 #    except ValueError:
 #        print_report(VIS_NAME, "error")
@@ -208,7 +213,19 @@ if PLOT_VEC_FIELD_STACK_GRID:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='grid-0.csv', fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
-        w_obj.plot_vector_field_stack(frm='png', cell_type='grid')
+        w_obj.plot_vector_field_stack(frm='png', cell_type='grid', plot_ind=False)
+        print_report(VIS_NAME, "done")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'vector field (border)'"
+if PLOT_VEC_FIELD_BORDER:
+    try:
+        w_obj = W(data_path=net_dict['data_path'], filename='border-0.csv', fig_path=fig_p, times=np.array([0.0]))
+        
+        w_obj.plot_vector_field_bordercells(frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -216,7 +233,7 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'vector field (all)'"
-if PLOT_VEC_FIELD_STACK_GRID:
+if PLOT_VEC_FIELD_ALL:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
         w_obj.read_files()
