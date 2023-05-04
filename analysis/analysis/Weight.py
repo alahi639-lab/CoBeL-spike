@@ -243,7 +243,7 @@ class Weight():
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
             
-    def plot_vector_field_bordercells(self, fl_suffix='', frm='pdf'):
+    def plot_vector_field_bordercells(self, fl_suffix='', frm='pdf', show_obs=False):
         """
         plots the vector feedforward weight of each BORDER cell and represents
         an arrow at the topological position of that cell
@@ -284,6 +284,12 @@ class Weight():
 #                         self.place_locs[:, 0].max() + .5))
 #            ax.set_ylim((self.place_locs[:, 1].min() - .5,
 #                         self.place_locs[:, 1].max() + .5))
+        
+        if show_obs:
+            if self.sim_dict['environment']['obstacle']['flag']:
+                self.get_firing_fields(filename='')
+                # TODO
+            
         ax.set_xlabel('x')
         ax.set_ylabel('y')
         ax.set_title('t = {} ms'.format(time))

@@ -348,7 +348,7 @@
       }
     },
     "targets": "obstacle->action",
-    "num_neurons": 0,
+    "num_neurons": 1,
     "trg_conn": {
       "conn_spec": {
         "rule": "all_to_all"
