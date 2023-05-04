@@ -16,6 +16,7 @@ from analysis import RepresentationVisualization as RV
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
 PLOT_FIRINGMAP = True
@@ -23,6 +24,9 @@ PLOT_FIRINGMAP = True
 =======
 PLOT_FIRINGMAP = False
 >>>>>>> Implemented border cell vector fields and improved vector field plotting
+=======
+PLOT_FIRINGMAP = True
+>>>>>>> plotting improvements and cleanup
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
 ANIMATION = False
@@ -30,10 +34,11 @@ BORDER = False
 PLOT_FIRINGMAP = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD_PLACE = False
-PLOT_VEC_FIELD_STACK_PLACE = False
+PLOT_VEC_FIELD_PLACE = True
+#PLOT_VEC_FIELD = True
+PLOT_VEC_FIELD_STACK_PLACE = True
 PLOT_VEC_FIELD_GRID = True
-PLOT_VEC_FIELD_STACK_GRID = False
+PLOT_VEC_FIELD_STACK_GRID = True
 PLOT_VEC_FIELD_BORDER = True
 PLOT_VEC_FIELD_ALL = False
 
