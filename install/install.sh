@@ -29,7 +29,7 @@ pip install wheel==0.37.1
 ## clone the cobel spike repository
 #git clone git@gitlab.ruhr-uni-bochum.de:cns/1-frameworks/cobel-spike.git 
 # install the repository's dependencies
-pip install -r ../cobel-spike/install/environment.txt
+pip install -r $REPOSDIR/install/environment.txt
 
 
 # install MUSIC 
