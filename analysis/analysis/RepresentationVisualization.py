@@ -357,7 +357,6 @@ class RepresentationVisualization():
         total_tl = total_tl.replace('", "', "\n")
         total_tl = total_tl.replace(r'\\', "\\")
         
-
         num_cells_text = ''
         if num_place:
             num_cells_text += ("$N_{PC} = $" + f"{num_place}")
@@ -368,7 +367,6 @@ class RepresentationVisualization():
         else:
             raise ValueError # Why would you want to run this with no cell populations to visualize?
         num_cells_text += '\n'
-
             
         #num_cells_text = '\n' + r"$N_{GC} = $" + f"{num_grid}, " + "$N_{PC} = $" + f"{num_place}"
 

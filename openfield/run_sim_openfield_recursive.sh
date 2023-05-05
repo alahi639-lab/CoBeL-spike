@@ -77,8 +77,7 @@ if [ $1 -le $2 ]; then
     mpirun --allow-run-as-root --hostfile hostfile -np $ports music nest_openfield.music
     # sleep 1m
     kill $gym_pid
-    python ../analysis/analysis_test.py
-#    python ../analysis_border/analysis_test.py    
+    python ../analysis/analysis_runner.py
     
     ./run_sim_openfield_recursive.sh $(($1+1)) $2
 fi

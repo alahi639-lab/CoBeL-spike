@@ -12,7 +12,6 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
-
 PLOT_FIRINGMAP = False
 PLOT_RATPOS = False
 PLOT_PERFORMANCE = False
