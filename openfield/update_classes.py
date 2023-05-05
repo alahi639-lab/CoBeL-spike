@@ -265,7 +265,6 @@ class File_operation(Check_content):
             print('Other error regarding the JSON file')
         self.data_music_old = g.readlines()
         g.close()
-        self.check_populations()
         
     # All this does now is get the number of obstacles
     def get_obstacle_info(self):
