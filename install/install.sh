@@ -84,7 +84,7 @@ cd $REPOSDIR
 echo "#!/bin/sh" > ../cobel-spike/openfield/source_paths.sh
 echo ". $BASEDIR/cobel/bin/activate" >> ../cobel-spike/openfield/source_paths.sh
 echo ". $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh" >> ../cobel-spike/openfield/source_paths.sh
-chmod +x ../cobel-spike/openfield/source_paths.sh
+chmod +x $REPOSDIR/openfield/source_paths.sh
 
 # remove unnessecary directories
 rm -rf $BASEDIR/music-adapters_build
