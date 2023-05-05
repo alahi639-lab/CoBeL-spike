@@ -85,7 +85,7 @@ $ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> \
 
 Then compile and install NEST as per instruction.
 
-4- Download and install MUSIC-adapters from https://github.com/mmohaghegh/music-adapters.
+4- Download and install MUSIC-adapters from https://github.com/bghazinouri/music-adapters.
 The installation instruction is in README.rst. Make sure that you have all dependencies
 required installed (you will find them on top of the installation instruction page).
 
