@@ -212,7 +212,7 @@ class Network:
     def setup_neuromodulation(self, pop):
 
         pre_pop = self.net_dict[pop]['targets'].split('->')[0]
-        if self.net_dict[pre_pop]['num_neurons'] > 0:
+        if self.net_dict[pre_pop].get('num_neurons', 0) > 0:
             orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'])
 
             if 'dopamine' in orig_synmodel:

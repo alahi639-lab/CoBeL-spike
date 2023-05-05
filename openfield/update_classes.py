@@ -277,7 +277,7 @@ class File_operation(Check_content):
         population_types = ['grid', 'place', 'border', 'obstacle']
         self.desired_populations = []
         for pop in population_types:
-            if pop in self.data_json.keys():
+            if pop in self.data_json.keys() and self.data_json[pop]['num_neurons'] > 0:
                 self.desired_populations.append(pop)
 
     # Updates/create a new MUSIC file after the required changes from the JSON file
@@ -352,12 +352,16 @@ class File_operation(Check_content):
                 self.data_json['dopamine_p']['num_neurons'] = 1
         if self.data_json['border']['cells_prop']['flag']:
             self.data_json['border']['num_neurons'] = 8
+            self.data_json['dopamine_b']['num_neurons'] = 1
         else:
             self.data_json['border']['num_neurons'] = 0
+            self.data_json['dopamine_b']['num_neurons'] = 0
         if 'obstacle' in self.desired_populations:
             self.data_json['obstacle']['num_neurons'] = 4 * num_obs
+            self.data_json['dopamine_o']['num_neurons'] = 1
         else:
             self.data_json['obstacle']['num_neurons'] = 0
+            self.data_json['dopamine_o']['num_neurons'] = 0
         self.data_music = Check_content().check_input_num_neurons(self.data_json, self.data_music, self.desired_populations)
 
     def update_actor_num_neurons(self):
