@@ -1,6 +1,6 @@
 **Goal**
 
-We would like to develop a closed loop system, where we can establish a
+We developed a closed-loop simulator of complex behavior and learning Based on Spiking Neural Networks (CoBeL-spike), where we can establish a
 bidirectional connection between behavior and neuronal activity. There are
 networks of spiking model neurons, which give rise to the neuronal activity.
 The neuronal activity is translated into behavior in a given environment, which
@@ -101,7 +101,7 @@ Make sure that you have activated the conda environment created in step 1.
 
 6- You need to update gymz python package installed in step 1 to enable it so that it can deal with
 environments that are not by default in openAIgym. To do so you need to download the updated version of
-gymz from https://github.com/mmohaghegh/python-gymz and run the following commands in
+gymz from https://github.com/bghazinouri/python-gymz and run the following commands in
 the terminal:
 
 ```bash
