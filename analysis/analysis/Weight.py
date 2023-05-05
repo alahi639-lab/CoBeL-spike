@@ -307,9 +307,17 @@ class Weight():
 #                         self.place_locs[:, 1].max() + .5))
         
         if show_obs:
-            if self.sim_dict['environment']['obstacle']['flag']:
-                self.get_firing_fields(filename='')
-                # TODO
+            if self.sim_dict['environment']['obstacles']['flag']:
+                self.get_firing_fields(filename='obstacleID_pos.dat')
+                vector_field = self.vector_field(time)
+                ax.quiver(self.place_locs[:, 0],
+                self.place_locs[:, 1],
+                vector_field[0, :],
+                vector_field[1, :],
+                scale_units='xy',
+                angles='xy',
+                scale=1.8)
+                
             
         ax.set_xlabel('x')
         ax.set_ylabel('y')

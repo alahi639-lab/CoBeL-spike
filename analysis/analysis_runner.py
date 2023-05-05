@@ -12,6 +12,7 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
+
 PLOT_FIRINGMAP = False
 PLOT_RATPOS = False
 PLOT_PERFORMANCE = False
@@ -30,6 +31,7 @@ os.system("")
 
 # Class of different styles
 class style():
+
     BLACK = '\033[30#m'
     RED = '\033[31m'
     GREEN = '\033[32m'
