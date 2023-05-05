@@ -55,7 +55,7 @@ make install
 cd $BASEDIR
 
 # install music adapters
-git clone https://github.com/mmohaghegh/music-adapters.git 
+git clone https://github.com/bghazinouri/music-adapters.git 
 mkdir music-adapters_install
 mkdir music-adapters_build
 cd music-adapters_build
