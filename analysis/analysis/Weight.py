@@ -115,10 +115,7 @@ class Weight():
         self.x_range = np.array([0, np.diff(np.unique(self.place_locs[:, 0]))[0]])
         self.y_range = np.array([0, np.diff(np.unique(self.place_locs[:, 1]))[0]])
 
-    def vector_border(self, ax):
-        cl = "k"
-        lw_ = 2
-        ls = 'solid'
+    def vector_border(self, ax, cl = "k", lw_ = 2, ls = 'solid'):
         ax.vlines(self.place_locs[:, 0].min(),
                   self.place_locs[:, 1].min(),
                   self.place_locs[:, 1].max(),
@@ -237,9 +234,9 @@ class Weight():
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
             
-            border_flag = False
+            border_flag = True
             if border_flag:
-                self.vector_border(ax)
+                self.vector_border(ax, ls='dotted')
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
             
@@ -389,6 +386,13 @@ class Weight():
             self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
         elif cell_type == 'grid':
             self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
+        elif cell_type == 'border':
+            self.get_times_from_DA(dop_flname='dopamine_b-0.gdf')
+            self.get_init_ws()
+            self.get_action_vecs()
+            self.get_firing_fields(filename='borderID_pos.dat')
+            self.w_range = [0, 1]
+            self.times = [0]
         else:
             raise ValueError('cell_type must be provided to plot_vector_field_stack')
         #self.get_times_from_DA(dop_flname='dopamine-0.gdf')

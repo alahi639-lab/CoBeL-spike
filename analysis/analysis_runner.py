@@ -219,8 +219,8 @@ VIS_NAME = "'vector field (border)'"
 if PLOT_VEC_FIELD_BORDER:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='border-0.csv', fig_path=fig_p, times=np.array([0.0]))
-        
-        w_obj.plot_vector_field_bordercells(frm='png', show_obs=True)
+#        w_obj.plot_vector_field_bordercells(frm='png', show_obs=True)
+        w_obj.plot_vector_field_stack(frm='png', cell_type='border', plot_ind=True)
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
