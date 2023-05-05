@@ -289,7 +289,7 @@ class RepresentationVisualization():
             elif center[4] == 1:
                 field = self.compute_grid_firingfield(center)
                 ind_tl = r'$N_{GC} = $'+'{}, '.format(num_grid) 
-                cell_params = "lambda={}, kappa={}".format(center[3], center[2])
+                cell_params = r"$\lambda={}, \kappa={}$".format(center[3], center[2])
                 num_grid += 1
                 if cell_params not in total_tl_list:
                     total_tl_list.append(cell_params)
@@ -357,7 +357,7 @@ class RepresentationVisualization():
         total_tl = total_tl.replace('", "', "\n")
         total_tl = total_tl.replace(r'\\', "\\")
         
-        num_cells_text = '\n'
+        num_cells_text = ''
         if num_place:
             num_cells_text += ("$N_{PC} = $" + f"{num_place}")
             if num_grid:
@@ -366,6 +366,7 @@ class RepresentationVisualization():
             num_cells_text += (r"$N_{GC} = $" + f"{num_grid}")
         else:
             raise ValueError # Why would you want to run this with no cell populations to visualize?
+        num_cells_text += '\n'
             
         #num_cells_text = '\n' + r"$N_{GC} = $" + f"{num_grid}, " + "$N_{PC} = $" + f"{num_place}"
 
@@ -403,7 +404,7 @@ class RepresentationVisualization():
                       color=env_col, lw=env_lw)
             ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
                       color=env_col, lw=env_lw)
-            ax.set_title(total_tl + num_cells_text)
+            ax.set_title(num_cells_text + total_tl)
             plt.colorbar(im, label = "Firing Rate (Hz)")
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.opn_fld_xlim, labels=self.h_label)
