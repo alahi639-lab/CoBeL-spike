@@ -17,7 +17,6 @@ class Weight():
 
     def __init__(self, data_path, filename, fig_path=None, times=[0]):
         print("Starting connections weights data from {} ...\n".format(filename))
-        self.cell_type = filename.split('-')[0]
         self.file_path = os.path.join(data_path, filename)
         self.data_path = data_path
         if not os.path.exists(self.file_path):
@@ -58,25 +57,28 @@ class Weight():
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
 
-    def read_files(self):
+    def read_files(self, cell_type='place'):
         """
         Reads the weight, action vector and place field files and 
         writes them into the object.
         """
-        print('\tWeight: Reading weight file: {}\n'.format(self.file_path))
-
-        data = pd.read_csv(self.file_path, sep='\t',
-                           names=['pre', 'post', 'time', 'weight', 'N'])
-
-        self.data = data.drop('N', axis=1)
+        if cell_type == 'border':
+            self.w_range = [0, 1]
+            self.times = [0]
+        else:
+            print('\tWeight: Reading weight file: {}\n'.format(self.file_path))
+    
+            data = pd.read_csv(self.file_path, sep='\t',
+                               names=['pre', 'post', 'time', 'weight', 'N'])
+    
+            self.data = data.drop('N', axis=1)
+            w_min = data.weight.values.min()
+            w_max = data.weight.values.max()
+            self.w_range = np.array([w_min, w_max])
 
         self.get_init_ws()
         self.get_action_vecs()
-        self.get_firing_fields(filename=(self.cell_type + 'ID_pos.dat'))
-
-        w_min = data.weight.values.min()
-        w_max = data.weight.values.max()
-        self.w_range = np.array([w_min, w_max])
+        self.get_firing_fields(filename=(cell_type + 'ID_pos.dat'))
 
     def get_init_ws(self, filename='initial_weights.dat'):
         """
@@ -140,11 +142,11 @@ class Weight():
                   color=cl,
                   lw=lw_,
                   linestyle=ls)
-
-    def plot_vector_field_placecells(self, fl_suffix='', frm='pdf'):
+        
+    def plot_vector_field(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=True):
         """
-        plots the vector feedforward weight of each PlACE cell and represents
-        an arrow at the topological position of that cell
+        plots the vector feedforward weight of each cell of the desired type 
+        and represents an arrow at the topological position of that cell
 
         Parameters
         ----------
@@ -158,9 +160,24 @@ class Weight():
         None.
 
         """
-        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+        self.read_files(cell_type=cell_type)
+        scale = .2
+        if cell_type == 'place':
+            self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+        elif cell_type == 'grid':
+            self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
+        elif cell_type == 'border':
+            self.get_times_from_DA(dop_flname='dopamine_b-0.gdf')
+            self.get_init_ws()
+            self.get_action_vecs()
+            self.get_firing_fields(filename='borderID_pos.dat')
+            self.w_range = [0, 1]
+            self.times = [0]
+            scale = 1.8
+        else:
+            raise ValueError('cell_type must be provided to plot_vector_field')
         for time in self.times:
-            flname = 'vectorfield-weight_p-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            flname = 'vectorfield-weight_{}-{:.0f}ms-{}.{}'.format(cell_type[0], time, fl_suffix, frm)
             print('\tWeight: Plotting vector field for time {}'.format(time) +
                   ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
@@ -171,11 +188,13 @@ class Weight():
                       vector_field[1, :],
                       scale_units='xy',
                       angles='xy',
-                      scale=.2)
+                      scale=scale)
 #            ax.set_xlim((self.place_locs[:, 0].min() - .5,
 #                         self.place_locs[:, 0].max() + .5))
 #            ax.set_ylim((self.place_locs[:, 1].min() - .5,
 #                         self.place_locs[:, 1].max() + .5))
+            ax.set_xlim(self.h_limit)
+            ax.set_ylim(self.v_limit)
             ax.set_xlabel('x')
             ax.set_ylabel('y')
             ax.set_title('t = {} ms'.format(time))
@@ -184,57 +203,6 @@ class Weight():
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
             
-            border_flag = True
-            if border_flag:
-                self.vector_border(ax)
-            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
-            plt.close(fig)
-
-    def plot_vector_field_gridcells(self, fl_suffix='', frm='pdf'):
-        """
-        plots the vector feedforward weight of each GRID cell and represents
-        an arrow at the topological position of that cell
-
-        Parameters
-        ----------
-        fl_suffix : str
-            DESCRIPTION. The default is ''.
-        frm : TYPE, format of the saved file
-            DESCRIPTION. The default is 'pdf'.
-
-        Returns
-        -------
-        None.
-
-        """
-        self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
-        for time in self.times:
-            flname = 'vectorfield-weight_g-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
-            print('\tWeight: Plotting vector field for time {}'.format(time) +
-                  ' and saving it as {} ...\n'.format(flname))
-            fig, ax = plt.subplots()
-            vector_field = self.vector_field(time)
-            ax.quiver(self.place_locs[:, 0],
-                      self.place_locs[:, 1],
-                      vector_field[0, :],
-                      vector_field[1, :],
-                      scale_units='xy',
-                      angles='xy',
-                      scale=.2)
-#            ax.set_xlim((self.place_locs[:, 0].min() - .5,
-#                         self.place_locs[:, 0].max() + .5))
-#            ax.set_ylim((self.place_locs[:, 1].min() - .5,
-#                         self.place_locs[:, 1].max() + .5))
-
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
-            ax.set_title('t = {} ms'.format(time))
-            ax.set_aspect(1)
-            # rewrite the environment limits to start from 0
-            plt.xticks(ticks=self.h_limit, labels=self.h_label)
-            plt.yticks(ticks=self.v_limit, labels=self.v_label)
-            
-            border_flag = True
             if border_flag:
                 self.vector_border(ax, ls='dotted')
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
@@ -381,7 +349,6 @@ class Weight():
         None.
 
         '''
-        # TODO: These dopamine files are all the same (except for dopamine cell ID)- why save them multiple times?
         if cell_type == 'place':
             self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
         elif cell_type == 'grid':

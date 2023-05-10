@@ -22,12 +22,8 @@ ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD_PLACE = False
 PLOT_VEC_FIELD = True
-PLOT_VEC_FIELD_STACK_PLACE = False
-PLOT_VEC_FIELD_GRID = False
-PLOT_VEC_FIELD_STACK_GRID = False
-PLOT_VEC_FIELD_BORDER = True
+PLOT_VEC_FIELD_STACK = True
 PLOT_VEC_FIELD_ALL = False
 
 
@@ -165,65 +161,37 @@ if PLOT_AVR_FR_ACTION:
         print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
-
-VIS_NAME = "'vector field (place-single)'"
-if PLOT_VEC_FIELD_PLACE:
-#    try:
-        w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
-        w_obj.read_files()
-        w_obj.plot_vector_field_placecells(frm='png')
-        print_report(VIS_NAME, "done")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
-else:
-    print_report(VIS_NAME, "not demanded!")
-
-VIS_NAME = "'vector field (place-stack)'"
-if PLOT_VEC_FIELD_STACK_PLACE:
-#    try:
-        w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
-        w_obj.read_files()
-        w_obj.plot_vector_field_stack(frm='png', cell_type='place', plot_ind=False)
-        print_report(VIS_NAME, "done")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
-else:
-    print_report(VIS_NAME, "not demanded!")
-
-
-VIS_NAME = "'vector field (grid-single)'" 
-if PLOT_VEC_FIELD_GRID:
-    try:
-        w_obj = W(data_path=net_dict['data_path'], filename='grid-0.csv', fig_path=fig_p, times=np.array([0.0]))
-        w_obj.read_files()
-        w_obj.plot_vector_field_gridcells(frm='png')
-        print_report(VIS_NAME, "done")
-    except ValueError:
-        print_report(VIS_NAME, "error")
-else:
-    print_report(VIS_NAME, "not demanded!")
-
-VIS_NAME = "'vector field (grid-stack)'"
-if PLOT_VEC_FIELD_STACK_GRID:
-    try:
-        w_obj = W(data_path=net_dict['data_path'], filename='grid-0.csv', fig_path=fig_p, times=np.array([0.0]))
-        w_obj.read_files()
-        w_obj.plot_vector_field_stack(frm='png', cell_type='grid', plot_ind=False)
-        print_report(VIS_NAME, "done")
-    except ValueError:
-        print_report(VIS_NAME, "error")
-else:
-    print_report(VIS_NAME, "not demanded!")
     
-VIS_NAME = "'vector field (border)'"
-if PLOT_VEC_FIELD_BORDER:
+VIS_NAME = "'vector fields'"
+if PLOT_VEC_FIELD:
     try:
-        w_obj = W(data_path=net_dict['data_path'], filename='border-0.csv', fig_path=fig_p, times=np.array([0.0]))
-#        w_obj.plot_vector_field_bordercells(frm='png', show_obs=True)
-        w_obj.plot_vector_field_stack(frm='png', cell_type='border', plot_ind=True)
-        print_report(VIS_NAME, "done")
+        cell_populations = ['place', 'grid', 'border']
+        for pop in cell_populations:
+            try:
+                w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]))
+                w_obj.plot_vector_field(frm='png', cell_type=pop)
+            except FileNotFoundError:
+                pass
     except ValueError:
         print_report(VIS_NAME, "error")
+    print_report(VIS_NAME, "done")
+else:
+    print_report(VIS_NAME, "not demanded!")
+ 
+VIS_NAME = "'vector field (stack)'"
+if PLOT_VEC_FIELD_STACK:
+    try:
+        cell_populations = ['place', 'grid', 'border']
+        for pop in cell_populations:
+            try:
+                w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]))
+                w_obj.read_files(cell_type=pop)
+                w_obj.plot_vector_field_stack(frm='png', cell_type=pop, plot_ind=True)
+            except FileNotFoundError:
+                pass
+    except ValueError:
+        print_report(VIS_NAME, "error")
+    print_report(VIS_NAME, "done")
 else:
     print_report(VIS_NAME, "not demanded!")
 
