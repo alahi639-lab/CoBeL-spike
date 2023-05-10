@@ -246,7 +246,7 @@ class Weight():
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
-            
+
             if cell_type == 'border' and show_obs:
                 if self.sim_dict['environment']['obstacles']['flag']:
                     self.get_firing_fields(filename='obstacleID_pos.dat')
@@ -408,7 +408,6 @@ class Weight():
         None.
 
         '''
-        # TODO: These dopamine files are all the same (except for dopamine cell ID)- why save them multiple times?
         if cell_type == 'place':
             self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
         elif cell_type == 'grid':
