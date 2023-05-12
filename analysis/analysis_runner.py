@@ -31,7 +31,6 @@ os.system("")
 
 # Class of different styles
 class style():
-
     BLACK = '\033[30#m'
     RED = '\033[31m'
     GREEN = '\033[32m'
