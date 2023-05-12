@@ -1,13 +1,11 @@
 """
 This file analyses and visualizes the raw results of the simulation
-correct one!
 """
 import os
 import json
 import numpy as np
 from analysis import SpikefileNest as spk
 from analysis import PositionFile as pos
-from analysis import ActionVector as act
 from analysis import Weight as W
 
 from analysis import MultipleAnalysis as MA
@@ -22,9 +20,9 @@ ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD = True
-PLOT_VEC_FIELD_STACK = True
-PLOT_VEC_FIELD_COMPLETE = True
+PLOT_VEC_FIELD = False
+PLOT_VEC_FIELD_STACK = False
+PLOT_VEC_FIELD_COMPLETE = False
 
 
 # System call

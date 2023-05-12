@@ -12,7 +12,8 @@ from .PlotHelper import add_goal_zone
 
 class Weight():
     """
-    Represents a weight file
+    Represents a weight file. This is used for visualizing the connections between
+    spatially distributed cell populations (i.e. place/grid) and the action cell population.
     """
 
     def __init__(self, data_path, filename, fig_path=None, times=[0], quiet=False):
@@ -129,6 +130,27 @@ class Weight():
         self.y_range = np.array([0, np.diff(np.unique(self.place_locs[:, 1]))[0]])
 
     def vector_border(self, ax, cl = "k", lw_ = 2, ls = 'solid'):
+        """
+        draws a border around the currently plotted cell population. This
+        is useful when plotting grid cells, since their 'borders' will
+        be a smaller portion of the environment. When calling this function for
+        other populations, the border drawn will likely overlap the environment
+        boundaries.
+        
+        Parameters
+        ----------
+        ax : Axes
+            the matplotlib Axes to draw a border on
+        cl : string
+            line color option. the default is "k"
+        lw_ : int
+            line width option. the default is 2
+        ls : string
+            line style option. the default is 'solid'
+        Returns
+        -------
+        None.
+        """
         ax.vlines(self.place_locs[:, 0].min(),
                   self.place_locs[:, 1].min(),
                   self.place_locs[:, 1].max(),
@@ -162,14 +184,14 @@ class Weight():
         Parameters
         ----------
         fl_suffix : string
-            DESCRIPTION. The default is ''.
+            suffix to append to saved file name. The default is ''.
         frm : string 
             format of the saved file. The default is 'pdf'.
         cell_type : string
             The population to draw a vector field for. The default is 'place'.
         border_flag : bool
             Option determining whether or not a border should be drawn around the vector field.
-            This may not be the same borders as those defined by the environment boundaries. 
+            This may not be the same borders as those defined by the environment boundaries- see vector_border()
         show_obs : bool
             Option determining whether or not to draw vectors for obstacle cells.
         Returns
@@ -241,7 +263,10 @@ class Weight():
 
     def vector_grid(self, vector_field, cell_num, rep_type):
         """
-        calculates the vectorfield of one grid cell in the environment
+        calculates the vectorfield of one grid location in the environment.
+        'grid location' in this context indicates the grid of starting 
+        positions for vectors being drawn in the environment, and is not 
+        specifically associated with grid cells!
 
         Parameters
         ----------
