@@ -377,10 +377,8 @@ class Weight():
         for time in self.times:
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
             path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
-            try:
+            if not os.path.exists(path):
                 os.system("mkdir " + path)
-            except FileExistsError:
-                pass
             vector_field = self.vector_field(time)
             for i in range(len(vector_field[0, :])):
                 flname = '{}_vectorfield-weight-{:.0f}ms-{}{}.{}'.format(cell_type, time, fl_suffix, str(i), frm)
