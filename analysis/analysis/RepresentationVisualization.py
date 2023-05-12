@@ -30,7 +30,7 @@ class RepresentationVisualization():
             os.makedirs(self.fig_path_sub)
         self.cal_covarage = cal_covarage
         fig_margin = self.assign_fig_margin()
-        self.resolution = resolution #TODO: Check default resolution value
+        self.resolution = resolution
         self.x_pos = np.linspace(self.cell_centers[:, 0].min() - fig_margin,
                                  self.cell_centers[:, 0].max() + fig_margin, resolution)
         self.y_pos = np.linspace(self.cell_centers[:, 1].min() - fig_margin,

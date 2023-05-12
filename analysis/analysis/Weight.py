@@ -59,7 +59,7 @@ class Weight():
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
 
-    def read_files(self, cell_type='place'):
+    def read_files(self, cell_type='place', quiet=False):
         """
         Reads the weight, action vector and place field files and 
         writes them into the object.
@@ -78,7 +78,8 @@ class Weight():
             self.w_range = [0, 1]
             self.times = [0]
         else:
-            print('\tWeight: Reading weight file: {}\n'.format(self.file_path))
+            if not quiet:
+                print('\tWeight: Reading weight file: {}\n'.format(self.file_path))
     
             data = pd.read_csv(self.file_path, sep='\t',
                                names=['pre', 'post', 'time', 'weight', 'N'])
@@ -88,24 +89,26 @@ class Weight():
             w_max = data.weight.values.max()
             self.w_range = np.array([w_min, w_max])
 
-        self.get_init_ws()
-        self.get_action_vecs()
-        self.get_firing_fields(filename=(cell_type + 'ID_pos.dat'))
+        self.get_init_ws(quiet=quiet)
+        self.get_action_vecs(quiet=quiet)
+        self.get_firing_fields(filename=(cell_type + 'ID_pos.dat'), quiet=quiet)
 
-    def get_init_ws(self, filename='initial_weights.dat'):
+    def get_init_ws(self, filename='initial_weights.dat', quiet=False):
         """
         Reads the weight file and writes it into the object.
         """
-        print('\tWeight: Getting initial weights ...\n')
+        if not quiet:
+            print('\tWeight: Getting initial weights ...\n')
 
         self.init_ws = pd.read_csv(os.path.join(self.data_path, filename),
                                    sep='\t')
 
-    def get_action_vecs(self, filename='actionID_dir.dat'):
+    def get_action_vecs(self, filename='actionID_dir.dat', quiet=False):
         """
         Reads the action vector file and writes it into the object.
         """
-        print('\tWeight: Getting action vectors from {} ...\n'.format(filename))
+        if not quiet:
+            print('\tWeight: Getting action vectors from {} ...\n'.format(filename))
 
         self.action_vecs = pd.read_csv(os.path.join(self.data_path, filename),
                                        sep='\t')
@@ -113,12 +116,12 @@ class Weight():
         self.post_ids = self.action_vecs.id.values
         self.action_dirs = self.action_vecs.to_numpy()[:, 1:].T
 
-    def get_firing_fields(self, filename='placeID_pos.dat'):
+    def get_firing_fields(self, filename='placeID_pos.dat', quiet=False):
         """
         Reads the firing field file and writes it into the object.
         """
-        
-        print('\tWeight: Getting firing fields from {} ...\n'.format(filename))
+        if not quiet:
+            print('\tWeight: Getting firing fields from {} ...\n'.format(filename))
 
         self.pre_fields = pd.read_csv(os.path.join(self.data_path, filename),
                                       sep='\t')
@@ -362,10 +365,8 @@ class Weight():
         for time in self.times:
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
             path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
-            try:
+            if not os.path.exists(path):
                 os.system("mkdir " + path)
-            except FileExistsError:
-                pass
             vector_field = self.vector_field(time)
             for i in range(len(vector_field[0, :])):
                 flname = '{}_vectorfield-weight-{:.0f}ms-{}{}.{}'.format(cell_type, time, fl_suffix, str(i), frm)
@@ -457,18 +458,16 @@ class Weight():
         for time in self.times:
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
             path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
-            try:
+            if not os.path.exists(path):
                 os.system("mkdir " + path)
-            except FileExistsError:
-                pass
-            self.read_files(cell_type='place')
+            self.read_files(cell_type='place', quiet=True)
             vector_field = self.vector_field(time)
             for i in range(len(vector_field[0, :])):
                 self.vector_grid(vector_field, i, self.place_locs[i, 4])
                 if self.place_locs[i, 4] != 2:
                     self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
                     
-            self.read_files(cell_type='grid')
+            self.read_files(cell_type='grid', quiet=True)
             vector_field = self.vector_field(time)
             for i in range(len(vector_field[0, :])):
                 self.vector_grid(vector_field, i, self.place_locs[i, 4])
