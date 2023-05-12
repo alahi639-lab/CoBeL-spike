@@ -24,7 +24,7 @@ PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD = True
 PLOT_VEC_FIELD_STACK = True
-PLOT_VEC_FIELD_ALL = False
+PLOT_VEC_FIELD_COMPLETE = True
 
 
 # System call
@@ -69,6 +69,10 @@ def print_report(vis_name, error_type):
     elif error_type == "error":
         print(style.YELLOW)
         print("\nThe visualisation of the {} is not possible due to an error!\n".format(vis_name))
+        print(style.RESET)
+    elif error_type == "invalid":
+        print(style.YELLOW)
+        print("\nThe visualisation of the {} is not possible (only one cell population was found in current simulation)\n".format(vis_name))
         print(style.RESET)
     elif error_type == "not demanded!":
         print("\nThe visualisation of the {} is not demanded!\n".format(vis_name))
@@ -168,7 +172,7 @@ if PLOT_VEC_FIELD:
         cell_populations = ['place', 'grid', 'border']
         for pop in cell_populations:
             try:
-                w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]))
+                w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
                 w_obj.plot_vector_field(frm='png', cell_type=pop)
             except FileNotFoundError:
                 pass
@@ -184,7 +188,7 @@ if PLOT_VEC_FIELD_STACK:
         cell_populations = ['place', 'grid', 'border']
         for pop in cell_populations:
             try:
-                w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]))
+                w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
                 w_obj.read_files(cell_type=pop)
                 w_obj.plot_vector_field_stack(frm='png', cell_type=pop, plot_ind=True)
             except FileNotFoundError:
@@ -195,15 +199,16 @@ if PLOT_VEC_FIELD_STACK:
 else:
     print_report(VIS_NAME, "not demanded!")
 
-VIS_NAME = "'vector field (all)'"
-if PLOT_VEC_FIELD_ALL:
+VIS_NAME = "'vector field (complete)'"
+if PLOT_VEC_FIELD_COMPLETE:
     try:
-        w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]))
-        w_obj.read_files()
-        w_obj.plot_vector_field_stack(frm='png', plot_ind=False)
+        w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
+        w_obj.plot_vector_field_all(frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
+    except FileNotFoundError:
+        print_report(VIS_NAME, "invalid")
 else:
     print_report(VIS_NAME, "not demanded!")
 

@@ -19,5 +19,8 @@ main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
 fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
 
 for target_dir in [fig_dir, data_dir]:
-    print("Creating {} if doesn't exist ...".format(target_dir))
-    os.makedirs(target_dir)
+    try:
+        print("Creating {} if doesn't exist ...".format(target_dir))
+        os.makedirs(target_dir)
+    except FileExistsError:
+        print("{} already exists!".format(target_dir))

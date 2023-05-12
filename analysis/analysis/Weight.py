@@ -15,11 +15,12 @@ class Weight():
     Represents a weight file
     """
 
-    def __init__(self, data_path, filename, fig_path=None, times=[0]):
-        print("Starting connections weights data from {} ...\n".format(filename))
+    def __init__(self, data_path, filename, fig_path=None, times=[0], quiet=False):
+        if not quiet:
+            print("Starting connections weights data from {} ...\n".format(filename))
         self.file_path = os.path.join(data_path, filename)
         self.data_path = data_path
-        if not os.path.exists(self.file_path):
+        if not os.path.exists(self.file_path) and not quiet:
             print('Could not find {}. Check whether the data file exists'
                   ' and whether the path to the file is correct!'.format(filename))
         if fig_path is not None:
@@ -44,9 +45,9 @@ class Weight():
         Parameters
         ----------
         data_path : string
-            DESCRIPTION. The default is '../openfield'.
+            The directory which contains the sim_params file. The default is '../openfield'.
         sim_file : TYPE, optional
-            DESCRIPTION. The default is 'sim_params.json'.
+            Filename of the sim_param file. The default is 'sim_params.json'.
 
         Returns
         -------
@@ -61,7 +62,17 @@ class Weight():
         """
         Reads the weight, action vector and place field files and 
         writes them into the object.
+        
+        Parameters
+        ----------
+        cell_type : string
+            The desired cell population to retreive data for. The default is 'place'.
+
+        Returns
+        -------
+        None.
         """
+        # Border cells have constant weights throughout simulations
         if cell_type == 'border':
             self.w_range = [0, 1]
             self.times = [0]
@@ -143,29 +154,37 @@ class Weight():
                   lw=lw_,
                   linestyle=ls)
         
-    def plot_vector_field(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=True):
+    def plot_vector_field(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False):
         """
         plots the vector feedforward weight of each cell of the desired type 
         and represents an arrow at the topological position of that cell
 
         Parameters
         ----------
-        fl_suffix : str
+        fl_suffix : string
             DESCRIPTION. The default is ''.
-        frm : TYPE, format of the saved file
-            DESCRIPTION. The default is 'pdf'.
-
+        frm : string 
+            format of the saved file. The default is 'pdf'.
+        cell_type : string
+            The population to draw a vector field for. The default is 'place'.
+        border_flag : bool
+            Option determining whether or not a border should be drawn around the vector field.
+            This may not be the same borders as those defined by the environment boundaries. 
+        show_obs : bool
+            Option determining whether or not to draw vectors for obstacle cells.
         Returns
         -------
         None.
 
         """
         self.read_files(cell_type=cell_type)
-        scale = .2
+        scale = 0
         if cell_type == 'place':
             self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+            scale = .5
         elif cell_type == 'grid':
             self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
+            scale = .5
         elif cell_type == 'border':
             self.get_times_from_DA(dop_flname='dopamine_b-0.gdf')
             self.get_init_ws()
@@ -203,79 +222,22 @@ class Weight():
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
             
+            if cell_type == 'border' and show_obs:
+                if self.sim_dict['environment']['obstacles']['flag']:
+                    self.get_firing_fields(filename='obstacleID_pos.dat')
+                    vector_field = self.vector_field(time)
+                    ax.quiver(self.place_locs[:, 0],
+                    self.place_locs[:, 1],
+                    vector_field[0, :],
+                    vector_field[1, :],
+                    scale_units='xy',
+                    angles='xy',
+                    scale=1.8)
+            
             if border_flag:
                 self.vector_border(ax, ls='dotted')
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
-            
-    def plot_vector_field_bordercells(self, fl_suffix='', frm='pdf', show_obs=False):
-        """
-        plots the vector feedforward weight of each BORDER cell and represents
-        an arrow at the topological position of that cell
-
-        Parameters
-        ----------
-        fl_suffix : str
-            DESCRIPTION. The default is ''.
-        frm : TYPE, format of the saved file
-            DESCRIPTION. The default is 'pdf'.
-
-        Returns
-        -------
-        None.
-
-        """
-        # Requires a bit of a different set-up since weights are fixed and
-        # there's no csv for all border cell spikes
-        self.get_init_ws()
-        self.get_action_vecs()
-        self.get_firing_fields(filename='borderID_pos.dat')
-        self.w_range = [0, 1] # Arbitrary normalzation values since the border cell connections are fixed and equal
-        
-        time = 0.
-        flname = 'vectorfield-weight_b-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
-        print('\tWeight: Plotting vector field for time {}'.format(time) +
-              ' and saving it as {} ...\n'.format(flname))
-        fig, ax = plt.subplots()
-        vector_field = self.vector_field(time)
-        ax.quiver(self.place_locs[:, 0],
-                  self.place_locs[:, 1],
-                  vector_field[0, :],
-                  vector_field[1, :],
-                  scale_units='xy',
-                  angles='xy',
-                  scale=1.8)
-#            ax.set_xlim((self.place_locs[:, 0].min() - .5,
-#                         self.place_locs[:, 0].max() + .5))
-#            ax.set_ylim((self.place_locs[:, 1].min() - .5,
-#                         self.place_locs[:, 1].max() + .5))
-        
-        if show_obs:
-            if self.sim_dict['environment']['obstacles']['flag']:
-                self.get_firing_fields(filename='obstacleID_pos.dat')
-                vector_field = self.vector_field(time)
-                ax.quiver(self.place_locs[:, 0],
-                self.place_locs[:, 1],
-                vector_field[0, :],
-                vector_field[1, :],
-                scale_units='xy',
-                angles='xy',
-                scale=1.8)
-                
-            
-        ax.set_xlabel('x')
-        ax.set_ylabel('y')
-        ax.set_title('t = {} ms'.format(time))
-        ax.set_aspect(1)
-        # rewrite the environment limits to start from 0
-        plt.xticks(ticks=self.h_limit, labels=self.h_label)
-        plt.yticks(ticks=self.v_limit, labels=self.v_label)
-        
-        border_flag = True
-        if border_flag:
-            self.vector_border(ax)
-        fig.savefig(os.path.join(self.fig_path, flname), format=frm)
-        plt.close(fig)
 
     def vector_grid(self, vector_field, cell_num, rep_type):
         """
@@ -299,9 +261,7 @@ class Weight():
             for k in range(self.temp_vec_field.shape[1]):
                 self.temp_vec_field[j, k] = vector_field[j - 2, cell_num]
         max_fr = self.place_locs[cell_num, 5]
-        #print('maxfr', max_fr)
         if self.place_locs[cell_num, 4] == 0:  # place
-            #print("place")
             for j in range(self.temp_vec_field.shape[1]):
                 d_x = ((self.temp_vec_field[0, j] - self.place_locs[cell_num, 0]) / self.place_locs[cell_num, 2]) ** 2
                 d_y = ((self.temp_vec_field[1, j] - self.place_locs[cell_num, 1]) / self.place_locs[cell_num, 3]) ** 2
@@ -338,11 +298,13 @@ class Weight():
         Parameters
         ----------
         fl_suffix : TYPE, optional
-            DESCRIPTION. The default is ''.
+            Suffix to append to plot filenames. The default is ''.
         frm : TYPE, optional
-            DESCRIPTION. The default is 'pdf'.
+            formats for saved plots. The default is 'pdf'.
         plot_ind : bool
-            DESCRIPTION. indicates if individual vectorfields would be saved
+            indicates if individual vectorfields should be saved
+        cell_type: string
+            indicates which cell population to plot an averaged vector field for.
 
         Returns
         -------
@@ -362,7 +324,6 @@ class Weight():
             self.times = [0]
         else:
             raise ValueError('cell_type must be provided to plot_vector_field_stack')
-        #self.get_times_from_DA(dop_flname='dopamine-0.gdf')
         self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
         self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
@@ -376,8 +337,10 @@ class Weight():
         for time in self.times:
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
             path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
-            os.system("mkdir " + path)
-            fig, ax = plt.subplots()
+            try:
+                os.system("mkdir " + path)
+            except FileExistsError:
+                pass
             vector_field = self.vector_field(time)
             for i in range(len(vector_field[0, :])):
                 flname = '{}_vectorfield-weight-{:.0f}ms-{}{}.{}'.format(cell_type, time, fl_suffix, str(i), frm)
@@ -388,7 +351,7 @@ class Weight():
                     print('\tWeight: Plotting vector field for time {}'.format(time) +
                           ' and saving it as {} ...\n'.format(flname))
                     clr = ['b', 'orange', 'g']
-                    scl = [10, 5, 2000]
+                    scl = [10, 10, 2000]
                     fig, ax = plt.subplots()
                     ax.quiver(self.temp_vec_field[0, :],
                               self.temp_vec_field[1, :],
@@ -413,6 +376,8 @@ class Weight():
                     plt.yticks(ticks=self.v_limit, labels=self.v_label)
                     fig.savefig(os.path.join(path, flname), format=frm)
                     plt.close(fig)
+            if cell_type == 'border':
+                return  # average border plot will always be empty, so there's not much point in making it 
             flname = 'average-{}-vectorfield-'.format(cell_type) + 'weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
             print('\tWeight: Plotting {} stack-vector field for time {}'.format(cell_type, time) +
                   ' and saving it as {} ...\n'.format(flname))
@@ -428,17 +393,94 @@ class Weight():
                          self.place_locs[:, 1].max() + .5))
             ax.set_xlabel('x')
             ax.set_ylabel('y')
-            ax.set_title('average-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(time, fl_suffix))
+            ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
+            
+    def plot_vector_field_all(self, fl_suffix='', frm='pdf'):
+        '''
+        sums up the individual vector fields from all populations
+
+        Parameters
+        ----------
+        fl_suffix : TYPE, optional
+            DESCRIPTION. The default is ''.
+        frm : TYPE, optional
+            DESCRIPTION. The default is 'pdf'.
+            
+        Returns
+        -------
+        None.
+
+        '''
+        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+        
+        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+        n = 0
+        for j in range(self.x_vect_pos.shape[0]):
+            for k in range(self.y_vect_pos.shape[0]):
+                self.temp_vec_field[0, n] = self.x_vect_pos[j]
+                self.temp_vec_field[1, n] = self.y_vect_pos[k]
+                n += 1
+
+        for time in self.times:
+            self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+            path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
+            try:
+                os.system("mkdir " + path)
+            except FileExistsError:
+                pass
+            self.read_files(cell_type='place')
+            vector_field = self.vector_field(time)
+            for i in range(len(vector_field[0, :])):
+                self.vector_grid(vector_field, i, self.place_locs[i, 4])
+                if self.place_locs[i, 4] != 2:
+                    self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
+                    
+            self.read_files(cell_type='grid')
+            vector_field = self.vector_field(time)
+            for i in range(len(vector_field[0, :])):
+                self.vector_grid(vector_field, i, self.place_locs[i, 4])
+                if self.place_locs[i, 4] != 2:
+                    self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
+                
+                
+            flname = 'complete-vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            print('\tWeight: Plotting complete stack-vector field for time {}'.format(time) +
+                  ' and saving it as {} ...\n'.format(flname))
+            fig, ax = plt.subplots()
+            ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
+                      self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
+                      scale_units='xy', angles='xy', scale=1)
+            if self.sim_dict['goal']['hide_goal'] == False:
+                add_goal_zone(ax, self.sim_dict)
+#            ax.set_xlim((self.place_locs[:, 0].min() - .5,
+#                         self.place_locs[:, 0].max() + .5))
+#            ax.set_ylim((self.place_locs[:, 1].min() - .5,
+#                         self.place_locs[:, 1].max() + .5))
+            
+            ax.set_xlim((self.h_limit[0] - .5, self.h_limit[1] + .5))
+            ax.set_ylim((self.v_limit[0] - .5, self.v_limit[1] + .5))
+            ax.set_xlabel('x')
+            ax.set_ylabel('y')
+            ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
+            ax.set_aspect(1)
+            # rewrite the environment limits to start from 0
+            plt.xticks(ticks=self.h_limit, labels=self.h_label)
+            plt.yticks(ticks=self.v_limit, labels=self.v_label)
+            
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+            plt.close(fig)
 
     def get_times_from_DA(self, dop_flname, plot_selective=True, max_times=4):
         """
-        geting time points, where the vector fields change, due to the STDP learning
+        gets time points where the vector fields change due to STDP learning
         """
         print('\tWeight: Getting time points for vector fields' +
               ' from dopamine spikes stored in {} ...\n'.format(dop_flname))
