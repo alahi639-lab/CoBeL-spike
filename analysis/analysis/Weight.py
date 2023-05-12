@@ -377,7 +377,8 @@ class Weight():
                     print('\tWeight: Plotting vector field for time {}'.format(time) +
                           ' and saving it as {} ...\n'.format(flname))
                     clr = ['b', 'orange', 'g']
-                    scl = [10, 10, 2000]
+#                    scl = [10, 10, 2000]
+                    scl = self.place_locs[i, 5]
                     fig, ax = plt.subplots()
                     ax.quiver(self.temp_vec_field[0, :],
                               self.temp_vec_field[1, :],
@@ -386,7 +387,7 @@ class Weight():
                               scale_units='xy',
                               angles='xy',
                               color=clr[int(self.place_locs[i, 4])],
-                              scale=scl[int(self.place_locs[i, 4])])
+                              scale=scl)#[int(self.place_locs[i, 4])])
                     if self.sim_dict['goal']['hide_goal'] == False:
                         add_goal_zone(ax, self.sim_dict)
                     ax.set_xlim((self.place_locs[:, 0].min() - .5,
@@ -395,7 +396,7 @@ class Weight():
                                  self.place_locs[:, 1].max() + .5))
                     ax.set_xlabel('x')
                     ax.set_ylabel('y')
-                    ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl[int(self.place_locs[i, 4])]))
+                    ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
                     plt.xticks(ticks=self.h_limit, labels=self.h_label)
@@ -410,7 +411,7 @@ class Weight():
             fig, ax = plt.subplots()
             ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
-                      scale_units='xy', angles='xy', scale=.5)
+                      scale_units='xy', angles='xy', scale=1)
             if self.sim_dict['goal']['hide_goal'] == False:
                 add_goal_zone(ax, self.sim_dict)
             ax.set_xlim((self.place_locs[:, 0].min() - .5,
