@@ -155,7 +155,6 @@ class MultipleAnalysis():
         if self.sim_dict['environment']['obstacles']['flag']:
             add_obstacles(self.ax[0, 0], self.sim_dict)
             
-        plt.tight_layout()
 
     def __update(self, cnt):
         """ 
@@ -314,9 +313,7 @@ class MultipleAnalysis():
 
         start_times = np.hstack((0.0, init_pos_ex_begin))
         end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][1].pos_time[-1]))
-#        print(start_times)
-#        print(end_times)
-#        exit()
+
 
         if summary & (start_times.size >= self.max_num_anims_per_session):
             print('Too many successful trials! Animating only for the first' + ' {} trials and the last one ...'.format(self.max_num_anims_per_session))

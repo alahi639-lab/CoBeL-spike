@@ -1,12 +1,9 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 10,
+  "max_num_trs": 4,
   "sim_env": "openfield",
   "goal": {
-    "reward_recep_field": 0.2,
-    "hide_goal": false,
-    "x_position": 0.5,
-    "y_position": 0.5
+    "hide_goal": false
   },
   "environment": {
     "tmaze": {},
@@ -48,10 +45,10 @@
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 5000,
+  "max_tr_dur": 2500,
   "dt": 0.1,
   "master_rng_seed": 1,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 51000
+  "simtime": 11000
 }

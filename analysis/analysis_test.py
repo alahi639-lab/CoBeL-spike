@@ -14,11 +14,12 @@ from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
-PLOT_FIRINGMAP = False
+
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = True
 ANIMATION = False
 BORDER = False
+PLOT_FIRINGMAP = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD_PLACE = False

@@ -70,6 +70,7 @@ if [ $1 -le $2 ]; then
     python create_grid_positions.py # Create place cells selectivity map
     python copy_par_files.py        # Copy parameter files to the simulation
                                     # output directory for later comparisons
+    python trial_generator.py
     
     gymz-controller gym openfield.json &
     gym_pid=$(echo $!)
