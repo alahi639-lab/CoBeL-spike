@@ -7,9 +7,13 @@ Created on Thu May 11 16:19:42 2023
 """
 import pandas as pd
 import numpy as np
+import json
 
 # Define parameters
-total_trial_num = 4
+with open('./sim_params.json', 'r') as fl:
+    tmp_dict = json.load(fl)
+total_trial_num = tmp_dict['max_num_trs']
+
 reward_rad = 0.3
 reward_x_first_half = 0.5
 reward_y_first_half = 0.5
