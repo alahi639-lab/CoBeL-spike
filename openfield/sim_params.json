@@ -3,10 +3,7 @@
   "max_num_trs": 3,
   "sim_env": "openfield",
   "goal": {
-    "reward_recep_field": 0.2,
-    "hide_goal": false,
-    "x_position": 0.5,
-    "y_position": 0.5
+    "hide_goal": false
   },
   "environment": {
     "tmaze": {},

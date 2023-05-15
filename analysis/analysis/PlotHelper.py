@@ -9,6 +9,8 @@ Helper functions for making analysis plots.
 """
 import os
 import json
+import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 
 
@@ -18,12 +20,73 @@ c: designates the chosen color
 ax: axis to add reward zone to
 sim_dict: sim parameter dict including reward zone parameters
 '''
-def add_goal_zone(ax, sim_dict, c='r'): # TODO: rename to goal_zone
-        
-        goal_zone = plt.Circle((sim_dict['goal']['x_position'], sim_dict['goal']['y_position']),
-                                 sim_dict['goal']['reward_recep_field'], color=c, alpha=0.1, fill=True,
-                                 label='reward zone')
-        ax.add_patch(goal_zone)
+
+def read_trials_params(sim_dict):
+    data_dir = sim_dict['data_path']
+    master_rng_seed = str(sim_dict['master_rng_seed'])
+    main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
+    fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
+    fl_name = 'trials_params.dat'
+    trials_params = pd.read_csv(os.path.join(fig_dir,fl_name),sep = "\t")
+    return trials_params
+    
+    
+def tr_reward(tr,trials_params):
+    
+    trial_dummy = trials_params.loc[trials_params['trial_num']==tr]    
+    start_x = trial_dummy['start_x'].values[0]
+    start_y = trial_dummy['start_y'].values[0]
+
+    
+    goal_x = trial_dummy['goal_x'].values[0]
+    goal_y = trial_dummy['goal_y'].values[0]    
+    goal_position = np.array([goal_x, goal_y])
+    
+    reward_rad = trial_dummy['goal_rad'].values[0]
+    tr_reward_dict = {'start_x' : start_x,
+                      'start_y' : start_y,
+                      'goal_x': goal_x,
+                      'goal_y': goal_y,
+                      'reward_rad':reward_rad}
+
+    trials_params = trials_params.drop(['trial_num'],axis=1).drop_duplicates()
+    
+    start_x = trials_params['start_x'].to_numpy()
+    start_y = trials_params['start_y'].to_numpy()
+
+    
+    goal_x = trials_params['goal_x'].to_numpy()
+    goal_y = trials_params['goal_y'].to_numpy()  
+
+    
+    reward_rad = trials_params['goal_rad'].to_numpy()
+    all_reward_dict = {'start_x' : start_x,
+                      'start_y' : start_y,
+                      'goal_x': goal_x,
+                      'goal_y': goal_y,
+                      'reward_rad':reward_rad}    
+
+
+    return tr_reward_dict,all_reward_dict
+
+def add_goal_zone(ax, tr,sim_dict, c='r'): # TODO: rename to goal_zone
+    trials_params = read_trials_params(sim_dict)
+    tr_reward_dict,all_reward_dict = tr_reward(tr,trials_params)
+    
+    goal_zone = plt.Circle((tr_reward_dict['goal_x'], 
+                            tr_reward_dict['goal_y']),
+                            tr_reward_dict['reward_rad'], 
+                            color=c, alpha=0.1, fill=True,
+                             label='reward zone')
+    ax.add_patch(goal_zone)
+    
+    for i in range(len(all_reward_dict['goal_x'])):
+        goal_zone = plt.Circle((all_reward_dict['goal_x'][i], 
+                                all_reward_dict['goal_y'][i]),
+                                all_reward_dict['reward_rad'][i], 
+                                color=c, alpha=0.1, fill=False)#, label='reward zone')
+        ax.add_patch(goal_zone)        
+
         
 def add_obstacles(ax, sim_dict, c='k'):
     obs_dict = sim_dict["environment"]["obstacles"]

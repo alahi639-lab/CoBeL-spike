@@ -78,18 +78,14 @@ class PositionFile():
             self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
             self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
             self.hide_goal = net_dict['goal']['hide_goal']
-            self.reward_recep_field = net_dict['goal']['reward_recep_field']
-            self.goal_x = net_dict['goal']['x_position']
-            self.goal_y = net_dict['goal']['y_position']
+
         else:
             print("environment {} undefined".format(self.sim_env))
 
         self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
         self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
         self.hide_goal = net_dict['goal']['hide_goal']
-        self.reward_recep_field = net_dict['goal']['reward_recep_field']
-        self.goal_x = net_dict['goal']['x_position']
-        self.goal_y = net_dict['goal']['y_position']
+
 
     def read_pos_file(self):
         """
@@ -173,7 +169,7 @@ class PositionFile():
             plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
             
             if self.sim_dict['goal']['hide_goal'] == False:
-                add_goal_zone(ax, self.sim_dict)
+                add_goal_zone(ax, tr, self.sim_dict)
 
             # "best" legend location = 0
             # to draw the legend outside the axes requires bbox
