@@ -1,6 +1,6 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 20,
+  "max_num_trs": 4,
   "sim_env": "openfield",
   "goal": {
     "hide_goal": false
@@ -45,10 +45,10 @@
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 4000,
+  "max_tr_dur": 2000,
   "dt": 0.1,
   "master_rng_seed": 1,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 81000
+  "simtime": 9000
 }
