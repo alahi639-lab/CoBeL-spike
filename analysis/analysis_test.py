@@ -15,9 +15,9 @@ from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = True
-PLOT_PERFORMANCE = True
-ANIMATION = False
+PLOT_RATPOS = False
+PLOT_PERFORMANCE = False
+ANIMATION = True
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
@@ -117,16 +117,18 @@ else:
 
 VIS_NAME = "'animation'"
 if ANIMATION:
-    #try:
+    try:
         animation = MA( path_dict={'nest_data_path': net_dict['data_path'], 
                                   'other_data_path': net_dict['data_path']},
-                        flname_dict=[['loc', 'place']],
-                        fig_path=fig_p, dpi=200)
-        animation.animate_tr_by_tr_loc(frame_dur=20, summary=False)
+                        flname_dict=[['loc', 'loc', 'weight', 'weight']
+                                    ,['loc', 'loc', 'weight', 'weight']
+                                    ,['action', 'grid', 'border', 'place']],
+                        fig_path=fig_p)
+        animation.animate_tr_by_tr_loc(frame_dur=20, dpi=300, summary=False)
         #animation.plot_rat_pos_tr_by_tr_loc()
         print_report(VIS_NAME, "done")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
+    except ValueError:
+        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 

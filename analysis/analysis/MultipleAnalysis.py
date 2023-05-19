@@ -30,41 +30,32 @@ class MultipleAnalysis():
         Other subplots are e.g. 'action', 'place', 'grid' or 'border'. 
         Example: flname_dict=[['loc', 'action', 'place']
                              ,['weight', 'grid', 'border']]
-
     fig_path: String
-    dpi: Integer
-        Resolution of the animation
     """
     def __init__(self, 
                  path_dict={'nest_data_path': '', 'other_data_path': ''}, 
                  flname_dict=[], 
-                 fig_path=None,
-                 dpi=100):
+                 fig_path=None):
         self.fig_path = fig_path
-        self.dpi = dpi
         self.max_num_anims_per_session = 5
 
         self._read_sim_data(data_path='../openfield', sim_file='sim_params.json')
         self.flname_dict = np.array(flname_dict)
-        self.flname_dict_shape = self.flname_dict.shape
         self.entries = {}
-        self.empty =[]
-        for y, x in np.ndindex(self.flname_dict.shape):
-            if self.flname_dict[y, x] == 'loc':
+        for entry in self.flname_dict.flatten():
+            if entry in self.entries or entry == 'BLANK':
+                continue
+            elif entry == 'loc':
                 pop = PositionFileAdapter(path_dict['other_data_path'], 'agents_location.dat', fig_path=fig_path)
                 pop.read_pos_file()
-            elif self.flname_dict[y, x] == 'weight':
+            elif entry == 'weight':
                 pop = Weight(path_dict['nest_data_path'], 'place-0.csv', fig_path=fig_path)
                 pop.read_files()
             else:
-                try:
-                    pop = SpikefileNest(path_dict['nest_data_path'], f'{self.flname_dict[y, x]}-0.gdf', fig_path=fig_path)
-                    pop.calc_avg_fr()
-                except:
-                    print(f"{self.flname_dict[y, x]}-0.gdf does not exist")
-                    self.empty.append([y, x])
-                    continue
-            self.entries[self.flname_dict[y, x]] = [[y, x], pop]     
+                pop = SpikefileNest(path_dict['nest_data_path'], f'{entry}-0.gdf', fig_path=fig_path)
+                pop.calc_avg_fr()
+            self.entries[entry] = [pop]     
+
         
         
 
@@ -97,15 +88,15 @@ class MultipleAnalysis():
         self.goal_y = self.sim_dict['goal']['y_position']
 
 
-    def _border(self, y_min, y_max, x_min, x_max, ax1, ax2):
+    def _border(self, y_min, y_max, x_min, x_max, key):
         cl = 'dimgray' #cl = "k"
         lw_ = 2
         ls = ':' #ls = 'solid'
 
-        self.ax[ax1, ax2].vlines(y_min, x_min, x_max, color=cl, lw=lw_, linestyle=ls)
-        self.ax[ax1, ax2].vlines(y_max, x_min, x_max, color=cl, lw=lw_, linestyle=ls)
-        self.ax[ax1, ax2].hlines(x_min, y_min, y_max, color=cl, lw=lw_, linestyle=ls)
-        self.ax[ax1, ax2].hlines(x_max, y_min, y_max, color=cl, lw=lw_, linestyle=ls)  
+        self.ax[key].vlines(y_min, x_min, x_max, color=cl, lw=lw_, linestyle=ls)
+        self.ax[key].vlines(y_max, x_min, x_max, color=cl, lw=lw_, linestyle=ls)
+        self.ax[key].hlines(x_min, y_min, y_max, color=cl, lw=lw_, linestyle=ls)
+        self.ax[key].hlines(x_max, y_min, y_max, color=cl, lw=lw_, linestyle=ls)  
 
 
     def __anim_init(self):
@@ -113,49 +104,53 @@ class MultipleAnalysis():
         Initialization function for the 'animation' module of 'matplotlib'
         """
         st_time = self.time_bins[0]
-        for key, value in self.entries.items():
+        for key, item in self.entries.items():
             if key == "loc":
-                self.ax[value[0][0], value[0][1]].set_title('trajectory')
-                self.ax[value[0][0], value[0][1]].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
-                self.ax[value[0][0], value[0][1]].set_xlim((self.entries["weight"][1].place_locs[:, 0].min() - .5, self.entries["weight"][1].place_locs[:, 0].max() + .5))
-                self.ax[value[0][0], value[0][1]].set_ylim((self.entries["weight"][1].place_locs[:, 0].min() - .5, self.entries["weight"][1].place_locs[:, 0].max() + .5))
+                self.ax[key].set_title('trajectory')
+                self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
+                self.ax[key].set_box_aspect(1)
+                self.ax[key].set_xlim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
+                self.ax[key].set_ylim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
             elif key == "weight":
-                self.ax[value[0][0], value[0][1]].set_title('vector field')
-                self.ax[value[0][0], value[0][1]].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
-                self.ax[value[0][0], value[0][1]].set_xlim((self.entries["weight"][1].place_locs[:, 0].min() - .5, self.entries["weight"][1].place_locs[:, 0].max() + .5))
-                self.ax[value[0][0], value[0][1]].set_ylim((self.entries["weight"][1].place_locs[:, 0].min() - .5, self.entries["weight"][1].place_locs[:, 0].max() + .5))
+                self.ax[key].set_title('vector field')
+                self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
+                self.ax[key].set_box_aspect(1)
+                self.ax[key].set_xlim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
+                self.ax[key].set_ylim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
             else:
-                self.ax[value[0][0], value[0][1]].set_title(f'{key} cells')
-                fr_range = (self.entries[key][1].fr_vec_smth.min(), self.entries[key][1].fr_vec_smth.max())
-                fr_mat = self.entries[key][1].fr_vec_smth[:,(self.entries[key][1].hist_edges >= st_time) & (self.entries[key][1].hist_edges < st_time + self.frame_dur_fr)]
-                time_vec = self.entries[key][1].hist_edges[(self.entries[key][1].hist_edges >= st_time) & (self.entries[key][1].hist_edges < st_time + self.frame_dur_fr)]
+                self.ax[key].set_title(f'{key} cells')
+                #self.ax[key].set_box_aspect(1)
+                fr_range = (item[0].fr_vec_smth.min(), item[0].fr_vec_smth.max())
+                fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= st_time) & (item[0].hist_edges < st_time + self.frame_dur_fr)]
+                time_vec = item[0].hist_edges[(item[0].hist_edges >= st_time) & (item[0].hist_edges < st_time + self.frame_dur_fr)]
                 time_vec -= st_time
-                neuron_ids = np.arange(self.entries[key][1].neuron_ids.min(), self.entries[key][1].neuron_ids.max() + 1)
-                pcolor = self.ax[self.entries[key][0][0], self.entries[key][0][1]].pcolormesh(time_vec, neuron_ids, fr_mat, edgecolors=None, vmin=fr_range[0], vmax=fr_range[1], shading='auto')
-                plt.colorbar(pcolor, ax=self.ax[self.entries[key][0][0], self.entries[key][0][1]])
+                neuron_ids = np.arange(item[0].neuron_ids.min(), item[0].neuron_ids.max() + 1)
+                pcolor = self.ax[key].pcolormesh(time_vec, neuron_ids, fr_mat, edgecolors=None, vmin=fr_range[0], vmax=fr_range[1], shading='auto')
+                plt.colorbar(pcolor, ax=self.ax[key], orientation="vertical")
                 self.entries[key].append(pcolor)
                 self.entries[key].append(len(time_vec))
 
-        self.dot_pos, = self.ax[self.entries["loc"][0][0], self.entries["loc"][0][1]].plot(self.entries["loc"][1].pos_xy[0, 0], self.entries["loc"][1].pos_xy[0, 1], color='blue', marker='o')
-        self.line_pos, = self.ax[self.entries["loc"][0][0], self.entries["loc"][0][1]].plot(self.entries["loc"][1].pos_xy[0, 0], self.entries["loc"][1].pos_xy[0, 1], color='blue', linestyle='-')
-        weight_field = self.entries["weight"][1].vector_field(time=st_time)
-        self.vec_field = self.ax[self.entries["weight"][0][0], self.entries["weight"][0][1]].quiver(self.entries["weight"][1].place_locs[:, 0], 
-                                                                                                    self.entries["weight"][1].place_locs[:, 1],
-                                                                                                    weight_field[0, :], weight_field[1, :], 
-                                                                                                    scale_units='xy', angles='xy', scale=.2)
+        self.dot_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', marker='o')
+        self.line_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', linestyle='-')
+        weight_field = self.entries["weight"][0].vector_field(time=st_time)
+        self.vec_field = self.ax["weight"].quiver(
+                self.entries["weight"][0].place_locs[:, 0], 
+                self.entries["weight"][0].place_locs[:, 1],
+                weight_field[0, :], weight_field[1, :], 
+                scale_units='xy', angles='xy', scale=.2
+        )
         
         border_flag = True
         if border_flag:
-            self._border(self.entries["weight"][1].place_locs[:, 0].min(), self.entries["weight"][1].place_locs[:, 0].max(), self.entries["weight"][1].place_locs[:, 1].min(), self.entries["weight"][1].place_locs[:, 1].max(), self.entries["weight"][0][0], self.entries["weight"][0][1])
-            self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], self.entries["loc"][0][0], self.entries["loc"][0][1])
+            self._border(self.entries["weight"][0].place_locs[:, 0].min(), self.entries["weight"][0].place_locs[:, 0].max(), self.entries["weight"][0].place_locs[:, 1].min(), self.entries["weight"][0].place_locs[:, 1].max(), "weight")
+            self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
 
         if not self.sim_dict['goal']['hide_goal']:
-            add_goal_zone(self.ax[0, 0], self.sim_dict)
+            add_goal_zone(self.ax["loc"], self.sim_dict)
             
         if self.sim_dict['environment']['obstacles']['flag']:
-            add_obstacles(self.ax[0, 0], self.sim_dict)
+            add_obstacles(self.ax["loc"], self.sim_dict)
             
-        plt.tight_layout()
 
     def __update(self, cnt):
         """ 
@@ -178,33 +173,37 @@ class MultipleAnalysis():
         T = self.time_bins[cnt]
         self.fig.suptitle('Time = {} s'.format(np.around(T/1000, 1)))
     
-        for key, _ in self.entries.items():
+        for key, item in self.entries.items():
             if key == "loc": 
                 if cnt != 0:
-                    self.line_pos.set_data(self.entries[key][1].pos_xy[(self.entries[key][1].pos_time <= T) & (self.entries[key][1].pos_time >= self.time_bins[0]), 0],
-                                           self.entries[key][1].pos_xy[(self.entries[key][1].pos_time <= T) & (self.entries[key][1].pos_time >= self.time_bins[0]), 1])
-                    self.dot_pos.set_data(self.entries[key][1].pos_xy[abs(self.entries[key][1].pos_time - T) < 1e-2, 0],
-                                          self.entries[key][1].pos_xy[abs(self.entries[key][1].pos_time - T) < 1e-2, 1])
+                    self.line_pos.set_data(
+                        item[0].pos_xy[(item[0].pos_time <= T) & (item[0].pos_time >= self.time_bins[0]), 0],
+                        item[0].pos_xy[(item[0].pos_time <= T) & (item[0].pos_time >= self.time_bins[0]), 1]
+                    )
+                    self.dot_pos.set_data(
+                        item[0].pos_xy[abs(item[0].pos_time - T) < 1e-2, 0],
+                        item[0].pos_xy[abs(item[0].pos_time - T) < 1e-2, 1]
+                    )
                     arr.append(self.line_pos)
                     arr.append(self.dot_pos)
             elif key == "weight":
                 if (cnt == 0) | (cnt == self.nframes - 1):
-                    weight_field = self.entries[key][1].vector_field(time=T)
+                    weight_field = item[0].vector_field(time=T)
                     self.vec_field.set_UVC(weight_field[0, :], weight_field[1, :])
-                    self.ax[self.entries[key][0][0], self.entries[key][0][1]].set_title('Vector field, update at {} s'.format(np.around(T/1000, 1)))
+                    self.ax[key].set_title('Vector field, update at {} s'.format(np.around(T/1000, 1)))
                     arr.append(self.vec_field)
             else:
                 if cnt != 0 and ((T - self.time_bins[0]) > self.frame_dur_fr):   
-                    fr_mat = self.entries[key][1].fr_vec_smth[:,(self.entries[key][1].hist_edges >= T - self.entries[key][3]) & (self.entries[key][1].hist_edges < T)]
-                    if fr_mat.shape[1] != self.entries[key][3]:
-                        zeros = np.zeros((fr_mat.shape[0], self.entries[key][3]-fr_mat.shape[1]))
+                    fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= T - item[2]) & (item[0].hist_edges < T)]
+                    if fr_mat.shape[1] != item[2]:
+                        zeros = np.zeros((fr_mat.shape[0], item[2]-fr_mat.shape[1]))
                         fr_mat = np.concatenate((fr_mat, zeros), axis=1)
-                    self.entries[key][2].set_array(fr_mat.ravel())
-                    arr.append(self.entries[key][2])
+                    item[1].set_array(fr_mat.ravel())
+                    arr.append(item[1])
         return arr
 
 
-    def __animate(self, frame_dur=50, mov_st_time=0, mov_end_time=10e3, frame_dur_fr=500, bin_size=1, fl_suffix=''):
+    def __animate(self, frame_dur=50, mov_st_time=0, mov_end_time=10e3, frame_dur_fr=500, bin_size=1, dpi=100, fl_suffix=''):
         """ helper method to create the animation by calling
         '__anim_init' and '__update' method.
 
@@ -233,37 +232,49 @@ class MultipleAnalysis():
         None.
 
         """
+        SMALL_SIZE = 12
+        MEDIUM_SIZE = 14
+        BIGGER_SIZE = 16
+
+        plt.rc('font', size=SMALL_SIZE)          # controls default text sizes
+        plt.rc('axes', titlesize=MEDIUM_SIZE)     # fontsize of the axes title
+        plt.rc('axes', labelsize=SMALL_SIZE)    # fontsize of the x and y labels
+        plt.rc('xtick', labelsize=SMALL_SIZE)    # fontsize of the tick labels
+        plt.rc('ytick', labelsize=SMALL_SIZE)    # fontsize of the tick labels
+        plt.rc('legend', fontsize=SMALL_SIZE)    # legend fontsize
+        plt.rc('figure', titlesize=BIGGER_SIZE)  # fontsize of the figure title    
+
         self.frame_dur = frame_dur
         self.frame_dur_fr = frame_dur_fr
         self.time_bins = np.hstack((np.arange(mov_st_time, mov_end_time, frame_dur), mov_end_time))
         self.nframes = self.time_bins.size
-        self.fig, self.ax = plt.subplots(nrows=self.flname_dict_shape[0], 
-                                         ncols=self.flname_dict_shape[1], 
-                                         figsize=(self.flname_dict_shape[1]*3.3, self.flname_dict_shape[0]*2.6), 
-                                         layout="constrained",
-                                         squeeze=False)
-        if self.empty:
-            for entry in self.empty:
-                self.fig.delaxes(self.ax[entry[0]][entry[1]])
+        self.fig, self.ax = plt.subplot_mosaic(
+            self.flname_dict,
+            empty_sentinel="BLANK",
+            figsize=(16, 9), 
+            layout="tight"
+        )       
 
         self.__anim_init()
-        anim = animation.FuncAnimation(self.fig, 
-                                       self.__update, 
-                                       frames=self.nframes, 
-                                       interval=50, 
-                                       blit=False,
-                                       repeat=False)
+        anim = animation.FuncAnimation(
+            self.fig, 
+            self.__update, 
+            frames=self.nframes, 
+            interval=50, 
+            blit=False,
+            repeat=False
+        )
 
         writer=animation.writers['ffmpeg'](fps=15, metadata=dict(artist='Nejad'), bitrate=1800)
         path = os.path.join(self.fig_path, 'pos-vecfield-frs-{}.mp4'.format(fl_suffix))
-        anim.save(path, writer=writer, dpi=self.dpi)
+        anim.save(path, writer=writer, dpi=dpi)
         plt.close(self.fig)
         
-        for key, _ in self.entries.items():
+        for key, item in self.entries.items():
             if key == "loc" or key == "weight":
                 continue
-            self.entries[key].pop()
-            self.entries[key].pop()
+            item.pop()
+            item.pop()
 
 
     def animate_tr_by_tr_DA(self, frame_dur=100):
@@ -290,7 +301,7 @@ class MultipleAnalysis():
                            fl_suffix='DA_spk-tr{}'.format(idx + 1))
 
 
-    def animate_tr_by_tr_loc(self, frame_dur=100, summary=True, cells="grid"):
+    def animate_tr_by_tr_loc(self, frame_dur=100, dpi=100, summary=True):
         """ 
         create animation based on the time stamps (separating the trials)        
             derived from the agent's position data.
@@ -308,15 +319,13 @@ class MultipleAnalysis():
         None.
 
         """   
-        init_pos = np.where((self.entries["loc"][1].pos_xy[:, 0] == self.sim_dict['start']['x_position']) &
-                            (self.entries["loc"][1].pos_xy[:, 1] == self.sim_dict['start']['y_position']))[0]
-        init_pos_ex_begin = self.entries["loc"][1].pos_time[init_pos[1:][np.diff(init_pos) > 1]]
+        init_pos = np.where((self.entries["loc"][0].pos_xy[:, 0] == self.sim_dict['start']['x_position']) &
+                            (self.entries["loc"][0].pos_xy[:, 1] == self.sim_dict['start']['y_position']))[0]
+        init_pos_ex_begin = self.entries["loc"][0].pos_time[init_pos[1:][np.diff(init_pos) > 1]]
 
         start_times = np.hstack((0.0, init_pos_ex_begin))
-        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][1].pos_time[-1]))
-#        print(start_times)
-#        print(end_times)
-#        exit()
+        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][0].pos_time[-1]))
+
 
         if summary & (start_times.size >= self.max_num_anims_per_session):
             print('Too many successful trials! Animating only for the first' + ' {} trials and the last one ...'.format(self.max_num_anims_per_session))
@@ -325,7 +334,7 @@ class MultipleAnalysis():
             
         for idx, (ts, es) in enumerate(zip(start_times, end_times)):
             print('\nRendering animation for trial #{} distinguished by location data'.format(idx + 1))
-            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, fl_suffix='locfl-tr{}'.format(idx + 1))
+            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, dpi=dpi, fl_suffix='locfl-tr{}'.format(idx + 1))
 
 
     def plot_rat_pos_tr_by_tr_loc(self, fl_suffix='line', frm='pdf'):
