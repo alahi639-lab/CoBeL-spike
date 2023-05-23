@@ -29,6 +29,7 @@ class Weight():
                 os.makedirs(fig_path)
         self.fig_path = fig_path
         self.read_sim_data()
+        self.get_trial_data()
         # Used to rewrite the environment limits to start from 0
         env_limits = self.sim_dict['environment']['openfield']
         self.h_limit = [env_limits['xmin_position'], env_limits['xmax_position']]
@@ -37,6 +38,27 @@ class Weight():
         self.v_label = [0, self.v_limit[1] - self.v_limit[0]]
         
         self.times = times
+        
+    '''
+    Loads time-trial information so that accurate goal zones can be
+    plotted for simulations which have mulitple goal zones.
+    '''
+    def get_trial_data(self, filename='locs_time.dat'):
+        #TODO try/except?
+        tr_times = pd.read_csv(os.path.join(self.data_path, filename), sep='\t', header=0)
+        tr_times.drop(['x', 'y'], axis=1, inplace=True)
+        self.tr_times = tr_times.drop_duplicates(subset='trial')      
+        
+    def get_trial_from_t(self, spike_time):
+        spike_time /= 1000  # Convert from ms to s
+        trial = 1
+        for time in self.tr_times.time:
+            if time < spike_time:
+                trial += 1
+            else:
+                return trial
+        return trial
+
 
     def read_sim_data(self, data_path='../openfield',
                       sim_file='sim_params.json'):
@@ -247,6 +269,10 @@ class Weight():
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
             
+            if not self.sim_dict['goal']['hide_goal']:
+                tr = self.get_trial_from_t(time)
+                add_goal_zone(ax, self.sim_dict, tr=tr)
+            
             if cell_type == 'border' and show_obs:
                 if self.sim_dict['environment']['obstacles']['flag']:
                     self.get_firing_fields(filename='obstacleID_pos.dat')
@@ -388,8 +414,9 @@ class Weight():
                               angles='xy',
                               color=clr[int(self.place_locs[i, 4])],
                               scale=scl)#[int(self.place_locs[i, 4])])
-                    if self.sim_dict['goal']['hide_goal'] == False:
-                        add_goal_zone(ax, self.sim_dict)
+                    if not self.sim_dict['goal']['hide_goal']:
+                        tr = self.get_trial_from_t(time)
+                        add_goal_zone(ax, self.sim_dict, tr=tr)
                     ax.set_xlim((self.place_locs[:, 0].min() - .5,
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
@@ -413,7 +440,8 @@ class Weight():
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
                       scale_units='xy', angles='xy', scale=1)
             if self.sim_dict['goal']['hide_goal'] == False:
-                add_goal_zone(ax, self.sim_dict)
+                tr = self.get_trial_from_t(time)
+                add_goal_zone(ax, self.sim_dict, tr=tr)
             ax.set_xlim((self.place_locs[:, 0].min() - .5,
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,
@@ -484,7 +512,8 @@ class Weight():
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
                       scale_units='xy', angles='xy', scale=1)
             if self.sim_dict['goal']['hide_goal'] == False:
-                add_goal_zone(ax, self.sim_dict)
+                tr = self.get_trial_from_t(time)
+                add_goal_zone(ax, self.sim_dict, tr=tr)
 #            ax.set_xlim((self.place_locs[:, 0].min() - .5,
 #                         self.place_locs[:, 0].max() + .5))
 #            ax.set_ylim((self.place_locs[:, 1].min() - .5,

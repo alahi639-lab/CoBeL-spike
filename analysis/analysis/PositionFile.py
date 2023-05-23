@@ -169,7 +169,7 @@ class PositionFile():
             plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
             
             if self.sim_dict['goal']['hide_goal'] == False:
-                add_goal_zone(ax, tr, self.sim_dict)
+                add_goal_zone(ax, self.sim_dict, tr=tr)
 
             # "best" legend location = 0
             # to draw the legend outside the axes requires bbox
