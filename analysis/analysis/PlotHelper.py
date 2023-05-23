@@ -14,13 +14,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-'''
-Adds a visual representation of the reward zone to a given ax
-c: designates the chosen color
-ax: axis to add reward zone to
-sim_dict: sim parameter dict including reward zone parameters
-'''
-
 def read_trials_params(sim_dict):
     data_dir = sim_dict['data_path']
     master_rng_seed = str(sim_dict['master_rng_seed'])
@@ -69,7 +62,15 @@ def tr_reward(tr,trials_params):
 
     return tr_reward_dict,all_reward_dict
 
-def add_goal_zone(ax, tr,sim_dict, c='r'): # TODO: rename to goal_zone
+'''
+Adds a visual representation of the reward zone to a given ax
+c: designates the chosen color
+ax: axis to add reward zone to
+tr: the trial of the associated plot; some simulations will have multiple 
+    goal locations, which are active at different trial numbers.
+sim_dict: sim parameter dict including reward zone parameters
+'''
+def add_goal_zone(ax, sim_dict, tr=1, c='r'):
     trials_params = read_trials_params(sim_dict)
     tr_reward_dict,all_reward_dict = tr_reward(tr,trials_params)
     
@@ -84,7 +85,7 @@ def add_goal_zone(ax, tr,sim_dict, c='r'): # TODO: rename to goal_zone
         goal_zone = plt.Circle((all_reward_dict['goal_x'][i], 
                                 all_reward_dict['goal_y'][i]),
                                 all_reward_dict['reward_rad'][i], 
-                                color=c, alpha=0.1, fill=False)#, label='reward zone')
+                                color=c, alpha=0.1, fill=False)
         ax.add_patch(goal_zone)        
 
         
