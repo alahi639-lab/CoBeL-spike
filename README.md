@@ -1,6 +1,6 @@
 **Goal**
 
-We would like to develop a closed loop system, where we can establish a
+We developed a closed-loop simulator of complex behavior and learning Based on Spiking Neural Networks (CoBeL-spike), where we can establish a
 bidirectional connection between behavior and neuronal activity. There are
 networks of spiking model neurons, which give rise to the neuronal activity.
 The neuronal activity is translated into behavior in a given environment, which

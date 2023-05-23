@@ -12,6 +12,7 @@ from gym import spaces
 from gym.utils import seeding
 import json
 import os
+import pandas as pd
 
 
 class OpenFieldEnv(gym.Env):
@@ -21,7 +22,7 @@ class OpenFieldEnv(gym.Env):
         self._read_json_p()
         self.min_position = np.array([self.xmin_position, self.xmax_position])
         self.max_speed = 0.07
-        self.goal_position = np.array([self.goal_x, self.goal_y])
+        
         # self.goal_velocity = goal_velocity
 
         # self.force=0.001
@@ -42,8 +43,9 @@ class OpenFieldEnv(gym.Env):
         #        self.reward_recep_field = 0.1
 
         self.seed()
-
+        self.read_trials_params()
         self.trial_num = 1
+        self.trials_update()
         self.cnt = 0
         self.cnt_begin = 0
         self.done = False
@@ -58,7 +60,33 @@ class OpenFieldEnv(gym.Env):
         
         
 
+    def read_trials_params(self):
+        with open('sim_params.json', 'r') as fl:
+            sim_dict = json.load(fl)
 
+        data_dir = sim_dict['data_path']
+        master_rng_seed = str(sim_dict['master_rng_seed'])
+        main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
+        fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
+        fl_name = 'trials_params.dat'
+        self.trials_params = pd.read_csv(os.path.join(fig_dir,fl_name),sep = "\t")
+        
+    def trials_update(self):
+        if self.trial_num <=self.max_num_trs:
+            trial_dummy = self.trials_params.loc[self.trials_params['trial_num']==self.trial_num]    
+            self.start_x = trial_dummy['start_x'].values[0]
+            self.start_y = trial_dummy['start_y'].values[0]
+            goal_x = trial_dummy['goal_x'].values[0]
+            goal_y = trial_dummy['goal_y'].values[0]
+            self.reward_recep_field = trial_dummy['goal_rad'].values[0]      
+
+        else:
+            self.start_x = self.xmax_position+10.
+            self.start_y = self.ymax_position+10.
+            goal_x = self.xmin_position
+            goal_y = self.ymin_position
+            self.reward_recep_field = 0.0
+        self.goal_position = np.array([goal_x, goal_y])            
     def seed(self, seed=None): 
         self.np_random, seed = seeding.np_random(seed)
         return [seed]
@@ -117,8 +145,8 @@ class OpenFieldEnv(gym.Env):
         field_geom_mean = 1
         rew_territory = field_geom_mean * self.reward_recep_field
         done = bool(np.linalg.norm(position - self.goal_position) <= rew_territory)
-        if self.hide_goal == True:
-            done = False
+        # if self.hide_goal == True:
+        #     done = False
 
         reward = -1
 
@@ -128,11 +156,13 @@ class OpenFieldEnv(gym.Env):
             reward = 1
             self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.trial_num, runtime, reward))
             self.trial_num += 1
+            self.trials_update()
             self.prev_tr_dur = runtime
         elif runtime - self.prev_tr_dur >= self.max_tr_dur:
             self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.trial_num, runtime, reward))
             self.prev_tr_dur = runtime
             self.trial_num += 1
+            self.trials_update()
             done = True
 
         self.state = position
@@ -288,6 +318,7 @@ class OpenFieldEnv(gym.Env):
             net_dict = json.load(fl)
         simtime = net_dict['simtime'] * 1000
         dt = net_dict['dt']
+        self.max_num_trs = net_dict['max_num_trs']
         self.steps_to_stop = simtime / dt
         self.max_tr_dur = net_dict['max_tr_dur'] / 1000.
         self.sim_env = net_dict['sim_env']
@@ -317,12 +348,12 @@ class OpenFieldEnv(gym.Env):
                 # Otherwise, the diagonals of the rectangle will be treated as the obstacle borders
                 self.obstacle_list.append([ll, lr, ur, ul])
 
-        self.start_x = float(net_dict['start']['x_position'])
-        self.start_y = float(net_dict['start']['y_position'])
+        # self.start_x = float(net_dict['start']['x_position'])
+        # self.start_y = float(net_dict['start']['y_position'])
 
-        self.hide_goal = net_dict['goal']['hide_goal']
-        self.reward_recep_field = net_dict['goal']['reward_recep_field']
-        self.goal_x = net_dict['goal']['x_position']
-        self.goal_y = net_dict['goal']['y_position']
+        # self.hide_goal = net_dict['goal']['hide_goal']
+        # self.reward_recep_field = net_dict['goal']['reward_recep_field']
+        # self.goal_x = net_dict['goal']['x_position']
+        # self.goal_y = net_dict['goal']['y_position']
 
         self.data_path = net_dict['data_path']
