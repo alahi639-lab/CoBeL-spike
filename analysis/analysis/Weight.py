@@ -420,6 +420,7 @@ class Weight():
                     print('\tWeight: Plotting vector field for time {}'.format(time) +
                           ' and saving it as {} ...\n'.format(flname))
                     clr = ['b', 'orange', 'g']
+
                     scl = self.place_locs[i, 5]
                     fig, ax = plt.subplots()
                     ax.quiver(self.temp_vec_field[0, :],
@@ -542,6 +543,82 @@ class Weight():
             ax.set_ylabel('y')
             ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
 
+            ax.set_aspect(1)
+            # rewrite the environment limits to start from 0
+            plt.xticks(ticks=self.h_limit, labels=self.h_label)
+            plt.yticks(ticks=self.v_limit, labels=self.v_label)
+            
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+            plt.close(fig)
+            
+    def plot_vector_field_all(self, fl_suffix='', frm='pdf'):
+        '''
+        sums up the individual vector fields from all populations
+
+        Parameters
+        ----------
+        fl_suffix : TYPE, optional
+            DESCRIPTION. The default is ''.
+        frm : TYPE, optional
+            DESCRIPTION. The default is 'pdf'.
+            
+        Returns
+        -------
+        None.
+
+        '''
+        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+        
+        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+        n = 0
+        for j in range(self.x_vect_pos.shape[0]):
+            for k in range(self.y_vect_pos.shape[0]):
+                self.temp_vec_field[0, n] = self.x_vect_pos[j]
+                self.temp_vec_field[1, n] = self.y_vect_pos[k]
+                n += 1
+
+        for time in self.times:
+            self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+            path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
+            if not os.path.exists(path):
+                os.system("mkdir " + path)
+            self.read_files(cell_type='place', quiet=True)
+            vector_field = self.vector_field(time)
+            for i in range(len(vector_field[0, :])):
+                self.vector_grid(vector_field, i, self.place_locs[i, 4])
+                if self.place_locs[i, 4] != 2:
+                    self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
+                    
+            self.read_files(cell_type='grid', quiet=True)
+            vector_field = self.vector_field(time)
+            for i in range(len(vector_field[0, :])):
+                self.vector_grid(vector_field, i, self.place_locs[i, 4])
+                if self.place_locs[i, 4] != 2:
+                    self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
+                
+                
+            flname = 'complete-vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            print('\tWeight: Plotting complete stack-vector field for time {}'.format(time) +
+                  ' and saving it as {} ...\n'.format(flname))
+            fig, ax = plt.subplots()
+            ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
+                      self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
+                      scale_units='xy', angles='xy', scale=1)
+            if self.sim_dict['goal']['hide_goal'] == False:
+                tr = self.get_trial_from_t(time)
+                add_goal_zone(ax, self.sim_dict, tr=tr)
+#            ax.set_xlim((self.place_locs[:, 0].min() - .5,
+#                         self.place_locs[:, 0].max() + .5))
+#            ax.set_ylim((self.place_locs[:, 1].min() - .5,
+#                         self.place_locs[:, 1].max() + .5))
+            
+            ax.set_xlim((self.h_limit[0] - .5, self.h_limit[1] + .5))
+            ax.set_ylim((self.v_limit[0] - .5, self.v_limit[1] + .5))
+            ax.set_xlabel('x')
+            ax.set_ylabel('y')
+            ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)

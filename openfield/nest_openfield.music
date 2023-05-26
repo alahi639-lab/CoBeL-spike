@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 stoptime=81.0
-=======
-stoptime=31.0
->>>>>>> Added plotting support for multiple goal zones to vector field plotters
 rtf=1.0
 [command]
   binary=cont_zmq_adapter
