@@ -15,7 +15,7 @@ class RepresentationVisualization():
     """
 
     def __init__(self, data_path, flname, fig_path, cal_covarage, firing_rate_quota, param_file, resolution=20):
-        self.read_sim_data(data_path='../openfield', sim_file=param_file['sim'])
+        self.read_sim_data(data_path='../openfield', sim_file=param_file['sim'], env_file=param_file['env'])
         with open(os.path.join(data_path, param_file['net'])) as fl:
             self.nps = json.load(fl)
         with open(os.path.join(data_path, flname)) as fl:
@@ -47,7 +47,7 @@ class RepresentationVisualization():
         else:
             return 0.2
 
-    def read_sim_data(self, data_path, sim_file):
+    def read_sim_data(self, data_path, sim_file, env_file):
         """ This function reads the simulation parameters in the json file.
 
         Parameters
@@ -65,10 +65,13 @@ class RepresentationVisualization():
         self.sim_file_path = os.path.join(data_path, sim_file)
         with open(self.sim_file_path, 'r') as fl:
             net_dict = json.load(fl)
+        self.env_file_path = os.path.join(data_path, env_file)
+        with open(self.env_file_path, 'r') as fl:
+            self.env_dict = json.load(fl)
         self.data_path = net_dict["data_path"]
         self.sim_dict = net_dict
         self.sim_env = net_dict['sim_env']
-        self.env_limit_dic = net_dict['environment'][self.sim_env]
+        self.env_limit_dic = self.env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
@@ -77,9 +80,9 @@ class RepresentationVisualization():
             self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
             self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
             self.hide_goal = net_dict['goal']['hide_goal']
-            self.reward_recep_field = net_dict['goal']['reward_recep_field']
-            self.goal_x = net_dict['goal']['x_position']
-            self.goal_y = net_dict['goal']['y_position']
+#            self.reward_recep_field = net_dict['goal']['reward_recep_field']
+#            self.goal_x = net_dict['goal']['x_position']
+#            self.goal_y = net_dict['goal']['y_position']
             # Used to rewrite the environment limits to start from 0
             self.h_label = [0, self.opn_fld_xlim[1] - self.opn_fld_xlim[0]]
             self.v_label = [0, self.opn_fld_ylim[1] - self.opn_fld_ylim[0]]
@@ -90,9 +93,6 @@ class RepresentationVisualization():
         self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
         self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
         self.hide_goal = net_dict['goal']['hide_goal']
-        self.reward_recep_field = net_dict['goal']['reward_recep_field']
-        self.goal_x = net_dict['goal']['x_position']
-        self.goal_y = net_dict['goal']['y_position']
 
     def compute_grid_firingfield(self, pars):
         """ returns the firing field of a single grid cell.
@@ -342,7 +342,7 @@ class RepresentationVisualization():
                 plt.yticks(ticks=self.opn_fld_ylim, labels=self.v_label)
                 
                 if show_obs:
-                    add_obstacles(ax, self.sim_dict)
+                    add_obstacles(ax, self.env_dict)
                 
                 # ax.set_xlim([0, 5000])
                 plt.colorbar(im, label = "Firing Rate (Hz)")

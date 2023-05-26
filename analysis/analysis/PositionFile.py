@@ -65,11 +65,15 @@ class PositionFile():
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
 
-        with open('../openfield/sim_params.json', 'r') as fl:
-            net_dict = json.load(fl)
+        with open('../openfield/sim_params.json', 'r') as f:
+            net_dict = json.load(f)
+            
+        with open('../openfield/openfield.json', 'r') as f:
+            self.env_dict = json.load(f)
+            
 
         self.sim_env = net_dict['sim_env']
-        self.env_limit_dic = net_dict['environment'][self.sim_env]
+        self.env_limit_dic = self.env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
@@ -162,7 +166,7 @@ class PositionFile():
             ax.set_ylim(self.vert_lim)
             
             if show_obstacle:
-                add_obstacles(ax, self.sim_dict)
+                add_obstacles(ax, self.env_dict)
             
             # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
             plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)

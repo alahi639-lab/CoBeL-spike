@@ -14,15 +14,15 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = True
+PLOT_RATPOS = False
 PLOT_PERFORMANCE = False
-ANIMATION = False
+ANIMATION = True
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD = True
-PLOT_VEC_FIELD_STACK = True
-PLOT_VEC_FIELD_COMPLETE = True
+PLOT_VEC_FIELD = False
+PLOT_VEC_FIELD_STACK = False
+PLOT_VEC_FIELD_COMPLETE = False
 
 
 # System call
@@ -81,7 +81,9 @@ if PLOT_FIRINGMAP:
     try:
         repres_vis = RV(os.path.join(*net_dict['data_path'].split('/')[0:-1]), flname='grid_pos.json', fig_path=fig_p,
                         cal_covarage=True, firing_rate_quota=0.75,
-                        param_file={'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}, resolution=50)
+                        param_file={'sim': 'sim_params.json', 
+                                    'net': 'network_params_spikingnet.json',
+                                    'env': 'openfield.json'}, resolution=50)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
         print_report(VIS_NAME, "done")
     except ValueError:

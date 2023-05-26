@@ -89,8 +89,8 @@ def add_goal_zone(ax, sim_dict, tr=1, c='r'):
         ax.add_patch(goal_zone)        
 
         
-def add_obstacles(ax, sim_dict, c='k'):
-    obs_dict = sim_dict["environment"]["obstacles"]
+def add_obstacles(ax, env_dict, c='k'):
+    obs_dict = env_dict["environment"]["obstacles"]
     if obs_dict["flag"]:
         for center, vert, horiz in zip(obs_dict["centers"], obs_dict["vert_lengths"], obs_dict["horiz_lengths"]):
             delta_y = vert / 2. # Get the length and width 

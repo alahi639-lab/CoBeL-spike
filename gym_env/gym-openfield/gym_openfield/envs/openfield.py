@@ -314,15 +314,17 @@ class OpenFieldEnv(gym.Env):
             self.viewer = None
 
     def _read_json_p(self):
-        with open('sim_params.json', 'r') as fl:
-            net_dict = json.load(fl)
+        with open('sim_params.json', 'r') as f:
+            net_dict = json.load(f)
+        with open('openfield.json', 'r') as f:
+            env_dict = json.load(f)
         simtime = net_dict['simtime'] * 1000
         dt = net_dict['dt']
         self.max_num_trs = net_dict['max_num_trs']
         self.steps_to_stop = simtime / dt
         self.max_tr_dur = net_dict['max_tr_dur'] / 1000.
         self.sim_env = net_dict['sim_env']
-        self.env_limit_dic = net_dict['environment'][self.sim_env]
+        self.env_limit_dic = env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
@@ -332,7 +334,7 @@ class OpenFieldEnv(gym.Env):
             print("environment {} undefined".format(self.sim_env))
         
         # calculate points from obstacle data for collision detection
-        obs_dict = net_dict["environment"]["obstacles"]
+        obs_dict = env_dict["environment"]["obstacles"]
         self.obstacle_list = []
         if obs_dict["flag"]:
             for center, vert, horiz in zip(obs_dict["centers"], obs_dict["vert_lengths"], obs_dict["horiz_lengths"]):

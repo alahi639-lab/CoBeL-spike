@@ -1,39 +1,9 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 10,
+  "max_num_trs": 3,
   "sim_env": "openfield",
   "goal": {
     "hide_goal": false
-  },
-  "environment": {
-    "tmaze": {},
-    "openfield": {
-      "ymax_position": 1.2,
-      "xmax_position": 1.2,
-      "ymin_position": -1.2,
-      "xmin_position": -1.2
-    },
-    "obstacles": {
-      "flag": false,
-      "centers": [
-        [
-          0,
-          0.9
-        ],
-        [
-          0,
-          -0.9
-        ]
-      ],
-      "vert_lengths": [
-        0.6,
-        0.6
-      ],
-      "horiz_lengths": [
-        0.2,
-        0.2
-      ]
-    }
   },
   "info_message": false,
   "data_path": "../data/test/tr1",
@@ -45,7 +15,7 @@
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 3000,
+  "max_tr_dur": 10000,
   "dt": 0.1,
   "master_rng_seed": 1,
   "np_nest": 1,
