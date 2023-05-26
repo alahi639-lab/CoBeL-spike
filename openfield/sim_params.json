@@ -5,36 +5,6 @@
   "goal": {
     "hide_goal": false
   },
-  "environment": {
-    "tmaze": {},
-    "openfield": {
-      "ymax_position": 1.2,
-      "xmax_position": 1.2,
-      "ymin_position": -1.2,
-      "xmin_position": -1.2
-    },
-    "obstacles": {
-      "flag": false,
-      "centers": [
-        [
-          0,
-          0.9
-        ],
-        [
-          0,
-          -0.9
-        ]
-      ],
-      "vert_lengths": [
-        0.6,
-        0.6
-      ],
-      "horiz_lengths": [
-        0.2,
-        0.2
-      ]
-    }
-  },
   "info_message": false,
   "data_path": "../data/test/tr1",
   "input_rng_seed": 1,

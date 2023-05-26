@@ -31,7 +31,7 @@ class Weight():
         self.read_sim_data()
         self.get_trial_data()
         # Used to rewrite the environment limits to start from 0
-        env_limits = self.sim_dict['environment']['openfield']
+        env_limits = self.env_dict['environment']['openfield']
         self.h_limit = [env_limits['xmin_position'], env_limits['xmax_position']]
         self.v_limit = [env_limits['ymin_position'], env_limits['ymax_position']]
         self.h_label = [0, self.h_limit[1] - self.h_limit[0]]
@@ -61,17 +61,18 @@ class Weight():
 
 
     def read_sim_data(self, data_path='../openfield',
-                      sim_file='sim_params.json'):
+                      sim_file='sim_params.json', env_file='openfield.json'):
         """
         reads the simulation parameters from the json file
 
         Parameters
         ----------
-        data_path : string
+        data_path : string, optional
             The directory which contains the sim_params file. The default is '../openfield'.
-        sim_file : TYPE, optional
+        sim_file : string, optional
             Filename of the sim_param file. The default is 'sim_params.json'.
-
+        env_file: string, optional
+            Filename of the environment parameter file. default is 'openfield.json'
         Returns
         -------
         None.
@@ -80,6 +81,10 @@ class Weight():
         self.sim_file_path = os.path.join(data_path, sim_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
+        self.env_file_path = os.path.join(data_path, env_file)
+        with open(self.env_file_path, "r") as f:
+            self.env_dict = json.load(f)
+            
 
     def read_files(self, cell_type='place', quiet=False):
         """
@@ -286,7 +291,7 @@ class Weight():
                 add_goal_zone(ax, self.sim_dict, tr=tr)
             
             if cell_type == 'border' and show_obs:
-                if self.sim_dict['environment']['obstacles']['flag']:
+                if self.env_dict['environment']['obstacles']['flag']:
                     self.get_firing_fields(filename='obstacleID_pos.dat')
                     vector_field = self.vector_field(time)
                     ax.quiver(self.place_locs[:, 0],
