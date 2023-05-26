@@ -68,14 +68,17 @@ class MultipleAnalysis():
         
         
 
-    def _read_sim_data(self, data_path='../openfield', sim_file='sim_params.json'):
+    def _read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='openfield.json'):
         self.sim_file_path = os.path.join(data_path, sim_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
+        self.env_file_path = os.path.join(data_path, env_file)
+        with open(self.env_file_path, "r") as f:
+            self.env_dict = json.load(f)
         # with open(sim_file, 'r') as fl:
         #     net_dict = json.load(fl)
         self.sim_env = self.sim_dict['sim_env']
-        self.env_limit_dic = self.sim_dict['environment'][self.sim_env]
+        self.env_limit_dic = self.env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
@@ -84,17 +87,17 @@ class MultipleAnalysis():
             self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
             self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
             self.hide_goal = self.sim_dict['goal']['hide_goal']
-            self.reward_recep_field = self.sim_dict['goal']['reward_recep_field']
-            self.goal_x = self.sim_dict['goal']['x_position']
-            self.goal_y = self.sim_dict['goal']['y_position']
+#            self.reward_recep_field = self.sim_dict['goal']['reward_recep_field']
+#            self.goal_x = self.sim_dict['goal']['x_position']
+#            self.goal_y = self.sim_dict['goal']['y_position']
         else:
             print("environment {} undefined".format(self.sim_env))
         self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
         self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
         self.hide_goal = self.sim_dict['goal']['hide_goal']
-        self.reward_recep_field = self.sim_dict['goal']['reward_recep_field']
-        self.goal_x = self.sim_dict['goal']['x_position']
-        self.goal_y = self.sim_dict['goal']['y_position']
+#        self.reward_recep_field = self.sim_dict['goal']['reward_recep_field']
+#        self.goal_x = self.sim_dict['goal']['x_position']
+#        self.goal_y = self.sim_dict['goal']['y_position']
 
 
     def _border(self, y_min, y_max, x_min, x_max, ax1, ax2):
@@ -152,8 +155,8 @@ class MultipleAnalysis():
         if not self.sim_dict['goal']['hide_goal']:
             add_goal_zone(self.ax[0, 0], self.sim_dict)
             
-        if self.sim_dict['environment']['obstacles']['flag']:
-            add_obstacles(self.ax[0, 0], self.sim_dict)
+        if self.env_dict['environment']['obstacles']['flag']:
+            add_obstacles(self.ax[0, 0], self.env_dict)
             
 
     def __update(self, cnt):

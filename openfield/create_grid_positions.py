@@ -9,12 +9,15 @@ import matplotlib.pyplot as plt
 in_network_params = "network_params_spikingnet.json"
 in_sim_params = "sim_params.json"
 out_all_cells = "grid_pos.json"
+env_params = "openfield.json"
 
 # Read the parameter files
 with open(in_network_params, "r") as f:
     net_dict = json.load(f)
 with open(in_sim_params, "r") as f:
     sim_dict = json.load(f)
+with open(env_params, "r") as f:
+    env_dict = json.load(f)
 
 master_rng_seed = str(sim_dict['master_rng_seed'])
 data_dir = sim_dict['data_path']
@@ -22,8 +25,8 @@ main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
 fig_dir = os.path.join(main_data_dir, f'fig-{master_rng_seed}')
 fig_path = f'{fig_dir}/grid_poss.png'
 
-openfield_env = sim_dict['environment']['openfield']
-sim_obs_dict = sim_dict['environment']['obstacles']
+openfield_env = env_dict['environment']['openfield']
+sim_obs_dict = env_dict['environment']['obstacles']
 
 # Boundaries for the openfield enviornment
 xmin_pos, xmax_pos = openfield_env['xmin_position'], openfield_env['xmax_position']

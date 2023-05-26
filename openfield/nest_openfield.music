@@ -17,6 +17,13 @@ rtf=1.0
   music_timestep=0.0001
   grid_positions_filename=grid_pos.json
   representation_type=border
+[discretize_g]
+  binary=discretize_adapter_pois
+  args=
+  np=1
+  music_timestep=0.0001
+  grid_positions_filename=grid_pos.json
+  representation_type=grid
 [discretize_p]
   binary=discretize_adapter_pois
   args=
@@ -56,11 +63,14 @@ rtf=1.0
   np=1
   music_timestep=0.0001
 discretize_b.out->nest.p_in_b[8]
-discretize_p.out->nest.p_in_p[441]
+discretize_g.out->nest.p_in_g[49]
+discretize_p.out->nest.p_in_p[25]
 dopspike.out->nest.p_in_dop_b[1]
+dopspike.out->nest.p_in_dop_g[1]
 dopspike.out->nest.p_in_dop_p[1]
 nest.p_out->vecsum.in[40]
 reward.out->dopspike.in[1]
 sensor.out->discretize_b.in[2]
+sensor.out->discretize_g.in[2]
 sensor.out->discretize_p.in[2]
 vecsum.out->command.in[3]

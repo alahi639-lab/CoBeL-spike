@@ -53,7 +53,10 @@ test1.update_simtime_json() # Updates TO sim_params.json (just to calculate simt
 test1.update_simtime()
 test1.update_simdt()
 test1.update_nest_number_of_processor()
-obs = test1.get_obstacle_info()
+
+# This is just to get the obstacle information
+obs_getter = f('openfield.json', file_music)
+obs = obs_getter.get_obstacle_info()
 
 ###-----
 

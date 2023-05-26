@@ -122,7 +122,7 @@ class Check_content:
         return (data_music)
 
     # Checks and update,if requires, the number of neurons from input_params of JSON dictionary to MUSIC list
-    def check_input_num_neurons(self, data_json, data_music, pops):
+    def check_input_num_neurons(self, data_json, data_music):
 
         music_string_dict = {
         'place' : f"discretize_p.out->nest.p_in_p",       
@@ -207,9 +207,10 @@ class Check_content:
                 break
         return (data_music)
 
-    def check_representation_type(self, data_json, data_music, pops):
+    def check_representation_type(self, data_json, data_music):
         len = np.size(data_music)
         temp = 0
+        pops = ['place', 'grid', 'border', 'obstacle']
         for pop in pops:
             simulation_representation_type = data_json[pop]['representation_type']
             for i in range(len):
@@ -264,7 +265,6 @@ class File_operation(Check_content):
             print('Other error regarding the JSON file')
         self.data_music_old = g.readlines()
         g.close()
-        self.check_populations()
         
     # All this does now is get the number of obstacles
     def get_obstacle_info(self):
@@ -273,14 +273,6 @@ class File_operation(Check_content):
         else:
             return 0
         
-    def check_populations(self):
-        population_types = ['grid', 'place', 'border', 'obstacle']
-        self.desired_populations = []
-        for pop in population_types:
-            if pop in self.data_json.keys():
-                self.desired_populations.append(pop)
-
-    # Updates/create a new MUSIC file after the required changes from the JSON file
     def update_musicfile(self, new_file_music):
         try:
             self.data_music = self.sort_music_file(self.data_music)
@@ -338,33 +330,39 @@ class File_operation(Check_content):
         self.data_music = Check_content().check_nest_numberOfprocessor(self.data_json, self.data_music)
 
     def update_input_num_neurons(self, num_obs=0):
-        if 'grid' in self.desired_populations:
-            self.data_json['grid']['num_neurons'] = int(np.dot(self.data_json['grid']['cells_prop']['g_nrows'], self.data_json['grid']['cells_prop']['g_ncols']))
-            if self.data_json['grid']['num_neurons'] == 0:
-                self.data_json['dopamine_g']['num_neurons'] = 0
-            else:
-                self.data_json['dopamine_g']['num_neurons'] = 1
-        if 'place' in self.desired_populations:
-            self.data_json['place']['num_neurons'] = self.data_json['place']['cells_prop']['p_nrows'] * self.data_json['place']['cells_prop']['p_ncols']
-            if self.data_json['place']['num_neurons'] == 0:
-                self.data_json['dopamine_p']['num_neurons'] = 0
-            else:
-                self.data_json['dopamine_p']['num_neurons'] = 1
+        
+        self.data_json['grid']['num_neurons'] = int(np.dot(self.data_json['grid']['cells_prop']['g_nrows'], self.data_json['grid']['cells_prop']['g_ncols']))
+        if self.data_json['grid']['num_neurons'] == 0:
+            self.data_json['dopamine_g']['num_neurons'] = 0
+        else:
+            self.data_json['dopamine_g']['num_neurons'] = 1
+        
+        self.data_json['place']['num_neurons'] = self.data_json['place']['cells_prop']['p_nrows'] * self.data_json['place']['cells_prop']['p_ncols']
+        if self.data_json['place']['num_neurons'] == 0:
+            self.data_json['dopamine_p']['num_neurons'] = 0
+        else:
+            self.data_json['dopamine_p']['num_neurons'] = 1
+            
         if self.data_json['border']['cells_prop']['flag']:
             self.data_json['border']['num_neurons'] = 8
+            self.data_json['dopamine_b']['num_neurons'] = 1
         else:
             self.data_json['border']['num_neurons'] = 0
-        if 'obstacle' in self.desired_populations:
+            self.data_json['dopamine_b']['num_neurons'] = 0
+            
+        if num_obs > 0:
             self.data_json['obstacle']['num_neurons'] = 4 * num_obs
+            self.data_json['dopamine_o']['num_neurons'] = 1
         else:
             self.data_json['obstacle']['num_neurons'] = 0
-        self.data_music = Check_content().check_input_num_neurons(self.data_json, self.data_music, self.desired_populations)
+            self.data_json['dopamine_o']['num_neurons'] = 0
+        self.data_music = Check_content().check_input_num_neurons(self.data_json, self.data_music)
 
     def update_actor_num_neurons(self):
         self.data_music = Check_content().check_actor_num_neurons(self.data_json, self.data_music)
 
     def update_representation_type(self):
-        self.data_music = Check_content().check_representation_type(self.data_json, self.data_music, self.desired_populations)
+        self.data_music = Check_content().check_representation_type(self.data_json, self.data_music)
         
     # Sorts a given music file into a format where changes are easily tracked - should maybe be static
     def sort_music_file(self, data_music):

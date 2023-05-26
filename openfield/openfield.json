@@ -7,6 +7,36 @@
     "prefix": "of",
     "time_stamp_tolerance": 0.0001
   },
+  "environment": {
+    "tmaze": {},
+    "openfield": {
+      "ymax_position": 1.2,
+      "xmax_position": 1.2,
+      "ymin_position": -1.2,
+      "xmin_position": -1.2
+    },
+    "obstacles": {
+      "flag": false,
+      "centers": [
+        [
+          0,
+          0.9
+        ],
+        [
+          0,
+          -0.9
+        ]
+      ],
+      "vert_lengths": [
+        0.6,
+        0.6
+      ],
+      "horiz_lengths": [
+        0.2,
+        0.2
+      ]
+    }
+  },
   "Env": {
     "env": "openfield-v0",
     "user_defined": "gym_openfield",

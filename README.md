@@ -101,7 +101,7 @@ Make sure that you have activated the conda environment created in step 1.
 
 6- You need to update gymz python package installed in step 1 to enable it so that it can deal with
 environments that are not by default in openAIgym. To do so you need to download the updated version of
-gymz from https://github.com/mmohaghegh/python-gymz and run the following commands in
+gymz from https://github.com/bghazinouri/python-gymz and run the following commands in
 the terminal:
 
 ```bash

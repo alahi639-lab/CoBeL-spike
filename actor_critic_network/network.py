@@ -212,16 +212,19 @@ class Network:
     def setup_neuromodulation(self, pop):
 
         pre_pop = self.net_dict[pop]['targets'].split('->')[0]
-        if self.net_dict[pre_pop]['num_neurons'] > 0:
-            orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'])
-
-            if 'dopamine' in orig_synmodel:
-                vol_trans = nest.Create('volume_transmitter', 1)
-                nest.Connect(self.pop_dict[pop]['ids'], vol_trans)
-                new_synmode = orig_synmodel + '_with_vt_{}'.format(pop)
-                nest.CopyModel(orig_synmodel, new_synmode, {'vt': vol_trans[0]})
-                nest.SetDefaults(new_synmode, self.net_dict[pre_pop]['syn_params'])
-                self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'] = new_synmode
+        try:
+            if self.net_dict[pre_pop]['num_neurons'] > 0:
+                orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'])
+    
+                if 'dopamine' in orig_synmodel:
+                    vol_trans = nest.Create('volume_transmitter', 1)
+                    nest.Connect(self.pop_dict[pop]['ids'], vol_trans)
+                    new_synmode = orig_synmodel + '_with_vt_{}'.format(pop)
+                    nest.CopyModel(orig_synmodel, new_synmode, {'vt': vol_trans[0]})
+                    nest.SetDefaults(new_synmode, self.net_dict[pre_pop]['syn_params'])
+                    self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'] = new_synmode
+        except KeyError:
+            pass
 
     def _write_id_pos_file(self, ids, pos, pop):
 
