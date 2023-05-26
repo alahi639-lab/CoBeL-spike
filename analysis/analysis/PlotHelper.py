@@ -13,7 +13,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-
+# TODO: Add some error handling for simulations which don't use different intertrial parameters
 def read_trials_params(sim_dict):
     data_dir = sim_dict['data_path']
     master_rng_seed = str(sim_dict['master_rng_seed'])
