@@ -44,10 +44,10 @@ class Weight():
     plotted for simulations which have mulitple goal zones.
     '''
     def get_trial_data(self, filename='locs_time.dat'):
-        #TODO try/except?
         tr_times = pd.read_csv(os.path.join(self.data_path, filename), sep='\t', header=0)
         tr_times.drop(['x', 'y'], axis=1, inplace=True)
         self.tr_times = tr_times.drop_duplicates(subset='trial')      
+
         
     def get_trial_from_t(self, spike_time):
         spike_time /= 1000  # Convert from ms to s
