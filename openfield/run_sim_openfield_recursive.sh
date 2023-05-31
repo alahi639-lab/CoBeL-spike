@@ -87,4 +87,3 @@ fi
 rm -f grid_pos.json
 rm -rf ./of
 rm -f report_det.dat
-
