@@ -25,7 +25,7 @@ class MultipleAnalysis():
         other_data_path: String
             The path of the positionfile.
     flname_dict: Array
-        1d or 2d Array specifying the different subplots and their position in the animation. 
+        1d or 2d Array specifying the different subplots and their position in the animation.
         The Array should contain 'loc' and 'weight'.
         Other subplots are e.g. 'action', 'place', 'grid' or 'border'. 
         Example: flname_dict=[['loc', 'action', 'place']
@@ -33,9 +33,10 @@ class MultipleAnalysis():
     fig_path: String
     """
     def __init__(self, 
-                 path_dict={'nest_data_path': '', 'other_data_path': ''}, 
+                 path, 
                  flname_dict=[], 
                  fig_path=None):
+        self.path = path
         self.fig_path = fig_path
         self.max_num_anims_per_session = 5
 
@@ -46,13 +47,13 @@ class MultipleAnalysis():
             if entry in self.entries or entry == 'BLANK':
                 continue
             elif entry == 'loc':
-                pop = PositionFileAdapter(path_dict['other_data_path'], 'agents_location.dat', fig_path=fig_path)
+                pop = PositionFileAdapter(path, 'agents_location.dat', fig_path=fig_path)
                 pop.read_pos_file()
             elif entry == 'weight':
-                pop = Weight(path_dict['nest_data_path'], 'place-0.csv', fig_path=fig_path)
+                pop = Weight(path, 'place-0.csv', fig_path=fig_path)
                 pop.read_files()
             else:
-                pop = SpikefileNest(path_dict['nest_data_path'], f'{entry}-0.gdf', fig_path=fig_path)
+                pop = SpikefileNest(path, f'{entry}-0.gdf', fig_path=fig_path)
                 pop.calc_avg_fr()
             self.entries[entry] = [pop]     
 
@@ -122,16 +123,20 @@ class MultipleAnalysis():
                 self.ax[key].set_ylim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
             else:
                 self.ax[key].set_title(f'{key} cells')
-                #self.ax[key].set_box_aspect(1)
                 fr_range = (item[0].fr_vec_smth.min(), item[0].fr_vec_smth.max())
                 fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= st_time) & (item[0].hist_edges < st_time + self.frame_dur_fr)]
                 time_vec = item[0].hist_edges[(item[0].hist_edges >= st_time) & (item[0].hist_edges < st_time + self.frame_dur_fr)]
                 time_vec -= st_time
                 neuron_ids = np.arange(item[0].neuron_ids.min(), item[0].neuron_ids.max() + 1)
-                pcolor = self.ax[key].pcolormesh(time_vec, neuron_ids, fr_mat, edgecolors=None, vmin=fr_range[0], vmax=fr_range[1], shading='auto')
+                if fr_mat.size == 0:
+                    pcolor = self.ax[key].pcolormesh(np.arange(0, self.frame_dur_fr) ,neuron_ids, np.zeros((fr_mat.shape[0], self.frame_dur_fr)), edgecolors=None, vmin=fr_range[0], vmax=fr_range[1], shading='auto')
+                    self.entries[key].append(pcolor)
+                    self.entries[key].append(self.frame_dur_fr)
+                else:
+                    pcolor = self.ax[key].pcolormesh(time_vec, neuron_ids, fr_mat, edgecolors=None, vmin=fr_range[0], vmax=fr_range[1], shading='auto')
+                    self.entries[key].append(pcolor)
+                    self.entries[key].append(len(time_vec))
                 plt.colorbar(pcolor, ax=self.ax[key], orientation="vertical")
-                self.entries[key].append(pcolor)
-                self.entries[key].append(len(time_vec))
 
         self.dot_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', marker='o')
         self.line_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', linestyle='-')
@@ -154,7 +159,6 @@ class MultipleAnalysis():
 
         if self.sim_dict['environment']['obstacles']['flag']:
             add_obstacles(self.ax["loc"], self.sim_dict)
-
             
 
     def __update(self, cnt):
@@ -198,13 +202,16 @@ class MultipleAnalysis():
                     self.ax[key].set_title('Vector field, update at {} s'.format(np.around(T/1000, 1)))
                     arr.append(self.vec_field)
             else:
-                if cnt != 0 and ((T - self.time_bins[0]) > self.frame_dur_fr):   
-                    fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= T - item[2]) & (item[0].hist_edges < T)]
-                    if fr_mat.shape[1] != item[2]:
-                        zeros = np.zeros((fr_mat.shape[0], item[2]-fr_mat.shape[1]))
+                #if cnt != 0 and ((T - self.time_bins[0]) > self.frame_dur_fr):   
+                fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= T - item[2]) & (item[0].hist_edges < T)]
+                if fr_mat.shape[1] != item[2]:
+                    zeros = np.zeros((fr_mat.shape[0], item[2]-fr_mat.shape[1]))
+                    if self.time_bins[cnt] < 500:
+                        fr_mat = np.concatenate((zeros, fr_mat), axis=1)
+                    else:
                         fr_mat = np.concatenate((fr_mat, zeros), axis=1)
-                    item[1].set_array(fr_mat.ravel())
-                    arr.append(item[1])
+                item[1].set_array(fr_mat.ravel())
+                arr.append(item[1])
         return arr
 
 
@@ -282,7 +289,7 @@ class MultipleAnalysis():
             item.pop()
 
 
-    def animate_tr_by_tr_DA(self, frame_dur=100):
+    def animate_tr_by_tr_DA(self, dopamine, frame_dur=100, dpi=100):
         """ 
         create animation based on the time stamps (separating the trials)        
             derived from the spiking data of the dopamine neurons.
@@ -296,14 +303,14 @@ class MultipleAnalysis():
         None.
 
         """
-        dop_spks = self.dopamine.spk_data.get_group(0).time.values
+        dopamine = SpikefileNest(self.path, f'{dopamine}.gdf', fig_path=self.fig_path)
+        dop_spks = dopamine.spk_data.get_group(0).time.values
         ids = np.hstack((np.where(np.abs(np.diff(dop_spks) - 0.1) > 1e-2)[0], -1))
-        reward_times_end = np.hstack((dop_spks[ids], self.pos.pos_time[-1]))
+        reward_times_end = np.hstack((dop_spks[ids], self.entries["loc"][0].pos_time[-1]))
         reward_times_st = np.hstack((0, dop_spks[ids]))
-        for idx, ts in enumerate(reward_times_st):
+        for idx, (ts, es) in enumerate(zip(reward_times_st, reward_times_end)):
             print('\nRendering animation for trial #{} distinguished by DA spike times'.format(idx + 1))
-            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=reward_times_end[idx],
-                           fl_suffix='DA_spk-tr{}'.format(idx + 1))
+            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, dpi=dpi, fl_suffix='DA_spk-tr{}'.format(idx + 1))
 
 
     def animate_tr_by_tr_loc(self, frame_dur=100, dpi=100, summary=True):
@@ -329,9 +336,7 @@ class MultipleAnalysis():
         init_pos_ex_begin = self.entries["loc"][0].pos_time[init_pos[1:][np.diff(init_pos) > 1]]
 
         start_times = np.hstack((0.0, init_pos_ex_begin))
-        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][0].pos_time[-1]))
-
-
+        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][1].pos_time[-1]))
 
         if summary & (start_times.size >= self.max_num_anims_per_session):
             print('Too many successful trials! Animating only for the first' + ' {} trials and the last one ...'.format(self.max_num_anims_per_session))
@@ -343,6 +348,7 @@ class MultipleAnalysis():
             self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, dpi=dpi, fl_suffix='locfl-tr{}'.format(idx + 1))
 
 
+'''
     def plot_rat_pos_tr_by_tr_loc(self, fl_suffix='line', frm='pdf'):
         """ 
         plotting the agent's position based on position file.
@@ -362,21 +368,23 @@ class MultipleAnalysis():
         None.
 
         """
-        init_pos = np.where((self.pos.pos_xy[:, 0] == 0) & (self.pos.pos_xy[:, 1] == 0))[0]
-        init_pos_ex_begin = self.pos.pos_time[init_pos[1:][np.diff(init_pos) > 1]]
+        init_pos = np.where((self.entries["loc"][0].pos_xy[:, 0] == self.sim_dict['start']['x_position']) & 
+                            (self.entries["loc"][0].pos_xy[:, 1] == self.sim_dict['start']['y_position']))[0]
+        init_pos_ex_begin = self.entries["loc"][0].pos_time[init_pos[1:][np.diff(init_pos) > 1]]
+
         start_times = np.hstack((0.0, init_pos_ex_begin))
 
         for idx, ts in enumerate(start_times):
             print("\nRat's trajectory for trial #{} determined by location data".format(idx + 1))
 
             fig, ax = plt.subplots()
-            ax.set_xlim((self.weight.place_locs[:, 0].min() - .5, self.weight.place_locs[:, 0].max() + .5))
+            ax.set_xlim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
 
-            ax.set_ylim((self.weight.place_locs[:, 1].min() - .5, self.weight.place_locs[:, 1].max() + .5))
+            ax.set_ylim((self.entries["weight"][0].place_locs[:, 1].min() - .5, self.entries["weight"][0].place_locs[:, 1].max() + .5))
 
-            ax.plot(self.pos.pos_xy[:, 0], self.pos.pos_xy[:, 1], color='blue', label='traversed path')
-            ax.plot(self.pos.pos_xy[0, 0], self.pos.pos_xy[0, 1], marker='o', color='green', label='initial position')
-            ax.plot(self.pos.pos_xy[-1, 0], self.pos.pos_xy[-1, 1], marker='o', color='red', label='final position')
+            ax.plot(self.entries["loc"][0].pos_xy[:, 0], self.entries["loc"][0].pos_xy[:, 1], color='blue', label='traversed path')
+            ax.plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], marker='o', color='green', label='initial position')
+            ax.plot(self.entries["loc"][0].pos_xy[-1, 0], self.entries["loc"][0].pos_xy[-1, 1], marker='o', color='red', label='final position')
 
             ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1], color='dimgray',
                       label='environment')
@@ -391,3 +399,4 @@ class MultipleAnalysis():
             fig.savefig(os.path.join(self.fig_path, 'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix, idx + 1, frm)),
                         format=frm)
             plt.close(fig)
+'''
