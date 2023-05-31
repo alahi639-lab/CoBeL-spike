@@ -56,7 +56,6 @@ if [ $1 -le $2 ]; then
     ports="$(grep -Eo '[0-9]{1,}' hostfile)" # There is only one number in the hostfile, so this 
                                              # regex should always retrieve the correct number of ports
 
-
     echo "running simulation for trial $1 out of $2"
     rm -f grid_pos.json
     rm -rf ./of
