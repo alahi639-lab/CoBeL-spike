@@ -23,7 +23,7 @@ if [ $1 -le $2 ]; then
     # test if the script is being run in a docker container
     # test if the source_paths.sh exists in the same dir as this script
     echo Looking for python enviornment and nest vars in the default locations
-    if [ -f $PATHS_FILE ]; then
+    if [[ -f $PATHS_FILE ]]; then
         source $PATHS_FILE
     # test if the enviornment exists and the nest_vars.sh exists then source them
     elif [[ -f $ENV_PATH && -f $VARS_PATH ]]; then
