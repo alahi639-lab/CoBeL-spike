@@ -6,7 +6,7 @@
     "hide_goal": false
   },
   "info_message": false,
-  "data_path": "../data/test/tr33",
+  "data_path": "../data/test/tr5",
   "input_rng_seed": 1,
   "PlToAcBoundConn": true,
   "start": {
@@ -17,7 +17,7 @@
   "local_num_threads": 1,
   "max_tr_dur": 2000,
   "dt": 0.1,
-  "master_rng_seed": 33,
+  "master_rng_seed": 5,
   "np_nest": 1,
   "print_time": false,
   "simtime": 9000
