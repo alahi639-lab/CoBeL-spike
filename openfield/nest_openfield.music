@@ -1,4 +1,4 @@
-stoptime=81.0
+stoptime=1.1
 rtf=1.0
 [command]
   binary=cont_zmq_adapter
@@ -62,9 +62,9 @@ rtf=1.0
   args=
   np=1
   music_timestep=0.0001
-discretize_b.out->nest.p_in_b[8]
-discretize_g.out->nest.p_in_g[49]
-discretize_p.out->nest.p_in_p[25]
+discretize_b.out->nest.p_in_b[16]
+discretize_g.out->nest.p_in_g[1]
+discretize_p.out->nest.p_in_p[1]
 dopspike.out->nest.p_in_dop_b[1]
 dopspike.out->nest.p_in_dop_g[1]
 dopspike.out->nest.p_in_dop_p[1]

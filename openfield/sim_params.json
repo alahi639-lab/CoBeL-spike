@@ -1,12 +1,12 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 4,
-  "sim_env": "openfield",
+  "max_num_trs": 1,
+  "sim_env": "tmaze",
   "goal": {
     "hide_goal": false
   },
   "info_message": false,
-  "data_path": "../data/test/tr1",
+  "data_path": "../data/test/tr14",
   "input_rng_seed": 1,
   "PlToAcBoundConn": true,
   "start": {
@@ -15,11 +15,10 @@
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 2000,
+  "max_tr_dur": 100,
   "dt": 0.1,
-  "master_rng_seed": 1,
+  "master_rng_seed": 14,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 9000
+  "simtime": 1100
 }
-

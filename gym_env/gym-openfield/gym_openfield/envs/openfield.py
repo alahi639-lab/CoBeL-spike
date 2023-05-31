@@ -330,6 +330,12 @@ class OpenFieldEnv(gym.Env):
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
             self.ymin_position = float(self.env_limit_dic['ymin_position'])
             self.ymax_position = float(self.env_limit_dic['ymax_position'])
+        elif self.sim_env == 'tmaze':
+            self.xmin_position = float(self.env_limit_dic['xmin_position'])
+            self.xmax_position = float(self.env_limit_dic['xmax_position'])
+            self.ymin_position = float(self.env_limit_dic['ymin_position'])
+            self.ymax_position = float(self.env_limit_dic['ymax_position'])
+            #TODO corridor width and goal arm width IF NEEDED, else put this back in the same if branch
         else:
             print("environment {} undefined".format(self.sim_env))
         

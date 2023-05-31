@@ -344,7 +344,7 @@ class File_operation(Check_content):
             self.data_json['dopamine_p']['num_neurons'] = 1
             
         if self.data_json['border']['cells_prop']['flag']:
-            self.data_json['border']['num_neurons'] = 8
+            self.data_json['border']['num_neurons'] = 14
             self.data_json['dopamine_b']['num_neurons'] = 1
         else:
             self.data_json['border']['num_neurons'] = 0

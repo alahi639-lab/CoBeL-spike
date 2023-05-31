@@ -55,8 +55,9 @@ test1.update_simdt()
 test1.update_nest_number_of_processor()
 
 # This is just to get the obstacle information
+# TODO: This can just be done within the update_class object (and can also check the environment type)
 obs_getter = f('openfield.json', file_music)
-obs = obs_getter.get_obstacle_info()
+obs = obs_getter.get_obstacle_info() 
 
 ###-----
 

@@ -8,7 +8,14 @@
     "time_stamp_tolerance": 0.0001
   },
   "environment": {
-    "tmaze": {},
+    "tmaze": {      
+      "ymax_position": 1.2,
+      "xmax_position": 1.2,
+      "ymin_position": -1.2,
+      "xmin_position": -1.2,
+      "corridor_width" : 0.8,
+      "goal_arm_width" : 0.8
+    },
     "openfield": {
       "ymax_position": 1.2,
       "xmax_position": 1.2,
