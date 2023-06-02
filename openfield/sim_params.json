@@ -1,24 +1,24 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 1,
+  "max_num_trs": 2,
   "sim_env": "tmaze",
   "goal": {
     "hide_goal": false
   },
   "info_message": false,
-  "data_path": "../data/test/tr3",
+  "data_path": "../data/test/tr8",
   "input_rng_seed": 1,
   "PlToAcBoundConn": true,
   "start": {
     "x_position": 0,
-    "y_position": 0
+    "y_position": -0.4
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 100,
+  "max_tr_dur": 5000,
   "dt": 0.1,
-  "master_rng_seed": 3,
+  "master_rng_seed": 8,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 1100
+  "simtime": 11000
 }

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
-from .PlotHelper import add_goal_zone, add_obstacles
+from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
 class PositionFile():
@@ -174,6 +174,9 @@ class PositionFile():
             
             if self.sim_dict['goal']['hide_goal'] == False:
                 add_goal_zone(ax, self.sim_dict, tr=tr)
+                
+            if self.sim_env == 'tmaze':
+                add_tmaze(ax, self.env_dict)
 
             # "best" legend location = 0
             # to draw the legend outside the axes requires bbox

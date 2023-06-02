@@ -6,7 +6,7 @@ import sys
 import json
 import numpy as np
 import matplotlib.pyplot as plt
-from .PlotHelper import add_goal_zone, add_obstacles
+from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
 
@@ -331,12 +331,9 @@ class RepresentationVisualization():
                 if not self.sim_dict['goal']['hide_goal']:
                     add_goal_zone(ax, self.sim_dict)
                     
-                # TODO: this is for testing the tmaze environment
+                
                 if center[4] == 2 and self.sim_env == 'tmaze':
-                    ax.hlines(self.opn_fld_ylim[1] - self.goal_arm_width, self.opn_fld_xlim[0], -self.corridor_width/2)
-                    ax.hlines(self.opn_fld_ylim[1] - self.goal_arm_width, self.corridor_width/2, self.opn_fld_xlim[1])
-                    ax.vlines(-self.corridor_width/2, self.opn_fld_ylim[0], self.opn_fld_ylim[1] - self.goal_arm_width)
-                    ax.vlines(self.corridor_width/2, self.opn_fld_ylim[0], self.opn_fld_ylim[1] - self.goal_arm_width)
+                    add_tmaze(ax, self.env_dict)
                     
                 ax.set_title(ind_tl)
 

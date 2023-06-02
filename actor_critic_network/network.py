@@ -172,8 +172,7 @@ class Network:
         Parameters
         ----------
         pop : class 'str'
-            currently is place
-            TODO: there should be three different populations
+            population to create coordinates for
 
         Returns
         -------
@@ -204,7 +203,6 @@ class Network:
         self.ymax = locations[:, 1].max()
 
         self._write_id_pos_file(pop_ids, locations, pop)
-        #        self.assign_border_cells(topp_info, pop_ids)
 
         return topp_info, pop_ids
 
@@ -312,12 +310,6 @@ class Network:
         elif trg and (not '->' in trg):
             nest.Connect(self.pop_dict[pop]['ids'], self.pop_dict[trg]['ids'], **self.net_dict[pop]['trg_conn'])
 
-#        if pop == "border" or pop == "action":
-#            nest.GetConnections(self.pop_dict[pop]["ids"])
-#        print('-------------------------------------------------')
-#        print(pop)
-#        print(self.pop_dict[pop]["ids"])
-
     def compute_act_pop_wmat(self, scale=1):
 
         print('Connection weights got stronger %f folds.' % scale)
@@ -348,17 +340,34 @@ class Network:
      
     def disconnect_border(self):
         border_ids = self.pop_dict['border']['ids']
-        
         obs_ids = []
         try:
             obs_ids = self.pop_dict['obstacle']['ids']
         except KeyError:
-            obs_ids = [] # TODO can probably rewrite this using .get()
+            obs_ids = []
 
         # This gets the ids in sets of three, which correspond 
         # to the three border cells on each boundary of the 
         # environment (corner + wall + corner)
-        border_id_blocks = [[border_ids[i - 1], border_ids[i], border_ids[i+1]] for i in range(0, 8, 2)]
+        if self.sim_dict['sim_env'] == 'openfield':
+            border_id_blocks = [[border_ids[i - 1], border_ids[i], border_ids[i+1]] for i in range(0, 8, 2)]
+        
+        # Getting the border cells for tmaze environments is
+        # much messier, and must be done explicitly
+        elif self.sim_dict['sim_env'] == 'tmaze':
+            blocks_dummy = [
+                    [border_ids[0:2] + border_ids[13:]],
+                    [border_ids[1:4] + border_ids[5:7]],
+                    [border_ids[3:5] + border_ids[6:9] + border_ids[10:12]],
+                    [border_ids[8:10] + border_ids[11:]]
+                    ]
+
+            # For some reason, the blocks are added as tuples and need to be 
+            # unpacked before their contents can be used
+            border_id_blocks = []
+            for block in blocks_dummy:
+                border_id_blocks.append(list(*block))
+
         phase = 0
         for selected_border_ids in border_id_blocks:
             # Get actions cells for current phase, then increment phase
@@ -373,16 +382,12 @@ class Network:
         phase = np.pi
         for obs_id in obs_ids:
             selected_action_ids = self.disconnect_border_finder(phase)
-#            print('OBS ID: {}'.format(obs_id))
-#            print('ACTION IDS: {}'.format(selected_action_ids))
-#            print('PHASE: {}'.format(phase))
             conn_tmp = nest.GetConnections([obs_id], selected_action_ids)
             nest.SetStatus(conn_tmp, {'weight': 0.0})
             phase += np.pi / 2
             phase %= 2*np.pi # reset at boundary
         
     # gets the action cells associated with the given phase (direction)
-    # TODO: consider atan rewrite
     def disconnect_border_finder(self, phase, trg='action'):
         if phase == 0:
             sel_dir = (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2) | (
@@ -424,8 +429,6 @@ class Network:
                                    {'weight_recorder': s_id[0]})
                     self.net_dict[pop]['trg_conn']['syn_spec']['model'] = syn_name
             self.pop_dict[pop]['recorder'] = {s_: deepcopy(s_id)}
-#        if pop == "border" or pop == "action":
-#            nest.GetConnections(self.pop_dict[pop]["ids"])
 
     def save_initial_weights(self):
 
@@ -469,11 +472,11 @@ class Network:
             if pop == 'action':
                 self.compute_act_pop_wmat(scale=7)
                 self.set_act_pop_wmat()
-#            if pop == 'border' or pop == 'obstacle':
-#                self.disconnect_border(pop)
+
         print("Configuring " + pop + "->action connections...")
-#        self.disconnect_border_action()
         self.disconnect_border()
+        
+        
         
 
     def setup(self):

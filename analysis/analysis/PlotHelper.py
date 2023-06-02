@@ -13,7 +13,6 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-# TODO: Add some error handling for simulations which don't use different intertrial parameters
 def read_trials_params(sim_dict):
     data_dir = sim_dict['data_path']
     master_rng_seed = str(sim_dict['master_rng_seed'])
@@ -101,5 +100,21 @@ def add_obstacles(ax, env_dict, c='k'):
             ur = (center[0] + delta_x, center[1] + delta_y) # upper right
             ul = (center[0] - delta_x, center[1] + delta_y) # upper left
             
-            obs_actual = plt.Polygon([ll, lr, ur, ul], closed=True, color='k')
+            obs_actual = plt.Polygon([ll, lr, ur, ul], closed=True, color=c)
             ax.add_patch(obs_actual)
+       
+        
+def add_tmaze(ax, env_dict):
+    maze_params = env_dict["environment"]["tmaze"]
+    x_min = maze_params['xmin_position']
+    x_max = maze_params['xmax_position']
+    y_min = maze_params['ymin_position']
+    y_max = maze_params['ymax_position']
+    gaw = maze_params['goal_arm_width']
+    cw = maze_params['corridor_width']
+    
+    ax.hlines(y_max - gaw, x_min, -cw / 2)
+    ax.hlines(y_max - gaw, cw / 2, x_max)
+    ax.vlines(-cw / 2, y_min, y_max - gaw)
+    ax.vlines(cw / 2, y_min, y_max - gaw)
+                    

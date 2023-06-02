@@ -234,7 +234,7 @@ class File_operation(Check_content):
     data_music_old = None
 
     # Constructor that loads the files and convert it into python readable format for later use
-    def __init__(self, file_json, file_music):
+    def __init__(self, file_json, file_music, env_file='openfield.json'):
         try:
             f = open(file_json)
             print('JSON file loaded...')
@@ -253,7 +253,7 @@ class File_operation(Check_content):
             print(
                 'MUSIC file not found. Please check the directory provided is right or if the file is in same folder as this python code')
         except:
-            print('Other error regarding the JSON file')
+            print('Other error regarding the MUSIC file')
         self.data_music = g.readlines()
         g.close()
         try:
@@ -262,9 +262,15 @@ class File_operation(Check_content):
             print(
                 'MUSIC file not found. Please check the directory provided is right or if the file is in same folder as this python code')
         except:
-            print('Other error regarding the JSON file')
+            print('Other error regarding the MUSIC file')
         self.data_music_old = g.readlines()
         g.close()
+        with open(env_file, 'r') as fl:
+            env_dict = json.load(fl)
+            if env_dict['environment']['obstacles']['flag']:
+                self.num_obs = len(self.data_json['environment']['obstacles']['centers'])
+            else:
+                self.num_obs = 0
         
     # All this does now is get the number of obstacles
     def get_obstacle_info(self):
@@ -272,6 +278,10 @@ class File_operation(Check_content):
             return len(self.data_json['environment']['obstacles']['centers'])
         else:
             return 0
+    
+    # Gets the sim environment being used so that the number of border cells can be set    
+    def get_sim_env(self):
+        return self.data_json['sim_env']
         
     def update_musicfile(self, new_file_music):
         try:
@@ -329,7 +339,7 @@ class File_operation(Check_content):
     def update_nest_number_of_processor(self):
         self.data_music = Check_content().check_nest_numberOfprocessor(self.data_json, self.data_music)
 
-    def update_input_num_neurons(self, num_obs=0):
+    def update_input_num_neurons(self, sim_env):
         
         self.data_json['grid']['num_neurons'] = int(np.dot(self.data_json['grid']['cells_prop']['g_nrows'], self.data_json['grid']['cells_prop']['g_ncols']))
         if self.data_json['grid']['num_neurons'] == 0:
@@ -344,14 +354,17 @@ class File_operation(Check_content):
             self.data_json['dopamine_p']['num_neurons'] = 1
             
         if self.data_json['border']['cells_prop']['flag']:
-            self.data_json['border']['num_neurons'] = 14
+            if sim_env == 'openfield':
+                self.data_json['border']['num_neurons'] = 8
+            elif sim_env == 'tmaze':
+                self.data_json['border']['num_neurons'] = 14
             self.data_json['dopamine_b']['num_neurons'] = 1
         else:
             self.data_json['border']['num_neurons'] = 0
             self.data_json['dopamine_b']['num_neurons'] = 0
             
-        if num_obs > 0:
-            self.data_json['obstacle']['num_neurons'] = 4 * num_obs
+        if self.num_obs > 0:
+            self.data_json['obstacle']['num_neurons'] = 4 * self.num_obs
             self.data_json['dopamine_o']['num_neurons'] = 1
         else:
             self.data_json['obstacle']['num_neurons'] = 0

@@ -53,11 +53,7 @@ test1.update_simtime_json() # Updates TO sim_params.json (just to calculate simt
 test1.update_simtime()
 test1.update_simdt()
 test1.update_nest_number_of_processor()
-
-# This is just to get the obstacle information
-# TODO: This can just be done within the update_class object (and can also check the environment type)
-obs_getter = f('openfield.json', file_music)
-obs = obs_getter.get_obstacle_info() 
+sim_env = test1.get_sim_env()
 
 ###-----
 
@@ -82,7 +78,7 @@ test2 = f(file_json_2, file_music)
 # Update from nest_openfield_spikingnet.json
 test2.update_actor_num_neurons()
 test2.update_representation_type()
-test2.update_input_num_neurons(num_obs=obs)
+test2.update_input_num_neurons(sim_env)
 
 number_of_updates_2 = test2.print_changes()
 # Generate warning while replacing old music file from nest_openfield_spikingnet.json
