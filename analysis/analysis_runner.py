@@ -48,7 +48,7 @@ with open('../openfield/sim_params.json', 'r') as fl:
 
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
-#
+    
 #pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p,
 #                      sim_file='sim_params.json')
 #tr_times = pos_obj.get_times_from_pos_file()

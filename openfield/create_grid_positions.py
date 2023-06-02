@@ -146,7 +146,7 @@ if border["num_neurons"] and border['cells_prop']['flag']:
         gaw = env_params['goal_arm_width']
         cw = env_params['corridor_width']
         y_width = ymax_pos - ymin_pos      # full width of the y axis
-        block_width = xmax_pos - (cw / 2)  # Width of the 'blocks' on either side of the corridor
+        block = xmax_pos - (cw / 2)  # Width of the 'blocks' on either side of the corridor
         #0
         border_pos.append([xmid_pos, ymax_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
         #1
@@ -156,28 +156,24 @@ if border["num_neurons"] and border['cells_prop']['flag']:
         #3
         border_pos.append([xmax_pos, ymax_pos - gaw, b_width, b_width, b_rep_index, b_fr])
         #4
-        border_pos.append([xmax_pos - block_width/2, ymax_pos - gaw, block_width - b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmax_pos - block/2 - b_width/2, ymax_pos - gaw, (block - b_width)/2, b_width, b_rep_index, b_fr])
         #5
-        #border_pos.append([xmax_pos - block_width, ymax_pos - gaw, b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmax_pos - block, ymid_pos - gaw/2 + b_width/2, b_width, (y_width - gaw)/2 - b_width/2, b_rep_index, b_fr])
         #6
-        border_pos.append([xmax_pos - block_width, ymid_pos - gaw/2, b_width, (y_width - gaw)/2 - b_width, b_rep_index, b_fr])
-        #7
         border_pos.append([xmid_pos + cw/2, ymin_pos, b_width, b_width, b_rep_index, b_fr])
-        #8
+        #7
         border_pos.append([xmid_pos, ymin_pos, cw/2 - b_width, b_width, b_rep_index, b_fr])
-        #9
+        #8
         border_pos.append([xmid_pos - cw/2, ymin_pos, b_width, b_width, b_rep_index, b_fr])
+        #9
+        border_pos.append([xmin_pos + block, ymid_pos - gaw/2 + b_width/2, b_width, (y_width - gaw)/2 - b_width/2, b_rep_index, b_fr])
         #10
-        border_pos.append([xmin_pos + block_width, ymid_pos - gaw/2, b_width, (y_width - gaw)/2 - b_width, b_rep_index, b_fr])
+        border_pos.append([xmin_pos + block/2 + b_width/2, ymax_pos - gaw, (block - b_width)/2, b_width, b_rep_index, b_fr])
         #11
-        #border_pos.append([xmin_pos + block_width, ymax_pos - gaw, b_width, b_width, b_rep_index, b_fr])
-        #12
-        border_pos.append([xmin_pos + block_width/2, ymax_pos - gaw, block_width - b_width, b_width, b_rep_index, b_fr])
-        #13
         border_pos.append([xmin_pos, ymax_pos - gaw, b_width, b_width, b_rep_index, b_fr])
-        #14
+        #12
         border_pos.append([xmin_pos, ymax_pos - (gaw/2), b_width, gaw/2 - b_width, b_rep_index, b_fr])
-        #15
+        #13
         border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
     else:
         raise NotImplementedError # Only openfield and t-maze environments are possible

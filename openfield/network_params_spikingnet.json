@@ -165,7 +165,7 @@
       "width": 2.4,
       "height": 2.4
     },
-    "num_neurons": 16,
+    "num_neurons": 14,
     "cells_prop": {
       "flag": true,
       "width": 0.2,

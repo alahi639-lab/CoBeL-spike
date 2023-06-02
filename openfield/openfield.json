@@ -13,8 +13,8 @@
       "xmax_position": 1.2,
       "ymin_position": -1.2,
       "xmin_position": -1.2,
-      "corridor_width" : 0.8,
-      "goal_arm_width" : 0.8
+      "corridor_width" : 1.0,
+      "goal_arm_width" : 0.6
     },
     "openfield": {
       "ymax_position": 1.2,
