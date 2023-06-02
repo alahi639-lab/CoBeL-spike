@@ -214,7 +214,7 @@
       "width": 2.4,
       "height": 2.4
     },
-    "num_neurons": 0,
+    "num_neurons": 8,
     "cells_prop": {
       "flag": true,
       "width": 0.2,
@@ -348,7 +348,7 @@
       }
     },
     "targets": "obstacle->action",
-    "num_neurons": 0,
+    "num_neurons": 1,
     "trg_conn": {
       "conn_spec": {
         "rule": "all_to_all"

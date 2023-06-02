@@ -157,8 +157,8 @@ class MultipleAnalysis():
             add_goal_zone(self.ax["loc"], self.sim_dict)
             
 
-        if self.sim_dict['environment']['obstacles']['flag']:
-            add_obstacles(self.ax["loc"], self.sim_dict)
+        if self.env_dict['environment']['obstacles']['flag']:
+            add_obstacles(self.ax["loc"], self.env_dict)
             
 
     def __update(self, cnt):
@@ -336,7 +336,7 @@ class MultipleAnalysis():
         init_pos_ex_begin = self.entries["loc"][0].pos_time[init_pos[1:][np.diff(init_pos) > 1]]
 
         start_times = np.hstack((0.0, init_pos_ex_begin))
-        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][1].pos_time[-1]))
+        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][0].pos_time[-1]))
 
         if summary & (start_times.size >= self.max_num_anims_per_session):
             print('Too many successful trials! Animating only for the first' + ' {} trials and the last one ...'.format(self.max_num_anims_per_session))

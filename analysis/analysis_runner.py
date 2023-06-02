@@ -122,12 +122,11 @@ else:
 VIS_NAME = "'animation'"
 if ANIMATION:
     try:
-        animation = MA( path_dict={'nest_data_path': net_dict['data_path'], 
-                                  'other_data_path': net_dict['data_path']},
+        animation = MA( path=net_dict['data_path'],
                         flname_dict=[['loc', 'action', 'place']
                                     ,['weight', 'grid', 'border']],
-                        fig_path=fig_p, dpi=200)
-        animation.animate_tr_by_tr_loc(frame_dur=20, summary=False)
+                        fig_path=fig_p)
+        animation.animate_tr_by_tr_loc(frame_dur=20, summary=False, dpi=200)
         #animation.plot_rat_pos_tr_by_tr_loc()
         print_report(VIS_NAME, "done")
     except ValueError:
