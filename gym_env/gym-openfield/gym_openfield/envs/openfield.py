@@ -279,7 +279,7 @@ class OpenFieldEnv(gym.Env):
     def _read_json_p(self):
         with open('sim_params.json', 'r') as f:
             net_dict = json.load(f)
-        with open('openfield.json', 'r') as f:
+        with open('env_params.json', 'r') as f:
             env_dict = json.load(f)
         simtime = net_dict['simtime'] * 1000
         dt = net_dict['dt']

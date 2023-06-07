@@ -7,7 +7,7 @@ RESET_PARAMS=false
 # names of the dynamic parameter files to be used during the simulation
 NET_PARAM_NAME="network_params_spikingnet.json"
 SIM_PARAM_NAME="sim_params.json"
-OPF_PARAM_NAME="openfield.json"
+OPF_PARAM_NAME="env_params.json"
 
 # names of the static parameter files used as a reference
 ORIG_NET_PARAM_NAME="original_network_params_spikingnet.json"
@@ -69,7 +69,7 @@ if [ $1 -le $2 ]; then
                                     # output directory for later comparisons
     python trial_generator.py
     
-    gymz-controller gym openfield.json &
+    gymz-controller gym env_params.json &
     gym_pid=$(echo $!)
     mpirun --allow-run-as-root --hostfile hostfile -np $ports music nest_openfield.music
     # sleep 1m

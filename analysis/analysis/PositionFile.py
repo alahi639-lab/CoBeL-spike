@@ -68,7 +68,7 @@ class PositionFile():
         with open('../openfield/sim_params.json', 'r') as f:
             net_dict = json.load(f)
             
-        with open('../openfield/openfield.json', 'r') as f:
+        with open('../openfield/env_params.json', 'r') as f:
             self.env_dict = json.load(f)
             
 

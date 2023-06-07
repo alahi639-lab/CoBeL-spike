@@ -68,7 +68,7 @@ class MultipleAnalysis():
         
         
 
-    def _read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='openfield.json'):
+    def _read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='env_params.json'):
         self.sim_file_path = os.path.join(data_path, sim_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)

@@ -83,7 +83,7 @@ if PLOT_FIRINGMAP:
                         cal_covarage=True, firing_rate_quota=0.75,
                         param_file={'sim': 'sim_params.json', 
                                     'net': 'network_params_spikingnet.json',
-                                    'env': 'openfield.json'}, resolution=50)
+                                    'env': 'env_params.json'}, resolution=50)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
         print_report(VIS_NAME, "done")
     except ValueError:

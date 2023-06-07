@@ -269,7 +269,7 @@ class File_operation(Check_content):
             env_dict = json.load(fl)
             self.sim_env = env_dict['sim_env']
             if env_dict['environment']['obstacles']['flag']:
-                self.num_obs = len(self.data_json['environment']['obstacles']['centers'])
+                self.num_obs = len(env_dict['environment']['obstacles']['centers'])
             else:
                 self.num_obs = 0
         
