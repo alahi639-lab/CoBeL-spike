@@ -1,7 +1,6 @@
 {
   "sim_resolution": 0.1,
   "max_num_trs": 2,
-  "sim_env": "tmaze",
   "goal": {
     "hide_goal": false
   },

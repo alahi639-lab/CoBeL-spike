@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 in_network_params = "network_params_spikingnet.json"
 in_sim_params = "sim_params.json"
 out_all_cells = "grid_pos.json"
-env_params = "openfield.json"
+env_params = "env_params.json"
 
 # Read the parameter files
 with open(in_network_params, "r") as f:
@@ -25,7 +25,7 @@ main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
 fig_dir = os.path.join(main_data_dir, f'fig-{master_rng_seed}')
 fig_path = f'{fig_dir}/grid_poss.png'
 
-env_type = sim_dict['sim_env']
+env_type = env_dict['sim_env']
 
 env_params = env_dict['environment'][env_type]
 
@@ -239,12 +239,20 @@ plt.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', m
 plt.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s')
 plt.title('Location of cells')
 
-if sim_dict['sim_env'] == 'openfield':
-    plt.hlines(outer_ylim[0], outer_xlim[0], outer_xlim[1], color='grey', label='environment')
-    plt.hlines(outer_ylim[1], outer_xlim[0], outer_xlim[1], color='grey')
-    plt.vlines(outer_xlim[0], outer_ylim[0], outer_ylim[1], color='grey')
-    plt.vlines(outer_xlim[1], outer_ylim[0], outer_ylim[1], color='grey')
-plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+plt.hlines(outer_ylim[0], outer_xlim[0], outer_xlim[1], color='grey', label='environment')
+plt.hlines(outer_ylim[1], outer_xlim[0], outer_xlim[1], color='grey')
+plt.vlines(outer_xlim[0], outer_ylim[0], outer_ylim[1], color='grey')
+plt.vlines(outer_xlim[1], outer_ylim[0], outer_ylim[1], color='grey')
+if env_type == 'tmaze':
+    gaw = env_params['goal_arm_width']
+    cw = env_params['corridor_width']
+    plt.hlines(ymax_pos - gaw, xmin_pos, -cw / 2)
+    plt.hlines(ymax_pos - gaw, cw / 2, xmax_pos)
+    plt.vlines(-cw / 2, ymin_pos, ymax_pos - gaw)
+    plt.vlines(cw / 2, ymin_pos, ymax_pos - gaw)
+
+    
+    plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
 plt.savefig(fig_path)
 #plt.show()
 #print(pos)

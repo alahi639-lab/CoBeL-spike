@@ -286,7 +286,7 @@ class OpenFieldEnv(gym.Env):
         self.max_num_trs = net_dict['max_num_trs']
         self.steps_to_stop = simtime / dt
         self.max_tr_dur = net_dict['max_tr_dur'] / 1000.
-        self.sim_env = net_dict['sim_env']
+        self.sim_env = env_dict['sim_env']
         
         # calculate points from obstacle data for collision detection
         obs_dict = env_dict["environment"]["obstacles"]

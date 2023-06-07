@@ -17,8 +17,11 @@ with open('network_params_spikingnet.json', 'r') as fl:
 
 with open('sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
+    
+with open('env_params.json', 'r') as fl:
+    env_dict = json.load(fl)
 
-net = Network(sim_dict=sim_dict, net_dict=net_dict)
+net = Network(sim_dict=sim_dict, net_dict=net_dict, env_dict=env_dict)
 net.setup()
 comm.Barrier()
 start = datetime.now()

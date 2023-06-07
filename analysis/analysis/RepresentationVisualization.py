@@ -70,7 +70,7 @@ class RepresentationVisualization():
             self.env_dict = json.load(fl)
         self.data_path = net_dict["data_path"]
         self.sim_dict = net_dict
-        self.sim_env = net_dict['sim_env']
+        self.sim_env = self.env_dict['sim_env']
         self.env_limit_dic = self.env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])

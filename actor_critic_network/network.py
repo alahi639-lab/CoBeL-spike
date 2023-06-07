@@ -39,10 +39,11 @@ class Network:
         (see: stimulus_params.py)
     """
 
-    def __init__(self, sim_dict, net_dict):
+    def __init__(self, sim_dict, net_dict, env_dict):
 
         self.sim_dict = deepcopy(sim_dict)
         self.net_dict = deepcopy(net_dict)
+        self.sim_env = env_dict['sim_env']
         self.rem_zero_pop()
         self._create_dir_('data_path')
         # *:Iterating over all contents of the following expression (here is list).
@@ -349,12 +350,12 @@ class Network:
         # This gets the ids in sets of three, which correspond 
         # to the three border cells on each boundary of the 
         # environment (corner + wall + corner)
-        if self.sim_dict['sim_env'] == 'openfield':
+        if self.sim_env == 'openfield':
             border_id_blocks = [[border_ids[i - 1], border_ids[i], border_ids[i+1]] for i in range(0, 8, 2)]
         
         # Getting the border cells for tmaze environments is
         # much messier, and must be done explicitly
-        elif self.sim_dict['sim_env'] == 'tmaze':
+        elif self.sim_env == 'tmaze':
             blocks_dummy = [
                     [border_ids[0:2] + border_ids[13:]],
                     [border_ids[1:4] + border_ids[5:7]],
