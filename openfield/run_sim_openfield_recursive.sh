@@ -71,13 +71,14 @@ if [ $1 -le $2 ]; then
     python copy_par_files.py        # Copy parameter files to the simulation
                                     # output directory for later comparisons
     
+    python trial_generator.py
+    
     gymz-controller gym openfield.json &
     gym_pid=$(echo $!)
     mpirun --allow-run-as-root --hostfile hostfile -np $ports music nest_openfield.music
     # sleep 1m
     kill $gym_pid
-    python ../analysis/analysis_test.py
-#    python ../analysis_border/analysis_test.py    
+    python ../analysis/analysis_runner.py  
     
     ./run_sim_openfield_recursive.sh $(($1+1)) $2
 fi
