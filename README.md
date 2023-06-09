@@ -28,12 +28,14 @@ $ sudo apt-get install ffmpeg
 $ sudo apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev
 ```
 
+Make also sure you have Python3.8 installed if you are not using a conda environment.
+
 1- Creation of virtual environments: You can create either a conda environment or a python environment.
 
 Create a conda environment using the `environment.yml`:
 
 ```bash
-$ conda env create --file <path_to_repo>/environment.yml
+$ conda env create --file <path_to_repo>/install/environment.yml python=3.8
 ```
 
 and `activate` to this environment before continuing with step 2:
@@ -45,7 +47,7 @@ $ conda activate cobel-spike
 Create a python environment using the `environment.txt`:
 
 ```bash
-$ python3 -m venv <path_to_dependencies>/cobel
+$ python3.8 -m venv <path_to_dependencies>/cobel
 $ source <path_to_dependencies>/cobel/bin/activate
 $ pip install -r <path_to_repo>/environment.txt
 ```
@@ -141,10 +143,10 @@ export NEST_DOC_DIR=$NEST_INSTALL_DIR/share/doc/nest
 export NEST_MODULE_PATH=$NEST_INSTALL_DIR/lib/nest
 
 # The path where the PyNEST bindings are installed.
-export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.7/site-packages
+export NEST_PYTHON_PREFIX=$NEST_INSTALL_DIR/lib/python3.8/site-packages
 
 # The path where python-music bindings are installed.
-export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.7/site-packages
+export MUSIC_PYTHON=$MUSIC_INSTALL_DIR/lib/python3.8/site-packages
 
 export PYTHONPATH=$NEST_PYTHON_PREFIX:$MUSIC_PYTHON:$PYTHONPATH
 
@@ -193,18 +195,18 @@ If required, provide the Git username and password.
 Shell script
 </summary>
 
-1- Get this repository
+1- Get Python3.8
 
-2- Navigate to the install directory of this repository
+2- Clone this repository
 
-3- Run the script
+3- Navigate to the install directory of this repository
+
+3- Run following script
 
 ```bash
 $ ./install.sh
 ```
 
-The script requires the nest_vars_example file to be in the same folder. In case your python version is different than
-3.8, update the value inside nest_vars_example file
 </details>
 
 ---------------------------
