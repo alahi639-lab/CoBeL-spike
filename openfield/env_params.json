@@ -24,7 +24,7 @@
       "xmin_position": -1.2
     },
     "obstacles": {
-      "flag": true,
+      "flag": false,
       "centers": [
         [
           0.7,

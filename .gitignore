@@ -13,6 +13,12 @@ openfield/source_paths.sh
 **/data
 **/mc
 
+# Parameter files
+openfield/sim_params.json
+openfield/network_params_spikingnet.json
+openfield/env_params.json
+openfield/nest_openfield.music
+
 
 # Spyder and Jupyter related files
 **/.spyproject

@@ -50,7 +50,7 @@
       "p_row_sigma": 0.2,
       "p_col_sigma": 0.2,
       "rep_index": 0,
-      "max_fr": 75
+      "max_fr": 200
     },
     "num_neurons": 441,
     "sinks": {
@@ -118,7 +118,7 @@
       ],
       "rep_index": 1,
       "max_fr": [
-        20
+        15
       ]
     },
     "num_neurons": 0,
@@ -170,7 +170,7 @@
       "flag": true,
       "width": 0.2,
       "rep_index": 2,
-      "max_fr": 500.0
+      "max_fr": 2000.0
     },
     "sinks": {
       "spike_detector": {}
@@ -214,7 +214,7 @@
       "width": 2.4,
       "height": 2.4
     },
-    "num_neurons": 8,
+    "num_neurons": 0,
     "cells_prop": {
       "flag": true,
       "width": 0.2,
@@ -348,7 +348,7 @@
       }
     },
     "targets": "obstacle->action",
-    "num_neurons": 1,
+    "num_neurons": 0,
     "trg_conn": {
       "conn_spec": {
         "rule": "all_to_all"

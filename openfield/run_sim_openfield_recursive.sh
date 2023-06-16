@@ -7,12 +7,14 @@ RESET_PARAMS=false
 # names of the dynamic parameter files to be used during the simulation
 NET_PARAM_NAME="network_params_spikingnet.json"
 SIM_PARAM_NAME="sim_params.json"
-OPF_PARAM_NAME="env_params.json"
+ENV_PARAM_NAME="env_params.json"
+MUS_PARAM_NAME="nest_openfield.music"
 
 # names of the static parameter files used as a reference
 ORIG_NET_PARAM_NAME="original_network_params_spikingnet.json"
 ORIG_SIM_PARAM_NAME="original_sim_params.json"
-ORIG_OPF_PARAM_NAME="original_openfield.json"
+ORIG_ENV_PARAM_NAME="original_env_params.json"
+ORIG_MUS_PARAM_NAME="original_nest_openfield.music"
 
 # activate python env and source nest vars keyword "source" cannot be used when running script with sh
 PATHS_FILE=$CURRENT_DIR"/source_paths.sh"
@@ -45,9 +47,14 @@ if [ ! -f $CURRENT_DIR/$SIM_PARAM_NAME ]; then
     cp original_params/$ORIG_SIM_PARAM_NAME $CURRENT_DIR/$SIM_PARAM_NAME 
 fi
 
-if [ ! -f $CURRENT_DIR/$OPF_PARAM_NAME ]; then
-    echo -e '\033[0;33mNo openfield parameter file found. Copying original...\033[0m'
-    cp original_params/$ORIG_OPF_PARAM_NAME $CURRENT_DIR/$OPF_PARAM_NAME 
+if [ ! -f $CURRENT_DIR/$ENV_PARAM_NAME ]; then
+    echo -e '\033[0;33mNo environment parameter file found. Copying original...\033[0m'
+    cp original_params/$ORIG_ENV_PARAM_NAME $CURRENT_DIR/$ENV_PARAM_NAME 
+fi
+
+if [ ! -f $CURRENT_DIR/$MUS_PARAM_NAME ]; then
+    echo -e '\033[0;33mNo music config file found. Copying original...\033[0m'
+    cp original_params/$ORIG_MUS_PARAM_NAME $CURRENT_DIR/$MUS_PARAM_NAME 
 fi
 
 
@@ -68,10 +75,10 @@ if [ $1 -le $2 ]; then
     python update_random_seed.py $1 # Changing random seed for each trial
     python create_dirs.py           # Create the data directory    
     python create_grid_positions.py # Create place cells selectivity map
+    python trial_generator.py
     python copy_par_files.py        # Copy parameter files to the simulation
                                     # output directory for later comparisons
     
-    python trial_generator.py
     
     gymz-controller gym env_params.json &
     gym_pid=$(echo $!)
