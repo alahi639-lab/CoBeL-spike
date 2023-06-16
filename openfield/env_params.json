@@ -7,7 +7,7 @@
     "prefix": "of",
     "time_stamp_tolerance": 0.0001
   },
-  "sim_env": "tmaze",
+  "sim_env": "openfield",
   "environment": {
     "tmaze": {      
       "ymax_position": 1.2,
