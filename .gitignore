@@ -7,7 +7,7 @@
 # Data files
 **.dat
 **.csv
-**/source_paths.sh
+openfield/source_paths.sh
 
 # Data direcotry
 **/data
