@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 in_network_params = "network_params_spikingnet.json"
 in_sim_params = "sim_params.json"
 out_all_cells = "grid_pos.json"
-env_params = "openfield.json"
+env_params = "env_params.json"
 
 # Read the parameter files
 with open(in_network_params, "r") as f:
@@ -25,14 +25,17 @@ main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
 fig_dir = os.path.join(main_data_dir, f'fig-{master_rng_seed}')
 fig_path = f'{fig_dir}/grid_poss.png'
 
-openfield_env = env_dict['environment']['openfield']
+env_type = env_dict['sim_env']
+
+env_params = env_dict['environment'][env_type]
+
 sim_obs_dict = env_dict['environment']['obstacles']
 
-# Boundaries for the openfield enviornment
-xmin_pos, xmax_pos = openfield_env['xmin_position'], openfield_env['xmax_position']
-ymin_pos, ymax_pos = openfield_env['ymin_position'], openfield_env['ymax_position']
-openfield_xlim = np.array([xmin_pos, xmax_pos])
-openfield_ylim = np.array([ymin_pos, ymax_pos])
+# Outer boundaries for the environment
+xmin_pos, xmax_pos = env_params['xmin_position'], env_params['xmax_position']
+ymin_pos, ymax_pos = env_params['ymin_position'], env_params['ymax_position']
+outer_xlim = np.array([xmin_pos, xmax_pos])
+outer_ylim = np.array([ymin_pos, ymax_pos])
 
 # References to parameters for the different cell types
 #place, grid, border = net_dict['place'], net_dict['grid'], net_dict['border']
@@ -62,9 +65,9 @@ pos, place_pos, grid_pos, border_pos, obs_pos = [], [], [], [], []
 #     this value is then shifted by the lower boundary to adapt the point to the boundaries of
 #     the enviornment. This is done for x and y.
 def grid_in_env(dummy: list) -> list:
-    x_range, y_range = openfield_xlim[1] - openfield_xlim[0], openfield_ylim[1] - openfield_ylim[0]
-    dummy[0] = ((dummy[0] - openfield_xlim[0]) % x_range) + openfield_xlim[0]
-    dummy[1] = ((dummy[1] - openfield_ylim[0]) % y_range) + openfield_ylim[0]
+    x_range, y_range = outer_xlim[1] - outer_xlim[0], outer_ylim[1] - outer_ylim[0]
+    dummy[0] = ((dummy[0] - outer_xlim[0]) % x_range) + outer_xlim[0]
+    dummy[1] = ((dummy[1] - outer_ylim[0]) % y_range) + outer_ylim[0]
 
 
 # Check that the amount of place-cells is greater than 0
@@ -93,9 +96,9 @@ if grid["num_neurons"]:
     
     # generate a list of random coordinates inside the enviornment, these will be the start position for
     # each grid
-    x_range, y_range = openfield_xlim[1] - openfield_xlim[0], openfield_ylim[1] - openfield_ylim[0]
+    x_range, y_range = outer_xlim[1] - outer_xlim[0], outer_ylim[1] - outer_ylim[0]
     n_grids = len(g_nrows)
-    grid_start = zip(np.random.rand(n_grids) * x_range - openfield_xlim[0], np.random.rand(n_grids) * y_range - openfield_ylim[0])
+    grid_start = zip(np.random.rand(n_grids) * x_range - outer_xlim[0], np.random.rand(n_grids) * y_range - outer_ylim[0])
     
     grid_start = zip(np.random.rand(n_grids) * x_range, np.random.rand(n_grids) * y_range)
 
@@ -119,19 +122,18 @@ if grid["num_neurons"]:
 
         np.random.RandomState(sim_dict['master_rng_seed'])
 
-# Check that the amount of border cells is greater then 0 (i.e. equal to 8)
-if border["num_neurons"]:
+# Check that the amount of border cells is greater then 0
+if border["num_neurons"] and border['cells_prop']['flag']:
     xmid_pos, ymid_pos = (xmin_pos + xmax_pos) / 2, (ymin_pos + ymax_pos) / 2
-    b_flag = border['cells_prop']['flag']
     b_width = border['cells_prop']['width']
     b_rep_index = border['cells_prop']['rep_index']
     b_fr = border['cells_prop']['max_fr']
     
-    # If the flag is set to True hence border cells are desired,
-    # then create bordercells at the corners and the centers of the edges of 
-    # the environment and add them to the list of border cells
-    # By convention, border cells should be added in a !clock-wise! order starting from the top
-    if b_flag:
+
+    if env_type == 'openfield':
+        # create bordercells at the corners and the centers of the edges of 
+        # the environment and add them to the list of border cells. By convention, 
+        # border cells should be added in a !clock-wise! order starting from the top
         border_pos.append([xmid_pos, ymax_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr]) 
@@ -140,6 +142,41 @@ if border["num_neurons"]:
         border_pos.append([xmin_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmin_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr])
         border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
+    elif env_type == 'tmaze':
+        gaw = env_params['goal_arm_width']
+        cw = env_params['corridor_width']
+        y_width = ymax_pos - ymin_pos      # full width of the y axis
+        block = xmax_pos - (cw / 2)  # Width of the 'blocks' on either side of the corridor
+        #0
+        border_pos.append([xmid_pos, ymax_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
+        #1
+        border_pos.append([xmax_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
+        #2
+        border_pos.append([xmax_pos, ymax_pos - (gaw/2), b_width, gaw/2 - b_width, b_rep_index, b_fr])
+        #3
+        border_pos.append([xmax_pos, ymax_pos - gaw, b_width, b_width, b_rep_index, b_fr])
+        #4
+        border_pos.append([xmax_pos - block/2 - b_width/2, ymax_pos - gaw, (block - b_width)/2, b_width, b_rep_index, b_fr])
+        #5
+        border_pos.append([xmax_pos - block, ymid_pos - gaw/2 + b_width/2, b_width, (y_width - gaw)/2 - b_width/2, b_rep_index, b_fr])
+        #6
+        border_pos.append([xmid_pos + cw/2, ymin_pos, b_width, b_width, b_rep_index, b_fr])
+        #7
+        border_pos.append([xmid_pos, ymin_pos, cw/2 - b_width, b_width, b_rep_index, b_fr])
+        #8
+        border_pos.append([xmid_pos - cw/2, ymin_pos, b_width, b_width, b_rep_index, b_fr])
+        #9
+        border_pos.append([xmin_pos + block, ymid_pos - gaw/2 + b_width/2, b_width, (y_width - gaw)/2 - b_width/2, b_rep_index, b_fr])
+        #10
+        border_pos.append([xmin_pos + block/2 + b_width/2, ymax_pos - gaw, (block - b_width)/2, b_width, b_rep_index, b_fr])
+        #11
+        border_pos.append([xmin_pos, ymax_pos - gaw, b_width, b_width, b_rep_index, b_fr])
+        #12
+        border_pos.append([xmin_pos, ymax_pos - (gaw/2), b_width, gaw/2 - b_width, b_rep_index, b_fr])
+        #13
+        border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
+    else:
+        raise NotImplementedError # Only openfield and t-maze environments are possible
 
 
     
@@ -202,12 +239,20 @@ plt.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', m
 plt.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s')
 plt.title('Location of cells')
 
-if sim_dict['sim_env'] == 'openfield':
-    plt.hlines(openfield_ylim[0], openfield_xlim[0], openfield_xlim[1], color='grey', label='environment')
-    plt.hlines(openfield_ylim[1], openfield_xlim[0], openfield_xlim[1], color='grey')
-    plt.vlines(openfield_xlim[0], openfield_ylim[0], openfield_ylim[1], color='grey')
-    plt.vlines(openfield_xlim[1], openfield_ylim[0], openfield_ylim[1], color='grey')
-plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+plt.hlines(outer_ylim[0], outer_xlim[0], outer_xlim[1], color='grey', label='environment')
+plt.hlines(outer_ylim[1], outer_xlim[0], outer_xlim[1], color='grey')
+plt.vlines(outer_xlim[0], outer_ylim[0], outer_ylim[1], color='grey')
+plt.vlines(outer_xlim[1], outer_ylim[0], outer_ylim[1], color='grey')
+if env_type == 'tmaze':
+    gaw = env_params['goal_arm_width']
+    cw = env_params['corridor_width']
+    plt.hlines(ymax_pos - gaw, xmin_pos, -cw / 2)
+    plt.hlines(ymax_pos - gaw, cw / 2, xmax_pos)
+    plt.vlines(-cw / 2, ymin_pos, ymax_pos - gaw)
+    plt.vlines(cw / 2, ymin_pos, ymax_pos - gaw)
+
+    
+    plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
 plt.savefig(fig_path)
 #plt.show()
 #print(pos)

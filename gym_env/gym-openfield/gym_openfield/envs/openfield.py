@@ -112,7 +112,6 @@ class OpenFieldEnv(gym.Env):
         
         candidates = []
         # Check is the line segment pos->tmp_pos doesn't cross any line segment defined by the obstacle
-        # TODO: if performance suffers, do a broad pass here
         for obstacle in self.obstacle_list:
             for i, point in enumerate(obstacle):
                 obs_segment = (obstacle[i], obstacle[i - 1]) # Points need to be listed sequentially!
@@ -183,8 +182,6 @@ class OpenFieldEnv(gym.Env):
         obs_seg = np.subtract(obs2, obs1)
         traj_seg = np.subtract(traj2, traj1)
         
-        # Use 2d cross products to find distance along the line at which lines intersect
-        # TODO: it's theoretically possible to have some cases where determinant ~= 0
         dist1 = (obs_seg[0] * (obs1[1] - traj1[1]) - obs_seg[1] * (obs1[0] - traj1[0])) / (traj_seg[1] * obs_seg[0] - traj_seg[0] * obs_seg[1])
         dist2 = (traj_seg[0] * (obs1[1] - traj1[1]) - traj_seg[1] * (obs1[0] - traj1[0])) / (traj_seg[1] * obs_seg[0] - traj_seg[0] * obs_seg[1])
         
@@ -209,41 +206,7 @@ class OpenFieldEnv(gym.Env):
         return OpenFieldEnv._ccw(A, C, D) != OpenFieldEnv._ccw(B, C, D) and OpenFieldEnv._ccw(A, B, C) != OpenFieldEnv._ccw(A, B, D)
 
     def reset(self):
-        self.state = np.array([self.start_x, self.start_y])
-        # testing border/obstacle -> action connections
-#        shift = 0.6
-#        if self.trial_num <= 2:
-#            self.state = np.array([0, 1.05]) # Boundary ymax
-#        elif self.trial_num <= 4:
-#            self.state = np.array([1.05, 0]) # Boundary xmax
-#        elif self.trial_num <= 6:
-#            self.state = np.array([0, -1.05]) # Boundary ymin
-#        elif self.trial_num <= 8:
-#            self.state = np.array([-1.05, 0]) # Boundary xmin
-#        elif self.trial_num <= 10:
-#            self.state = np.array([0, 0.75]) # Obstacle ymax
-#        elif self.trial_num <= 12:
-#            self.state = np.array([0.25, 0]) # Obstacle xmax
-#        elif self.trial_num <= 14:
-#            self.state = np.array([0, -0.75]) # Obstacle ymin
-#        elif self.trial_num <= 16:
-#            self.state = np.array([-0.25, 0]) # Obstacle xmin
-        
-        # Testing path acquisition with obstacle
-#        shift = 0.6
-#        if self.trial_num <= 5:
-#            self.state = np.array([self.start_x, self.start_y]) # (0.6, 0)
-#        elif self.trial_num <= 10:
-#            self.state = np.array([self.start_x, self.start_y - shift])
-#        elif self.trial_num <= 15:
-#            self.state = np.array([self.start_x - shift, self.start_y - shift])
-#        elif self.trial_num <= 20:
-#            self.state = np.array([self.start_x - (shift*2), self.start_y - shift])
-#        elif self.trial_num <= 25:
-#            self.state = np.array([self.start_x - (shift*2), self.start_y])
-#        elif self.trial_num <= 30:
-#            self.state = np.array([self.start_x - (shift*2), self.start_y + shift])
-        
+        self.state = np.array([self.start_x, self.start_y])        
         return np.array(self.state)
 
     def _height(self, xs):
@@ -316,22 +279,14 @@ class OpenFieldEnv(gym.Env):
     def _read_json_p(self):
         with open('sim_params.json', 'r') as f:
             net_dict = json.load(f)
-        with open('openfield.json', 'r') as f:
+        with open('env_params.json', 'r') as f:
             env_dict = json.load(f)
         simtime = net_dict['simtime'] * 1000
         dt = net_dict['dt']
         self.max_num_trs = net_dict['max_num_trs']
         self.steps_to_stop = simtime / dt
         self.max_tr_dur = net_dict['max_tr_dur'] / 1000.
-        self.sim_env = net_dict['sim_env']
-        self.env_limit_dic = env_dict['environment'][self.sim_env]
-        if self.sim_env == 'openfield':
-            self.xmin_position = float(self.env_limit_dic['xmin_position'])
-            self.xmax_position = float(self.env_limit_dic['xmax_position'])
-            self.ymin_position = float(self.env_limit_dic['ymin_position'])
-            self.ymax_position = float(self.env_limit_dic['ymax_position'])
-        else:
-            print("environment {} undefined".format(self.sim_env))
+        self.sim_env = env_dict['sim_env']
         
         # calculate points from obstacle data for collision detection
         obs_dict = env_dict["environment"]["obstacles"]
@@ -349,6 +304,37 @@ class OpenFieldEnv(gym.Env):
                 # Note that the list of points needs to be given IN ORDER!
                 # Otherwise, the diagonals of the rectangle will be treated as the obstacle borders
                 self.obstacle_list.append([ll, lr, ur, ul])
+                
+        self.env_limit_dic = env_dict['environment'][self.sim_env]
+        if self.sim_env == 'openfield':
+            self.xmin_position = float(self.env_limit_dic['xmin_position'])
+            self.xmax_position = float(self.env_limit_dic['xmax_position'])
+            self.ymin_position = float(self.env_limit_dic['ymin_position'])
+            self.ymax_position = float(self.env_limit_dic['ymax_position'])
+        elif self.sim_env == 'tmaze':
+            self.xmin_position = float(self.env_limit_dic['xmin_position'])
+            self.xmax_position = float(self.env_limit_dic['xmax_position'])
+            self.ymin_position = float(self.env_limit_dic['ymin_position'])
+            self.ymax_position = float(self.env_limit_dic['ymax_position'])
+            
+            cw = self.env_limit_dic['corridor_width']
+            gaw = self.env_limit_dic['goal_arm_width']
+            
+            # These points can be added to the obstacle list to check for collision detection
+            p1 = (self.xmin_position, self.ymax_position - gaw)
+            p2 = (-cw / 2, self.ymax_position - gaw)
+            p3 = (-cw / 2, self.ymin_position)
+            p4 = (cw / 2, self.ymin_position)
+            p5 = (cw / 2, self.ymax_position - gaw)
+            p6 = (self.xmax_position, self.ymax_position - gaw)
+            
+            self.obstacle_list.append([p1, p2])
+            self.obstacle_list.append([p2, p3])
+            self.obstacle_list.append([p4, p5])
+            self.obstacle_list.append([p5, p6])
+            
+        else:
+            print("environment {} undefined".format(self.sim_env))
 
         # self.start_x = float(net_dict['start']['x_position'])
         # self.start_y = float(net_dict['start']['y_position'])

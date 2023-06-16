@@ -60,7 +60,7 @@ class MultipleAnalysis():
         
         
 
-    def _read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='openfield.json'):
+    def _read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='env_params.json'):
         self.sim_file_path = os.path.join(data_path, sim_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
@@ -69,7 +69,7 @@ class MultipleAnalysis():
             self.env_dict = json.load(f)
         # with open(sim_file, 'r') as fl:
         #     net_dict = json.load(fl)
-        self.sim_env = self.sim_dict['sim_env']
+        self.sim_env = self.env_dict['sim_env']
         self.env_limit_dic = self.env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])

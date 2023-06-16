@@ -14,9 +14,9 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = False
+PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
-ANIMATION = True
+ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
@@ -48,7 +48,7 @@ with open('../openfield/sim_params.json', 'r') as fl:
 
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
-
+    
 pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p,
                       sim_file='sim_params.json')
 tr_times = pos_obj.get_times_from_pos_file()
@@ -83,7 +83,7 @@ if PLOT_FIRINGMAP:
                         cal_covarage=True, firing_rate_quota=0.75,
                         param_file={'sim': 'sim_params.json', 
                                     'net': 'network_params_spikingnet.json',
-                                    'env': 'openfield.json'}, resolution=50)
+                                    'env': 'env_params.json'}, resolution=50)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
         print_report(VIS_NAME, "done")
     except ValueError:
@@ -184,7 +184,8 @@ else:
 VIS_NAME = "'vector field (stack)'"
 if PLOT_VEC_FIELD_STACK:
     try:
-        cell_populations = ['place', 'grid', 'border']
+#        cell_populations = ['place', 'grid', 'border']
+        cell_populations = ['border']
         for pop in cell_populations:
             try:
                 w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)

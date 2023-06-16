@@ -6,7 +6,7 @@ import sys
 import json
 import numpy as np
 import matplotlib.pyplot as plt
-from .PlotHelper import add_goal_zone, add_obstacles
+from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
 
@@ -70,25 +70,29 @@ class RepresentationVisualization():
             self.env_dict = json.load(fl)
         self.data_path = net_dict["data_path"]
         self.sim_dict = net_dict
-        self.sim_env = net_dict['sim_env']
+        self.sim_env = self.env_dict['sim_env']
         self.env_limit_dic = self.env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
             self.ymin_position = float(self.env_limit_dic['ymin_position'])
             self.ymax_position = float(self.env_limit_dic['ymax_position'])
-            self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
-            self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
-            self.hide_goal = net_dict['goal']['hide_goal']
-#            self.reward_recep_field = net_dict['goal']['reward_recep_field']
-#            self.goal_x = net_dict['goal']['x_position']
-#            self.goal_y = net_dict['goal']['y_position']
-            # Used to rewrite the environment limits to start from 0
-            self.h_label = [0, self.opn_fld_xlim[1] - self.opn_fld_xlim[0]]
-            self.v_label = [0, self.opn_fld_ylim[1] - self.opn_fld_ylim[0]]
+        elif self.sim_env == 'tmaze':
+            self.xmin_position = float(self.env_limit_dic['xmin_position'])
+            self.xmax_position = float(self.env_limit_dic['xmax_position'])
+            self.ymin_position = float(self.env_limit_dic['ymin_position'])
+            self.ymax_position = float(self.env_limit_dic['ymax_position'])
+            self.corridor_width = self.env_limit_dic['corridor_width']
+            self.goal_arm_width = self.env_limit_dic['goal_arm_width']
         else:
             print("environment {} undefined".format(self.sim_env))
             
+        self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
+        self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
+        self.hide_goal = net_dict['goal']['hide_goal']
+        # Used to rewrite the environment limits to start from 0
+        self.h_label = [0, self.opn_fld_xlim[1] - self.opn_fld_xlim[0]]
+        self.v_label = [0, self.opn_fld_ylim[1] - self.opn_fld_ylim[0]]
 
         self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
         self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
@@ -296,10 +300,10 @@ class RepresentationVisualization():
                 ind_tl += cell_params
             elif center[4] == 2:
                 field = self.compute_border_firingfield(center)
-                ind_tl = "delta_x={}, delta_y={}, {}".format(center[3] * 2, center[2] * 2, 8)
+                ind_tl = "delta_x={}, delta_y={}".format(center[2], center[3])
             elif center[4] == 3:
                 field = self.compute_border_firingfield(center)
-                ind_tl = "delta_x={}, delta_y={}, {} - obstacle cell".format(center[3] * 2, center[2] * 2, 8)
+                ind_tl = "delta_x={}, delta_y={} - obstacle cell".format(center[2], center[3])
             if self.cal_covarage and center[4] != 2:
                 field, covarage_rate = self.calculate_covarage(center, field)
 #                coverage_text = '\n firing range quota = {}, field coverage={}'.format(
@@ -326,6 +330,11 @@ class RepresentationVisualization():
                             marker='X', color='r')
                 if not self.sim_dict['goal']['hide_goal']:
                     add_goal_zone(ax, self.sim_dict)
+                    
+                
+                if center[4] == 2 and self.sim_env == 'tmaze':
+                    add_tmaze(ax, self.env_dict)
+                    
                 ax.set_title(ind_tl)
 
                 ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1],

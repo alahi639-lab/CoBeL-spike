@@ -61,7 +61,7 @@ class Weight():
 
 
     def read_sim_data(self, data_path='../openfield',
-                      sim_file='sim_params.json', env_file='openfield.json'):
+                      sim_file='sim_params.json', env_file='env_params.json'):
         """
         reads the simulation parameters from the json file
 
@@ -72,7 +72,7 @@ class Weight():
         sim_file : string, optional
             Filename of the sim_param file. The default is 'sim_params.json'.
         env_file: string, optional
-            Filename of the environment parameter file. default is 'openfield.json'
+            Filename of the environment parameter file. default is 'env_params.json'
         Returns
         -------
         None.

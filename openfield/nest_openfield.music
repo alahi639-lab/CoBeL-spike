@@ -17,7 +17,7 @@ rtf=1.0
   music_timestep=0.0001
   grid_positions_filename=grid_pos.json
   representation_type=border
-[discretize_g]
+[discretize_o]
   binary=discretize_adapter_pois
   args=
   np=1

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
-from .PlotHelper import add_goal_zone, add_obstacles
+from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
 class PositionFile():
@@ -68,13 +68,13 @@ class PositionFile():
         with open('../openfield/sim_params.json', 'r') as f:
             net_dict = json.load(f)
             
-        with open('../openfield/openfield.json', 'r') as f:
+        with open('../openfield/env_params.json', 'r') as f:
             self.env_dict = json.load(f)
             
 
-        self.sim_env = net_dict['sim_env']
+        self.sim_env = self.env_dict['sim_env']
         self.env_limit_dic = self.env_dict['environment'][self.sim_env]
-        if self.sim_env == 'openfield':
+        if self.sim_env == 'openfield' or self.sim_env == 'tmaze':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
             self.ymin_position = float(self.env_limit_dic['ymin_position'])
@@ -174,6 +174,9 @@ class PositionFile():
             
             if self.sim_dict['goal']['hide_goal'] == False:
                 add_goal_zone(ax, self.sim_dict, tr=tr)
+                
+            if self.sim_env == 'tmaze':
+                add_tmaze(ax, self.env_dict)
 
             # "best" legend location = 0
             # to draw the legend outside the axes requires bbox

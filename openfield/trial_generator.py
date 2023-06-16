@@ -15,10 +15,10 @@ with open('./sim_params.json', 'r') as fl:
 total_trial_num = tmp_dict['max_num_trs']
 
 reward_rad = 0.3
-reward_x_first_half = 0.5
-reward_y_first_half = 0.5
-reward_x_second_half = -0.5
-reward_y_second_half = -0.5
+reward_x_first_half = 0.8
+reward_y_first_half = 0.8
+reward_x_second_half = -0.8
+reward_y_second_half = 0.8
 
 # Create DataFrame of trials
 trials = pd.DataFrame({

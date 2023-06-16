@@ -1,7 +1,6 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 4,
-  "sim_env": "openfield",
+  "max_num_trs": 2,
   "goal": {
     "hide_goal": false
   },
@@ -11,11 +10,11 @@
   "PlToAcBoundConn": true,
   "start": {
     "x_position": 0,
-    "y_position": 0
+    "y_position": -0.4
   },
   "overwrite_files": true,
   "local_num_threads": 1,
-  "max_tr_dur": 2000,
+  "max_tr_dur": 5000,
   "dt": 0.1,
   "master_rng_seed": 1,
   "np_nest": 1,
