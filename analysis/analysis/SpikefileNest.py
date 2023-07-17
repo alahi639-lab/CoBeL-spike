@@ -86,7 +86,7 @@ class SpikefileNest():
         self.time_vec = np.arange(start=0., stop=self.max_time, step=bin_size)
         self.hist_edges = (self.time_vec[:-1] + self.time_vec[1:]) / 2
         self.fr_vec = np.zeros(shape=(self.neuron_ids.max() + self.neuron_ids.min() + 1, self.time_vec.size - 1))
-        print(self.neuron_ids)
+#        print(self.neuron_ids)
 
         for k_ in self.neuron_ids:
             tmp_spks = self.spk_data.get_group(k_).time.values

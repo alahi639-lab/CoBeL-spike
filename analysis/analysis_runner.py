@@ -16,7 +16,7 @@ from analysis import RepresentationVisualization as RV
 PLOT_FIRINGMAP = False
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
-ANIMATION = False
+ANIMATION = True
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
@@ -49,8 +49,7 @@ with open('../openfield/sim_params.json', 'r') as fl:
 seed = net_dict['master_rng_seed']
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
     
-pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p,
-                      sim_file='sim_params.json')
+pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p)
 tr_times = pos_obj.get_times_from_pos_file()
 
 
@@ -123,8 +122,8 @@ VIS_NAME = "'animation'"
 if ANIMATION:
     try:
         animation = MA( path=net_dict['data_path'],
-                        flname_dict=[['loc', 'action', 'place']
-                                    ,['weight', 'grid', 'border']],
+                        flname_dict=[['loc', 'action']
+                                    ,['place', 'border']],
                         fig_path=fig_p)
         animation.animate_tr_by_tr_loc(frame_dur=20, summary=False, dpi=200)
         #animation.plot_rat_pos_tr_by_tr_loc()

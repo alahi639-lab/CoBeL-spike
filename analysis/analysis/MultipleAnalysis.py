@@ -10,6 +10,7 @@ import matplotlib.animation as animation
 from .SpikefileNest import SpikefileNest
 from .Weight import Weight
 from .PositionFileAdapter import PositionFileAdapter
+from .PositionFile import PositionFile
 from .PlotHelper import add_goal_zone, add_obstacles
 
 
@@ -47,7 +48,8 @@ class MultipleAnalysis():
             if entry in self.entries or entry == 'BLANK':
                 continue
             elif entry == 'loc':
-                pop = PositionFileAdapter(path, 'agents_location.dat', fig_path=fig_path)
+#                pop = PositionFileAdapter(path, 'agents_location.dat', fig_path=fig_path)
+                pop = PositionFile(path, 'locs_time.dat', fig_path=fig_path)
                 pop.read_pos_file()
             elif entry == 'weight':
                 pop = Weight(path, 'place-0.csv', fig_path=fig_path)
@@ -78,15 +80,13 @@ class MultipleAnalysis():
             self.ymax_position = float(self.env_limit_dic['ymax_position'])
             self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
             self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
-            self.hide_goal = self.sim_dict['goal']['hide_goal']
+            self.hide_goal = self.env_dict['environment']['goal']['hide_goal']
 #            self.reward_recep_field = self.sim_dict['goal']['reward_recep_field']
 #            self.goal_x = self.sim_dict['goal']['x_position']
 #            self.goal_y = self.sim_dict['goal']['y_position']
         else:
             print("environment {} undefined".format(self.sim_env))
-        self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
-        self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
-        self.hide_goal = self.sim_dict['goal']['hide_goal']
+            raise NotImplementedError
 #        self.reward_recep_field = self.sim_dict['goal']['reward_recep_field']
 #        self.goal_x = self.sim_dict['goal']['x_position']
 #        self.goal_y = self.sim_dict['goal']['y_position']
@@ -113,8 +113,10 @@ class MultipleAnalysis():
                 self.ax[key].set_title('trajectory')
                 self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
                 self.ax[key].set_box_aspect(1)
-                self.ax[key].set_xlim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
-                self.ax[key].set_ylim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
+                self.ax[key].set_xlim(self.xmin_position, self.xmax_position)
+                self.ax[key].set_ylim(self.ymin_position, self.ymax_position)
+#                self.ax[key].set_xlim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
+#                self.ax[key].set_ylim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
             elif key == "weight":
                 self.ax[key].set_title('vector field')
                 self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
@@ -140,20 +142,22 @@ class MultipleAnalysis():
 
         self.dot_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', marker='o')
         self.line_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', linestyle='-')
-        weight_field = self.entries["weight"][0].vector_field(time=st_time)
-        self.vec_field = self.ax["weight"].quiver(
-                self.entries["weight"][0].place_locs[:, 0], 
-                self.entries["weight"][0].place_locs[:, 1],
-                weight_field[0, :], weight_field[1, :], 
-                scale_units='xy', angles='xy', scale=.2
-        )
         
-        border_flag = True
+        if 'weight' in self.entries: #TODO: move this block?
+            weight_field = self.entries["weight"][0].vector_field(time=st_time)
+            self.vec_field = self.ax["weight"].quiver(
+                    self.entries["weight"][0].place_locs[:, 0], 
+                    self.entries["weight"][0].place_locs[:, 1],
+                    weight_field[0, :], weight_field[1, :], 
+                    scale_units='xy', angles='xy', scale=.2
+            )
+        
+        border_flag = False
         if border_flag:
             self._border(self.entries["weight"][0].place_locs[:, 0].min(), self.entries["weight"][0].place_locs[:, 0].max(), self.entries["weight"][0].place_locs[:, 1].min(), self.entries["weight"][0].place_locs[:, 1].max(), "weight")
             self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
 
-        if not self.sim_dict['goal']['hide_goal']:
+        if not self.hide_goal:
             add_goal_zone(self.ax["loc"], self.sim_dict)
             
 
@@ -330,15 +334,23 @@ class MultipleAnalysis():
         -------
         None.
 
-        """   
-        init_pos = np.where((self.entries["loc"][0].pos_xy[:, 0] == self.sim_dict['start']['x_position']) &
-                            (self.entries["loc"][0].pos_xy[:, 1] == self.sim_dict['start']['y_position']))[0]
-        init_pos_ex_begin = self.entries["loc"][0].pos_time[init_pos[1:][np.diff(init_pos) > 1]]
+#        """   
+#        init_pos = np.where((self.entries["loc"][0].pos_xy[:, 0] == self.sim_dict['start']['x_position']) &
+#                            (self.entries["loc"][0].pos_xy[:, 1] == self.sim_dict['start']['y_position']))[0]
+#        init_pos_ex_begin = self.entries["loc"][0].pos_time[init_pos[1:][np.diff(init_pos) > 1]]
 
-        start_times = np.hstack((0.0, init_pos_ex_begin))
-        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][0].pos_time[-1]))
+#        start_times = np.hstack((0.0, init_pos_ex_begin))
+#        end_times = np.hstack((init_pos_ex_begin, self.entries["loc"][0].pos_time[-1]))
+        
+        trial_times = self.entries["loc"][0].get_times_from_pos_file()
+        start_times = [trial['start_time'] for trial in trial_times]
+        end_times = [trial['end_time'] for trial in trial_times]
+        max_trs = self.sim_dict['max_num_trs']
+        if len(start_times) > max_trs:
+            start_times = start_times[0:max_trs]
+            end_times = end_times[0:max_trs]
 
-        if summary & (start_times.size >= self.max_num_anims_per_session):
+        if summary and (len(start_times) >= self.max_num_anims_per_session):
             print('Too many successful trials! Animating only for the first' + ' {} trials and the last one ...'.format(self.max_num_anims_per_session))
             start_times = np.hstack((start_times[0:5], start_times[-1]))
             end_times = np.hstack((end_times[0:5], end_times[-1]))

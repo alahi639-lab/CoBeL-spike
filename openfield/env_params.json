@@ -43,6 +43,9 @@
         1.0,
         1.0
       ]
+    },
+    "goal": {
+      "hide_goal": false
     }
   },
   "Env": {
