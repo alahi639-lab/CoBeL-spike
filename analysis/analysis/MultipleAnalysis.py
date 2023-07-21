@@ -11,6 +11,7 @@ from .SpikefileNest import SpikefileNest
 from .Weight import Weight
 from .PositionFileAdapter import PositionFileAdapter
 from .PositionFile import PositionFile
+from .RepresentationVisualization import RepresentationVisualization as RV
 from .PlotHelper import add_goal_zone, add_obstacles
 
 
@@ -51,12 +52,24 @@ class MultipleAnalysis():
 #                pop = PositionFileAdapter(path, 'agents_location.dat', fig_path=fig_path)
                 pop = PositionFile(path, 'locs_time.dat', fig_path=fig_path)
                 pop.read_pos_file()
-            elif entry == 'weight':
+            elif entry == 'weight' or entry == 'p_stack':
                 pop = Weight(path, 'place-0.csv', fig_path=fig_path)
                 pop.read_files()
+            elif entry == 'fmap':
+                gpos_path = '../data/test/' # TODO construct filepath from params
+                pop = RV(gpos_path, 'grid_pos.json', fig_path=fig_path, cal_covarage=True,
+                          firing_rate_quota=.75, param_file={'sim': 'sim_params.json', 
+                                    'net': 'network_params_spikingnet.json',
+                                    'env': 'env_params.json'}, resolution=50)
             else:
-                pop = SpikefileNest(path, f'{entry}-0.gdf', fig_path=fig_path)
-                pop.calc_avg_fr()
+                try:
+                    pop = SpikefileNest(path, f'{entry}-0.gdf', fig_path=fig_path)
+                    pop.calc_avg_fr()
+                except FileNotFoundError:
+                    print(f'{entry} cell population not found for this simulation!')
+                    i = np.nonzero(self.flname_dict == entry)
+                    self.flname_dict[i][0] = 'BLANK'
+                    continue
             self.entries[entry] = [pop]     
 
         
@@ -103,7 +116,7 @@ class MultipleAnalysis():
         self.ax[key].hlines(x_max, y_min, y_max, color=cl, lw=lw_, linestyle=ls)  
 
 
-    def __anim_init(self):
+    def __anim_init(self, trial_start_time):
         """ 
         Initialization function for the 'animation' module of 'matplotlib'
         """
@@ -115,14 +128,40 @@ class MultipleAnalysis():
                 self.ax[key].set_box_aspect(1)
                 self.ax[key].set_xlim(self.xmin_position, self.xmax_position)
                 self.ax[key].set_ylim(self.ymin_position, self.ymax_position)
-#                self.ax[key].set_xlim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
-#                self.ax[key].set_ylim((self.entries["weight"][0].place_locs[:, 0].min() - .5, self.entries["weight"][0].place_locs[:, 0].max() + .5))
             elif key == "weight":
                 self.ax[key].set_title('vector field')
                 self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
                 self.ax[key].set_box_aspect(1)
                 self.ax[key].set_xlim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
                 self.ax[key].set_ylim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
+                weight_field = self.entries["weight"][0].vector_field(time=trial_start_time)
+                self.vec_field = self.ax["weight"].quiver(
+                    self.entries["weight"][0].place_locs[:, 0], 
+                    self.entries["weight"][0].place_locs[:, 1],
+                    weight_field[0, :], weight_field[1, :], 
+                    scale_units='xy', angles='xy', scale=.2
+                    )
+            elif key == "p_stack":
+                self.ax[key].set_title('place vector stack')
+                self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
+                self.ax[key].set_box_aspect(1)
+                self.ax[key].set_xlim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
+                self.ax[key].set_ylim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
+                field_pos, arrows, n = item[0].calc_vector_field_stack_at_time(trial_start_time, cell_type='place')
+                self.p_stack = self.ax['p_stack'].quiver(
+                        field_pos[0, :], field_pos[1, :],
+                      arrows[0, :] / n, arrows[1, :] / n,
+                      scale_units='xy', angles='xy', scale=1)
+            elif key == 'fmap':
+                self.ax[key].set_title('firing map')
+                self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
+                self.ax[key].set_box_aspect(1)
+                self.ax[key].set_xlim(self.xmin_position, self.xmax_position)
+                self.ax[key].set_ylim(self.ymin_position, self.ymax_position)
+                x, y, field = self.entries['fmap'][0].plot_firing_maps_on_ax(self.ax['fmap'])
+                pcolor = self.ax['fmap'].pcolormesh(x, y, field)
+                self.entries['fmap'].append(pcolor)
+                plt.colorbar(pcolor, ax=self.ax['fmap'], orientation="vertical")
             else:
                 self.ax[key].set_title(f'{key} cells')
                 fr_range = (item[0].fr_vec_smth.min(), item[0].fr_vec_smth.max())
@@ -143,19 +182,16 @@ class MultipleAnalysis():
         self.dot_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', marker='o')
         self.line_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', linestyle='-')
         
-        if 'weight' in self.entries: #TODO: move this block?
-            weight_field = self.entries["weight"][0].vector_field(time=st_time)
-            self.vec_field = self.ax["weight"].quiver(
-                    self.entries["weight"][0].place_locs[:, 0], 
-                    self.entries["weight"][0].place_locs[:, 1],
-                    weight_field[0, :], weight_field[1, :], 
-                    scale_units='xy', angles='xy', scale=.2
-            )
+#        if 'weight' in self.entries:
+#        if 'fmap' in self.entries:
+            
         
-        border_flag = False
+        border_flag = True
         if border_flag:
-            self._border(self.entries["weight"][0].place_locs[:, 0].min(), self.entries["weight"][0].place_locs[:, 0].max(), self.entries["weight"][0].place_locs[:, 1].min(), self.entries["weight"][0].place_locs[:, 1].max(), "weight")
-            self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
+            if 'weight' in self.entries:
+                self._border(self.entries["weight"][0].place_locs[:, 0].min(), self.entries["weight"][0].place_locs[:, 0].max(), self.entries["weight"][0].place_locs[:, 1].min(), self.entries["weight"][0].place_locs[:, 1].max(), "weight")
+            if 'loc' in self.entries:
+                self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
 
         if not self.hide_goal:
             add_goal_zone(self.ax["loc"], self.sim_dict)
@@ -200,11 +236,16 @@ class MultipleAnalysis():
                     arr.append(self.line_pos)
                     arr.append(self.dot_pos)
             elif key == "weight":
-                if (cnt == 0) | (cnt == self.nframes - 1):
-                    weight_field = item[0].vector_field(time=T)
-                    self.vec_field.set_UVC(weight_field[0, :], weight_field[1, :])
-                    self.ax[key].set_title('Vector field, update at {} s'.format(np.around(T/1000, 1)))
-                    arr.append(self.vec_field)
+                continue #trying this out- vector fields should generally only update at the moment between animations
+#                if (cnt == 0) | (cnt == self.nframes - 1):
+#                    weight_field = item[0].vector_field(time=T)
+#                    self.vec_field.set_UVC(weight_field[0, :], weight_field[1, :])
+#                    self.ax[key].set_title('Vector field, update at {} s'.format(np.around(T/1000, 1)))
+#                    arr.append(self.vec_field)
+            elif key == 'fmap':
+                continue # firing maps don't change during trials
+            elif key == 'p_stack':
+                continue # vector fields should generally only update at the moment between animations
             else:
                 #if cnt != 0 and ((T - self.time_bins[0]) > self.frame_dur_fr):   
                 fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= T - item[2]) & (item[0].hist_edges < T)]
@@ -271,7 +312,7 @@ class MultipleAnalysis():
             layout="tight"
         )       
 
-        self.__anim_init()
+        self.__anim_init(mov_st_time)
         anim = animation.FuncAnimation(
             self.fig, 
             self.__update, 
@@ -287,7 +328,8 @@ class MultipleAnalysis():
         plt.close(self.fig)
         
         for key, item in self.entries.items():
-            if key == "loc" or key == "weight":
+#            if key == "loc" or key == "weight" or key == "fmap":
+            if key in ['loc', 'weight', 'fmap', 'p_stack']:
                 continue
             item.pop()
             item.pop()

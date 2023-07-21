@@ -50,7 +50,8 @@ class SpikefileNest():
     def _file_path_does_not_exist_error(self):
         print(
             'Could not find {}. Check whether the data file exists and whether the path to the file is correct!'.format(
-                self.file_path))  # TODO: Actually throw an error
+                self.file_path))
+        raise FileNotFoundError
 
     def _create_fig_path_if_not_exists(self):
         if not os.path.exists(self.fig_path):

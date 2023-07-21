@@ -32,6 +32,7 @@ class Weight():
         self.get_trial_data()
         # Used to rewrite the environment limits to start from 0
         env_limits = self.env_dict['environment']['openfield']
+        self.hide_goal = self.env_dict['environment']['goal']['hide_goal']
         self.h_limit = [env_limits['xmin_position'], env_limits['xmax_position']]
         self.v_limit = [env_limits['ymin_position'], env_limits['ymax_position']]
         self.h_label = [0, self.h_limit[1] - self.h_limit[0]]
@@ -286,7 +287,7 @@ class Weight():
                     angles='xy',
                     scale=1.8)
             
-            if not self.sim_dict['goal']['hide_goal']:
+            if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
                 add_goal_zone(ax, self.sim_dict, tr=tr)
             
@@ -431,7 +432,7 @@ class Weight():
                               angles='xy',
                               color=clr[int(self.place_locs[i, 4])],
                               scale=scl)#[int(self.place_locs[i, 4])])
-                    if not self.sim_dict['goal']['hide_goal']:
+                    if not self.hide_goal:
                         tr = self.get_trial_from_t(time)
                         add_goal_zone(ax, self.sim_dict, tr=tr)
                     ax.set_xlim((self.place_locs[:, 0].min() - .5,
@@ -456,7 +457,7 @@ class Weight():
             ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
                       scale_units='xy', angles='xy', scale=1)
-            if self.sim_dict['goal']['hide_goal'] == False:
+            if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
                 add_goal_zone(ax, self.sim_dict, tr=tr)
             ax.set_xlim((self.place_locs[:, 0].min() - .5,
@@ -474,6 +475,43 @@ class Weight():
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
             
+    def calc_vector_field_stack_at_time(self, time, cell_type=None):
+        '''
+        Calculates the average vector field as above without plotting. This is useful for animation
+        '''
+#        if cell_type == 'place':
+#            self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+#        elif cell_type == 'grid':
+#            self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
+#        elif cell_type == 'border':
+#            self.get_times_from_DA(dop_flname='dopamine_b-0.gdf')
+#            self.get_init_ws()
+#            self.get_action_vecs()
+#            self.get_firing_fields(filename='borderID_pos.dat')
+#            self.w_range = [0, 1]
+#            self.times = [0]
+#        else:
+#            raise ValueError('cell_type must be provided to plot_vector_field_stack')
+        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+        n = 0
+        for j in range(self.x_vect_pos.shape[0]):
+            for k in range(self.y_vect_pos.shape[0]):
+                self.temp_vec_field[0, n] = self.x_vect_pos[j]
+                self.temp_vec_field[1, n] = self.y_vect_pos[k]
+                n += 1
+
+#        for time in self.times:
+        self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+        vector_field = self.vector_field(time)
+        for i in range(len(vector_field[0, :])):
+            self.vector_grid(vector_field, i, self.place_locs[i, 4])
+            if self.place_locs[i, 4] != 2:
+                self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
+                
+        return self.temp_vec_field, self.stack_vec_field, n
+            
     def plot_vector_field_all(self, fl_suffix='', frm='pdf'):
         '''
         sums up the individual vector fields from all populations
@@ -529,7 +567,7 @@ class Weight():
             ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
                       scale_units='xy', angles='xy', scale=1)
-            if self.sim_dict['goal']['hide_goal'] == False:
+            if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
                 add_goal_zone(ax, self.sim_dict, tr=tr)
 #            ax.set_xlim((self.place_locs[:, 0].min() - .5,
@@ -550,84 +588,8 @@ class Weight():
             
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
-            
-    def plot_vector_field_all(self, fl_suffix='', frm='pdf'):
-        '''
-        sums up the individual vector fields from all populations
 
-        Parameters
-        ----------
-        fl_suffix : TYPE, optional
-            DESCRIPTION. The default is ''.
-        frm : TYPE, optional
-            DESCRIPTION. The default is 'pdf'.
-            
-        Returns
-        -------
-        None.
-
-        '''
-        self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
-        
-        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
-        n = 0
-        for j in range(self.x_vect_pos.shape[0]):
-            for k in range(self.y_vect_pos.shape[0]):
-                self.temp_vec_field[0, n] = self.x_vect_pos[j]
-                self.temp_vec_field[1, n] = self.y_vect_pos[k]
-                n += 1
-
-        for time in self.times:
-            self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
-            path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
-            if not os.path.exists(path):
-                os.system("mkdir " + path)
-            self.read_files(cell_type='place', quiet=True)
-            vector_field = self.vector_field(time)
-            for i in range(len(vector_field[0, :])):
-                self.vector_grid(vector_field, i, self.place_locs[i, 4])
-                if self.place_locs[i, 4] != 2:
-                    self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
-                    
-            self.read_files(cell_type='grid', quiet=True)
-            vector_field = self.vector_field(time)
-            for i in range(len(vector_field[0, :])):
-                self.vector_grid(vector_field, i, self.place_locs[i, 4])
-                if self.place_locs[i, 4] != 2:
-                    self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
-                
-                
-            flname = 'complete-vectorfield-weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
-            print('\tWeight: Plotting complete stack-vector field for time {}'.format(time) +
-                  ' and saving it as {} ...\n'.format(flname))
-            fig, ax = plt.subplots()
-            ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
-                      self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
-                      scale_units='xy', angles='xy', scale=1)
-            if self.sim_dict['goal']['hide_goal'] == False:
-                tr = self.get_trial_from_t(time)
-                add_goal_zone(ax, self.sim_dict, tr=tr)
-#            ax.set_xlim((self.place_locs[:, 0].min() - .5,
-#                         self.place_locs[:, 0].max() + .5))
-#            ax.set_ylim((self.place_locs[:, 1].min() - .5,
-#                         self.place_locs[:, 1].max() + .5))
-            
-            ax.set_xlim((self.h_limit[0] - .5, self.h_limit[1] + .5))
-            ax.set_ylim((self.v_limit[0] - .5, self.v_limit[1] + .5))
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
-            ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
-            ax.set_aspect(1)
-            # rewrite the environment limits to start from 0
-            plt.xticks(ticks=self.h_limit, labels=self.h_label)
-            plt.yticks(ticks=self.v_limit, labels=self.v_label)
-            
-            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
-            plt.close(fig)
-
-    def get_times_from_DA(self, dop_flname, plot_selective=True, max_times=4):
+    def get_times_from_DA(self, dop_flname, plot_selective=False, max_times=4):
         """
         gets time points where the vector fields change due to STDP learning
         """
