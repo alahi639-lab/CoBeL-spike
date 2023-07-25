@@ -49,7 +49,7 @@ test1 = f(file_json_1, file_music)
 ###----- Example section**
 
 # update the simulation time, simulation time step, number of processor used by nest, number of neurons from input and actor parms
-test1.update_simtime_json() # Updates TO sim_params.json (just to calculate simtime from num_trials * trial_duration)
+#test1.update_simtime_json() # Updates TO sim_params.json (just to calculate simtime from num_trials * trial_duration)
 # Update from sim_params.json
 test1.update_simtime()
 test1.update_simdt()

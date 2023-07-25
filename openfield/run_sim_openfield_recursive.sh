@@ -59,14 +59,15 @@ fi
 
 
 
-python update_music_file.py     # Make sure whether the updated parameters
-                                # are also updated in the music conf. file
-                                
-ports="$(grep -Eo '[0-9]{1,}' hostfile)" # There is only one number in the hostfile, so this 
-                                         # regex should always retrieve the correct number of ports
 
 if [ $1 -le $2 ]; then
 
+    python trial_generator_ray.py
+    python update_music_file.py     # Make sure whether the updated parameters
+                                    # are also updated in the music conf. file
+                                    
+    ports="$(grep -Eo '[0-9]{1,}' hostfile)" # There is only one number in the hostfile, so this 
+                                             # regex should always retrieve the correct number of ports
     echo "running simulation for trial $1 out of $2"
     rm -f grid_pos.json
     rm -rf ./of
@@ -75,7 +76,6 @@ if [ $1 -le $2 ]; then
     python update_random_seed.py $1 # Changing random seed for each trial
     python create_dirs.py           # Create the data directory    
     python create_grid_positions.py # Create place cells selectivity map
-    python trial_generator.py
     python copy_par_files.py        # Copy parameter files to the simulation
                                     # output directory for later comparisons
     
