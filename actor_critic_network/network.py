@@ -56,19 +56,12 @@ class Network:
         self.rat_pos_all = [self.curr_pos]
         self.epsilon = 1e-4
         self._last_music_ch_id = 0
-
-    def _istest_(self, flag=False):
-
-        if flag:
-            self.data_path = self.sim_dict['data_path'] + '_test'
-            self.fig_path = self.sim_dict['fig_path'] + '_test'
-        else:
-            self.data_path = self.sim_dict['data_path']
-            self.fig_path = self.sim_dict['fig_path']
+        self.data_path = self.sim_dict['data_path']
+        self.fig_path = self.sim_dict['fig_path']
 
     def _create_dir_(self, name):
 
-        for l in ['', '_test']:
+        for l in ['']:#, '_test']:
             if os.path.isdir(self.sim_dict[name] + l):
                 print('Data path already exist!\n')
             else:
@@ -449,7 +442,7 @@ class Network:
                 self.net_dict.pop(pop) #Note that the pop METHOD is being called here
 
     def create_network(self):
-        self._istest_(False)
+#        self._istest_(False)
         self._remove_existing_gdffiles_()
         self.pop_dict = {}
         for pop in self.net_dict.keys():

@@ -79,6 +79,7 @@ class OpenFieldEnv(gym.Env):
             goal_x = trial_dummy['goal_x'].values[0]
             goal_y = trial_dummy['goal_y'].values[0]
             self.reward_recep_field = trial_dummy['goal_rad'].values[0]      
+            self.max_tr_dur = trial_dummy['max_tr_dur'].values[0] / 1000
 
         else:
             self.start_x = self.xmax_position+10.
@@ -86,7 +87,8 @@ class OpenFieldEnv(gym.Env):
             goal_x = self.xmin_position
             goal_y = self.ymin_position
             self.reward_recep_field = 0.0
-        self.goal_position = np.array([goal_x, goal_y])            
+        self.goal_position = np.array([goal_x, goal_y])        
+        
     def seed(self, seed=None): 
         self.np_random, seed = seeding.np_random(seed)
         return [seed]
@@ -285,7 +287,7 @@ class OpenFieldEnv(gym.Env):
         dt = net_dict['dt']
         self.max_num_trs = net_dict['max_num_trs']
         self.steps_to_stop = simtime / dt
-        self.max_tr_dur = net_dict['max_tr_dur'] / 1000.
+#        self.max_tr_dur = net_dict['max_tr_dur'] / 1000.
         self.sim_env = env_dict['sim_env']
         
         # calculate points from obstacle data for collision detection

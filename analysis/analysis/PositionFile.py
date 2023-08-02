@@ -14,7 +14,7 @@ class PositionFile():
     Representing a position file.
     """
 
-    def __init__(self, data_path, filename, fig_path, sim_file):
+    def __init__(self, data_path, filename, fig_path):
         print("Starting processing agent's location using json file ...\n")
 
         self.file_path = os.path.join(data_path, filename)
@@ -81,14 +81,10 @@ class PositionFile():
             self.ymax_position = float(self.env_limit_dic['ymax_position'])
             self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
             self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
-            self.hide_goal = net_dict['goal']['hide_goal']
-
+            self.hide_goal = self.env_dict['environment']['goal']['hide_goal']
         else:
             print("environment {} undefined".format(self.sim_env))
-
-        self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
-        self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
-        self.hide_goal = net_dict['goal']['hide_goal']
+            raise NotImplementedError
 
 
     def read_pos_file(self):
@@ -108,6 +104,8 @@ class PositionFile():
         else:
             self.pos_data = []
             tmp = pd.read_csv(self.file_path, sep='\t')
+            self.pos_time = tmp.time.values * 1000
+            self.pos_xy = tmp.values[:, 2:]
             self.grp_data = tmp.groupby(by='trial')
             self.num_trials = self.grp_data.ngroups
             self.tr_ids = list(self.grp_data.groups.keys())
@@ -172,7 +170,7 @@ class PositionFile():
             plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
             plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
             
-            if self.sim_dict['goal']['hide_goal'] == False:
+            if not self.hide_goal:
                 add_goal_zone(ax, self.sim_dict, tr=tr)
                 
             if self.sim_env == 'tmaze':

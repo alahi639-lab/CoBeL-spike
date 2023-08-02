@@ -89,14 +89,14 @@ class RepresentationVisualization():
             
         self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
         self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
-        self.hide_goal = net_dict['goal']['hide_goal']
+        self.hide_goal = self.env_dict['environment']['goal']['hide_goal']
         # Used to rewrite the environment limits to start from 0
         self.h_label = [0, self.opn_fld_xlim[1] - self.opn_fld_xlim[0]]
         self.v_label = [0, self.opn_fld_ylim[1] - self.opn_fld_ylim[0]]
 
         self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
         self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
-        self.hide_goal = net_dict['goal']['hide_goal']
+
 
     def compute_grid_firingfield(self, pars):
         """ returns the firing field of a single grid cell.
@@ -312,8 +312,8 @@ class RepresentationVisualization():
             if center[4] in [0, 1]:
                 sum_field += field
 
-            start_point = [self.sim_dict['start']['x_position'],
-                           self.sim_dict['start']['y_position']]
+#            start_point = [self.sim_dict['start']['x_position'],
+#                           self.sim_dict['start']['y_position']]
 
             if plot_inds:  # saves individual fields
                 fig, ax = plt.subplots()
@@ -325,10 +325,10 @@ class RepresentationVisualization():
                                shading='auto')
                 ax.set_ylabel('y')
                 ax.set_xlabel('x')
-                plt.scatter(start_point[0],
-                            start_point[1],
-                            marker='X', color='r')
-                if not self.sim_dict['goal']['hide_goal']:
+#                plt.scatter(start_point[0],
+#                            start_point[1],
+#                            marker='X', color='r')
+                if not self.hide_goal:
                     add_goal_zone(ax, self.sim_dict)
                     
                 
@@ -379,7 +379,6 @@ class RepresentationVisualization():
             
         #num_cells_text = '\n' + r"$N_{GC} = $" + f"{num_grid}, " + "$N_{PC} = $" + f"{num_place}"
 
-
         fig_options = [(None, ""), (0, "_0_")]
         for item in fig_options:
             fig, ax = plt.subplots(1, 1, figsize=(9, 7.25))  # the color bar range starts always from min value
@@ -390,13 +389,13 @@ class RepresentationVisualization():
                            edgecolors='none',
                            shading='auto',
                            vmin=item[0])
-            ax.scatter(start_point[0],
-                       start_point[1],
-                       marker='X',
-                       color='r')
+#            ax.scatter(start_point[0],
+#                       start_point[1],
+#                       marker='X',
+#                       color='r')
             #ax.set_ylabel('y (a.u.)')
             #ax.set_xlabel('x (a.u.)')
-            if self.sim_dict['goal']['hide_goal'] == False:
+            if self.hide_goal == False:
                 add_goal_zone(ax, self.sim_dict)
                 
             if self.nps['border']['num_neurons']:
@@ -445,3 +444,113 @@ class RepresentationVisualization():
             if not file_exists:
                 self.write_header()
 #            self.save_coverage_log()
+                
+    def plot_firing_maps_on_ax(self, ax, show_obs=False):
+        """
+        As above, but plots on a given axis rather than creating one.
+        Used for animation.
+
+        """
+        
+        list_coverage = []
+        num_place = 0
+        num_grid = 0
+        sum_field = np.zeros((self.x_pos.size, self.y_pos.size))
+        total_tl_list = []
+        for i, center in enumerate(self.cell_centers):
+            
+            if center[4] == 0:
+                field = self.compute_place_firingfield(center)
+                ind_tl = r'$N_{PC} = $'+'{}, '.format(num_place) 
+                cell_params = r"$\sigma_x={}, \sigma_y={}$".format(center[3], center[2])
+                num_place += 1
+                if cell_params not in total_tl_list:
+                    total_tl_list.append(cell_params)
+                ind_tl += cell_params
+            elif center[4] == 1:
+                field = self.compute_grid_firingfield(center)
+                ind_tl = r'$N_{GC} = $'+'{}, '.format(num_grid) 
+                cell_params = r"$\lambda={}, \kappa={}$".format(center[3], center[2])
+                num_grid += 1
+                if cell_params not in total_tl_list:
+                    total_tl_list.append(cell_params)
+                ind_tl += cell_params
+            elif center[4] == 2:
+                field = self.compute_border_firingfield(center)
+                ind_tl = "delta_x={}, delta_y={}".format(center[2], center[3])
+            elif center[4] == 3:
+                field = self.compute_border_firingfield(center)
+                ind_tl = "delta_x={}, delta_y={} - obstacle cell".format(center[2], center[3])
+            if self.cal_covarage and center[4] != 2:
+                field, covarage_rate = self.calculate_covarage(center, field)
+#                coverage_text = '\n firing range quota = {}, field coverage={}'.format(
+#                    np.round(1 - self.firing_rate_quota, 2), covarage_rate)
+                list_coverage.append(covarage_rate)
+            if center[4] in [0, 1]:
+                sum_field += field
+
+#            start_point = [self.sim_dict['start']['x_position'],
+#                           self.sim_dict['start']['y_position']]
+
+        total_tl = str(total_tl_list)
+        total_tl = total_tl.replace("['", "")
+        total_tl = total_tl.replace("']", "")
+        total_tl = total_tl.replace("', '", "\n")
+        total_tl = total_tl.replace('["', "")
+        total_tl = total_tl.replace('"]', "")
+        total_tl = total_tl.replace('", "', "\n")
+        total_tl = total_tl.replace(r'\\', "\\")
+        
+        num_cells_text = ''
+        if num_place:
+            num_cells_text += ("$N_{PC} = $" + f"{num_place}")
+            if num_grid:
+                num_cells_text += r", $N_{GC} = $" + f"{num_grid}"
+        elif num_grid:
+            num_cells_text += (r"$N_{GC} = $" + f"{num_grid}")
+        else:
+            raise ValueError # Why would you want to run this with no cell populations to visualize?
+        num_cells_text += '\n'
+            
+        #num_cells_text = '\n' + r"$N_{GC} = $" + f"{num_grid}, " + "$N_{PC} = $" + f"{num_place}"
+
+        ax.set_aspect(1)
+#        im = ax.pcolor(self.x_pos,
+#                       self.y_pos,
+#                       sum_field,
+#                       edgecolors='none',
+#                       shading='auto',
+#                       vmin=0)
+#        ax.scatter(start_point[0],
+#                   start_point[1],
+#                   marker='X',
+#                   color='r')
+        #ax.set_ylabel('y (a.u.)')
+        #ax.set_xlabel('x (a.u.)')
+        if self.hide_goal == False:
+            add_goal_zone(ax, self.sim_dict)
+            
+        if self.nps['border']['num_neurons']:
+            env_col = 'yellow'
+            env_lw = 3
+        else:
+            env_col = 'black'
+            env_lw = 1
+        ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1],
+                  color=env_col, lw=env_lw, label='environment')
+        ax.hlines(self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1],
+                  color=env_col, lw=env_lw)
+        ax.vlines(self.opn_fld_xlim[0], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
+                  color=env_col, lw=env_lw)
+        ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
+                  color=env_col, lw=env_lw)
+        ax.set_title(num_cells_text + total_tl)
+
+#        plt.colorbar(im, label = "Firing Rate (Hz)")
+        # rewrite the environment limits to start from 0
+        plt.xticks(ticks=self.opn_fld_xlim, labels=self.h_label)
+        plt.yticks(ticks=self.opn_fld_ylim, labels=self.v_label)
+        
+        return self.x_pos, self.y_pos, sum_field # Used for creating the color bar in the animation
+            
+        
