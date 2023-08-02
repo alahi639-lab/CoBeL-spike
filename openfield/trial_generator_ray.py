@@ -50,7 +50,7 @@ for key, param in trial_param_dict.items():
     
     if r > 0:
         print(f'Trial parameters are not evenly distributed among trials! {q} parameter sets were given for {total_trial_num} trials.')
-        # TODO
+        tmp[key] += [param[-1] for i in range(r)]
         
 total_simtime = sum(tmp['max_tr_dur'], 1000)
 tmp_dict['simtime'] = total_simtime
