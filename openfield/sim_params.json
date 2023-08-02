@@ -13,5 +13,30 @@
   "master_rng_seed": 300,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 25000
+  "simtime": 24000,
+  "trial_params": {
+    "goal_rad": [
+      0.3,
+      0.2,
+      0.1
+    ],
+    "goal_x": [
+      0.8,
+      -0.8
+    ],
+    "goal_y": [
+      0.8
+    ],
+    "start_x": [
+      0
+    ],
+    "start_y": [
+      0
+    ],
+    "max_tr_dur": [
+      3000,
+      3500,
+      5000
+    ]
+  }
 }
