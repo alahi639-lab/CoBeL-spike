@@ -9,10 +9,9 @@ import matplotlib.animation as animation
 
 from .SpikefileNest import SpikefileNest
 from .Weight import Weight
-from .PositionFileAdapter import PositionFileAdapter
 from .PositionFile import PositionFile
 from .RepresentationVisualization import RepresentationVisualization as RV
-from .PlotHelper import add_goal_zone, add_obstacles
+from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
 class MultipleAnalysis():
@@ -64,6 +63,10 @@ class MultipleAnalysis():
             else:
                 try:
                     pop = SpikefileNest(path, f'{entry}-0.gdf', fig_path=fig_path)
+                    if entry == 'action':
+                        pop.check_pop_size(f'{entry}ID_dir.dat')
+                    else:
+                        pop.check_pop_size(f'{entry}ID_pos.dat')
                     pop.calc_avg_fr()
                 except FileNotFoundError:
                     print(f'{entry} cell population not found for this simulation!')
@@ -86,7 +89,7 @@ class MultipleAnalysis():
         #     net_dict = json.load(fl)
         self.sim_env = self.env_dict['sim_env']
         self.env_limit_dic = self.env_dict['environment'][self.sim_env]
-        if self.sim_env == 'openfield':
+        if self.sim_env == 'openfield' or self.sim_env == 'tmaze':
             self.xmin_position = float(self.env_limit_dic['xmin_position'])
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
             self.ymin_position = float(self.env_limit_dic['ymin_position'])
@@ -94,6 +97,8 @@ class MultipleAnalysis():
             self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
             self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
             self.hide_goal = self.env_dict['environment']['goal']['hide_goal']
+            self.horiz_lab = np.array([0, self.xmax_position - self.xmin_position])
+            self.vert_lab = np.array([0, self.ymax_position - self.ymin_position])
 #            self.reward_recep_field = self.sim_dict['goal']['reward_recep_field']
 #            self.goal_x = self.sim_dict['goal']['x_position']
 #            self.goal_y = self.sim_dict['goal']['y_position']
@@ -128,6 +133,10 @@ class MultipleAnalysis():
                 self.ax[key].set_box_aspect(1)
                 self.ax[key].set_xlim(self.xmin_position, self.xmax_position)
                 self.ax[key].set_ylim(self.ymin_position, self.ymax_position)
+                self.ax[key].set_xticks(ticks=self.opn_fld_xlim, labels=self.horiz_lab)
+                self.ax[key].set_yticks(ticks=self.opn_fld_ylim, labels=self.vert_lab)
+                if self.sim_env == 'tmaze':
+                    add_tmaze(self.ax[key], self.env_dict)
             elif key == "weight":
                 self.ax[key].set_title('vector field')
                 self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
@@ -141,6 +150,10 @@ class MultipleAnalysis():
                     weight_field[0, :], weight_field[1, :], 
                     scale_units='xy', angles='xy', scale=.2
                     )
+                self.ax[key].set_xticks(ticks=self.opn_fld_xlim, labels=self.horiz_lab)
+                self.ax[key].set_yticks(ticks=self.opn_fld_ylim, labels=self.vert_lab)
+                if self.sim_env == 'tmaze':
+                    add_tmaze(self.ax[key], self.env_dict)
             elif key == "p_stack":
                 self.ax[key].set_title('place vector stack')
                 self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
@@ -152,6 +165,10 @@ class MultipleAnalysis():
                         field_pos[0, :], field_pos[1, :],
                       arrows[0, :] / n, arrows[1, :] / n,
                       scale_units='xy', angles='xy', scale=1)
+                self.ax[key].set_xticks(ticks=self.opn_fld_xlim, labels=self.horiz_lab)
+                self.ax[key].set_yticks(ticks=self.opn_fld_ylim, labels=self.vert_lab)
+                if self.sim_env == 'tmaze':
+                    add_tmaze(self.ax[key], self.env_dict)
             elif key == 'fmap':
                 self.ax[key].set_title('firing map')
                 self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
@@ -162,6 +179,10 @@ class MultipleAnalysis():
                 pcolor = self.ax['fmap'].pcolormesh(x, y, field)
                 self.entries['fmap'].append(pcolor)
                 plt.colorbar(pcolor, ax=self.ax['fmap'], orientation="vertical")
+                self.ax[key].set_xticks(ticks=self.opn_fld_xlim, labels=self.horiz_lab)
+                self.ax[key].set_yticks(ticks=self.opn_fld_ylim, labels=self.vert_lab)
+                if self.sim_env == 'tmaze':
+                    add_tmaze(self.ax[key], self.env_dict)
             else:
                 self.ax[key].set_title(f'{key} cells')
                 fr_range = (item[0].fr_vec_smth.min(), item[0].fr_vec_smth.max())
@@ -184,6 +205,7 @@ class MultipleAnalysis():
         
 #        if 'weight' in self.entries:
 #        if 'fmap' in self.entries:
+        
             
         
         border_flag = True
@@ -199,6 +221,8 @@ class MultipleAnalysis():
 
         if self.env_dict['environment']['obstacles']['flag']:
             add_obstacles(self.ax["loc"], self.env_dict)
+            
+        
             
 
     def __update(self, cnt):

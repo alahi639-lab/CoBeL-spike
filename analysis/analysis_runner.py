@@ -15,8 +15,8 @@ from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
 PLOT_RATPOS = True
-PLOT_PERFORMANCE = False
-ANIMATION = False
+PLOT_PERFORMANCE = True
+ANIMATION = True
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
@@ -213,4 +213,5 @@ else:
 
 
 # os.system("rm -rf "+net_dict['data_path'])
+os.system("rm "+net_dict['data_path']+'/agents_location.dat')
 print("DONE!!!!")

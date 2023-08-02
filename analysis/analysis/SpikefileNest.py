@@ -33,6 +33,7 @@ class SpikefileNest():
     def __init__(self, data_path, filename, fig_path=None):
 
         print("Starting processing spiking data from {} ...\n".format(filename))
+        self.data_path = data_path
 
         self.file_path = os.path.join(data_path, filename)
         if not os.path.exists(self.file_path):
@@ -72,6 +73,27 @@ class SpikefileNest():
         self.max_time = spk_data.time.values.max()
             
         
+        
+    def check_pop_size(self, filename):
+        """
+        Checks the given spike file against a data file containing the entire
+        cell population. This is necessary for plotting populations where
+        not every cell fires.
+
+        Parameters
+        ----------
+        filename: string
+            the filename of the file which contains the full list of cells in
+            the population
+            
+        TODO: This hasn't been extensively tested and may lead to some 
+        irregularities in spike plots
+        """
+        file_path = os.path.join(self.data_path, filename)
+        pop_data = pd.read_csv(file_path, sep='\t', index_col=False, header=0)
+        pop_data.id = pop_data.id - pop_data.id.min()
+        self.neuron_ids = np.array(pop_data.id)
+
 
     def calc_avg_fr(self, bin_size=1):
         """
@@ -90,8 +112,11 @@ class SpikefileNest():
 #        print(self.neuron_ids)
 
         for k_ in self.neuron_ids:
-            tmp_spks = self.spk_data.get_group(k_).time.values
-            self.fr_vec[k_, :] = np.histogram(tmp_spks, bins=self.time_vec)[0]
+            try:
+                tmp_spks = self.spk_data.get_group(k_).time.values
+                self.fr_vec[k_, :] = np.histogram(tmp_spks, bins=self.time_vec)[0]
+            except KeyError:
+                continue
         self.fr_vec = self.fr_vec * 1000 / bin_size
 
         self.smooth_avg_fr()
