@@ -1,6 +1,6 @@
 {
   "All": {
-    "seed": 12,
+    "seed": 1,
     "write_report": true,
     "report_file": "report.json",
     "overwrite_files": true,
@@ -27,22 +27,19 @@
       "flag": false,
       "centers": [
         [
-          0.7,
-          -0.3
-        ],
-        [
-          -0.7,
-          -0.3
+          0.45,
+          0.6
         ]
       ],
       "vert_lengths": [
-        1.8,
-        1.8
+        1.2
       ],
       "horiz_lengths": [
-        1.0,
-        1.0
+        0.3
       ]
+    },
+    "goal": {
+      "hide_goal": false
     }
   },
   "Env": {

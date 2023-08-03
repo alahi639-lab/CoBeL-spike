@@ -16,7 +16,7 @@ from analysis import RepresentationVisualization as RV
 PLOT_FIRINGMAP = False
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = True
-ANIMATION = True
+ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False

@@ -13,16 +13,17 @@ import json
 with open('./sim_params.json', 'r') as fl:
     tmp_dict = json.load(fl)
 total_trial_num = tmp_dict['max_num_trs']
+trial_param_dict = tmp_dict['trial_params']
 
 # Should be easy to put this in a config file somewhere
-trial_param_dict = {
-        'goal_rad' : [0.3, 0.2, 0.1],
-        'goal_x' : [0.8, -0.8],
-        'goal_y' : [0.8],
-        'start_x'  : [0],
-        'start_y'  : [0],
-        'max_tr_dur' : [3000, 4000, 5000]
-}
+#trial_param_dict = {
+#        'goal_rad' : [0.3, 0.2, 0.1],
+#        'goal_x' : [0.8, -0.8],
+#        'goal_y' : [0.8],
+#        'start_x'  : [0],
+#        'start_y'  : [0],
+#        'max_tr_dur' : [3000, 4000, 5000]
+#}
 
 tmp = {
        'trial_num' : range(1, total_trial_num+1)

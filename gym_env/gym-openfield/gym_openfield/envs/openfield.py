@@ -321,14 +321,15 @@ class OpenFieldEnv(gym.Env):
             
             cw = self.env_limit_dic['corridor_width']
             gaw = self.env_limit_dic['goal_arm_width']
+            ov = 0.1  # The distance to 'overshoot' environment boundaries to ensure the agent can't escape the tmaze by sliding along the border
             
             # These points can be added to the obstacle list to check for collision detection
-            p1 = (self.xmin_position, self.ymax_position - gaw)
+            p1 = (self.xmin_position - ov, self.ymax_position - gaw)
             p2 = (-cw / 2, self.ymax_position - gaw)
-            p3 = (-cw / 2, self.ymin_position)
-            p4 = (cw / 2, self.ymin_position)
+            p3 = (-cw / 2, self.ymin_position - ov)
+            p4 = (cw / 2, self.ymin_position - ov)
             p5 = (cw / 2, self.ymax_position - gaw)
-            p6 = (self.xmax_position, self.ymax_position - gaw)
+            p6 = (self.xmax_position + ov, self.ymax_position - gaw)
             
             self.obstacle_list.append([p1, p2])
             self.obstacle_list.append([p2, p3])
