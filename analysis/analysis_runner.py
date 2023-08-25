@@ -2,6 +2,7 @@
 This file analyses and visualizes the raw results of the simulation
 """
 import os
+import sys
 import json
 import numpy as np
 from analysis import SpikefileNest as spk
@@ -41,12 +42,19 @@ class style():
     WHITE = '\033[37m'
     UNDERLINE = '\033[4m'
     RESET = '\033[0m'
-
-
+    
 with open('../openfield/sim_params.json', 'r') as fl:
     net_dict = json.load(fl)
-
 seed = net_dict['master_rng_seed']
+#
+#if len(sys.argv) > 1:
+#    data_subdir = 'test'
+#    seed = sys.argv[1]
+#    fig_dir_path = os.path.join('../data', data_subdir, f'fig-{seed}', 'sim_params.json')
+#    with open(fig_dir_path, 'r') as fl:
+#        net_dict = json.load(fl)
+    
+    
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
     
 pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p)

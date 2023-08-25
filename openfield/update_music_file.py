@@ -31,6 +31,7 @@ List of extra functions:
 # Import the class
 import warnings
 import time
+import socket
 from update_classes import File_operation as f
 
 ###---  Input the file names here.  ---###
@@ -98,3 +99,9 @@ else:
 test2.update_jsonfile()
 test2.update_hostfile()
 time.sleep(2) # wait a bit so changes can be seen
+
+# This will always find new ports, so displaying changes isn't very informative
+port_updater = f(env_file, file_music)
+port_updater.update_ports()
+port_updater.update_jsonfile()
+port_updater.update_musicfile(new_file_music)

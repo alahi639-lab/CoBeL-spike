@@ -62,7 +62,7 @@ fi
 
 if [ $1 -le $2 ]; then
 
-    python trial_generator_ray.py
+    python trial_generator_ray.py          
     python update_music_file.py     # Make sure whether the updated parameters
                                     # are also updated in the music conf. file
                                     
@@ -85,7 +85,7 @@ if [ $1 -le $2 ]; then
     mpirun --allow-run-as-root --hostfile hostfile -np $ports music nest_openfield.music
     # sleep 1m
     kill $gym_pid
-    python ../analysis/analysis_runner.py  
+    python ../analysis/analysis_runner.py
     
     ./run_sim_openfield_recursive.sh $(($1+1)) $2
 fi
