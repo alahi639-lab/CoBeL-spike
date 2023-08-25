@@ -31,7 +31,6 @@ List of extra functions:
 # Import the class
 import warnings
 import time
-import socket
 from update_classes import File_operation as f
 
 ###---  Input the file names here.  ---###

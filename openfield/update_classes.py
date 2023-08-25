@@ -91,16 +91,6 @@ class Check_content:
                 port_string[-1] = ports[2]
                 data_music[i+7] = ':'.join(map(str, port_string)) + '\n'
                 
-# Check port
-#            if (string == 'zmq_addr'):
-#                old_address = data_music[i].split('=')[1]
-#                splt = old_address.rsplit(':', 1)
-#                base = splt[0]
-#                cport = port + incr
-#                new_address = base + ':' + str(cport)
-#                data_music[i] = unstripped + '=' + new_address + '\n'
-#                incr += 1
-                
         return data_json, data_music
     
     # Calculates the simtime in the sim_params.json file

@@ -45,15 +45,7 @@ class style():
     
 with open('../openfield/sim_params.json', 'r') as fl:
     net_dict = json.load(fl)
-seed = net_dict['master_rng_seed']
-#
-#if len(sys.argv) > 1:
-#    data_subdir = 'test'
-#    seed = sys.argv[1]
-#    fig_dir_path = os.path.join('../data', data_subdir, f'fig-{seed}', 'sim_params.json')
-#    with open(fig_dir_path, 'r') as fl:
-#        net_dict = json.load(fl)
-    
+seed = net_dict['master_rng_seed']    
     
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
     
