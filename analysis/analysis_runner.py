@@ -15,15 +15,15 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = True
-PLOT_PERFORMANCE = True
+PLOT_RATPOS = False
+PLOT_PERFORMANCE = False
 ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD = False
-PLOT_VEC_FIELD_STACK = False
-PLOT_VEC_FIELD_COMPLETE = False
+PLOT_VEC_FIELD = True
+PLOT_VEC_FIELD_STACK = True
+PLOT_VEC_FIELD_COMPLETE = True
 
 
 # System call

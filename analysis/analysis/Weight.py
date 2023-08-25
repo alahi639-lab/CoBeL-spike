@@ -289,7 +289,10 @@ class Weight():
             
             if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
-                add_goal_zone(ax, self.sim_dict, tr=tr)
+                if tr < self.sim_dict['max_num_trs']: 
+                    add_goal_zone(ax, self.sim_dict, tr=tr)
+                else:
+                    print(f'Warning: found dopamine spikes after {self.sim_dict["max_num_trs"]} trials concluded')
             
             if cell_type == 'border' and show_obs:
                 if self.env_dict['environment']['obstacles']['flag']:
