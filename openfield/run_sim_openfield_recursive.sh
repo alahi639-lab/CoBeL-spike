@@ -62,7 +62,7 @@ fi
 
 if [ $1 -le $2 ]; then
 
-    python trial_generator_ray.py          
+    python trial_generator.py          
     python update_music_file.py     # Make sure whether the updated parameters
                                     # are also updated in the music conf. file
                                     

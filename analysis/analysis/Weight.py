@@ -42,12 +42,13 @@ class Weight():
         
     '''
     Loads time-trial information so that accurate goal zones can be
-    plotted for simulations which have mulitple goal zones.
+    plotted for simulations which have multiple goal zones.
     '''
     def get_trial_data(self, filename='locs_time.dat'):
         tr_times = pd.read_csv(os.path.join(self.data_path, filename), sep='\t', header=0)
         tr_times.drop(['x', 'y'], axis=1, inplace=True)
-        self.tr_times = tr_times.drop_duplicates(subset='trial')      
+        self.tr_times = tr_times.drop_duplicates(subset='trial')
+#        self.tr_times.set_index('trial') #TODO
 
         
     def get_trial_from_t(self, spike_time):
@@ -261,10 +262,6 @@ class Weight():
                       scale_units='xy',
                       angles='xy',
                       scale=scale)
-#            ax.set_xlim((self.place_locs[:, 0].min() - .5,
-#                         self.place_locs[:, 0].max() + .5))
-#            ax.set_ylim((self.place_locs[:, 1].min() - .5,
-#                         self.place_locs[:, 1].max() + .5))
             ax.set_xlim(self.h_limit)
             ax.set_ylim(self.v_limit)
             ax.set_xlabel('x')
@@ -289,22 +286,10 @@ class Weight():
             
             if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
-                if tr < self.sim_dict['max_num_trs']: 
+                if tr <= self.sim_dict['max_num_trs']: 
                     add_goal_zone(ax, self.sim_dict, tr=tr)
                 else:
                     print(f'Warning: found dopamine spikes after {self.sim_dict["max_num_trs"]} trials concluded')
-            
-            if cell_type == 'border' and show_obs:
-                if self.env_dict['environment']['obstacles']['flag']:
-                    self.get_firing_fields(filename='obstacleID_pos.dat')
-                    vector_field = self.vector_field(time)
-                    ax.quiver(self.place_locs[:, 0],
-                    self.place_locs[:, 1],
-                    vector_field[0, :],
-                    vector_field[1, :],
-                    scale_units='xy',
-                    angles='xy',
-                    scale=1.8)
             
             if border_flag:
                 self.vector_border(ax, ls='dotted')
@@ -616,6 +601,67 @@ class Weight():
                 dummy2 = self.times[int((max_num_trs + max_times) / 2):max_num_trs]
                 self.times = np.concatenate((dummy1, dummy2), axis=None)
                 print(self.times)
+                
+    def plot_delta_w(self, start=1, end=None, pop='place', frm='pdf'):
+        """
+        plots the change in the vector field across trials
+        
+        Parameters
+        ----------
+        start : int
+            starting trial to calculate
+        end : int
+            ending trial to calculate
+        """
+        self.read_files(cell_type=pop)
+        if end == None or end > self.sim_dict['max_num_trs']:
+            end = self.sim_dict['max_num_trs']
+        if start < 1:
+            start = 1
+
+        print(self.tr_times)
+        start_t = self.tr_times.loc[self.tr_times['trial'] == start]['time'].iloc[0] # TODO: Make trial the index for self.tr_times so 
+        end_t = self.tr_times.loc[self.tr_times['trial'] == (end+1)]['time'].iloc[0]     #       that this can be more cleanly accessed
+        # TODO: This gets the START time of the end trial, so it won't include learning in the end trial
+        
+        start_field = self.vector_field(start_t*1000)
+        end_field = self.vector_field(end_t*1000)
+        delta_field = end_field - start_field
+        delta_sum = np.sum(delta_field, axis=1)
+        
+        delta_field = Weight.normalize_vec(delta_field,
+                                                self.x_range,
+                                                self.y_range)
+        
+        flname = '{}_vectorfield-delta_tr{}-{}.{}'.format(pop, start, end, frm)
+        print('\tWeight: Plotting vector field delta for trials {} - {}'.format(start, end) +
+              ' and saving it as {} ...\n'.format(flname))
+        fig, ax = plt.subplots()
+        
+        ax.quiver(self.place_locs[:, 0],
+                  self.place_locs[:, 1],
+                  delta_field[0, :],
+                  delta_field[1, :],
+                  scale_units='xy',
+                  angles='xy',
+                  scale=0.5)
+        ax.set_xlim(self.h_limit)
+        ax.set_ylim(self.v_limit)
+        ax.set_xlabel('x')
+        ax.set_ylabel('y')
+        ax.set_title('start time: {}   end time: {}'.format(start_t, end_t))
+        ax.set_aspect(1)
+        # rewrite the environment limits to start from 0
+        plt.xticks(ticks=self.h_limit, labels=self.h_label)
+        plt.yticks(ticks=self.v_limit, labels=self.v_label)
+        
+        if not self.hide_goal:
+            add_goal_zone(ax, self.sim_dict, tr=end)
+        
+        fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+        plt.close(fig)
+        
+        return delta_sum
 
     def vector_field(self, time):
         """
@@ -636,7 +682,7 @@ class Weight():
         if time == 0:
             W = self.get_init_weight_matrix(self.init_ws)
         else:
-            if not hasattr(self, 'init_w_test'):
+            if not hasattr(self, 'init_w_mat'):
                 self.get_init_weight_matrix(self.init_ws)
             W = self.get_weight_matrix(time)
         W = Weight.normalize(W, self.w_range)

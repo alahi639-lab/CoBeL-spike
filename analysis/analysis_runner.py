@@ -15,16 +15,16 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = False
+PLOT_RATPOS = True
 PLOT_PERFORMANCE = False
 ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD = True
-PLOT_VEC_FIELD_STACK = True
-PLOT_VEC_FIELD_COMPLETE = True
-
+PLOT_VEC_FIELD = False
+PLOT_VEC_FIELD_STACK = False
+PLOT_VEC_FIELD_COMPLETE = False
+PLOT_WEIGHT_CHANGE = True
 
 # System call
 os.system("")
@@ -211,6 +211,17 @@ if PLOT_VEC_FIELD_COMPLETE:
 else:
     print_report(VIS_NAME, "not demanded!")
 
+
+VIS_NAME = "'weight change'"
+if PLOT_WEIGHT_CHANGE:
+    try:
+        w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
+        w_obj.plot_delta_w()
+        print_report(VIS_NAME, "done")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
 
 # os.system("rm -rf "+net_dict['data_path'])
 os.system("rm "+net_dict['data_path']+'/agents_location.dat')
