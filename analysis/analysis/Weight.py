@@ -6,9 +6,11 @@ import copy
 import json
 import pandas as pd
 import numpy as np
+from scipy import stats
 import matplotlib.pyplot as plt
 from .SpikefileNest import SpikefileNest
-from .PlotHelper import add_goal_zone
+from .PlotHelper import add_goal_zone, add_obstacles
+from matplotlib.colors import ListedColormap, BoundaryNorm
 
 class Weight():
     """
@@ -47,14 +49,14 @@ class Weight():
     def get_trial_data(self, filename='locs_time.dat'):
         tr_times = pd.read_csv(os.path.join(self.data_path, filename), sep='\t', header=0)
         tr_times.drop(['x', 'y'], axis=1, inplace=True)
-        self.tr_times = tr_times.drop_duplicates(subset='trial')
-#        self.tr_times.set_index('trial') #TODO
-
+        self.tr_start_times = tr_times.drop_duplicates(subset='trial', keep='first').set_index('trial')
+        self.tr_end_times = tr_times.drop_duplicates(subset='trial', keep='last').set_index('trial')
+        
         
     def get_trial_from_t(self, spike_time):
         spike_time /= 1000  # Convert from ms to s
         trial = 1
-        for time in self.tr_times.time:
+        for time in self.tr_start_times.time:
             if time < spike_time:
                 trial += 1
             else:
@@ -602,6 +604,37 @@ class Weight():
                 self.times = np.concatenate((dummy1, dummy2), axis=None)
                 print(self.times)
                 
+    def delta_w_helper(self, n_t, pop='place', frm='pdf', plot_all=True):
+        """
+        Calls plot_delta_w() repeatedly for many trial subdivisions.
+        
+        Parameters
+        ----------
+        n_t : int
+            number of trials to include in each plot_delta_w call
+            should be a positive integer
+        plot_all : bool
+            If True, plots an additional delta_w plot for all trials
+        """
+        r = self.sim_dict['max_num_trs'] % n_t
+        q = self.sim_dict['max_num_trs'] // n_t
+        param_list = [[1+i*n_t, n_t*(i+1)] for i in range(q)]
+        if r != 0:
+            param_list.append([q*n_t+1, q*n_t+r])
+        
+        if plot_all:
+            param_list.append([1, self.sim_dict['max_num_trials']])
+        
+        print(f'TESTING! PARAM LIST: {param_list}')
+        
+        delta_sum_list = []
+        
+        for pair in param_list:
+            delta_sum_list.append(self.plot_delta_w(pair[0], pair[1], pop=pop, frm=frm))
+        
+        return delta_sum_list
+        
+                
     def plot_delta_w(self, start=1, end=None, pop='place', frm='pdf'):
         """
         plots the change in the vector field across trials
@@ -619,44 +652,64 @@ class Weight():
         if start < 1:
             start = 1
 
-        print(self.tr_times)
-        start_t = self.tr_times.loc[self.tr_times['trial'] == start]['time'].iloc[0] # TODO: Make trial the index for self.tr_times so 
-        end_t = self.tr_times.loc[self.tr_times['trial'] == (end+1)]['time'].iloc[0]     #       that this can be more cleanly accessed
-        # TODO: This gets the START time of the end trial, so it won't include learning in the end trial
+        start_t = self.tr_start_times.at[start, 'time']
+        end_t = self.tr_end_times.at[end, 'time']
         
         start_field = self.vector_field(start_t*1000)
         end_field = self.vector_field(end_t*1000)
         delta_field = end_field - start_field
-        delta_sum = np.sum(delta_field, axis=1)
-        
+        delta_sum = np.sum(delta_field, axis=1)   
+        # trim outliers and mark them for recoloring
+        delta_field, outlier_i = Weight.trim_outliers_zscore(delta_field, threshold=3)
+        cmap = ListedColormap(['black', 'red'])
+        norm = BoundaryNorm([0, 2, 4], 2)             # Boundary values are arbitrary 
+        arrow_c = np.full_like(delta_field[0, :], 1)  # since each value is set explicitly
+        np.put(arrow_c,outlier_i, 3)
+
         delta_field = Weight.normalize_vec(delta_field,
                                                 self.x_range,
                                                 self.y_range)
         
         flname = '{}_vectorfield-delta_tr{}-{}.{}'.format(pop, start, end, frm)
-        print('\tWeight: Plotting vector field delta for trials {} - {}'.format(start, end) +
+        title = fr'$ \Delta w _{{tr~{start} - tr~{end}}}: {start_t:.2f}s-{end_t:.2f}s$'
+        if start == end:
+            flname = '{}_vectorfield-delta_tr{}.{}'.format(pop, start, frm)
+            print('\tWeight: Plotting vector field delta for trial {}'.format(start) +
               ' and saving it as {} ...\n'.format(flname))
+            title = fr'$ \Delta w _{{tr~{start}}}: {start_t:.2f}s-{end_t:.2f}s$'
+        else:
+            print('\tWeight: Plotting vector field delta for trials {} - {}'.format(start, end) +
+              ' and saving it as {} ...\n'.format(flname))      
         fig, ax = plt.subplots()
         
-        ax.quiver(self.place_locs[:, 0],
+        q = ax.quiver(self.place_locs[:, 0],
                   self.place_locs[:, 1],
                   delta_field[0, :],
                   delta_field[1, :],
+                  arrow_c,
                   scale_units='xy',
                   angles='xy',
-                  scale=0.5)
+                  scale=0.5,
+                  norm=norm,
+                  cmap=cmap)
         ax.set_xlim(self.h_limit)
         ax.set_ylim(self.v_limit)
         ax.set_xlabel('x')
         ax.set_ylabel('y')
-        ax.set_title('start time: {}   end time: {}'.format(start_t, end_t))
+        ax.set_title('Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
+        ax.set_title(title)
         ax.set_aspect(1)
         # rewrite the environment limits to start from 0
         plt.xticks(ticks=self.h_limit, labels=self.h_label)
         plt.yticks(ticks=self.v_limit, labels=self.v_label)
+        plt.quiverkey(q, 1.2, .9, .2, 'real', color='k', labelpos='E')
+        plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
         
         if not self.hide_goal:
             add_goal_zone(ax, self.sim_dict, tr=end)
+        
+        if self.env_dict['environment']['obstacles']['flag']:
+            add_obstacles(ax, self.env_dict)
         
         fig.savefig(os.path.join(self.fig_path, flname), format=frm)
         plt.close(fig)
@@ -668,7 +721,7 @@ class Weight():
         calculates the vectorfield at the given time
 
         Parameters
-        ----------
+        -data_CHANGE---------
         time : float
             time of the simulation, where the vectorfield is demanded
 
@@ -728,6 +781,19 @@ class Weight():
                     print(f'!!!!!!!!!!!!!!!! ValueError: post:{post} pre:{pre}')
                     exit
         return self.init_w_mat
+    
+    # detect outliers using the Z-score
+    @staticmethod
+    def trim_outliers_zscore(data, threshold=3):
+        m = np.mean(data, axis=1, keepdims=True)
+        sd = np.std(data, axis=1, keepdims=True)
+        z_scores = stats.zscore(data, axis=1)
+        
+        trimmed = np.where(z_scores > threshold, np.full_like(data, m+sd), data)
+        trimmed = np.where(z_scores < -threshold, np.full_like(data, m-sd), trimmed)
+        indices = np.nonzero(np.abs(z_scores) > threshold)
+
+        return trimmed, indices
 
     @staticmethod
     def normalize(var, var_range):

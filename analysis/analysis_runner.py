@@ -216,7 +216,8 @@ VIS_NAME = "'weight change'"
 if PLOT_WEIGHT_CHANGE:
     try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.plot_delta_w()
+#        w_obj.plot_delta_w()
+        w_obj.delta_w_helper(5, plot_all=True)
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
