@@ -21,10 +21,10 @@ ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
-PLOT_VEC_FIELD = True
+PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
-PLOT_WEIGHT_CHANGE = False
+PLOT_WEIGHT_CHANGE = True
 
 # System call
 os.system("")
@@ -172,7 +172,6 @@ if PLOT_VEC_FIELD:
             try:
                 w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
                 w_obj.vector_field_batch(frm='pdf', cell_type=pop)
-#                w_obj.plot_vector_field(fl_suffix='OLD', frm='pdf', cell_type='place', border_flag=False, show_obs=False)
             except FileNotFoundError:
                 pass
     except ValueError:

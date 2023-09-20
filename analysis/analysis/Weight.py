@@ -747,7 +747,7 @@ class Weight():
         norm = BoundaryNorm([0, 2, 4], 2)             # Boundary values are arbitrary since each value is set explicitly
 
         flname = '{}_vectorfield-delta_tr{}-{}.{}'.format(pop, start, end, frm)
-        title = fr'$ \Delta w _{{tr~{start} - tr~{end}}}: {start_t:.2f}s-{end_t:.2f}s$'
+        title = fr'$ \Delta w _{{[tr~{start}, tr~{end}]}}: {start_t:.2f}s-{end_t:.2f}s$'
         if start == end:
             flname = '{}_vectorfield-delta_tr{}.{}'.format(pop, start, frm)
             print('\tWeight: Plotting vector field delta for trial {}'.format(start) +
