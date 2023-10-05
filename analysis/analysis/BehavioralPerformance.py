@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import json
 from analysis import SpikefileNest
 from analysis import PositionFileAdapter
+from .PlotHelper import read_trials_params, tr_reward
 
 
 class BehavioralPerformance():
@@ -20,7 +21,8 @@ class BehavioralPerformance():
                                              'net': ''}},
                  fig_path='', rec_all_beh_data=True,
                  beh_data_flname='complete_beh_data.dat',
-                 reset_summary_file=False):
+                 reset_summary_file=False,
+                 perf_params=None):
         with open(os.path.join(path_dict['param_path'],
                                flname_dict['param_file']['sim'])) as par_f:
             self.sim_params = json.load(par_f)
@@ -33,6 +35,8 @@ class BehavioralPerformance():
                                              flname_dict['tr_time_pos']),
                                 sep='\t')
         self.fig_path = fig_path
+        self.perf_params = perf_params        
+        
         if rec_all_beh_data:
             master_rng_seed = str(self.sim_params['master_rng_seed'])
             data_dir = self.sim_params['data_path']
@@ -48,6 +52,37 @@ class BehavioralPerformance():
             self.log_file = open(beh_data_flpath, 'a')  # creates the text file
             if not file_exists:
                 self.write_header()
+        self.trials_params = read_trials_params(self.sim_params)
+
+        self.group_data()
+        if self.sim_params['max_num_trs'] > self.num_trials:
+            print('\nInsufficient number of trials ...\n')
+        elif self.sim_params['max_num_trs'] < self.num_trials:
+            self.num_trials = self.sim_params['max_num_trs']
+            self.tr_ids = np.arange(1, self.num_trials + 1)
+
+        self.traj_length = np.zeros(self.num_trials)
+        self.tr_duration = np.zeros(self.num_trials)
+        self.reward_rad = np.zeros(self.num_trials)
+        for i, tr in enumerate(self.tr_ids):
+            tmp = self.grp_data.get_group(tr).to_numpy()[:, 1:]
+            self.tr_duration[i] = (tmp[-1, 0] - tmp[0, 0]) * 1000
+            self.traj_length[i] = np.sum(np.sqrt(np.diff(tmp[:, 1]) ** 2 + np.diff(tmp[:, 2]) ** 2))
+            tr_reward_dict,dummy = tr_reward(tr,self.trials_params)
+            self.reward_rad[i] = tr_reward_dict['reward_rad']
+            
+        self.param_dict = {
+            'seed' : self.sim_params['master_rng_seed'],
+            'p_ncols' : self.net_params['place']['cells_prop']['p_ncols'],
+            'p_sigma' : self.net_params['place']['cells_prop']['p_row_sigma'],
+            'A_plus' : self.net_params['place']['syn_params']['A_plus'],
+            'A_minus' : self.net_params['place']['syn_params']['A_minus'],
+            'p_max_fr' : self.net_params['place']['cells_prop']['max_fr'],
+            'tr_dur' : self.tr_duration,
+            'traj_length' : self.traj_length,
+            'reward_rad' : self.reward_rad,
+        }
+    
 
     def group_data(self):
         """ Grouping the data by trials in a pandas data frame format.
@@ -59,20 +94,8 @@ class BehavioralPerformance():
     def get_performance(self):
         """ Computing the performance of the agent as trial duration and
         trajectory length as a function of trials.
-        """
-        self.group_data()
-        if self.sim_params['max_num_trs'] > self.num_trials:
-            print('\nInsufficient number of trials ...\n')
-        elif self.sim_params['max_num_trs'] < self.num_trials:
-            self.num_trials = self.sim_params['max_num_trs']
-            self.tr_ids = np.arange(1, self.num_trials + 1)
-
-        self.traj_length = np.zeros(self.num_trials)
-        self.tr_duration = np.zeros(self.num_trials)
+        """        
         for i, tr in enumerate(self.tr_ids):
-            tmp = self.grp_data.get_group(tr).to_numpy()[:, 1:]
-            self.tr_duration[i] = (tmp[-1, 0] - tmp[0, 0]) * 1000
-            self.traj_length[i] = np.sum(np.sqrt(np.diff(tmp[:, 1]) ** 2 + np.diff(tmp[:, 2]) ** 2))
             if hasattr(self, 'log_file'):
                 self.write_data(tr, i)
 
@@ -126,19 +149,25 @@ class BehavioralPerformance():
         None.
 
         """
-        self.log_file.write('{}\t{}\t'.format(self.sim_params['master_rng_seed'],
-                                              tr))
+#        self.log_file.write('{}\t{}\t'.format(self.sim_params['master_rng_seed'],
+#                                              tr))
+#
+#        self.log_file.write('{}\t{}\t'.format(self.tr_duration[i],
+#                                              self.traj_length[i]))
 
-        self.log_file.write('{}\t{}\t'.format(self.tr_duration[i],
-                                              self.traj_length[i]))
 
+        for param in self.perf_params:
+            #TODO: not srue this actually works for all cases!
+            try:
+                self.log_file.write('{}\t'.format(self.param_dict[param][i]))
+            except TypeError:
+                self.log_file.write('{}\t'.format(self.param_dict[param]))
+            
         self.log_file.write('\n')
 
     def write_header(self):
         """ Writing the header of the performance data file.
         """
-        self.log_file.write('{}\t{}\t'.format('seed', 'trial'))
-
-        self.log_file.write('{}\t{}\t'.format('tr_dur', 'traj_len'))
-
+        for param in self.perf_params:
+            self.log_file.write('{}\t'.format(param))
         self.log_file.write('\n')

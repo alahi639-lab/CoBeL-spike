@@ -104,12 +104,24 @@ else:
 VIS_NAME = "'performance'"
 if PLOT_PERFORMANCE:
     try:
+        
+        perf_params = [
+                'seed',
+                'p_ncols',
+                'p_sigma',
+                'A_plus',
+                'A_minus',
+                'p_max_fr',
+                'tr_dur',
+                'traj_length',
+                'reward_rad',
+                ]
+        
         beh_obj = BP({'nest_data_path': net_dict['data_path'],
                       'param_path': os.path.join(*net_dict['data_path'].split('/')[0:-1])},
                      {'tr_time_pos': 'locs_time.dat',
                       'param_file': {'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}},
-                     fig_path=fig_p, reset_summary_file=False)#####,
-                     ####what to plot = ['tr_dur','traj_len'])
+                     fig_path=fig_p, reset_summary_file=True, perf_params=perf_params)
         beh_obj.get_performance()
         beh_obj.plot_performance()
         print_report(VIS_NAME, "done")
