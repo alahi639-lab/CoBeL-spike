@@ -305,7 +305,7 @@ class RepresentationVisualization():
                 field = self.compute_border_firingfield(center)
                 ind_tl = "delta_x={}, delta_y={} - obstacle cell".format(center[2], center[3])
             if self.cal_covarage and center[4] != 2:
-                field, covarage_rate = self.calculate_covarage(center, field)
+                cov_field, covarage_rate = self.calculate_covarage(center, field)
 #                coverage_text = '\n firing range quota = {}, field coverage={}'.format(
 #                    np.round(1 - self.firing_rate_quota, 2), covarage_rate)
                 list_coverage.append(covarage_rate)

@@ -84,6 +84,7 @@ if PLOT_FIRINGMAP:
                                     'net': 'network_params_spikingnet.json',
                                     'env': 'env_params.json'}, resolution=50)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
+#        repres_vis.plot_sum_debug()
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
