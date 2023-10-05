@@ -13,7 +13,7 @@ from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
 
-PLOT_FIRINGMAP = False
+PLOT_FIRINGMAP = True
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = True
 ANIMATION = False

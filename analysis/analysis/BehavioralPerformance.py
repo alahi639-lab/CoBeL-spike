@@ -149,15 +149,8 @@ class BehavioralPerformance():
         None.
 
         """
-#        self.log_file.write('{}\t{}\t'.format(self.sim_params['master_rng_seed'],
-#                                              tr))
-#
-#        self.log_file.write('{}\t{}\t'.format(self.tr_duration[i],
-#                                              self.traj_length[i]))
-
-
         for param in self.perf_params:
-            #TODO: not srue this actually works for all cases!
+            # This try/except handles both lists and single value items
             try:
                 self.log_file.write('{}\t'.format(self.param_dict[param][i]))
             except TypeError:
