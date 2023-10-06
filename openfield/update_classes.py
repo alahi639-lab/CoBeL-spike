@@ -11,6 +11,7 @@ import numpy as np
 import traceback
 import os
 import difflib
+import socket
 from colorama import Fore, Style
 
 
@@ -52,22 +53,45 @@ class Check_content:
                 temp = 1
         return phrase
 
-    def check_port(self, data_json, data_music, port):
-        len = np.size(data_music)
-        incr = 0
-        for i in range(len):
-            unstripped = self.only_string(data_music[i])
+    # Updates the 3 ports in the json and music file
+    def check_port(self, data_json, data_music):
+
+        # devices which need a port
+        ports_needed = ['CommandReceiver', 'ObservationSender', 'RewardSender']
+        
+        # Gets unused ports by binding to port 0
+        ports = []
+        for i in range(len(ports_needed)):
+            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s.bind(('', 0))
+            addr = s.getsockname()
+            ports.append(addr[1])
+            s.close()
+        print(f'Found ports: {ports}')
+        
+        for i, device in enumerate(ports_needed):
+            data_json[device]['socket'] = ports[i]
+            
+        for i in range(np.size(data_music)):
+#            unstripped = self.only_string(data_music[i])
             string = self.only_string(data_music[i]).strip()
-            # Check port
-            if (string == 'zmq_addr'):
-                old_address = data_music[i].split('=')[1]
-                splt = old_address.rsplit(':', 1)
-                base = splt[0]
-                cport = port + incr
-                new_address = base + ':' + str(cport)
-                data_music[i] = unstripped + '=' + new_address + '\n'
-                incr += 1
-        return (data_music)
+            if string == '[command]':
+                port_string = data_music[i+9].split(':')
+                assert port_string[0].startswith('  zmq_addr')
+                port_string[-1] = ports[0]
+                data_music[i+9] = ':'.join(map(str, port_string)) + '\n'
+            elif string == '[sensor]':
+                port_string = data_music[i+7].split(':')
+                assert port_string[0].startswith('  zmq_addr')
+                port_string[-1] = ports[1]
+                data_music[i+7] = ':'.join(map(str, port_string)) + '\n'
+            elif string == '[reward]':
+                port_string = data_music[i+7].split(':')
+                assert port_string[0].startswith('  zmq_addr')
+                port_string[-1] = ports[2]
+                data_music[i+7] = ':'.join(map(str, port_string)) + '\n'
+                
+        return data_json, data_music
     
     # Calculates the simtime in the sim_params.json file
     def calc_simtime(self, data_json):
@@ -320,8 +344,8 @@ class File_operation(Check_content):
         self.data_json['simtime'] = Check_content().calc_simtime(self.data_json)
         self.update_jsonfile()
 
-    def update_port(self, port):
-        self.data_music = Check_content().check_port(self.data_json, self.data_music, port)
+    def update_ports(self):
+        self.data_json, self.data_music = Check_content().check_port(self.data_json, self.data_music)
 
     def update_simdt(self):
         self.data_music = Check_content().check_dt(self.data_json, self.data_music)
