@@ -5,6 +5,9 @@ import os
 import json
 import numpy as np
 import matplotlib.pyplot as plt
+import sys
+sys.path.append('../analysis/analysis/')
+from PlotHelper import add_goal_zone
 
 in_network_params = "network_params_spikingnet.json"
 in_sim_params = "sim_params.json"
@@ -197,18 +200,7 @@ if sim_obs_dict['flag']:
         obs_pos.append([x - delta_x, y, ob_width, delta_y, ob_rep_index, ob_fr]) # left
         border_x = (x - delta_x, x + delta_x)
         border_y = (y - delta_y, y + delta_y)
-        
-        # This removes place cells which overlap with the obstacle
-        # TODO: This breaks borders and obstacles! Need to find alternative way to remove these cells
-#        del_list = []
-#        for p in place_pos:
-#            if x - delta_x < p[0] and p[0] < x + delta_x:
-#                if y - delta_y < p[1] and p[1] < y + delta_y:
-#                    print('REMOVING CELL {} AT COORDINATES: {}, {}'.format(place_pos.index(p), p[0], p[1]))
-#                    del_list.append(p)
-#        for d in del_list:
-#            place_pos.remove(d)
-        
+                
 # Combine populations into complete list
 pos = pos + place_pos
 pos = pos + grid_pos
@@ -232,27 +224,31 @@ border_posx, border_posy = [b[0] for b in border_pos], [b[1] for b in border_pos
 obs_posx, obs_posy = [o[0] for o in obs_pos], [o[1] for o in obs_pos]
 
 # visualize all the cells in a plot
-plt.figure(figsize=(18, 12), dpi=100)
-plt.scatter(place_posx, place_posy, label=f'{len(place_pos)} Place Cells', marker='.')
-plt.scatter(grid_posx, grid_posy, label=f'{len(grid_pos)} Grid Cells', marker='*')
-plt.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', marker='o')
-plt.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s')
-plt.title('Location of cells')
+#plt.figure(figsize=(18, 12), dpi=100)
+fig, ax = plt.subplots()
+ax.scatter(place_posx, place_posy, label=f'{len(place_pos)} Place Cells', marker='.')
+ax.scatter(grid_posx, grid_posy, label=f'{len(grid_pos)} Grid Cells', marker='*')
+ax.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', marker='o', color='m')
+ax.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s', color='r')
+ax.scatter(sim_dict['trial_params']['start_x'], sim_dict['trial_params']['start_y'], label='Starting position(s)', color='g', marker='o')
+add_goal_zone(ax, sim_dict)
+ax.set_title('Location of cells')
+ax.set_aspect(1)
 
-plt.hlines(outer_ylim[0], outer_xlim[0], outer_xlim[1], color='grey', label='environment')
-plt.hlines(outer_ylim[1], outer_xlim[0], outer_xlim[1], color='grey')
-plt.vlines(outer_xlim[0], outer_ylim[0], outer_ylim[1], color='grey')
-plt.vlines(outer_xlim[1], outer_ylim[0], outer_ylim[1], color='grey')
+ax.hlines(outer_ylim[0], outer_xlim[0], outer_xlim[1], color='grey', label='environment boundary')
+ax.hlines(outer_ylim[1], outer_xlim[0], outer_xlim[1], color='grey')
+ax.vlines(outer_xlim[0], outer_ylim[0], outer_ylim[1], color='grey')
+ax.vlines(outer_xlim[1], outer_ylim[0], outer_ylim[1], color='grey')
 if env_type == 'tmaze':
     gaw = env_params['goal_arm_width']
     cw = env_params['corridor_width']
-    plt.hlines(ymax_pos - gaw, xmin_pos, -cw / 2)
-    plt.hlines(ymax_pos - gaw, cw / 2, xmax_pos)
-    plt.vlines(-cw / 2, ymin_pos, ymax_pos - gaw)
-    plt.vlines(cw / 2, ymin_pos, ymax_pos - gaw)
+    ax.hlines(ymax_pos - gaw, xmin_pos, -cw / 2)
+    ax.hlines(ymax_pos - gaw, cw / 2, xmax_pos)
+    ax.vlines(-cw / 2, ymin_pos, ymax_pos - gaw)
+    ax.vlines(cw / 2, ymin_pos, ymax_pos - gaw)
 
     
-    plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-plt.savefig(fig_path)
+ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+fig.savefig(fig_path)
 #plt.show()
 #print(pos)

@@ -63,16 +63,15 @@ def tr_reward(tr,trials_params):
 
 '''
 Adds a visual representation of the reward zone to a given ax
-c: designates the chosen color
+c: designates the chosen color (default magenta)
 ax: axis to add reward zone to
 tr: the trial of the associated plot; some simulations will have multiple 
     goal locations, which are active at different trial numbers.
 sim_dict: sim parameter dict including reward zone parameters
 '''
-def add_goal_zone(ax, sim_dict, tr=1, c='r'):
+def add_goal_zone(ax, sim_dict, tr=1, c='m'):
     trials_params = read_trials_params(sim_dict)
     tr_reward_dict,all_reward_dict = tr_reward(tr,trials_params)
-    
     goal_zone = plt.Circle((tr_reward_dict['goal_x'], 
                             tr_reward_dict['goal_y']),
                             tr_reward_dict['reward_rad'], 
