@@ -46,19 +46,7 @@ class PositionFile():
 
         Returns
         -------
-        None.#        obs_dict = net_dict["environment"]["obstacles"]
-#        self.obstacle_list = []
-#        if obs_dict["flag"]:
-#            for center, vert, horiz in zip(obs_dict["centers"], obs_dict["vert_lengths"], obs_dict["horiz_lengths"]):
-#                delta_y = vert / 2. # Get the length and width 
-#                delta_x = horiz / 2.  # as distances from the center point
-#                
-#                ll = (center[0] - delta_x, center[1] - delta_y) # lower left
-#                lr = (center[0] + delta_x, center[1] - delta_y) # lower right
-#                ur = (center[0] + delta_x, center[1] + delta_y) # upper right
-#                ul = (center[0] - delta_x, center[1] + delta_y) # upper left
-#                
-#                self.obstacle_list.append([ll, lr, ur, ul])
+        None.
 
         """
         self.sim_file_path = os.path.join(data_path, sim_file)
@@ -106,6 +94,7 @@ class PositionFile():
             tmp = pd.read_csv(self.file_path, sep='\t')
             self.pos_time = tmp.time.values * 1000
             self.pos_xy = tmp.values[:, 2:]
+            self.occupancy = tmp.drop_duplicates(subset=['time']).where(tmp['trial'] <= self.sim_dict['max_num_trs'])
             self.grp_data = tmp.groupby(by='trial')
             self.num_trials = self.grp_data.ngroups
             self.tr_ids = list(self.grp_data.groups.keys())
@@ -129,6 +118,8 @@ class PositionFile():
         return trial_times
 
 
+
+
     def set_xy_lims(self):
         """
         Sets `self.horiz_lim` and `self.vert_lim`.
@@ -138,6 +129,31 @@ class PositionFile():
         self.horiz_lab = np.array([0, self.env_extent['width']])
         self.vert_lab = np.array([0, self.env_extent['height']])
 
+
+    def plot_occupancy(self, start, end, buckets=5):
+        xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
+        ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
+        occupancy = self.occupancy.where((start <= self.occupancy['trial']) & (self.occupancy['trial'] <= end))
+        
+        occ_grid = np.meshgrid(xdim, ydim, indexing='ij')
+        
+        lastx = None
+        lasty = None
+        for x, xi in enumerate(xdim):
+            for y, yi in enumerate(ydim):
+                if lastx is not None and lasty is not None:
+                    bucket_sum = occupancy[(lastx <= occupancy['x']) & (occupancy['x'] < x) 
+                                              & (lasty <= occupancy['y']) & (occupancy['y'] < y)]
+                    
+                    
+                    print(f'for bucket in x bounds {lastx}, {x} # y bounds {lasty}, {y}')
+                    print(f'bucket sums to {bucket_sum.time.values.size}')
+                lasty = y
+            lastx = x
+            lasty = None
+
+
+        
     # Note: Must receive a *list* of formats, even if only a single element is contained
     def plot_rat_pos(self, fl_suffix='line', formats=['pdf'], title=False, legend_loc='best', show_obstacle=True):
         print("\tposfile_json: Plotting (line) agent's position ...\n")

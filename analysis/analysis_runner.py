@@ -13,7 +13,7 @@ from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
 
 
-PLOT_FIRINGMAP = True
+PLOT_FIRINGMAP = False
 PLOT_RATPOS = True
 PLOT_PERFORMANCE = True
 ANIMATION = False
@@ -23,6 +23,7 @@ PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
+PLOT_OCCUPANCY = True
 
 
 # System call
@@ -99,6 +100,17 @@ if PLOT_RATPOS:
         print("Trajectories are plotted!")
     except ValueError:
         print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'occupancy'"
+if PLOT_OCCUPANCY:
+#    try:
+        pos_obj.read_pos_file()
+        pos_obj.plot_occupancy(1, 2)
+        print("Occupancy plotted!")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 
