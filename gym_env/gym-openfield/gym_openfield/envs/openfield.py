@@ -199,7 +199,6 @@ class OpenFieldEnv(gym.Env):
     '''
     @staticmethod
     def _calc_collision_point(obs1, obs2, traj1, traj2):
-        # TODO: Should this be moved to a parameter file?
         OFFSET = .05 # Offset value which defines how far to displace the agent from the obstacle border in the case of a collision.
         
         # Get vectors for obstacle line segment and trajectory

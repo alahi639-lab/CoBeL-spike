@@ -92,12 +92,12 @@ else:
 
 VIS_NAME = "'trajectories'"
 if PLOT_RATPOS:
-#    try:
+    try:
         pos_obj.read_pos_file()
         pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
+    except ValueError:
+        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 

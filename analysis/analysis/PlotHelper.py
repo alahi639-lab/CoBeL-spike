@@ -90,7 +90,7 @@ def add_goal_zone(ax, sim_dict, tr=1, c='r'):
                                 tr_reward_dict['goal_y']),
                                 tr_reward_dict['reward_rad'], 
                                 color=c, alpha=0.1, fill=True,
-                                 label='reward zone')
+                                 label='Goal zone')
         ax.add_patch(goal_zone)
     elif (tr_reward_dict['goal_shape'] == 'rect'):
         goal_x = tr_reward_dict['goal_x']
@@ -103,7 +103,7 @@ def add_goal_zone(ax, sim_dict, tr=1, c='r'):
         ur = (goal_x + delta_x, goal_y + delta_y) # upper right
         ul = (goal_x - delta_x, goal_y + delta_y) # upper left
             
-        goal_zone = plt.Polygon([ll, lr, ur, ul], closed=True, color=c, alpha=0.1)
+        goal_zone = plt.Polygon([ll, lr, ur, ul], closed=True, color=c, alpha=0.1, label='Goal zone')
         ax.add_patch(goal_zone)
         
     for i in range(len(all_reward_dict['goal_x'])):

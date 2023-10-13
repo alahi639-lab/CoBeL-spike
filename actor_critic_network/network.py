@@ -332,7 +332,7 @@ class Network:
             post = c[1] - min_act_gids
             nest.SetStatus([c], {'weight': self.w_mat_action[post, pre]})
      
-    def disconnect_border(self):
+    def initialize_border(self):
         border_ids = self.pop_dict['border']['ids']
         obs_ids = []
         try:
@@ -366,7 +366,7 @@ class Network:
         for selected_border_ids in border_id_blocks:
             # Get actions cells for current phase, then increment phase
             # for the next set of desired action cells
-            selected_action_ids = self.disconnect_border_finder(phase)
+            selected_action_ids = self.border_finder(phase)
             conn_tmp = nest.GetConnections(selected_border_ids, selected_action_ids)
             nest.SetStatus(conn_tmp, {'weight': -15.0})
             phase += np.pi / 2
@@ -375,14 +375,14 @@ class Network:
         
         phase = np.pi
         for obs_id in obs_ids:
-            selected_action_ids = self.disconnect_border_finder(phase)
+            selected_action_ids = self.border_finder(phase)
             conn_tmp = nest.GetConnections([obs_id], selected_action_ids)
             nest.SetStatus(conn_tmp, {'weight': -15.0})
             phase += np.pi / 2
             phase %= 2*np.pi # reset at boundary
         
     # gets the action cells associated with the given phase (direction)
-    def disconnect_border_finder(self, phase, trg='action'):
+    def border_finder(self, phase, trg='action'):
         if phase == 0:
             sel_dir = (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2) | (
                     np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) > 3 * np.pi / 2)
@@ -468,7 +468,7 @@ class Network:
                 self.set_act_pop_wmat()
 
         print("Configuring " + pop + "->action connections...")
-        self.disconnect_border()
+        self.initialize_border()
         
         
         
