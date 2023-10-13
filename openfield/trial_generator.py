@@ -35,6 +35,7 @@ trial-by-trial parameters. It divides the total trials as evenly as possible
 by each parameter set, which may have different lengths.
 '''
 for key, param in trial_param_dict.items():
+#    n = 1 if isinstance(param, str) else len(param)
     n = len(param)
     if n > total_trial_num:
         print(f'Too many parameters given! {n} trial parameters found for {total_trial_num} trials.')

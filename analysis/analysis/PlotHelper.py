@@ -33,12 +33,18 @@ def tr_reward(tr,trials_params):
     goal_x = trial_dummy['goal_x'].values[0]
     goal_y = trial_dummy['goal_y'].values[0]    
     goal_position = np.array([goal_x, goal_y])
+    goal_shape = trial_dummy['goal_shape'].values[0]   
+    goal_width = trial_dummy['goal_width'].values[0]
+    goal_height = trial_dummy['goal_height'].values[0]
     
     reward_rad = trial_dummy['goal_rad'].values[0]
     tr_reward_dict = {'start_x' : start_x,
                       'start_y' : start_y,
                       'goal_x': goal_x,
                       'goal_y': goal_y,
+                      'goal_shape': goal_shape,
+                      'goal_width': goal_width,
+                      'goal_height': goal_height,
                       'reward_rad':reward_rad}
 
     trials_params = trials_params.drop(['trial_num'],axis=1).drop_duplicates()
@@ -48,7 +54,10 @@ def tr_reward(tr,trials_params):
 
     
     goal_x = trials_params['goal_x'].to_numpy()
-    goal_y = trials_params['goal_y'].to_numpy()  
+    goal_y = trials_params['goal_y'].to_numpy()
+    goal_shape = trials_params['goal_shape'].to_numpy()  
+    goal_width = trials_params['goal_width'].to_numpy()
+    goal_height = trials_params['goal_height'].to_numpy()  
 
     
     reward_rad = trials_params['goal_rad'].to_numpy()
@@ -56,6 +65,9 @@ def tr_reward(tr,trials_params):
                       'start_y' : start_y,
                       'goal_x': goal_x,
                       'goal_y': goal_y,
+                      'goal_shape': goal_shape,
+                      'goal_width': goal_width,
+                      'goal_height': goal_height,
                       'reward_rad':reward_rad}    
 
 
@@ -73,19 +85,46 @@ def add_goal_zone(ax, sim_dict, tr=1, c='r'):
     trials_params = read_trials_params(sim_dict)
     tr_reward_dict,all_reward_dict = tr_reward(tr,trials_params)
     
-    goal_zone = plt.Circle((tr_reward_dict['goal_x'], 
-                            tr_reward_dict['goal_y']),
-                            tr_reward_dict['reward_rad'], 
-                            color=c, alpha=0.1, fill=True,
-                             label='reward zone')
-    ax.add_patch(goal_zone)
-    
+    if (tr_reward_dict['goal_shape'] == 'round'):
+        goal_zone = plt.Circle((tr_reward_dict['goal_x'], 
+                                tr_reward_dict['goal_y']),
+                                tr_reward_dict['reward_rad'], 
+                                color=c, alpha=0.1, fill=True,
+                                 label='reward zone')
+        ax.add_patch(goal_zone)
+    elif (tr_reward_dict['goal_shape'] == 'rect'):
+        goal_x = tr_reward_dict['goal_x']
+        goal_y = tr_reward_dict['goal_y']
+        delta_y = tr_reward_dict['goal_height'] / 2. # Get the length and width 
+        delta_x = tr_reward_dict['goal_width'] / 2.  # as distances from the center point
+        
+        ll = (goal_x - delta_x, goal_y - delta_y) # lower left
+        lr = (goal_x + delta_x, goal_y - delta_y) # lower right
+        ur = (goal_x + delta_x, goal_y + delta_y) # upper right
+        ul = (goal_x - delta_x, goal_y + delta_y) # upper left
+            
+        goal_zone = plt.Polygon([ll, lr, ur, ul], closed=True, color=c, alpha=0.1)
+        ax.add_patch(goal_zone)
+        
     for i in range(len(all_reward_dict['goal_x'])):
-        goal_zone = plt.Circle((all_reward_dict['goal_x'][i], 
-                                all_reward_dict['goal_y'][i]),
-                                all_reward_dict['reward_rad'][i], 
-                                color=c, alpha=0.1, fill=False)
-        ax.add_patch(goal_zone)        
+        if all_reward_dict['goal_shape'][i] == 'round':
+            goal_zone = plt.Circle((all_reward_dict['goal_x'][i], 
+                                    all_reward_dict['goal_y'][i]),
+                                    all_reward_dict['reward_rad'][i], 
+                                    color=c, alpha=0.1, fill=False, label=None)
+        elif all_reward_dict['goal_shape'][i] == 'rect':
+            goal_x = all_reward_dict['goal_x'][i]
+            goal_y = all_reward_dict['goal_y'][i]
+            delta_y = all_reward_dict['goal_height'][i] / 2. # Get the length and width 
+            delta_x = all_reward_dict['goal_width'][i] / 2.  # as distances from the center point
+            
+            ll = (goal_x - delta_x, goal_y - delta_y) # lower left
+            lr = (goal_x + delta_x, goal_y - delta_y) # lower right
+            ur = (goal_x + delta_x, goal_y + delta_y) # upper right
+            ul = (goal_x - delta_x, goal_y + delta_y) # upper left
+                            
+            goal_zone = plt.Polygon([ll, lr, ur, ul], closed=True, fill=False, color=c, alpha=0.1, label=None)
+        ax.add_patch(goal_zone) 
 
         
 def add_obstacles(ax, env_dict, c='k'):
@@ -100,7 +139,7 @@ def add_obstacles(ax, env_dict, c='k'):
             ur = (center[0] + delta_x, center[1] + delta_y) # upper right
             ul = (center[0] - delta_x, center[1] + delta_y) # upper left
             
-            obs_actual = plt.Polygon([ll, lr, ur, ul], closed=True, color=c)
+            obs_actual = plt.Polygon([ll, lr, ur, ul], closed=True, color=c, zorder=1.1) # zorder should put obstacle patches above other patches
             ax.add_patch(obs_actual)
        
         

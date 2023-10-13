@@ -368,7 +368,7 @@ class Network:
             # for the next set of desired action cells
             selected_action_ids = self.disconnect_border_finder(phase)
             conn_tmp = nest.GetConnections(selected_border_ids, selected_action_ids)
-            nest.SetStatus(conn_tmp, {'weight': 0.0})
+            nest.SetStatus(conn_tmp, {'weight': -15.0})
             phase += np.pi / 2
             phase %= 2*np.pi
         
@@ -377,7 +377,7 @@ class Network:
         for obs_id in obs_ids:
             selected_action_ids = self.disconnect_border_finder(phase)
             conn_tmp = nest.GetConnections([obs_id], selected_action_ids)
-            nest.SetStatus(conn_tmp, {'weight': 0.0})
+            nest.SetStatus(conn_tmp, {'weight': -15.0})
             phase += np.pi / 2
             phase %= 2*np.pi # reset at boundary
         
@@ -391,7 +391,7 @@ class Network:
             sel_dir = np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2
             sel_trg_id = np.array(self.pop_dict[trg]['ids'])[sel_dir]
         return sel_trg_id.tolist()
-        
+    
 
     def connect_devices(self, pop):
         self.pop_dict[pop]['recorder'] = {}
