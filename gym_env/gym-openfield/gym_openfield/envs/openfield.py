@@ -80,9 +80,9 @@ class OpenFieldEnv(gym.Env):
             goal_y = trial_dummy['goal_y'].values[0]
             self.goal_shape = trial_dummy['goal_shape'].values[0]
             if self.goal_shape == 'round':
-                self.reward_recep_field = trial_dummy['goal_rad'].values[0]
+                self.reward_recep_field = trial_dummy['goal_size1'].values[0]
             elif self.goal_shape == 'rect':
-                self.reward_recep_field = (trial_dummy['goal_width'].values[0], trial_dummy['goal_height'].values[0])
+                self.reward_recep_field = (trial_dummy['goal_size1'].values[0], trial_dummy['goal_size2'].values[0])
             self.max_tr_dur = trial_dummy['max_tr_dur'].values[0] / 1000
 
         else:
@@ -184,8 +184,8 @@ class OpenFieldEnv(gym.Env):
     
     @staticmethod
     def _inside_rect(x, y, r_center, field):
-        r_w = field[0] / 2
-        r_h = field[1] / 2
+        r_w = field[0]
+        r_h = field[1]
         left_x = r_center[0] - r_w
         right_x = r_center[0] + r_w
         top_y = r_center[1] - r_h
