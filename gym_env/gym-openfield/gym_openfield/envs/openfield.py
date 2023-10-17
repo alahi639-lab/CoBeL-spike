@@ -133,11 +133,11 @@ class OpenFieldEnv(gym.Env):
         # Can maybe use numpy.clip here?
         if tmp_pos[0] > self.xmax_position:
             tmp_pos[0] = self.xmax_position
-        elif tmp_pos[0] < self.xmin_position:
+        if tmp_pos[0] < self.xmin_position:
             tmp_pos[0] = self.xmin_position
-        elif tmp_pos[1] > self.ymax_position:
+        if tmp_pos[1] > self.ymax_position:
             tmp_pos[1] = self.ymax_position
-        elif tmp_pos[1] < self.ymin_position:
+        if tmp_pos[1] < self.ymin_position:
             tmp_pos[1] = self.ymin_position
 
         position = tmp_pos

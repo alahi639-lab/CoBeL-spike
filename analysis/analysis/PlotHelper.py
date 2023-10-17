@@ -69,13 +69,13 @@ tr: the trial of the associated plot; some simulations will have multiple
     goal locations, which are active at different trial numbers.
 sim_dict: sim parameter dict including reward zone parameters
 '''
-def add_goal_zone(ax, sim_dict, tr=1, c='m'):
+def add_goal_zone(ax, sim_dict, tr=1, c='crimson'):
     trials_params = read_trials_params(sim_dict)
     tr_reward_dict,all_reward_dict = tr_reward(tr,trials_params)
     goal_zone = plt.Circle((tr_reward_dict['goal_x'], 
                             tr_reward_dict['goal_y']),
                             tr_reward_dict['reward_rad'], 
-                            color=c, alpha=0.1, fill=True,
+                            color=c, alpha=0.25, fill=True,
                              label='reward zone')
     ax.add_patch(goal_zone)
     
@@ -83,9 +83,28 @@ def add_goal_zone(ax, sim_dict, tr=1, c='m'):
         goal_zone = plt.Circle((all_reward_dict['goal_x'][i], 
                                 all_reward_dict['goal_y'][i]),
                                 all_reward_dict['reward_rad'][i], 
-                                color=c, alpha=0.1, fill=False)
-        ax.add_patch(goal_zone)        
+                                color=c, alpha=1, fill=False)
+        ax.add_patch(goal_zone)
 
+
+def add_all_goal_zones(ax, sim_dict, highlight=[], c='crimson'):
+    trials_params = read_trials_params(sim_dict)
+    trials_params.drop_duplicates(subset=['goal_rad', 'goal_x', 'goal_y'], inplace=True)
+    
+    for tr in trials_params.values:
+        # First check if the trial number is in the highlight list
+        if tr[0] in highlight:
+            goal_zone = plt.Circle((tr[2], tr[3]), # x, y values of goal center
+                            tr[1],                 # goal radius
+                            color=c, alpha=0.25, fill=True,
+                             label='reward zone')
+        # else, don't fill it
+        else:
+            goal_zone = plt.Circle((tr[2], tr[3]), # x, y values of goal center
+                            tr[1],                 # goal radius
+                            color=c, alpha=1, fill=False,
+                             label='reward zone')
+        ax.add_patch(goal_zone)
         
 def add_obstacles(ax, env_dict, c='k'):
     obs_dict = env_dict["environment"]["obstacles"]

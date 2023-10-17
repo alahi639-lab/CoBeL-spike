@@ -14,7 +14,7 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = True
+PLOT_TRAJECTORY = True
 PLOT_PERFORMANCE = True
 ANIMATION = False
 BORDER = False
@@ -93,7 +93,7 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'trajectories'"
-if PLOT_RATPOS:
+if PLOT_TRAJECTORY:
     try:
         pos_obj.read_pos_file()
         pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
@@ -107,7 +107,7 @@ VIS_NAME = "'occupancy'"
 if PLOT_OCCUPANCY:
 #    try:
         pos_obj.read_pos_file()
-        pos_obj.plot_occupancy(1, 2)
+        pos_obj.plot_occupancy(1, 3)
         print("Occupancy plotted!")
 #    except ValueError:
 #        print_report(VIS_NAME, "error")

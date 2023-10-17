@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
-from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
-
+from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze, add_all_goal_zones
+from scipy.interpolate import griddata
 
 class PositionFile():
     """
@@ -130,28 +130,45 @@ class PositionFile():
         self.vert_lab = np.array([0, self.env_extent['height']])
 
 
-    def plot_occupancy(self, start, end, buckets=5):
+    def plot_occupancy(self, start, end, buckets=100, interpolation_factor = 12):
         xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
         ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
         occupancy = self.occupancy.where((start <= self.occupancy['trial']) & (self.occupancy['trial'] <= end))
         
-        occ_grid = np.meshgrid(xdim, ydim, indexing='ij')
+        occ_grid = np.zeros((buckets, buckets))
         
         lastx = None
         lasty = None
-        for x, xi in enumerate(xdim):
-            for y, yi in enumerate(ydim):
+        for xi, x in enumerate(xdim):
+            for yi, y in enumerate(ydim):
                 if lastx is not None and lasty is not None:
                     bucket_sum = occupancy[(lastx <= occupancy['x']) & (occupancy['x'] < x) 
                                               & (lasty <= occupancy['y']) & (occupancy['y'] < y)]
                     
-                    
-                    print(f'for bucket in x bounds {lastx}, {x} # y bounds {lasty}, {y}')
-                    print(f'bucket sums to {bucket_sum.time.values.size}')
+                    # Note that the y index comes first to match trajectory plots
+                    occ_grid[yi-1, xi-1] = bucket_sum.time.values.size
                 lasty = y
             lastx = x
             lasty = None
-
+        
+#        x = np.linspace(self.xmin_position, self.xmax_position, buckets)
+#        y = np.linspace(self.ymin_position, self.ymax_position, buckets)
+#        X, Y = np.meshgrid(x, y)
+#        grid_flat = np.array(occ_grid).flatten()
+#        x_flat = X.flatten()
+#        y_flat = Y.flatten()
+#        x_interp = np.linspace(self.xmin_position, self.xmax_position, buckets * interpolation_factor)
+#        y_interp = np.linspace(self.ymin_position, self.ymax_position, buckets * interpolation_factor)
+#        X_interp, Y_interp = np.meshgrid(x_interp, y_interp)
+#        grid_smooth = griddata((x_flat, y_flat), grid_flat, (X_interp, Y_interp), method='cubic')
+        
+        
+        fig, ax = plt.subplots()
+        ax.set_aspect(1)
+        ax.pcolormesh(xdim, ydim, occ_grid)
+#        ax.imshow(grid_smooth)
+        add_all_goal_zones(ax, self.sim_dict, highlight=range(start, end+1), c='crimson')
+        plt.show()
 
         
     # Note: Must receive a *list* of formats, even if only a single element is contained
