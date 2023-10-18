@@ -15,7 +15,8 @@ from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
 PLOT_TRAJECTORY = True
-PLOT_PERFORMANCE = True
+PLOT_INTERGOAL = True
+PLOT_PERFORMANCE = False
 ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
@@ -105,10 +106,21 @@ else:
     
 VIS_NAME = "'occupancy'"
 if PLOT_OCCUPANCY:
-#    try:
+    try:
         pos_obj.read_pos_file()
         pos_obj.plot_occupancy()
         print("Occupancy plotted!")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'intergoal trajectory'"
+if PLOT_INTERGOAL:
+#    try:
+        pos_obj.read_pos_file()
+        pos_obj.plot_intergoal_trajectory(7, 9)
+        print("intergoal trajectories are plotted!")
 #    except ValueError:
 #        print_report(VIS_NAME, "error")
 else:
