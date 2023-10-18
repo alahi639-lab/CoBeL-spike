@@ -16,8 +16,8 @@ from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
 PLOT_RATPOS = True
-PLOT_PERFORMANCE = False
-ANIMATION = False
+PLOT_PERFORMANCE = True
+ANIMATION = True
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
@@ -122,8 +122,8 @@ VIS_NAME = "'animation'"
 if ANIMATION:
     try:
         animation = MA( path=net_dict['data_path'],
-                        flname_dict=[['loc', 'action', 'p_stack']
-                                    ,['weight', 'place', 'border']],
+                        flname_dict=[['loc', 'action', 'action_ring', 'p_stack']
+                                    ,['weight', 'place', 'border', 'BLANK']],
                         fig_path=fig_p)
         animation.animate_tr_by_tr_loc(frame_dur=20, summary=False, dpi=200)
         #animation.plot_rat_pos_tr_by_tr_loc()
