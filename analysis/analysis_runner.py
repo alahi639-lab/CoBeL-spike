@@ -107,7 +107,7 @@ VIS_NAME = "'occupancy'"
 if PLOT_OCCUPANCY:
 #    try:
         pos_obj.read_pos_file()
-        pos_obj.plot_occupancy(1, 3)
+        pos_obj.plot_occupancy()
         print("Occupancy plotted!")
 #    except ValueError:
 #        print_report(VIS_NAME, "error")

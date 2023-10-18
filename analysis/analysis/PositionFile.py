@@ -130,7 +130,13 @@ class PositionFile():
         self.vert_lab = np.array([0, self.env_extent['height']])
 
 
-    def plot_occupancy(self, start, end, buckets=100, interpolation_factor = 12):
+    def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor = 12, formats=['png']):
+        if end is None:
+            end = self.num_trials
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
         xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
         ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
         occupancy = self.occupancy.where((start <= self.occupancy['trial']) & (self.occupancy['trial'] <= end))
@@ -166,9 +172,22 @@ class PositionFile():
         fig, ax = plt.subplots()
         ax.set_aspect(1)
         ax.pcolormesh(xdim, ydim, occ_grid)
+        if start == end:
+            title = f'Occupancy for trial {start}'
+        else:
+            title = f'Occupancy of trials {start}-{end}'
+        ax.set_title(title)
+        plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+        plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        
+        
 #        ax.imshow(grid_smooth)
-        add_all_goal_zones(ax, self.sim_dict, highlight=range(start, end+1), c='crimson')
+#        add_all_goal_zones(ax, self.sim_dict, c='crimson')
+        add_goal_zone(ax, self.sim_dict, tr=0, lw=2)
         plt.show()
+        for frm in formats:
+            fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_occ.{}'.format(start,end,frm)), format=frm)
+        plt.close(fig)
 
         
     # Note: Must receive a *list* of formats, even if only a single element is contained

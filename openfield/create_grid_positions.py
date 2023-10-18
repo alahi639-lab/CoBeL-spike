@@ -231,7 +231,9 @@ ax.scatter(grid_posx, grid_posy, label=f'{len(grid_pos)} Grid Cells', marker='*'
 ax.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', marker='o', color='m')
 ax.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s', color='r')
 ax.scatter(sim_dict['trial_params']['start_x'], sim_dict['trial_params']['start_y'], label='Starting position(s)', color='g', marker='o')
-add_goal_zone(ax, sim_dict)
+
+add_goal_zone(ax, sim_dict, of_flag=True)
+
 ax.set_title('Location of cells')
 ax.set_aspect(1)
 
