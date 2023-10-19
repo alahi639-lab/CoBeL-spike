@@ -15,16 +15,19 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False
-PLOT_RATPOS = True
-PLOT_PERFORMANCE = True
-ANIMATION = True
+PLOT_TRAJECTORY = True
+PLOT_INTERGOAL_TRAJ = False
+PLOT_INTERGOAL_OCC = True
+PLOT_PERFORMANCE = False
+ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
-PLOT_WEIGHT_CHANGE = True
+PLOT_OCCUPANCY = True
+
 
 # System call
 os.system("")
@@ -82,8 +85,9 @@ if PLOT_FIRINGMAP:
                         cal_covarage=True, firing_rate_quota=0.75,
                         param_file={'sim': 'sim_params.json', 
                                     'net': 'network_params_spikingnet.json',
-                                    'env': 'env_params.json'}, resolution=300)
-        repres_vis.plot_firing_maps(frm='png', plot_inds=False, show_obs=True)
+                                    'env': 'env_params.json'}, resolution=50)
+        repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
+#        repres_vis.plot_sum_debug()
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -91,25 +95,70 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'trajectories'"
-if PLOT_RATPOS:
+if PLOT_TRAJECTORY:
     try:
-        pos_obj.read_pos_file()
+#        pos_obj.read_pos_file()
         pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
     except ValueError:
         print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'occupancy'"
+if PLOT_OCCUPANCY:
+    try:
+#        pos_obj.read_pos_file()
+        pos_obj.plot_occupancy()
+        print("Occupancy plotted!")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'intergoal trajectory'"
+if PLOT_INTERGOAL_TRAJ:
+#    try:
+        pos_obj.read_pos_file()
+        pos_obj.plot_intergoal_trajectory(7, 9)
+        print("intergoal trajectories are plotted!")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'intergoal occupancy'"
+if PLOT_INTERGOAL_OCC:
+#    try:
+        pos_obj.read_pos_file()
+        pos_obj.plot_intergoal_occupancy(7, 9)
+        print("intergoal occupancy plotted!")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'performance'"
 if PLOT_PERFORMANCE:
     try:
+        
+        perf_params = [
+                'seed',
+                'p_ncols',
+                'p_sigma',
+                'A_plus',
+                'A_minus',
+                'p_max_fr',
+                'tr_dur',
+                'traj_length',
+                'reward_rad',
+                ]
+        
         beh_obj = BP({'nest_data_path': net_dict['data_path'],
                       'param_path': os.path.join(*net_dict['data_path'].split('/')[0:-1])},
                      {'tr_time_pos': 'locs_time.dat',
                       'param_file': {'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}},
-                     fig_path=fig_p, reset_summary_file=False)#####,
-                     ####what to plot = ['tr_dur','traj_len'])
+                     fig_path=fig_p, reset_summary_file=True, perf_params=perf_params)
         beh_obj.get_performance()
         beh_obj.plot_performance()
         print_report(VIS_NAME, "done")
