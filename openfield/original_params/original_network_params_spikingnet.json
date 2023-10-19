@@ -151,7 +151,7 @@
       },
       "syn_spec": {
         "model": "static_synapse",
-        "weight": 30.0
+        "weight": 0.0
       }
     },
     "trg_conn_rnd": {
