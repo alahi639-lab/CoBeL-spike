@@ -309,9 +309,9 @@ class PositionFile():
             fig, ax = plt.subplots()
             if title:
                 ax.set_title(f"Intergoal trajectory, tr {start} - tr {end}")
-            ax.plot(self.ig_traj[tr]['ig'][:, 0], self.ig_traj[tr]['ig'][:, 1], color='blue', label='intergoal path', lw=2.5)
             ax.plot(self.ig_traj[tr]['eg1'][:, 0], self.ig_traj[tr]['eg1'][:, 1], color='grey', label='traversed path', lw=2.5)
             ax.plot(self.ig_traj[tr]['eg2'][:, 0], self.ig_traj[tr]['eg2'][:, 1], color='grey', lw=2.5)
+            ax.plot(self.ig_traj[tr]['ig'][:, 0], self.ig_traj[tr]['ig'][:, 1], color='blue', label='intergoal path', lw=2.5)
             ax.plot(self.ig_traj[tr]['eg1'][0, 0], self.ig_traj[tr]['eg1'][0, 1], marker='o', color='green', label='initial position')
             ax.plot(self.ig_traj[tr]['eg2'][-1, 0], self.ig_traj[tr]['eg2'][-1, 1], marker='o', color='red', label='final position')
             ax.set_aspect(1)
