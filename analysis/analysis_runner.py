@@ -26,8 +26,7 @@ PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
-PLOT_OCCUPANCY = True
-
+PLOT_WEIGHT_CHANGE = False
 
 # System call
 os.system("")
@@ -85,9 +84,8 @@ if PLOT_FIRINGMAP:
                         cal_covarage=True, firing_rate_quota=0.75,
                         param_file={'sim': 'sim_params.json', 
                                     'net': 'network_params_spikingnet.json',
-                                    'env': 'env_params.json'}, resolution=50)
+                                    'env': 'env_params.json'}, resolution=300)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
-#        repres_vis.plot_sum_debug()
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -95,13 +93,13 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'trajectories'"
-if PLOT_TRAJECTORY:
-    try:
-#        pos_obj.read_pos_file()
+if PLOT_RATPOS:
+#    try:
+        pos_obj.read_pos_file()
         pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
-    except ValueError:
-        print_report(VIS_NAME, "error")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
     

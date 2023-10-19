@@ -78,7 +78,11 @@ class OpenFieldEnv(gym.Env):
             self.start_y = trial_dummy['start_y'].values[0]
             goal_x = trial_dummy['goal_x'].values[0]
             goal_y = trial_dummy['goal_y'].values[0]
-            self.reward_recep_field = trial_dummy['goal_rad'].values[0]      
+            self.goal_shape = trial_dummy['goal_shape'].values[0]
+            if self.goal_shape == 'round':
+                self.reward_recep_field = trial_dummy['goal_size1'].values[0]
+            elif self.goal_shape == 'rect':
+                self.reward_recep_field = (trial_dummy['goal_size1'].values[0], trial_dummy['goal_size2'].values[0])
             self.max_tr_dur = trial_dummy['max_tr_dur'].values[0] / 1000
 
         else:
@@ -86,6 +90,7 @@ class OpenFieldEnv(gym.Env):
             self.start_y = self.ymax_position+10.
             goal_x = self.xmin_position
             goal_y = self.ymin_position
+            self.goal_shape = None
             self.reward_recep_field = 0.0
         self.goal_position = np.array([goal_x, goal_y])        
         
@@ -145,7 +150,13 @@ class OpenFieldEnv(gym.Env):
         #field_geom_mean = np.sqrt((self.xmax_position - self.xmin_position) * (self.ymax_position - self.ymin_position))
         field_geom_mean = 1
         rew_territory = field_geom_mean * self.reward_recep_field
-        done = bool(np.linalg.norm(position - self.goal_position) <= rew_territory)
+        if self.goal_shape == 'round':
+            done = bool(np.linalg.norm(position - self.goal_position) <= rew_territory)
+        elif self.goal_shape == 'rect':
+            done = OpenFieldEnv._inside_rect(position[0], position[1], self.goal_position, self.reward_recep_field)
+        elif self.goal_shape is None:
+            done = False
+            
         # if self.hide_goal == True:
         #     done = False
 
@@ -171,13 +182,23 @@ class OpenFieldEnv(gym.Env):
 
         return np.array(self.state), reward, done, {}
     
+    @staticmethod
+    def _inside_rect(x, y, r_center, field):
+        r_w = field[0]
+        r_h = field[1]
+        left_x = r_center[0] - r_w
+        right_x = r_center[0] + r_w
+        top_y = r_center[1] - r_h
+        bottom_y = r_center[1] + r_h
+        
+        return (x >= left_x and x <= right_x and y >= top_y and y <= bottom_y)
+            
     '''
     Calculates the intersection point between two line segments, so that corrections
     can be made if the agent attempts to move into an obstacle
     '''
     @staticmethod
     def _calc_collision_point(obs1, obs2, traj1, traj2):
-        # TODO: Should this be moved to a parameter file?
         OFFSET = .05 # Offset value which defines how far to displace the agent from the obstacle border in the case of a collision.
         
         # Get vectors for obstacle line segment and trajectory
