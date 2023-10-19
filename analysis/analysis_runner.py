@@ -2,7 +2,6 @@
 This file analyses and visualizes the raw results of the simulation
 """
 import os
-import sys
 import json
 import numpy as np
 from analysis import SpikefileNest as spk
@@ -16,6 +15,7 @@ from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
 PLOT_TRAJECTORY = True
+PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = True
 PLOT_PERFORMANCE = False
@@ -55,10 +55,6 @@ pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_pat
 tr_times = pos_obj.get_times_from_pos_file()
 
 
-# if seed == 1:
-#     PLOT_FIRINGMAP = True
-
-
 def print_report(vis_name, error_type):
     """
     Prints the status of the visualisation
@@ -93,13 +89,13 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 VIS_NAME = "'trajectories'"
-if PLOT_RATPOS:
-#    try:
+if PLOT_TRAJECTORY:
+    try:
         pos_obj.read_pos_file()
         pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
+    except ValueError:
+        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
     
@@ -116,23 +112,23 @@ else:
     
 VIS_NAME = "'intergoal trajectory'"
 if PLOT_INTERGOAL_TRAJ:
-#    try:
+    try:
         pos_obj.read_pos_file()
         pos_obj.plot_intergoal_trajectory(7, 9)
         print("intergoal trajectories are plotted!")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
+    except ValueError:
+        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
     
 VIS_NAME = "'intergoal occupancy'"
 if PLOT_INTERGOAL_OCC:
-#    try:
+    try:
         pos_obj.read_pos_file()
         pos_obj.plot_intergoal_occupancy(7, 9)
         print("intergoal occupancy plotted!")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
+    except ValueError:
+        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 
@@ -261,13 +257,13 @@ else:
 
 VIS_NAME = "'weight change'"
 if PLOT_WEIGHT_CHANGE:
-#    try:
+    try:
         w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
 #        w_obj.plot_delta_w()
         w_obj.delta_w_helper(2, plot_all=True)
         print_report(VIS_NAME, "done")
-#    except ValueError:
-#        print_report(VIS_NAME, "error")
+    except ValueError:
+        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 

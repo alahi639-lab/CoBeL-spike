@@ -261,13 +261,13 @@ class PositionFile():
         self.ig_traj = {}
         
         # Get data about goal position and size
-        tr_dat = self.trial_data.drop_duplicates(subset=['goal_rad', 'goal_x', 'goal_y'])
+        tr_dat = self.trial_data.drop_duplicates(subset=['goal_size1', 'goal_x', 'goal_y'])
         goal1_dat = tr_dat.iloc[0]
         goal2_dat = tr_dat.iloc[1]
         goal1_pos = (goal1_dat['goal_x'], goal1_dat['goal_y'])
-        goal1_rad = goal1_dat['goal_rad']
+        goal1_rad = goal1_dat['goal_size1']
         goal2_pos = (goal2_dat['goal_x'], goal2_dat['goal_y'])
-        goal2_rad = goal2_dat['goal_rad']
+        goal2_rad = goal2_dat['goal_size1']
         
         for tr in self.tr_ids[start-1:end]:
             tmp = self.grp_data.get_group(tr)
