@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from analysis import SpikefileNest
-from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
-
+from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze, add_all_goal_zones
+from scipy.interpolate import griddata
 
 class PositionFile():
     """
@@ -33,7 +33,7 @@ class PositionFile():
         self.fl_type = filename.split('.')[-1]
         self.read_sim_data()
 
-    def read_sim_data(self, data_path='../openfield', sim_file='sim_params.json'):
+    def read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', tr_file='trials_params.dat'):
         """
         loads the simulation parameters from the json file
 
@@ -46,30 +46,22 @@ class PositionFile():
 
         Returns
         -------
-        None.#        obs_dict = net_dict["environment"]["obstacles"]
-#        self.obstacle_list = []
-#        if obs_dict["flag"]:
-#            for center, vert, horiz in zip(obs_dict["centers"], obs_dict["vert_lengths"], obs_dict["horiz_lengths"]):
-#                delta_y = vert / 2. # Get the length and width 
-#                delta_x = horiz / 2.  # as distances from the center point
-#                
-#                ll = (center[0] - delta_x, center[1] - delta_y) # lower left
-#                lr = (center[0] + delta_x, center[1] - delta_y) # lower right
-#                ur = (center[0] + delta_x, center[1] + delta_y) # upper right
-#                ul = (center[0] - delta_x, center[1] + delta_y) # upper left
-#                
-#                self.obstacle_list.append([ll, lr, ur, ul])
+        None.
 
         """
         self.sim_file_path = os.path.join(data_path, sim_file)
+        trial_data_path = os.path.join(self.fig_path, tr_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
 
         with open('../openfield/sim_params.json', 'r') as f:
-            net_dict = json.load(f)
-            
+            net_dict = json.load(f)       
         with open('../openfield/env_params.json', 'r') as f:
             self.env_dict = json.load(f)
+        with open(trial_data_path, 'r') as f:
+            self.trial_data = pd.read_csv(f, sep='\t')
+            
+        
             
 
         self.sim_env = self.env_dict['sim_env']
@@ -106,6 +98,7 @@ class PositionFile():
             tmp = pd.read_csv(self.file_path, sep='\t')
             self.pos_time = tmp.time.values * 1000
             self.pos_xy = tmp.values[:, 2:]
+            self.occupancy = tmp.drop_duplicates(subset=['time']).where(tmp['trial'] <= self.sim_dict['max_num_trs'])
             self.grp_data = tmp.groupby(by='trial')
             self.num_trials = self.grp_data.ngroups
             self.tr_ids = list(self.grp_data.groups.keys())
@@ -129,6 +122,8 @@ class PositionFile():
         return trial_times
 
 
+
+
     def set_xy_lims(self):
         """
         Sets `self.horiz_lim` and `self.vert_lim`.
@@ -138,6 +133,218 @@ class PositionFile():
         self.horiz_lab = np.array([0, self.env_extent['width']])
         self.vert_lab = np.array([0, self.env_extent['height']])
 
+
+    def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor = 12, formats=['png'], show_obstacle=True):
+        if end is None:
+            end = self.num_trials
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+        xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
+        ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
+        occupancy = self.occupancy.where((start <= self.occupancy['trial']) & (self.occupancy['trial'] <= end))
+        
+        occ_grid = np.zeros((buckets, buckets))
+        
+        lastx = None
+        lasty = None
+        for xi, x in enumerate(xdim):
+            for yi, y in enumerate(ydim):
+                if lastx is not None and lasty is not None:
+                    bucket_sum = occupancy[(lastx <= occupancy['x']) & (occupancy['x'] < x) 
+                                              & (lasty <= occupancy['y']) & (occupancy['y'] < y)]
+                    
+                    # Note that the y index comes first to match trajectory plots
+                    occ_grid[yi-1, xi-1] = bucket_sum.time.values.size
+                lasty = y
+            lastx = x
+            lasty = None
+        
+#        x = np.linspace(self.xmin_position, self.xmax_position, buckets)
+#        y = np.linspace(self.ymin_position, self.ymax_position, buckets)
+#        X, Y = np.meshgrid(x, y)
+#        grid_flat = np.array(occ_grid).flatten()
+#        x_flat = X.flatten()
+#        y_flat = Y.flatten()
+#        x_interp = np.linspace(self.xmin_position, self.xmax_position, buckets * interpolation_factor)
+#        y_interp = np.linspace(self.ymin_position, self.ymax_position, buckets * interpolation_factor)
+#        X_interp, Y_interp = np.meshgrid(x_interp, y_interp)
+#        grid_smooth = griddata((x_flat, y_flat), grid_flat, (X_interp, Y_interp), method='cubic')
+        
+        
+        fig, ax = plt.subplots()
+        ax.set_aspect(1)
+        ax.pcolormesh(xdim, ydim, occ_grid)
+        if start == end:
+            title = f'Occupancy for trial {start}'
+        else:
+            title = f'Occupancy of trials {start}-{end}'
+        ax.set_title(title)
+        plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+        plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        
+        if show_obstacle:
+            add_obstacles(ax, self.env_dict)
+        
+        
+#        ax.imshow(grid_smooth)
+#        add_all_goal_zones(ax, self.sim_dict, c='crimson')
+        add_goal_zone(ax, self.sim_dict, tr=0, lw=2)
+#        plt.show()
+        for frm in formats:
+            fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_occ.{}'.format(start,end,frm)), format=frm)
+        plt.close(fig)
+
+
+    def plot_intergoal_occupancy(self, start, end, buckets=100, formats=['png'], show_obstacle=True):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+        
+        self.find_intergoal_traj(start, end) # duplicates may exist, but they seem to be trivial for now
+
+        xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
+        ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
+        occ_grid = np.zeros((buckets, buckets))
+        df = pd.DataFrame({'x': [], 'y': []})
+        
+        for tr in self.ig_traj.keys():
+            if self.ig_traj[tr] is not None:
+                x = self.ig_traj[tr]['ig'][:, 0]
+                y = self.ig_traj[tr]['ig'][:, 1]
+                new_df = pd.DataFrame({'x' : x, 'y' : y})
+                df = pd.concat([df, new_df])
+
+        lastx = None
+        lasty = None
+        for xi, x in enumerate(xdim):
+            for yi, y in enumerate(ydim):
+                if lastx is not None and lasty is not None:
+                    bucket_sum = df[(lastx <= df['x']) & (df['x']< x) 
+                                  & (lasty <= df['y']) & (df['y'] < y)]
+                    # Note that the y index comes first to match trajectory plots
+                    occ_grid[yi-1, xi-1] = bucket_sum.size
+
+                lasty = y
+            lastx = x
+            lasty = None
+
+        fig, ax = plt.subplots()
+        ax.set_aspect(1)
+        ax.pcolormesh(xdim, ydim, occ_grid)
+        if start == end:
+            title = f'IG_occ for trial {start}'
+        else:
+            title = f'IG_occ of trials {start}-{end}'
+        ax.set_title(title)
+        plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+        plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        
+        if show_obstacle:
+            add_obstacles(ax, self.env_dict)
+        
+        add_goal_zone(ax, self.sim_dict, tr=0, lw=2)
+#        plt.show()
+        for frm in formats:
+            fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_ig_occ.{}'.format(start,end,frm)), format=frm)
+        plt.close(fig)
+
+         
+    def find_intergoal_traj(self, start, end):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if hasattr(self, 'ig_traj'):
+            return # Might run into problems if one ever runs multiple intergoal plots with different start/ends
+        
+        self.ig_traj = {}
+        
+        # Get data about goal position and size
+        tr_dat = self.trial_data.drop_duplicates(subset=['goal_rad', 'goal_x', 'goal_y'])
+        goal1_dat = tr_dat.iloc[0]
+        goal2_dat = tr_dat.iloc[1]
+        goal1_pos = (goal1_dat['goal_x'], goal1_dat['goal_y'])
+        goal1_rad = goal1_dat['goal_rad']
+        goal2_pos = (goal2_dat['goal_x'], goal2_dat['goal_y'])
+        goal2_rad = goal2_dat['goal_rad']
+        
+        for tr in self.tr_ids[start-1:end]:
+            tmp = self.grp_data.get_group(tr)
+            
+            # find the intergoal part of the trajectory
+            # This is slow, finding a non-iterative method would probably be faster
+            ig_start = -1
+            ig_end = -1
+            for i, row in tmp.iterrows():
+                pos = np.array([row.x, row.y])
+                if ig_start == -1 and bool(np.linalg.norm(pos - goal1_pos) <= goal1_rad):
+                    ig_start = i
+                if ig_start != -1 and ig_end == -1 and bool(np.linalg.norm(pos - goal2_pos) <= goal2_rad):
+                    ig_end = i
+            if ig_start == -1:
+#                print(f'First goal zone was never reached for trial {tr}. Continuing...')
+                self.ig_traj[tr] = None
+                continue
+            
+            self.ig_traj[tr] = {}
+            self.ig_traj[tr]['ig'] = self.pos_xy[ig_start:ig_end] #Intergoal path
+            self.ig_traj[tr]['eg1'] = self.pos_xy[tmp.index[0]:ig_start] #Extragoal path 1 (before reaching first goal)
+            self.ig_traj[tr]['eg2'] = self.pos_xy[ig_end:tmp.index[-1]] #Extragoal path 2 (after reaching second goal)   
+    
+    def plot_intergoal_trajectory(self, start, end, formats=['png'], title=False, legend_loc='out', show_obstacle=True):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+
+        self.find_intergoal_traj(start, end)
+        
+        for tr in self.tr_ids[start-1:end]:
+
+            if self.ig_traj[tr] is None:
+                print(f'First goal zone was never reached for trial {tr}. Continuing...')
+                continue
+            
+            fig, ax = plt.subplots()
+            if title:
+                ax.set_title(f"Intergoal trajectory, tr {start} - tr {end}")
+            ax.plot(self.ig_traj[tr]['eg1'][:, 0], self.ig_traj[tr]['eg1'][:, 1], color='grey', label='traversed path', lw=2.5)
+            ax.plot(self.ig_traj[tr]['eg2'][:, 0], self.ig_traj[tr]['eg2'][:, 1], color='grey', lw=2.5)
+            ax.plot(self.ig_traj[tr]['ig'][:, 0], self.ig_traj[tr]['ig'][:, 1], color='blue', label='intergoal path', lw=2.5)
+            ax.plot(self.ig_traj[tr]['eg1'][0, 0], self.ig_traj[tr]['eg1'][0, 1], marker='o', color='green', label='initial position')
+            ax.plot(self.ig_traj[tr]['eg2'][-1, 0], self.ig_traj[tr]['eg2'][-1, 1], marker='o', color='red', label='final position')
+            ax.set_aspect(1)
+            ax.set_xlim(self.horiz_lim)
+            ax.set_ylim(self.vert_lim)
+            
+            if show_obstacle:
+                add_obstacles(ax, self.env_dict)
+            
+            plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+            plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+            
+            if not self.hide_goal:
+                add_goal_zone(ax, self.sim_dict, tr=tr)
+                
+            if self.sim_env == 'tmaze':
+                add_tmaze(ax, self.env_dict)
+
+            # "best" legend location = 0
+            # to draw the legend outside the axes requires bbox
+            if legend_loc == 'best':
+                ax.legend()
+            elif legend_loc == 'out':
+                ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
+            #else no legend
+            
+            plt.tight_layout()
+            
+            for frm in formats:
+                fig.savefig(os.path.join(self.fig_path, 'test2INTERGOAL-tr{:d}.{}'.format(tr, frm)), format=frm)
+            plt.close(fig)
+
+        
     # Note: Must receive a *list* of formats, even if only a single element is contained
     def plot_rat_pos(self, fl_suffix='line', formats=['pdf'], title=False, legend_loc='best', show_obstacle=True):
         print("\tposfile_json: Plotting (line) agent's position ...\n")
