@@ -18,8 +18,8 @@ with open('sim_params.json', 'r') as fl:
 des_seed = int(sys.argv[1])
 
 net_dict['master_rng_seed'] = des_seed
-temp_fl = net_dict['data_path'].split('tr')
-net_dict['data_path'] = temp_fl[0] + 'tr' + str(des_seed)
+temp_fl = net_dict['data_path'].split('agent')
+net_dict['data_path'] = temp_fl[0] + 'agent' + str(des_seed)
 
 with open('sim_params.json', 'w') as fl:
     json.dump(net_dict, fl, indent=2)

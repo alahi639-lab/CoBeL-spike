@@ -68,7 +68,7 @@ cd $BASEDIR
 cd $REPOSDIR/gym_env/gym-openfield
 pip install -e .
 cd $BASEDIR
-git clone https://github.com/mmohaghegh/python-gymz.git 
+git clone https://github.com/bghazinouri/python-gymz.git 
 cd python-gymz/
 pip install -e . 
 

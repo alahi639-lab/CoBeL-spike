@@ -2,6 +2,7 @@
 This file analyses and visualizes the raw results of the simulation
 """
 import os
+import sys
 import json
 import numpy as np
 from analysis import SpikefileNest as spk
@@ -44,12 +45,11 @@ class style():
     WHITE = '\033[37m'
     UNDERLINE = '\033[4m'
     RESET = '\033[0m'
-
-
+    
 with open('../openfield/sim_params.json', 'r') as fl:
     net_dict = json.load(fl)
-
-seed = net_dict['master_rng_seed']
+seed = net_dict['master_rng_seed']    
+    
 fig_p = os.path.join(*net_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
     
 pos_obj = pos(data_path=net_dict['data_path'], filename='locs_time.dat', fig_path=fig_p)
@@ -171,8 +171,8 @@ VIS_NAME = "'animation'"
 if ANIMATION:
     try:
         animation = MA( path=net_dict['data_path'],
-                        flname_dict=[['loc', 'action', 'p_stack']
-                                    ,['weight', 'place', 'border']],
+                        flname_dict=[['loc', 'action', 'action_ring', 'p_stack']
+                                    ,['weight', 'place', 'border', 'BLANK']],
                         fig_path=fig_p)
         animation.animate_tr_by_tr_loc(frame_dur=20, summary=False, dpi=200)
         #animation.plot_rat_pos_tr_by_tr_loc()
@@ -186,7 +186,7 @@ VIS_NAME = "'border'"
 if BORDER:
     try:
         spk_obj = spk(data_path=net_dict['data_path'], filename='border-0.gdf', fig_path=fig_p)
-        spk_obj.plot_avg_fr(fig_filename='border', tr_times=tr_times, frm='png')
+        spk_obj.plot_avg_fr(fif_maxg_filename='border', tr_times=tr_times, frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -220,7 +220,7 @@ if PLOT_VEC_FIELD:
         for pop in cell_populations:
             try:
                 w_obj = W(data_path=net_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-                w_obj.plot_vector_field(frm='png', cell_type=pop)
+                w_obj.vector_field_batch(frm='pdf', cell_type=pop)
             except FileNotFoundError:
                 pass
     except ValueError:
@@ -260,6 +260,18 @@ if PLOT_VEC_FIELD_COMPLETE:
 else:
     print_report(VIS_NAME, "not demanded!")
 
+
+VIS_NAME = "'weight change'"
+if PLOT_WEIGHT_CHANGE:
+#    try:
+        w_obj = W(data_path=net_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
+#        w_obj.plot_delta_w()
+        w_obj.delta_w_helper(2, plot_all=True)
+        print_report(VIS_NAME, "done")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
 
 # os.system("rm -rf "+net_dict['data_path'])
 os.system("rm "+net_dict['data_path']+'/agents_location.dat')
