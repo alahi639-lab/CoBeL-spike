@@ -195,26 +195,85 @@ class PositionFile():
         for frm in formats:
             fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_occ.{}'.format(start,end,frm)), format=frm)
         plt.close(fig)
-        
-    
-    def plot_intergoal_trajectory(self, start, end, formats=['png'], show_obstacle=True):
+
+
+    def plot_intergoal_occupancy(self, start, end, buckets=100, formats=['png'], show_obstacle=True):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
-            
-            #TODO oof these start end indices
-        for ind, tr in enumerate(self.tr_ids[start-1:end]):
-            print(f'START TRIAL {tr}')
+        
+        self.find_intergoal_traj(start, end) # duplicates may exist, but they seem to be trivial for now
+
+        xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
+        ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
+        occ_grid = np.zeros((buckets, buckets))
+        df = pd.DataFrame({'x': [], 'y': []})
+        
+        for tr in self.ig_traj.keys():
+            if self.ig_traj[tr] is not None:
+                x = self.ig_traj[tr]['ig'][:, 0]
+                y = self.ig_traj[tr]['ig'][:, 1]
+                new_df = pd.DataFrame({'x' : x, 'y' : y})
+                df = pd.concat([df, new_df])
+
+        lastx = None
+        lasty = None
+        for xi, x in enumerate(xdim):
+            for yi, y in enumerate(ydim):
+                if lastx is not None and lasty is not None:
+                    bucket_sum = df[(lastx <= df['x']) & (df['x']< x) 
+                                  & (lasty <= df['y']) & (df['y'] < y)]
+                    # Note that the y index comes first to match trajectory plots
+                    occ_grid[yi-1, xi-1] = bucket_sum.size
+
+                lasty = y
+            lastx = x
+            lasty = None
+
+        fig, ax = plt.subplots()
+        ax.set_aspect(1)
+        ax.pcolormesh(xdim, ydim, occ_grid)
+        if start == end:
+            title = f'IG_occ for trial {start}'
+        else:
+            title = f'IG_occ of trials {start}-{end}'
+        ax.set_title(title)
+        plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+        plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        
+        if show_obstacle:
+            add_obstacles(ax, self.env_dict)
+        
+        add_goal_zone(ax, self.sim_dict, tr=0, lw=2)
+#        plt.show()
+        for frm in formats:
+            fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_ig_occ.{}'.format(start,end,frm)), format=frm)
+        plt.close(fig)
+
+         
+    def find_intergoal_traj(self, start, end):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if hasattr(self, 'ig_traj'):
+            return # Might run into problems if one ever runs multiple intergoal plots with different start/ends
+        
+        self.ig_traj = {}
+        
+        # Get data about goal position and size
+        tr_dat = self.trial_data.drop_duplicates(subset=['goal_rad', 'goal_x', 'goal_y'])
+        goal1_dat = tr_dat.iloc[0]
+        goal2_dat = tr_dat.iloc[1]
+        goal1_pos = (goal1_dat['goal_x'], goal1_dat['goal_y'])
+        goal1_rad = goal1_dat['goal_rad']
+        goal2_pos = (goal2_dat['goal_x'], goal2_dat['goal_y'])
+        goal2_rad = goal2_dat['goal_rad']
+        
+        for tr in self.tr_ids[start-1:end]:
             tmp = self.grp_data.get_group(tr)
-            goal1_dat = self.trial_data.loc[self.trial_data['trial_num']==1] #TODO can probably cleaner way to index this, should probably pass start/end params
-            goal2_dat = self.trial_data.loc[self.trial_data['trial_num']==4]
-            goal1_pos = (goal1_dat['goal_x'].values[0], goal1_dat['goal_y'].values[0])
-            goal1_rad = goal1_dat['goal_rad'].values[0]
-            goal2_pos = (goal2_dat['goal_x'].values[0], goal2_dat['goal_y'].values[0])
-            goal2_rad = goal2_dat['goal_rad'].values[0]
             
             # find the intergoal part of the trajectory
+            # This is slow, finding a non-iterative method would probably be faster
             ig_start = -1
             ig_end = -1
             for i, row in tmp.iterrows():
@@ -224,27 +283,37 @@ class PositionFile():
                 if ig_start != -1 and ig_end == -1 and bool(np.linalg.norm(pos - goal2_pos) <= goal2_rad):
                     ig_end = i
             if ig_start == -1:
+#                print(f'First goal zone was never reached for trial {tr}. Continuing...')
+                self.ig_traj[tr] = None
+                continue
+            
+            self.ig_traj[tr] = {}
+            self.ig_traj[tr]['ig'] = self.pos_xy[ig_start:ig_end] #Intergoal path
+            self.ig_traj[tr]['eg1'] = self.pos_xy[tmp.index[0]:ig_start] #Extragoal path 1 (before reaching first goal)
+            self.ig_traj[tr]['eg2'] = self.pos_xy[ig_end:tmp.index[-1]] #Extragoal path 2 (after reaching second goal)   
+    
+    def plot_intergoal_trajectory(self, start, end, formats=['png'], title=False, legend_loc='out', show_obstacle=True):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+
+        self.find_intergoal_traj(start, end)
+        
+        for tr in self.tr_ids[start-1:end]:
+
+            if self.ig_traj[tr] is None:
                 print(f'First goal zone was never reached for trial {tr}. Continuing...')
                 continue
             
-#            rat_pos = tmp.to_numpy()[ig_start:, 2:]
-            rat_pos_ig = self.pos_xy[ig_start:ig_end]
-            rat_pos_eg1 = self.pos_xy[tmp.index[0]:ig_start]
-            rat_pos_eg2 = self.pos_xy[ig_end:tmp.index[-1]]
-
-
-            tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
-            
             fig, ax = plt.subplots()
-            title=False#TODO
             if title:
-                ax.set_title("Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr_time[0]), int(tr_time[-1]),
-                                                                         int(tr_time[-1]) - int(tr_time[0])))
-            ax.plot(rat_pos_ig[:, 0], rat_pos_ig[:, 1], color='blue', label='intergoal path', lw=2.5)
-            ax.plot(rat_pos_eg1[:, 0], rat_pos_eg1[:, 1], color='grey', label='traversed path', lw=2.5)
-            ax.plot(rat_pos_eg2[:, 0], rat_pos_eg2[:, 1], color='grey', lw=2.5)
-            ax.plot(rat_pos_eg1[0, 0], rat_pos_eg1[0, 1], marker='o', color='green', label='initial position')
-            ax.plot(rat_pos_eg2[-1, 0], rat_pos_eg2[-1, 1], marker='o', color='red', label='final position')
+                ax.set_title(f"Intergoal trajectory, tr {start} - tr {end}")
+            ax.plot(self.ig_traj[tr]['ig'][:, 0], self.ig_traj[tr]['ig'][:, 1], color='blue', label='intergoal path', lw=2.5)
+            ax.plot(self.ig_traj[tr]['eg1'][:, 0], self.ig_traj[tr]['eg1'][:, 1], color='grey', label='traversed path', lw=2.5)
+            ax.plot(self.ig_traj[tr]['eg2'][:, 0], self.ig_traj[tr]['eg2'][:, 1], color='grey', lw=2.5)
+            ax.plot(self.ig_traj[tr]['eg1'][0, 0], self.ig_traj[tr]['eg1'][0, 1], marker='o', color='green', label='initial position')
+            ax.plot(self.ig_traj[tr]['eg2'][-1, 0], self.ig_traj[tr]['eg2'][-1, 1], marker='o', color='red', label='final position')
             ax.set_aspect(1)
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
@@ -261,11 +330,8 @@ class PositionFile():
             if self.sim_env == 'tmaze':
                 add_tmaze(ax, self.env_dict)
 
-
-
             # "best" legend location = 0
             # to draw the legend outside the axes requires bbox
-            legend_loc = 'out' #todo
             if legend_loc == 'best':
                 ax.legend()
             elif legend_loc == 'out':

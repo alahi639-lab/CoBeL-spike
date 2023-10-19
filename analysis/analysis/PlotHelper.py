@@ -97,9 +97,7 @@ def add_goal_zone(ax, sim_dict, tr=1, c='crimson', lw=1, of_flag=False):
 '''
 Adds all goal zones without overlapping identical goal zones. Allows for
 a list of goal zones to be highlighted, which is analagous to calling
-add_goal_zone() with a desired trial.
-
-TODO: Due to some restructuring this function may be unneeded!
+add_goal_zone() for each desired trial.
 '''
 def add_all_goal_zones(ax, sim_dict, highlight=[], c='crimson'):
     trials_params = read_trials_params(sim_dict)
@@ -123,7 +121,7 @@ def add_all_goal_zones(ax, sim_dict, highlight=[], c='crimson'):
         # Check if the patch is inside the boundaries of the axis
         # This is useful when 'removing' a goal by placing it outside the
         # environment
-        # TODO: Goal removal should just set radius to 0, so this isn't really necessary
+        # Goal removal can just set radius to 0, so this isn't really necessary
         x, y = goal_zone.get_center() 
         radius = goal_zone.get_radius()
         x_boundaries = ax.get_xlim()

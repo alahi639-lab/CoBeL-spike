@@ -15,7 +15,8 @@ from analysis import RepresentationVisualization as RV
 
 PLOT_FIRINGMAP = False
 PLOT_TRAJECTORY = True
-PLOT_INTERGOAL = True
+PLOT_INTERGOAL_TRAJ = False
+PLOT_INTERGOAL_OCC = True
 PLOT_PERFORMANCE = False
 ANIMATION = False
 BORDER = False
@@ -96,7 +97,7 @@ else:
 VIS_NAME = "'trajectories'"
 if PLOT_TRAJECTORY:
     try:
-        pos_obj.read_pos_file()
+#        pos_obj.read_pos_file()
         pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
     except ValueError:
@@ -107,7 +108,7 @@ else:
 VIS_NAME = "'occupancy'"
 if PLOT_OCCUPANCY:
     try:
-        pos_obj.read_pos_file()
+#        pos_obj.read_pos_file()
         pos_obj.plot_occupancy()
         print("Occupancy plotted!")
     except ValueError:
@@ -116,11 +117,22 @@ else:
     print_report(VIS_NAME, "not demanded!")
     
 VIS_NAME = "'intergoal trajectory'"
-if PLOT_INTERGOAL:
+if PLOT_INTERGOAL_TRAJ:
 #    try:
         pos_obj.read_pos_file()
         pos_obj.plot_intergoal_trajectory(7, 9)
         print("intergoal trajectories are plotted!")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'intergoal occupancy'"
+if PLOT_INTERGOAL_OCC:
+#    try:
+        pos_obj.read_pos_file()
+        pos_obj.plot_intergoal_occupancy(7, 9)
+        print("intergoal occupancy plotted!")
 #    except ValueError:
 #        print_report(VIS_NAME, "error")
 else:
