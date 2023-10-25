@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import json
-from analysis import SpikefileNest
-from analysis import PositionFileAdapter
+#from analysis import SpikefileNest
+#from analysis import PositionFileAdapter
 from .PlotHelper import read_trials_params, tr_reward
 
 
@@ -30,6 +30,9 @@ class BehavioralPerformance():
         with open(os.path.join(path_dict['param_path'],
                                flname_dict['param_file']['net'])) as par_f:
             self.net_params = json.load(par_f)
+        with open(os.path.join(path_dict['param_path'],
+                               flname_dict['param_file']['env'])) as par_f:
+            self.env_params = json.load(par_f)
 
         self.data = pd.read_csv(os.path.join(path_dict['nest_data_path'],
                                              flname_dict['tr_time_pos']),
@@ -64,12 +67,14 @@ class BehavioralPerformance():
         self.traj_length = np.zeros(self.num_trials)
         self.tr_duration = np.zeros(self.num_trials)
         self.reward_rad = np.zeros(self.num_trials)
+        self.prox = np.zeros(self.num_trials)
         for i, tr in enumerate(self.tr_ids):
             tmp = self.grp_data.get_group(tr).to_numpy()[:, 1:]
             self.tr_duration[i] = (tmp[-1, 0] - tmp[0, 0]) * 1000
             self.traj_length[i] = np.sum(np.sqrt(np.diff(tmp[:, 1]) ** 2 + np.diff(tmp[:, 2]) ** 2))
             tr_reward_dict,dummy = tr_reward(tr,self.trials_params)
-            self.reward_rad[i] = tr_reward_dict['reward_rad']
+            self.reward_rad[i] = tr_reward_dict['goal_size1']
+            self.prox[i] = self.calc_prox(tmp, tr_reward_dict)
             
         self.param_dict = {
             'seed' : self.sim_params['master_rng_seed'],
@@ -81,7 +86,52 @@ class BehavioralPerformance():
             'tr_dur' : self.tr_duration,
             'traj_length' : self.traj_length,
             'reward_rad' : self.reward_rad,
+            'proximity' : self.prox
         }
+        
+    def calc_prox(self, tr_group_dat, tr_reward_dict):
+        
+        obs_dict = self.env_params["environment"]["obstacles"]
+        obstacle_list = []
+        goal_center = (tr_reward_dict['goal_x'], tr_reward_dict['goal_y'])
+        if obs_dict["flag"]:
+            for center, vert, horiz in zip(obs_dict["centers"], obs_dict["vert_lengths"], obs_dict["horiz_lengths"]):
+                delta_y = vert / 2.   # Get the length and width 
+                delta_x = horiz / 2.  # as distances from the center point
+                ll = (center[0] - delta_x, center[1] - delta_y) # lower left
+                lr = (center[0] + delta_x, center[1] - delta_y) # lower right
+                ur = (center[0] + delta_x, center[1] + delta_y) # upper right
+                ul = (center[0] - delta_x, center[1] + delta_y) # upper left
+                # Note that the list of points needs to be given IN ORDER!
+                # Otherwise, the diagonals of the rectangle will be treated as the obstacle borders
+                obstacle_list.append([ll, lr, ur, ul])
+        
+        prox_arr = np.zeros(len(tr_group_dat))
+        for i_r, row in enumerate(tr_group_dat):
+            pos = (row[1], row[2])
+            for obs in obstacle_list:
+                for i_o, point in enumerate(obs):
+                    obs_segment = (obs[i_o], obs[i_o - 1])
+                    if self._intersect(obs_segment[0], obs_segment[1], pos, goal_center):
+                        prox_arr[i_r] = np.nan
+            if not np.isnan(prox_arr[i_r]):
+                prox_arr[i_r] = np.linalg.norm(row[1:] - goal_center) - tr_reward_dict['goal_size1']
+                
+        else:
+            prox_arr = np.linalg.norm(tr_group_dat[:, 1:] - goal_center, axis=1) - tr_reward_dict['goal_size1']
+        return np.nanmin(prox_arr)
+    
+
+    
+    #Checks if three given points are arranged in a counter-clockwise order. This is used for collision detection.
+    #https://bryceboe.com/2006/10/23/line-segment-intersection-algorithm/
+    @staticmethod
+    def _ccw(A, B, C):
+        return (C[1]-A[1])*(B[0]-A[0]) > (B[1]-A[1])*(C[0]-A[0])
+    @staticmethod
+    def _intersect(A, B, C, D):
+        return (BehavioralPerformance._ccw(A, C, D) != BehavioralPerformance._ccw(B, C, D) and
+                BehavioralPerformance._ccw(A, B, C) != BehavioralPerformance._ccw(A, B, D))
     
 
     def group_data(self):

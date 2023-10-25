@@ -12,7 +12,7 @@ main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
 fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
 
 par_fl_names = ['network_params_spikingnet.json',
-                'sim_params.json',
+                'sim_params.json', 'env_params.json',
                 'grid_pos.json','trials_params.dat']
 
 for target_dir in [main_data_dir, fig_dir]:

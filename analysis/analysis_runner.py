@@ -17,8 +17,8 @@ PLOT_FIRINGMAP = False
 PLOT_TRAJECTORY = True
 PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
-PLOT_INTERGOAL_OCC = True
-PLOT_PERFORMANCE = False
+PLOT_INTERGOAL_OCC = False
+PLOT_PERFORMANCE = True
 ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
@@ -146,12 +146,15 @@ if PLOT_PERFORMANCE:
                 'tr_dur',
                 'traj_length',
                 'reward_rad',
+                'proximity',
                 ]
         
         beh_obj = BP({'nest_data_path': net_dict['data_path'],
                       'param_path': os.path.join(*net_dict['data_path'].split('/')[0:-1])},
                      {'tr_time_pos': 'locs_time.dat',
-                      'param_file': {'sim': 'sim_params.json', 'net': 'network_params_spikingnet.json'}},
+                      'param_file': {'sim': 'sim_params.json', 
+                                     'net': 'network_params_spikingnet.json',
+                                     'env': 'env_params.json'}},
                      fig_path=fig_p, reset_summary_file=True, perf_params=perf_params)
         beh_obj.get_performance()
         beh_obj.plot_performance()
