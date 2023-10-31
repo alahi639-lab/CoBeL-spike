@@ -133,6 +133,86 @@ class MultipleAnalysis():
         self.ax[key].hlines(x_max, y_min, y_max, color=cl, lw=lw_, linestyle=ls)  
 
 
+    def _action_ring(self, item, key):
+        item[0].get_data_smth(self.time_bins)
+        self.ax[key].set_title('action cells')
+        fr_range = (item[1].fr_vec_smth.min(), item[1].fr_vec_smth.max())
+
+        # Parameters of the donuts
+        center = (0, 0)
+        outer_outer_radius = 1.0
+        inner_outer_radius = 0.7
+        outer_inner_radius = 0.6
+        inner_inner_radius = 0.0
+        label_placement = 1.1
+
+        # Define the number of data points (entries)
+        num_entries = 40
+
+        # Calculate the angles for the wedges
+        angles = (np.linspace(360, 0, num_entries, endpoint=False) + 85) % 360 
+
+        # Create a colormap for the heatmap
+        cmap= plt.get_cmap('viridis')  
+
+        # Get min and max of each dataset
+        min1, max1 = fr_range[0], fr_range[1]
+        min2, max2 = item[0].vmin, item[0].vmax
+
+        # Normalize the data
+        norm_outer = Normalize(vmin=min1, vmax=max1)
+        norm_inner = Normalize(vmin=min2, vmax=max2)
+        
+        # Create a list to hold the Wedge patches for each entry
+        wedges_outer = []
+        color = cmap(norm_outer(0))  # Initialize with a dummy value (0)
+        for i in range(num_entries):
+            outer_wedge = Wedge(center, outer_outer_radius, angles[i], angles[i] + 360 / num_entries, width=outer_outer_radius - inner_outer_radius, facecolor=color)
+            self.ax[key].add_patch(outer_wedge)
+            wedges_outer.append(outer_wedge)
+            if i % 5 == 0:
+                label_x = label_placement * np.cos(np.deg2rad(angles[i] + 360 / num_entries / 2))
+                label_y = label_placement * np.sin(np.deg2rad(angles[i] + 360 / num_entries / 2))
+                self.ax[key].text(label_x, label_y, str(i), ha='center', va='center', fontsize=8, color='black')  # Changed text color to black
+
+        # Create wedges for the INNER donut
+        wedges_inner = []
+        for i in range(num_entries):
+            color = cmap(norm_inner(0))  # Initialize with a dummy value (0)
+            inner_wedge = Wedge(center, outer_inner_radius, angles[i], angles[i] + 360 / num_entries, width=outer_inner_radius - inner_inner_radius, facecolor=color)
+            self.ax[key].add_patch(inner_wedge)
+            wedges_inner.append(inner_wedge)
+
+        # Set aspect ratio to be equal so the plot is circular
+        self.ax[key].set_aspect('equal')
+
+        # Set axis limits
+        self.ax[key].set_xlim(-1.2, 1.2)
+        self.ax[key].set_ylim(-1.2, 1.2)
+
+        # Remove axis labels and ticks
+        self.ax[key].axis('off')
+
+        # Create a custom colorbar that spans both data ranges
+        norm = Normalize(vmin=0, vmax=1)
+        sm = ScalarMappable(cmap=cmap, norm=norm)
+        sm.set_array([])
+        cbar = plt.colorbar(sm, ax=self.ax[key], location='right')
+        ticks = [0, 0.5, 1]
+        labels = [f"{min1:.1f}\n{min2:.1f}", f"{max1/2 + min1/2:.1f}\n{max2/2 + min2/2:.1f}", f"{max1:.1f}\n{max2:.1f}"]
+        cbar.set_ticks(ticks)
+        cbar.set_ticklabels(labels)
+        cbar.ax.set_title('Outer\nInner')
+
+        self.entries[key].append(cmap)
+
+        self.entries[key].append(wedges_outer)
+        self.entries[key].append(norm_outer)
+
+        self.entries[key].append(wedges_inner)
+        self.entries[key].append(norm_inner)
+
+
     def __anim_init(self, trial_start_time):
         """ 
         Initialization function for the 'animation' module of 'matplotlib'
@@ -198,83 +278,7 @@ class MultipleAnalysis():
                 if self.sim_env == 'tmaze':
                     add_tmaze(self.ax[key], self.env_dict)
             elif key == 'action_ring':
-                item[0].get_data_smth(self.time_bins)
-                self.ax[key].set_title('action cells')
-                fr_range = (item[1].fr_vec_smth.min(), item[1].fr_vec_smth.max())
-
-                # Parameters of the donuts
-                center = (0, 0)
-                outer_outer_radius = 1.0
-                inner_outer_radius = 0.7
-                outer_inner_radius = 0.6
-                inner_inner_radius = 0.0
-                label_placement = 1.1
-
-                # Define the number of data points (entries)
-                num_entries = 40
-
-                # Calculate the angles for the wedges
-                angles = (np.linspace(360, 0, num_entries, endpoint=False) + 85) % 360 
-
-                # Create a colormap for the heatmap
-                cmap= plt.get_cmap('viridis')  
-
-                # Get min and max of each dataset
-                min1, max1 = fr_range[0], fr_range[1]
-                min2, max2 = item[0].vmin, item[0].vmax
-
-                # Normalize the data
-                norm_outer = Normalize(vmin=min1, vmax=max1)
-                norm_inner = Normalize(vmin=min2, vmax=max2)
-               
-                # Create a list to hold the Wedge patches for each entry
-                wedges_outer = []
-                color = cmap(norm_outer(0))  # Initialize with a dummy value (0)
-                for i in range(num_entries):
-                    outer_wedge = Wedge(center, outer_outer_radius, angles[i], angles[i] + 360 / num_entries, width=outer_outer_radius - inner_outer_radius, facecolor=color)
-                    self.ax[key].add_patch(outer_wedge)
-                    wedges_outer.append(outer_wedge)
-                    if i % 5 == 0:
-                        label_x = label_placement * np.cos(np.deg2rad(angles[i] + 360 / num_entries / 2))
-                        label_y = label_placement * np.sin(np.deg2rad(angles[i] + 360 / num_entries / 2))
-                        self.ax[key].text(label_x, label_y, str(i), ha='center', va='center', fontsize=8, color='black')  # Changed text color to black
-
-                # Create wedges for the INNER donut
-                wedges_inner = []
-                for i in range(num_entries):
-                    color = cmap(norm_inner(0))  # Initialize with a dummy value (0)
-                    inner_wedge = Wedge(center, outer_inner_radius, angles[i], angles[i] + 360 / num_entries, width=outer_inner_radius - inner_inner_radius, facecolor=color)
-                    self.ax[key].add_patch(inner_wedge)
-                    wedges_inner.append(inner_wedge)
-
-                # Set aspect ratio to be equal so the plot is circular
-                self.ax[key].set_aspect('equal')
-
-                # Set axis limits
-                self.ax[key].set_xlim(-1.2, 1.2)
-                self.ax[key].set_ylim(-1.2, 1.2)
-
-                # Remove axis labels and ticks
-                self.ax[key].axis('off')
-
-                # Create a custom colorbar that spans both data ranges
-                norm = Normalize(vmin=0, vmax=1)
-                sm = ScalarMappable(cmap=cmap, norm=norm)
-                sm.set_array([])
-                cbar = plt.colorbar(sm, ax=self.ax[key], location='right')
-                ticks = [0, 0.5, 1]
-                labels = [f"{min1:.1f}\n{min2:.1f}", f"{max1/2 + min1/2:.1f}\n{max2/2 + min2/2:.1f}", f"{max1:.1f}\n{max2:.1f}"]
-                cbar.set_ticks(ticks)
-                cbar.set_ticklabels(labels)
-                cbar.set_label('Outer\nInner', rotation=0, labelpad=10, y=0.75)
-
-                self.entries[key].append(cmap)
-
-                self.entries[key].append(wedges_outer)
-                self.entries[key].append(norm_outer)
-
-                self.entries[key].append(wedges_inner)
-                self.entries[key].append(norm_inner)
+                self._action_ring(item, key)
             else:
                 self.ax[key].set_title(f'{key} cells')
                 fr_range = (item[0].fr_vec_smth.min(), item[0].fr_vec_smth.max())
