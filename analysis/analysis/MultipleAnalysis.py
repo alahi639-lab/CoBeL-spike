@@ -31,7 +31,7 @@ class MultipleAnalysis():
             The path of the positionfile.
     flname_dict: Array
         1d or 2d Array specifying the different subplots and their position in the animation.
-        The Array should contain 'loc' and 'weight'.
+        The Array should contain 'loc'.
         Other subplots are e.g. 'action', 'action_ring', 'place', 'grid', 'border', 'BLANK'. 
         Example: flname_dict=[['loc', 'action', 'place']
                              ,['weight', 'grid', 'border']]
@@ -68,20 +68,23 @@ class MultipleAnalysis():
                 try:
                     if entry == 'action_ring':
                         pop = SpikefileNest(path, f'action-0.gdf', fig_path=fig_path)
+                        weight = Weight(path, 'place-0.csv', fig_path=fig_path)
+                        weight.read_files()
                     else:
                         pop = SpikefileNest(path, f'{entry}-0.gdf', fig_path=fig_path)
 
-                    if entry == 'action' or entry == 'action_ring':
+                    if entry in ['action_ring', 'action']:
                         pop.check_pop_size(f'actionID_dir.dat')
-                    else:
-                        pop.check_pop_size(f'{entry}ID_pos.dat')
                     pop.calc_avg_fr()
                 except FileNotFoundError:
                     print(f'{entry} cell population not found for this simulation!')
                     i = np.nonzero(self.flname_dict == entry)
                     self.flname_dict[i][0] = 'BLANK'
                     continue
-            self.entries[entry] = [pop]     
+            if entry == 'action_ring':
+                self.entries[entry] = [weight, pop]
+            else:
+                self.entries[entry] = [pop]     
 
 
         
@@ -146,6 +149,8 @@ class MultipleAnalysis():
                 self.ax[key].set_yticks(ticks=self.opn_fld_ylim, labels=self.vert_lab)
                 if self.sim_env == 'tmaze':
                     add_tmaze(self.ax[key], self.env_dict)
+                self.dot_pos, = self.ax[key].plot(item[0].pos_xy[0, 0], item[0].pos_xy[0, 1], color='blue', marker='o')
+                self.line_pos, = self.ax[key].plot(item[0].pos_xy[0, 0], item[0].pos_xy[0, 1], color='blue', linestyle='-')
             elif key == "weight":
                 self.ax[key].set_title('vector field')
                 self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
@@ -193,15 +198,16 @@ class MultipleAnalysis():
                 if self.sim_env == 'tmaze':
                     add_tmaze(self.ax[key], self.env_dict)
             elif key == 'action_ring':
+                item[0].get_data_smth(self.time_bins)
                 self.ax[key].set_title('action cells')
-                fr_range = (item[0].fr_vec_smth.min(), item[0].fr_vec_smth.max())
+                fr_range = (item[1].fr_vec_smth.min(), item[1].fr_vec_smth.max())
 
-                # Define the center of the donut
+                # Parameters of the donuts
                 center = (0, 0)
-
-                # Define the inner and outer radii of the donut
-                inner_radius = 0.8
-                outer_radius = 1.0
+                outer_outer_radius = 1.0
+                inner_outer_radius = 0.7
+                outer_inner_radius = 0.6
+                inner_inner_radius = 0.0
                 label_placement = 1.1
 
                 # Define the number of data points (entries)
@@ -211,24 +217,35 @@ class MultipleAnalysis():
                 angles = (np.linspace(360, 0, num_entries, endpoint=False) + 85) % 360 
 
                 # Create a colormap for the heatmap
-                cmap = plt.get_cmap('viridis')
+                cmap= plt.get_cmap('viridis')  
 
-                # Normalize the data values to the range [0, 1]
-                norm = Normalize(vmin=fr_range[0], vmax=fr_range[1])
+                # Get min and max of each dataset
+                min1, max1 = fr_range[0], fr_range[1]
+                min2, max2 = item[0].vmin, item[0].vmax
 
-                # Calculate the width of each wedge
-                wedge_width = outer_radius - inner_radius
+                # Normalize the data
+                norm_outer = Normalize(vmin=min1, vmax=max1)
+                norm_inner = Normalize(vmin=min2, vmax=max2)
+               
                 # Create a list to hold the Wedge patches for each entry
-                wedges = []
-                color = cmap(norm(0))  # Initialize with a dummy value (0)
+                wedges_outer = []
+                color = cmap(norm_outer(0))  # Initialize with a dummy value (0)
                 for i in range(num_entries):
-                    inner_wedge = Wedge(center, outer_radius, angles[i], angles[i] + 360 / num_entries, width=wedge_width, facecolor=color)
-                    self.ax[key].add_patch(inner_wedge)
-                    wedges.append(inner_wedge)
+                    outer_wedge = Wedge(center, outer_outer_radius, angles[i], angles[i] + 360 / num_entries, width=outer_outer_radius - inner_outer_radius, facecolor=color)
+                    self.ax[key].add_patch(outer_wedge)
+                    wedges_outer.append(outer_wedge)
                     if i % 5 == 0:
                         label_x = label_placement * np.cos(np.deg2rad(angles[i] + 360 / num_entries / 2))
                         label_y = label_placement * np.sin(np.deg2rad(angles[i] + 360 / num_entries / 2))
                         self.ax[key].text(label_x, label_y, str(i), ha='center', va='center', fontsize=8, color='black')  # Changed text color to black
+
+                # Create wedges for the INNER donut
+                wedges_inner = []
+                for i in range(num_entries):
+                    color = cmap(norm_inner(0))  # Initialize with a dummy value (0)
+                    inner_wedge = Wedge(center, outer_inner_radius, angles[i], angles[i] + 360 / num_entries, width=outer_inner_radius - inner_inner_radius, facecolor=color)
+                    self.ax[key].add_patch(inner_wedge)
+                    wedges_inner.append(inner_wedge)
 
                 # Set aspect ratio to be equal so the plot is circular
                 self.ax[key].set_aspect('equal')
@@ -240,15 +257,24 @@ class MultipleAnalysis():
                 # Remove axis labels and ticks
                 self.ax[key].axis('off')
 
-                # Create a colorbar for the heatmap
+                # Create a custom colorbar that spans both data ranges
+                norm = Normalize(vmin=0, vmax=1)
                 sm = ScalarMappable(cmap=cmap, norm=norm)
-                sm.set_array([])  # Required for the colorbar
-                cbar = plt.colorbar(sm, ax=self.ax[key])
-                cbar.set_label('Values')
+                sm.set_array([])
+                cbar = plt.colorbar(sm, ax=self.ax[key], location='right')
+                ticks = [0, 0.5, 1]
+                labels = [f"{min1:.1f}\n{min2:.1f}", f"{max1/2 + min1/2:.1f}\n{max2/2 + min2/2:.1f}", f"{max1:.1f}\n{max2:.1f}"]
+                cbar.set_ticks(ticks)
+                cbar.set_ticklabels(labels)
+                cbar.set_label('Outer\nInner', rotation=0, labelpad=10, y=0.75)
 
-                self.entries[key].append(wedges)
                 self.entries[key].append(cmap)
-                self.entries[key].append(norm)
+
+                self.entries[key].append(wedges_outer)
+                self.entries[key].append(norm_outer)
+
+                self.entries[key].append(wedges_inner)
+                self.entries[key].append(norm_inner)
             else:
                 self.ax[key].set_title(f'{key} cells')
                 fr_range = (item[0].fr_vec_smth.min(), item[0].fr_vec_smth.max())
@@ -265,9 +291,6 @@ class MultipleAnalysis():
                     self.entries[key].append(pcolor)
                     self.entries[key].append(len(time_vec))
                 plt.colorbar(pcolor, ax=self.ax[key], orientation="vertical")
-
-        self.dot_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', marker='o')
-        self.line_pos, = self.ax["loc"].plot(self.entries["loc"][0].pos_xy[0, 0], self.entries["loc"][0].pos_xy[0, 1], color='blue', linestyle='-')
         
 #        if 'weight' in self.entries:
 #        if 'fmap' in self.entries:
@@ -314,14 +337,10 @@ class MultipleAnalysis():
         for key, item in self.entries.items():
             if key == "loc": 
                 if cnt != 0:
-                    self.line_pos.set_data(
-                        item[0].pos_xy[(item[0].pos_time <= T) & (item[0].pos_time >= self.time_bins[0]), 0],
-                        item[0].pos_xy[(item[0].pos_time <= T) & (item[0].pos_time >= self.time_bins[0]), 1]
-                    )
-                    self.dot_pos.set_data(
-                        item[0].pos_xy[abs(item[0].pos_time - T) < 1e-2, 0],
-                        item[0].pos_xy[abs(item[0].pos_time - T) < 1e-2, 1]
-                    )
+                    pos_x = item[0].pos_xy[(item[0].pos_time <= T) & (item[0].pos_time >= self.time_bins[0]), 0]
+                    pos_y = item[0].pos_xy[(item[0].pos_time <= T) & (item[0].pos_time >= self.time_bins[0]), 1]
+                    self.line_pos.set_data(pos_x, pos_y)
+                    self.dot_pos.set_data(pos_x[-1], pos_y[-1])
                     arr.append(self.line_pos)
                     arr.append(self.dot_pos)
             elif key == "weight":
@@ -341,19 +360,23 @@ class MultipleAnalysis():
                 else:
                     previousT = 0
 
-                fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= previousT) & (item[0].hist_edges < T)]
+                fr_mat = item[1].fr_vec_smth[:,(item[1].hist_edges >= previousT) & (item[1].hist_edges < T)]
                 if fr_mat.shape[1] >= 1:
                     fr_mat = np.mean(fr_mat, 1)[:, np.newaxis]
                 else:
                     zeros = np.zeros((fr_mat.shape[0], 1-fr_mat.shape[1]))
                     fr_mat = np.concatenate((zeros, fr_mat), axis=1)
 
+                data_inner = item[0].data_smth[:, cnt]
+
                 # Update the colors of the wedges for the current frame
-                for i, wedge in enumerate(item[1]):
-                    # color = item[2](item[3](fr_mat[39-i]))
-                    color = item[2](item[3](fr_mat[i]))
-                    wedge.set_facecolor(color)
-                    arr.append(wedge)     
+                for i, (wedge_outer, wedge_inner) in enumerate(zip(item[3], item[5])):
+                    color_outer = item[2](item[4](fr_mat[i]))
+                    color_inner = item[2](item[6](data_inner[i]))
+                    wedge_outer.set_facecolor(color_outer)
+                    wedge_inner.set_facecolor(color_inner)
+                    arr.append(wedge_outer)
+                    arr.append(wedge_inner)     
             else:
                 fr_mat = item[0].fr_vec_smth[:,(item[0].hist_edges >= T - item[2]) & (item[0].hist_edges < T)]
                 if fr_mat.shape[1] != item[2]:
@@ -367,7 +390,7 @@ class MultipleAnalysis():
         return arr
 
 
-    def __animate(self, frame_dur=50, mov_st_time=0, mov_end_time=10e3, frame_dur_fr=500, bin_size=1, dpi=100, fl_suffix=''):
+    def __animate(self, time_bins, mov_st_time, frame_dur=50, frame_dur_fr=500, dpi=100, fl_suffix=''):
         """ helper method to create the animation by calling
         '__anim_init' and '__update' method.
 
@@ -410,7 +433,8 @@ class MultipleAnalysis():
 
         self.frame_dur = frame_dur
         self.frame_dur_fr = frame_dur_fr
-        self.time_bins = np.hstack((np.arange(mov_st_time, mov_end_time, frame_dur), mov_end_time))
+        self.time_bins = time_bins
+
         self.nframes = self.time_bins.size
         self.fig, self.ax = plt.subplot_mosaic(
             self.flname_dict,
@@ -418,7 +442,6 @@ class MultipleAnalysis():
             figsize=(16, 9), 
             layout="tight"
         )     
-        
         self.__anim_init(mov_st_time)
         anim = FuncAnimation(
             self.fig, 
@@ -438,6 +461,8 @@ class MultipleAnalysis():
             if key in ['loc', 'weight', 'fmap', 'p_stack']:
                 continue
             if key == 'action_ring':
+                item.pop()
+                item.pop()
                 item.pop()
             item.pop()
             item.pop()
@@ -504,9 +529,19 @@ class MultipleAnalysis():
             print('Too many successful trials! Animating only for the first' + ' {} trials and the last one ...'.format(self.max_num_anims_per_session))
             start_times = np.hstack((start_times[0:5], start_times[-1]))
             end_times = np.hstack((end_times[0:5], end_times[-1]))
-        for idx, (ts, es) in enumerate(zip(start_times, end_times)):
+
+        # Calculate time_bins
+        global_time_bins = []
+        for st, et in zip(start_times, end_times):
+            time_bins = np.hstack((np.arange(st, et, frame_dur), et))
+            global_time_bins.append(time_bins)
+        
+        if 'action_ring' in self.entries:
+            self.entries['action_ring'][0].get_data_range(global_time_bins)
+
+        for idx, (ts, tb) in enumerate(zip(start_times, global_time_bins)):
             print('\nRendering animation for trial #{} distinguished by location data'.format(idx + 1))
-            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, dpi=dpi, fl_suffix='locfl-tr{}'.format(idx + 1))
+            self.__animate(time_bins=tb, mov_st_time=ts, frame_dur=frame_dur, dpi=dpi, fl_suffix='locfl-tr{}'.format(idx + 1))
 
 
 '''
