@@ -17,8 +17,8 @@ PLOT_FIRINGMAP = False
 PLOT_TRAJECTORY = True
 PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
-PLOT_INTERGOAL_OCC = True
-PLOT_PERFORMANCE = False
+PLOT_INTERGOAL_OCC = False
+PLOT_PERFORMANCE = True
 ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
@@ -145,7 +145,7 @@ if PLOT_PERFORMANCE:
                 'p_max_fr',
                 'tr_dur',
                 'traj_length',
-                'reward_rad',
+                'goal_size',
                 ]
         
         beh_obj = BP({'nest_data_path': net_dict['data_path'],
@@ -268,5 +268,5 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 # os.system("rm -rf "+net_dict['data_path'])
-os.system("rm "+net_dict['data_path']+'/agents_location.dat')
+# os.system("rm "+net_dict['data_path']+'/agents_location.dat')
 print("DONE!!!!")

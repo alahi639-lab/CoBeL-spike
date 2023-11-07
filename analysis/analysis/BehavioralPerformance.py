@@ -69,7 +69,8 @@ class BehavioralPerformance():
             self.tr_duration[i] = (tmp[-1, 0] - tmp[0, 0]) * 1000
             self.traj_length[i] = np.sum(np.sqrt(np.diff(tmp[:, 1]) ** 2 + np.diff(tmp[:, 2]) ** 2))
             tr_reward_dict,dummy = tr_reward(tr,self.trials_params)
-            self.reward_rad[i] = tr_reward_dict['reward_rad']
+            print(tr_reward_dict)
+            self.reward_rad[i] = tr_reward_dict['goal_size1']
             
         self.param_dict = {
             'seed' : self.sim_params['master_rng_seed'],
