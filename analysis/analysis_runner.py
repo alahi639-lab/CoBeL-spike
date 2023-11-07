@@ -138,14 +138,15 @@ if PLOT_PERFORMANCE:
         
         perf_params = [
                 'seed',
+                'trial',
                 'p_ncols',
                 'p_sigma',
                 'A_plus',
                 'A_minus',
                 'p_max_fr',
+                'goal_size1',
                 'tr_dur',
                 'traj_length',
-                'goal_size',
                 ]
         
         beh_obj = BP({'nest_data_path': net_dict['data_path'],
