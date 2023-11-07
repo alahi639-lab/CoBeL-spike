@@ -135,7 +135,7 @@ class MultipleAnalysis():
 
     def _action_ring(self, item, key):
         item[0].get_data_smth(self.time_bins)
-        self.ax[key].set_title('action cells')
+        self.ax[key].set_title('Network activity')
         fr_range = (item[1].fr_vec_smth.min(), item[1].fr_vec_smth.max())
 
         # Parameters of the donuts
@@ -202,7 +202,7 @@ class MultipleAnalysis():
         labels = [f"{min1:.1f}\n{min2:.1f}", f"{max1/2 + min1/2:.1f}\n{max2/2 + min2/2:.1f}", f"{max1:.1f}\n{max2:.1f}"]
         cbar.set_ticks(ticks)
         cbar.set_ticklabels(labels)
-        cbar.ax.set_title('Outer\nInner')
+        cbar.ax.set_title('Action\nPlace', loc='right')
 
         self.entries[key].append(cmap)
 
