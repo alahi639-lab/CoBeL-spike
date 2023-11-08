@@ -206,6 +206,7 @@ class BehavioralPerformance():
                 ax[i].set_ylabel('DTW vs optimal path (a.u.)')
         
         ax[-1].set_xlabel('Trial #')
+        plt.tight_layout()
         fig.savefig(os.path.join(self.fig_path,
                                  'behavior_performance{}.{}'.format(fl_suffix, frm)),
                     format=frm)
