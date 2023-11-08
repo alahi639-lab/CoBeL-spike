@@ -7,7 +7,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import json
 #from analysis import SpikefileNest
-#from analysis import PositionFileAdapter
+from analysis import PositionFile as pos
 from .PlotHelper import read_trials_params, tr_reward
 
 
@@ -21,6 +21,7 @@ class BehavioralPerformance():
                                              'net': ''}},
                  fig_path='', rec_all_beh_data=True,
                  beh_data_flname='complete_beh_data.dat',
+                 dtw_opt_flname='DTW_optimal_path.dat',
                  reset_summary_file=False,
                  perf_params=None):
         with open(os.path.join(path_dict['param_path'],
@@ -75,6 +76,19 @@ class BehavioralPerformance():
             tr_reward_dict,dummy = tr_reward(tr,self.trials_params)
             self.reward_rad[i] = tr_reward_dict['goal_size1']
             self.prox[i] = self.calc_prox(tmp, tr_reward_dict)
+        
+        dtw_opt_flpath = os.path.join(fig_dir, dtw_opt_flname)
+        if 'DTW_opt' in self.perf_params:
+            if os.path.exists(dtw_opt_flpath):
+                df = pd.read_csv(dtw_opt_flpath, sep='\t')
+                self.DTW_opt = df['DTW'].to_numpy()
+            else:
+                print('DTW file not found. Calculating DTW...')
+                pos_obj = pos.PositionFile(data_path=self.sim_params['data_path'], filename='locs_time.dat', fig_path=self.fig_path)
+                pos_obj.read_pos_file()
+                self.DTW_opt = pos_obj.calc_DTW_optimal(formats=[])['DTW'].to_numpy()
+        else:
+            self.DTW_opt = None
             
         self.param_dict = {
             'seed' : self.sim_params['master_rng_seed'],
@@ -83,10 +97,11 @@ class BehavioralPerformance():
             'A_plus' : self.net_params['place']['syn_params']['A_plus'],
             'A_minus' : self.net_params['place']['syn_params']['A_minus'],
             'p_max_fr' : self.net_params['place']['cells_prop']['max_fr'],
-            'tr_dur' : self.tr_duration,
+            'tr_duration' : self.tr_duration,
             'traj_length' : self.traj_length,
             'reward_rad' : self.reward_rad,
-            'proximity' : self.prox
+            'proximity' : self.prox,
+            'DTW_opt' : self.DTW_opt,
         }
         
     def calc_prox(self, tr_group_dat, tr_reward_dict):
@@ -152,11 +167,14 @@ class BehavioralPerformance():
         if hasattr(self, 'log_file'):
             self.log_file.close()
 
-    def plot_performance(self, fl_suffix='', frm='pdf'):
+    def plot_performance(self, perf_plots=['tr_duration', 'traj_length', 'DTW_opt'], fl_suffix='', frm='pdf'):
         """ Plotting the computed performance.
         
         Parameters
         ----------
+        perf_plots : list
+            list of measures which should be plotted. defaults to every possible
+            measure. Note that DTW takes more time to calculate than other measures.
         fl_suffix : str, optional
             the string, which will be added to the end of the file.
             It can, e.g., be used to distinguish outcome of different simulations.
@@ -172,12 +190,22 @@ class BehavioralPerformance():
         if not hasattr(self, 'tr_duration'):
             self.get_performance()
 
-        fig, ax = plt.subplots(nrows=2, ncols=1, sharex=True)
-        ax[0].bar(self.tr_ids, self.tr_duration)
-        ax[1].bar(self.tr_ids, self.traj_length)
-        ax[1].set_xlabel('Trial #')
-        ax[0].set_ylabel('Trial duration (ms)')
-        ax[1].set_ylabel('Trajectory length (a.u.)')
+        fig, ax = plt.subplots(nrows=len(perf_plots), ncols=1, sharex=True)
+        
+        for i, plot in enumerate(perf_plots):
+            if plot not in self.perf_params:
+                raise ValueError(f'{plot} passed as parameter to plotting function without being calculated. Ensure all desired plots are also given in perf_params.')
+            if plot=='tr_duration':
+                ax[i].bar(self.tr_ids, self.tr_duration)
+                ax[i].set_ylabel('Trial duration (ms)')
+            elif plot=='traj_length':
+                ax[i].bar(self.tr_ids, self.traj_length)
+                ax[i].set_ylabel('Trajectory length (a.u.)')
+            elif plot=='DTW_opt':
+                ax[i].bar(self.tr_ids, self.DTW_opt)
+                ax[i].set_ylabel('DTW vs optimal path (a.u.)')
+        
+        ax[-1].set_xlabel('Trial #')
         fig.savefig(os.path.join(self.fig_path,
                                  'behavior_performance{}.{}'.format(fl_suffix, frm)),
                     format=frm)

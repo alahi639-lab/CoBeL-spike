@@ -31,7 +31,7 @@ class PositionFile():
             tmp_dict = json.load(fl)
         self.env_extent = tmp_dict['place']['spatial_prop']
         self.fl_type = filename.split('.')[-1]
-        self.read_sim_data()
+        self.read_sim_data(data_path=data_path)
 
     def read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', tr_file='trials_params.dat'):
         """
@@ -49,7 +49,7 @@ class PositionFile():
         None.
 
         """
-        self.sim_file_path = os.path.join(data_path, sim_file)
+        self.sim_file_path = os.path.join(self.fig_path, sim_file)
         trial_data_path = os.path.join(self.fig_path, tr_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
@@ -132,6 +132,172 @@ class PositionFile():
         self.vert_lim = np.array([0, 1]) * self.env_extent['height'] - self.env_extent['height'] / 2
         self.horiz_lab = np.array([0, self.env_extent['width']])
         self.vert_lab = np.array([0, self.env_extent['height']])
+        
+    
+
+
+    # calc optimal path per trial, then run DTW for each trial against that path
+    # currently only works for openfield without obstacles
+    def calc_DTW_optimal(self, w=None, opt_path_size=300, legend_loc = 'best', formats=['png']):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+        DTW_dat = []
+        for tr in self.tr_ids:
+            tr_dat = self.trial_data[self.trial_data['trial_num'] == tr]
+            goal_x, goal_y = tr_dat['goal_x'], tr_dat['goal_y']
+            start_x, start_y = tr_dat['start_x'], tr_dat['start_y']
+            optimal_path = np.linspace((start_x, start_y), (goal_x, goal_y), opt_path_size)
+            traj = self.grp_data.get_group(tr).drop_duplicates(subset=['time']).to_numpy()[:, 2:]
+            fig, ax = plt.subplots()    
+            ax.plot(traj[:, 0], traj[:, 1], color='blue', label=f'trial {tr}', lw=2.5)
+            ax.plot(traj[0, 0], traj[0, 1], marker='o', color='green', label='initial position')
+            ax.plot(traj[-1, 0], traj[-1, 1], marker='o', color='red', label='final position')
+            ax.plot(optimal_path[:, 0], optimal_path[:, 1], color='red', label=f'optimal path', lw=2.5)
+            add_goal_zone(ax, self.sim_dict, tr=tr, lw=2)
+            # Calculate DTW matrix
+            n = len(traj)
+            m = len(optimal_path)
+            init_fill = np.inf  # Arbitrarily high distance value
+            DTW_mat = np.full((n, m), init_fill)
+            DTW_mat[0,0] = 0
+
+            if w is None:
+                for i in range(1, n):
+                    for j in range(1,m):
+                        cost = np.linalg.norm(traj[i] - optimal_path[j])
+                        alternatives = np.array([DTW_mat[i-1, j],
+                                                 DTW_mat[i, j-1],
+                                                 DTW_mat[i-1, j-1]])
+                        DTW_mat[i,j] = cost + np.min(alternatives)
+            else: # Optional windowing constraint
+                w = max(w, np.abs(n-m))
+                for i in range(1, n):
+                    for j in range(max(1, i-w), min(m, i+w)):
+                        DTW_mat[i,j] = 0   
+                for i in range(1, n):
+                    for j in range(max(1, i-w), min(m, i+w)):
+                        cost = np.linalg.norm(traj[i] - optimal_path[j])
+                        alternatives = np.array([DTW_mat[i-1, j],
+                                                 DTW_mat[i, j-1],
+                                                 DTW_mat[i-1, j-1]])
+                        DTW_mat[i,j] = cost + np.min(alternatives)
+ 
+            # This variable defines the spacing between lines drawn from one trajectory to the other.
+            # Values which are too low will cause many lines to be drawn, possibly covering the trajectories.
+            space = 25
+            # Plot DTW lines
+            for i in range(1, n, space):
+                match = np.argmin(DTW_mat[i])
+                ax.plot([traj[i, 0], optimal_path[match, 0][0]], [traj[i, 1], optimal_path[match, 1][0]], color='grey')
+#            plt.show()
+            # Finish plot and save
+            ax.set_aspect(1)
+            ax.set_xlim(self.horiz_lim)
+            ax.set_ylim(self.vert_lim)
+            plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+            plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+            if w is None:
+                title = f'DTW vs optimal path for trial {tr}: {DTW_mat[-1, -1]:.2f}'
+                fl_name = 'DTW-opt-tr{}'.format(tr)
+            else:
+                title = f'{w} windowed DTW vs optimal path for trial {tr}: {DTW_mat[-1, -1]:.2f}'
+                fl_name = '{}-windowedDTW-tr{}'.format(w, tr)
+            if legend_loc == 'best':
+                ax.legend()
+            elif legend_loc == 'out':
+                ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
+            ax.set_title(title)
+    
+            for frm in formats:
+                fig.savefig(os.path.join(self.fig_path, fl_name+f'.{frm}'), format=frm)
+            plt.close(fig)
+            DTW_dat.append([tr, opt_path_size, w, DTW_mat[-1,-1]])
+            plt.close(fig)
+        df = pd.DataFrame(data=DTW_dat, columns=['trial', 'opt_path_size', 'w', 'DTW'])
+        df.to_csv(os.path.join(self.fig_path, 'DTW_optimal_path.dat'), na_rep='None', sep="\t", index=False)
+        return df
+                        
+        
+
+    def calc_DTW(self, trials, w=None, formats=['png'], show_obstacle=True, legend_loc='best'):
+        # Get data and plot input trajectories
+        tr1 = self.grp_data.get_group(trials[0]).drop_duplicates(subset=['time'])
+        tr2 = self.grp_data.get_group(trials[1]).drop_duplicates(subset=['time'])
+        traj1 = tr1.to_numpy()[:, 2:]
+        traj2 = tr2.to_numpy()[:, 2:]
+        fig, ax = plt.subplots()    
+        ax.plot(traj1[:, 0], traj1[:, 1], color='blue', label=f'trial {trials[0]}', lw=2.5)
+        ax.plot(traj2[:, 0], traj2[:, 1], color='red', label=f'trial {trials[1]}', lw=2.5)    
+        ax.plot(traj1[0, 0], traj1[0, 1], marker='o', color='green', label='initial position')
+        ax.plot(traj1[-1, 0], traj1[-1, 1], marker='o', color='red', label='final position')
+        ax.plot(traj2[-1, 0], traj2[-1, 1], marker='o', color='red')    
+        ax.set_aspect(1)
+        ax.set_xlim(self.horiz_lim)
+        ax.set_ylim(self.vert_lim)    
+        if show_obstacle:
+            add_obstacles(ax, self.env_dict)
+        plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+        plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        
+        # Calculate DTW matrix
+        n = len(traj1)
+        m = len(traj2)
+        init_fill = np.inf  # Arbitrarily high distance value
+        DTW_mat = np.full((n, m), init_fill)
+        DTW_mat[0,0] = 0
+        
+        if w is None:
+            for i in range(1, n):
+                for j in range(1,m):
+                    cost = np.linalg.norm(traj1[i] - traj2[j])
+                    alternatives = np.array([DTW_mat[i-1, j],
+                                             DTW_mat[i, j-1],
+                                             DTW_mat[i-1, j-1]])
+                    DTW_mat[i,j] = cost + np.min(alternatives)
+        else: # Optional windowing constraint
+            w = max(w, np.abs(n-m))
+            for i in range(1, n):
+                for j in range(max(1, i-w), min(m, i+w)):
+                    DTW_mat[i,j] = 0   
+            for i in range(1, n):
+                for j in range(max(1, i-w), min(m, i+w)):
+                    cost = np.linalg.norm(traj1[i] - traj2[j])
+                    alternatives = np.array([DTW_mat[i-1, j],
+                                             DTW_mat[i, j-1],
+                                             DTW_mat[i-1, j-1]])
+                    DTW_mat[i,j] = cost + np.min(alternatives)
+                    
+        # This variable defines the spacing between lines drawn from one trajectory to the other.
+        # Values which are too low will cause many lines to be drawn, possibly covering the trajectories.
+        space = 25
+        # Plot DTW lines
+        for i in range(1, n, space):
+            match = np.argmin(DTW_mat[i])
+            ax.plot([traj1[i, 0], traj2[match, 0]], [traj1[i, 1], traj2[match, 1]], color='grey')
+        
+        # Finish plot and save
+        if w is None:
+            title = f'DTW for trials {trials[0]} and {trials[1]}: {DTW_mat[-1, -1]:.2f}'
+            fl_name = 'DTW-tr{}-tr{}'.format(trials[0], trials[1])
+        else:
+            title = f'{w} windowed DTW for trials {trials[0]} and {trials[1]}: {DTW_mat[-1, -1]:.2f}'
+            fl_name = '{}-windowedDTW-tr{}-tr{}'.format(w, trials[0], trials[1])
+        add_goal_zone(ax, self.sim_dict, tr=trials[0], lw=2)
+        if legend_loc == 'best':
+            ax.legend()
+        elif legend_loc == 'out':
+            ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
+        ax.set_title(title)
+
+        for frm in formats:
+            fig.savefig(os.path.join(self.fig_path, fl_name+f'.{frm}'), format=frm)
+        plt.close(fig)
+        
+        # If the DTW measurement is desired instead of the plots, one can access
+        # the return values here and pass an empty list in the 'formats' parameter 
+        return DTW_mat[-1, -1]
 
 
     def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor = 12, formats=['png'], show_obstacle=True):

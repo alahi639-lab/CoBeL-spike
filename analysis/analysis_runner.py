@@ -3,6 +3,7 @@ This file analyses and visualizes the raw results of the simulation
 """
 import os
 import json
+import pandas as pd
 import numpy as np
 from analysis import SpikefileNest as spk
 from analysis import PositionFile as pos
@@ -18,7 +19,6 @@ PLOT_TRAJECTORY = True
 PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = False
-PLOT_PERFORMANCE = True
 ANIMATION = False
 BORDER = False
 PLOT_AVR_FR_PLACE = False
@@ -27,6 +27,9 @@ PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
 PLOT_WEIGHT_CHANGE = False
+DTW = False
+DTW_OPT = False
+PLOT_PERFORMANCE = True
 
 # System call
 os.system("")
@@ -127,38 +130,6 @@ if PLOT_INTERGOAL_OCC:
         pos_obj.read_pos_file()
         pos_obj.plot_intergoal_occupancy(7, 9)
         print("intergoal occupancy plotted!")
-    except ValueError:
-        print_report(VIS_NAME, "error")
-else:
-    print_report(VIS_NAME, "not demanded!")
-
-VIS_NAME = "'performance'"
-if PLOT_PERFORMANCE:
-    try:
-        
-        perf_params = [
-                'seed',
-                'p_ncols',
-                'p_sigma',
-                'A_plus',
-                'A_minus',
-                'p_max_fr',
-                'tr_dur',
-                'traj_length',
-                'reward_rad',
-                'proximity',
-                ]
-        
-        beh_obj = BP({'nest_data_path': net_dict['data_path'],
-                      'param_path': os.path.join(*net_dict['data_path'].split('/')[0:-1])},
-                     {'tr_time_pos': 'locs_time.dat',
-                      'param_file': {'sim': 'sim_params.json', 
-                                     'net': 'network_params_spikingnet.json',
-                                     'env': 'env_params.json'}},
-                     fig_path=fig_p, reset_summary_file=True, perf_params=perf_params)
-        beh_obj.get_performance()
-        beh_obj.plot_performance()
-        print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
 else:
@@ -267,6 +238,70 @@ if PLOT_WEIGHT_CHANGE:
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+    
+VIS_NAME = "'DTW Trial vs Trial'"
+if DTW:
+    try:
+        pos_obj.read_pos_file()
+        pos_obj.calc_DTW((1,3), w=None)
+        print("DTW plotted!")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'DTW vs Optimal Path'"
+if DTW_OPT:
+    try:
+        pos_obj.read_pos_file()
+        pos_obj.calc_DTW_optimal()
+        print("DTW_opt plotted!")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+
+VIS_NAME = "'performance'"
+if PLOT_PERFORMANCE:
+#    try:
+        
+        # Preffered parameters to write to performance log
+        perf_params = [
+                'seed',
+                'p_ncols',
+                'p_sigma',
+                'A_plus',
+                'A_minus',
+                'p_max_fr',
+                'tr_duration',
+                'traj_length',
+                'reward_rad',
+                'proximity',
+                'DTW_opt',
+                ]
+        
+        # Preffered values to plot in performance plot
+        perf_plots = [
+                'tr_duration', 
+                'traj_length', 
+                'DTW_opt',
+                ]
+        
+        beh_obj = BP({'nest_data_path': net_dict['data_path'],
+                      'param_path': os.path.join(*net_dict['data_path'].split('/')[0:-1])},
+                     {'tr_time_pos': 'locs_time.dat',
+                      'param_file': {'sim': 'sim_params.json', 
+                                     'net': 'network_params_spikingnet.json',
+                                     'env': 'env_params.json'}},
+                     fig_path=fig_p, reset_summary_file=True, perf_params=perf_params)
+        beh_obj.get_performance()
+        beh_obj.plot_performance(perf_plots=perf_plots)
+        print_report(VIS_NAME, "done")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
 
