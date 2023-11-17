@@ -969,6 +969,41 @@ class Weight():
         return self.init_w_mat
 
 
+   
+    def get_data_smth(self, bins):
+        self.data_smth = self.data.copy(deep=True)
+
+        bins = np.append(bins, [2*bins[-1]- bins[-2]])
+        bin_labels = bins[:-1]
+
+        self.data_smth['time_bin'] = pd.cut(self.data_smth['time'], bins=bins, labels=bin_labels, right=False)   
+        summed_weights = self.data_smth.groupby(['post', 'time_bin'])['weight'].mean().reset_index()
+        pivoted = summed_weights.pivot(index='post', columns='time_bin', values='weight')
+        self.data_smth = pivoted.fillna(0).values
+
+    
+    def get_data_range(self, bins):
+        self.vmin = np.inf
+        self.vmax = 0
+
+        for bin in bins:
+            data_smth = self.data.copy(deep=True)
+
+            bin = np.append(bin, [2*bin[-1]- bin[-2]])
+            bin_labels = bin[:-1]
+
+            data_smth['time_bin'] = pd.cut(data_smth['time'], bins=bin, labels=bin_labels, right=False)   
+            summed_weights = data_smth.groupby(['post', 'time_bin'])['weight'].mean().reset_index()
+            pivoted = summed_weights.pivot(index='post', columns='time_bin', values='weight')
+            data_smth = pivoted.fillna(0).values
+
+            if np.min(data_smth) < self.vmin:
+                self.vmin = np.min(data_smth)
+            
+            if np.max(data_smth) > self.vmax:
+                self.vmax = np.max(data_smth)
+
+
         # detect outliers using the Z-score
     @staticmethod
     def trim_outliers_zscore(data, threshold=3):

@@ -57,20 +57,21 @@ class BehavioralPerformance():
             if not file_exists:
                 self.write_header()
         self.trials_params = read_trials_params(self.sim_params)
-
         self.group_data()
         if self.sim_params['max_num_trs'] > self.num_trials:
             print('\nInsufficient number of trials ...\n')
         elif self.sim_params['max_num_trs'] < self.num_trials:
             self.num_trials = self.sim_params['max_num_trs']
             self.tr_ids = np.arange(1, self.num_trials + 1)
-
+            
+        self.trial = np.zeros(self.num_trials)
         self.traj_length = np.zeros(self.num_trials)
         self.tr_duration = np.zeros(self.num_trials)
         self.reward_rad = np.zeros(self.num_trials)
         self.prox = np.zeros(self.num_trials)
         for i, tr in enumerate(self.tr_ids):
             tmp = self.grp_data.get_group(tr).to_numpy()[:, 1:]
+            self.trial[i] = tr
             self.tr_duration[i] = (tmp[-1, 0] - tmp[0, 0]) * 1000
             self.traj_length[i] = np.sum(np.sqrt(np.diff(tmp[:, 1]) ** 2 + np.diff(tmp[:, 2]) ** 2))
             tr_reward_dict,dummy = tr_reward(tr,self.trials_params)
@@ -92,6 +93,7 @@ class BehavioralPerformance():
             
         self.param_dict = {
             'seed' : self.sim_params['master_rng_seed'],
+            'trial' : self.trial,
             'p_ncols' : self.net_params['place']['cells_prop']['p_ncols'],
             'p_sigma' : self.net_params['place']['cells_prop']['p_row_sigma'],
             'A_plus' : self.net_params['place']['syn_params']['A_plus'],
@@ -99,9 +101,9 @@ class BehavioralPerformance():
             'p_max_fr' : self.net_params['place']['cells_prop']['max_fr'],
             'tr_duration' : self.tr_duration,
             'traj_length' : self.traj_length,
-            'reward_rad' : self.reward_rad,
             'proximity' : self.prox,
             'DTW_opt' : self.DTW_opt,
+            'goal_size1' : list(self.trials_params["goal_size1"]),
         }
         
     def calc_prox(self, tr_group_dat, tr_reward_dict):
@@ -236,7 +238,6 @@ class BehavioralPerformance():
                 self.log_file.write('{}\t'.format(self.param_dict[param]))
             
         self.log_file.write('\n')
-
     def write_header(self):
         """ Writing the header of the performance data file.
         """

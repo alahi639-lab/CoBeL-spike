@@ -17,25 +17,25 @@
       "round"
     ],
     "goal_size1": [
-      0.3
+      0.2
     ],
     "goal_size2": [
       0.2
     ],
     "goal_x": [
-      0.6
-    ],
-    "goal_y": [
-      1.0
-    ],
-    "start_x": [
       0.5
     ],
+    "goal_y": [
+      0.5
+    ],
+    "start_x": [
+      0.0
+    ],
     "start_y": [
-      0
+      0.0
     ],
     "max_tr_dur": [
-      4000
+      5000
     ]
   }
 }
