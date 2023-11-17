@@ -17,7 +17,7 @@ from analysis import RepresentationVisualization as RV
 PLOT_FIRINGMAP = False 
 PLOT_TRAJECTORY = False 
 PLOT_OCCUPANCY = False
-PLOT_INTERGOAL_TRAJ = False
+PLOT_INTERGOAL_TRAJ = True
 PLOT_INTERGOAL_OCC = False
 ANIMATION = False
 PLOT_AVR_FR_BORDER = False 
@@ -58,7 +58,7 @@ pos_obj = pos(data_path=sim_dict['data_path'], filename='locs_time.dat', fig_pat
 tr_times = pos_obj.get_times_from_pos_file()
 
 
-def print_report(vis_name, error_type):
+def print_report(vis_name, error_type, error=None):
     """
     Prints the status of the visualisation
     """
@@ -67,6 +67,9 @@ def print_report(vis_name, error_type):
     elif error_type == "error":
         print(style.YELLOW)
         print("\nThe visualisation of the {} is not possible due to an error!\n".format(vis_name))
+        if error is not None:
+            print(f'{type(error)} : {error}')
+        print()
         print(style.RESET)
     elif error_type == "invalid":
         print(style.YELLOW)
@@ -120,7 +123,7 @@ if PLOT_INTERGOAL_TRAJ:
         pos_obj.plot_intergoal_trajectory(7, 9)
         print("intergoal trajectories are plotted!")
     except (ValueError, IndexError) as e:
-        print_report(VIS_NAME, "error") # TODO clarify errors
+        print_report(VIS_NAME, "error", e)
 else:
     print_report(VIS_NAME, "not demanded!")
     
@@ -131,7 +134,7 @@ if PLOT_INTERGOAL_OCC:
         pos_obj.plot_intergoal_occupancy(7, 9)
         print("intergoal occupancy plotted!")
     except (ValueError, IndexError) as e:
-        print_report(VIS_NAME, "error")
+        print_report(VIS_NAME, "error", e)
 else:
     print_report(VIS_NAME, "not demanded!")
 
