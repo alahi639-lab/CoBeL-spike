@@ -69,7 +69,8 @@ class OpenFieldEnv(gym.Env):
         main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
         fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
         fl_name = 'trials_params.dat'
-        self.trials_params = pd.read_csv(os.path.join(fig_dir,fl_name),sep = "\t")
+#        self.trials_params = pd.read_csv(os.path.join(fig_dir,fl_name),sep = "\t")
+        self.trials_params = pd.read_csv(fl_name,sep = "\t")
         
     def trials_update(self):
         if self.trial_num <=self.max_num_trs:
@@ -301,14 +302,14 @@ class OpenFieldEnv(gym.Env):
 
     def _read_json_p(self):
         with open('sim_params.json', 'r') as f:
-            net_dict = json.load(f)
+            sim_dict = json.load(f)
         with open('env_params.json', 'r') as f:
             env_dict = json.load(f)
-        simtime = net_dict['simtime'] * 1000
-        dt = net_dict['dt']
-        self.max_num_trs = net_dict['max_num_trs']
+        simtime = sim_dict['simtime'] * 1000
+        dt = sim_dict['dt']
+        self.max_num_trs = sim_dict['max_num_trs']
         self.steps_to_stop = simtime / dt
-#        self.max_tr_dur = net_dict['max_tr_dur'] / 1000.
+#        self.max_tr_dur = sim_dict['max_tr_dur'] / 1000.
         self.sim_env = env_dict['sim_env']
         
         # calculate points from obstacle data for collision detection
@@ -360,12 +361,12 @@ class OpenFieldEnv(gym.Env):
         else:
             print("environment {} undefined".format(self.sim_env))
 
-        # self.start_x = float(net_dict['start']['x_position'])
-        # self.start_y = float(net_dict['start']['y_position'])
+        # self.start_x = float(sim_dict['start']['x_position'])
+        # self.start_y = float(sim_dict['start']['y_position'])
 
-        # self.hide_goal = net_dict['goal']['hide_goal']
-        # self.reward_recep_field = net_dict['goal']['reward_recep_field']
-        # self.goal_x = net_dict['goal']['x_position']
-        # self.goal_y = net_dict['goal']['y_position']
+        # self.hide_goal = sim_dict['goal']['hide_goal']
+        # self.reward_recep_field = sim_dict['goal']['reward_recep_field']
+        # self.goal_x = sim_dict['goal']['x_position']
+        # self.goal_y = sim_dict['goal']['y_position']
 
-        self.data_path = net_dict['data_path']
+        self.data_path = sim_dict['data_path']

@@ -49,13 +49,10 @@ class PositionFile():
         None.
 
         """
-        self.sim_file_path = os.path.join(self.fig_path, sim_file)
-        trial_data_path = os.path.join(self.fig_path, tr_file)
+        self.sim_file_path = os.path.join(data_path, sim_file)
+        trial_data_path = os.path.join(data_path, tr_file)
         with open(self.sim_file_path, "r") as f:
-            self.sim_dict = json.load(f)
-
-        with open('../openfield/sim_params.json', 'r') as f:
-            net_dict = json.load(f)       
+            self.sim_dict = json.load(f)     
         with open('../openfield/env_params.json', 'r') as f:
             self.env_dict = json.load(f)
         with open(trial_data_path, 'r') as f:
@@ -302,12 +299,12 @@ class PositionFile():
 
 
     def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor = 12, formats=['png'], show_obstacle=True):
-        if end is None:
-            end = self.num_trials
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
+        if end is None:
+            end = self.num_trials
         xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
         ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
         occupancy = self.occupancy.where((start <= self.occupancy['trial']) & (self.occupancy['trial'] <= end))
@@ -357,18 +354,20 @@ class PositionFile():
         
 #        ax.imshow(grid_smooth)
 #        add_all_goal_zones(ax, self.sim_dict, c='crimson')
-        add_goal_zone(ax, self.sim_dict, tr=0, lw=2)
+        add_goal_zone(ax, self.sim_dict, tr=1, lw=2)
 #        plt.show()
         for frm in formats:
             fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_occ.{}'.format(start,end,frm)), format=frm)
         plt.close(fig)
 
 
-    def plot_intergoal_occupancy(self, start, end, buckets=100, formats=['png'], show_obstacle=True):
+    def plot_intergoal_occupancy(self, start=1, end=None, buckets=100, formats=['png'], show_obstacle=True):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
+        if end is None:
+            end = self.num_trials
         
         self.find_intergoal_traj(start, end) # duplicates may exist, but they seem to be trivial for now
 
@@ -412,18 +411,20 @@ class PositionFile():
         if show_obstacle:
             add_obstacles(ax, self.env_dict)
         
-        add_goal_zone(ax, self.sim_dict, tr=0, lw=2)
+        add_goal_zone(ax, self.sim_dict, tr=1, lw=2)
 #        plt.show()
         for frm in formats:
             fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_ig_occ.{}'.format(start,end,frm)), format=frm)
         plt.close(fig)
 
          
-    def find_intergoal_traj(self, start, end):
+    def find_intergoal_traj(self, start=1, end=None):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if hasattr(self, 'ig_traj'):
             return # Might run into problems if one ever runs multiple intergoal plots with different start/ends
+        if end is None:
+            end = self.num_trials
         
         self.ig_traj = {}
         

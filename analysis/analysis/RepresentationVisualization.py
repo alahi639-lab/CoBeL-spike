@@ -64,12 +64,11 @@ class RepresentationVisualization():
         """
         self.sim_file_path = os.path.join(data_path, sim_file)
         with open(self.sim_file_path, 'r') as fl:
-            net_dict = json.load(fl)
+            self.sim_dict = json.load(fl)
         self.env_file_path = os.path.join(data_path, env_file)
         with open(self.env_file_path, 'r') as fl:
             self.env_dict = json.load(fl)
-        self.data_path = net_dict["data_path"]
-        self.sim_dict = net_dict
+        self.data_path = self.sim_dict["data_path"]
         self.sim_env = self.env_dict['sim_env']
         self.env_limit_dic = self.env_dict['environment'][self.sim_env]
         if self.sim_env == 'openfield':
