@@ -8,38 +8,40 @@ Helper functions for making analysis plots.
 @author: Ray Black
 """
 import os
-import json
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
 def read_trials_params(sim_dict, of_flag=False):
     data_dir = sim_dict['data_path']
-    master_rng_seed = str(sim_dict['master_rng_seed'])
-    main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
-    fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
+#    master_rng_seed = str(sim_dict['master_rng_seed'])
+#    main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
+#    fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
     fl_name = 'trials_params.dat'
     if of_flag:
         of_dir = '.'
         trials_params = pd.read_csv(os.path.join(of_dir,fl_name),sep = "\t")
     else:
-        trials_params = pd.read_csv(os.path.join(fig_dir,fl_name),sep = "\t")
+        trials_params = pd.read_csv(os.path.join(data_dir,fl_name),sep = "\t")
     return trials_params
     
     
 def tr_reward(tr,trials_params):
-    trial_dummy = trials_params.loc[trials_params['trial_num']==tr]    
-    if tr:
-        start_x = trial_dummy['start_x'].values[0]
-        start_y = trial_dummy['start_y'].values[0]
-    
-    goal_x = trial_dummy['goal_x'].values[0]
-    goal_y = trial_dummy['goal_y'].values[0]    
-    goal_position = np.array([goal_x, goal_y])
-    goal_shape = trial_dummy['goal_shape'].values[0]   
-    goal_size1 = trial_dummy['goal_size1'].values[0]
-    goal_size2 = trial_dummy['goal_size2'].values[0]
-    
+    try:
+        if tr:
+            trial_dummy = trials_params.loc[trials_params['trial_num']==tr]    
+            start_x = trial_dummy['start_x'].values[0]
+            start_y = trial_dummy['start_y'].values[0]
+            
+            goal_x = trial_dummy['goal_x'].values[0]
+            goal_y = trial_dummy['goal_y'].values[0]    
+            goal_position = np.array([goal_x, goal_y])
+            goal_shape = trial_dummy['goal_shape'].values[0]   
+            goal_size1 = trial_dummy['goal_size1'].values[0]
+            goal_size2 = trial_dummy['goal_size2'].values[0]
+    except IndexError:
+        print(f'Trial reward data not found for trial {tr}!')
+        raise IndexError
     tr_reward_dict = {'start_x' : start_x,
                       'start_y' : start_y,
                       'goal_x': goal_x,
