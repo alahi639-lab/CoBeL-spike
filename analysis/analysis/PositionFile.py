@@ -138,7 +138,7 @@ class PositionFile():
 
     # calc optimal path per trial, then run DTW for each trial against that path
     # currently only works for openfield without obstacles
-    def calc_DTW_optimal(self, w=None, opt_path_size=300, legend_loc = 'best', formats=['png']):
+    def calc_DTW_optimal(self, w=None, opt_path_size=300, space=25, legend_loc='best', formats=['png']):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
@@ -183,10 +183,7 @@ class PositionFile():
                                                  DTW_mat[i, j-1],
                                                  DTW_mat[i-1, j-1]])
                         DTW_mat[i,j] = cost + np.min(alternatives)
- 
-            # This variable defines the spacing between lines drawn from one trajectory to the other.
-            # Values which are too low will cause many lines to be drawn, possibly covering the trajectories.
-            space = 25
+            
             # Plot DTW lines
             for i in range(1, n, space):
                 match = np.argmin(DTW_mat[i])
@@ -222,6 +219,10 @@ class PositionFile():
         
 
     def calc_DTW(self, trials, w=None, formats=['png'], show_obstacle=True, legend_loc='best'):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
         # Get data and plot input trajectories
         tr1 = self.grp_data.get_group(trials[0]).drop_duplicates(subset=['time'])
         tr2 = self.grp_data.get_group(trials[1]).drop_duplicates(subset=['time'])
