@@ -46,11 +46,12 @@ class Weight():
     Loads time-trial information so that accurate goal zones can be
     plotted for simulations which have multiple goal zones.
     '''
-    def get_trial_data(self, filename='locs_time.dat'):
-        tr_times = pd.read_csv(os.path.join(self.data_path, filename), sep='\t', header=0)
+    def get_trial_data(self, loc_filename='locs_time.dat', tr_filename='trials_params.dat'):
+        tr_times = pd.read_csv(os.path.join(self.data_path, loc_filename), sep='\t', header=0)
         tr_times.drop(['x', 'y'], axis=1, inplace=True)
         self.tr_start_times = tr_times.drop_duplicates(subset='trial', keep='first').set_index('trial')
         self.tr_end_times = tr_times.drop_duplicates(subset='trial', keep='last').set_index('trial')
+        self.tr_params = pd.read_csv(os.path.join(self.data_path, tr_filename), sep='\t', header=0)
         
         
     def get_trial_from_t(self, spike_time):
@@ -686,7 +687,7 @@ class Weight():
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
                 
-    def delta_w_helper(self, n_t, pop='place', frm='pdf', plot_all=True):
+    def delta_w_helper(self, n_t=None, tr_list=None, pop='place', frm='pdf', plot_all=True, rotate_dir=None):
         """
         Calls plot_delta_w() repeatedly for many trial subdivisions.
         Normalization is done across all requested trial subdivisions,
@@ -697,30 +698,47 @@ class Weight():
         n_t : int
             number of trials to include in each plot_delta_w call
             should be a positive integer
+        tr_list : list
+            explicit list of start-end pairs to designate which trials
+            to group in each plow_delta_w call
+        pop : str
+            cell population to examine
+        frm : str
+            file format to save plots as
         plot_all : bool
             If True, plots an additional delta_w plot for all trials
+        rotate_dir : tuple
+            If given, the plots will include additional vectors showing
+            how directly the original vector points to the goal area; vectors
+            which point directly at the goal area will be rotated to point
+            in the direction given by this parameter
         """
-        
-        # This splits all trials into start-end pairs of the desired size
-        r = self.sim_dict['max_num_trs'] % n_t
-        q = self.sim_dict['max_num_trs'] // n_t
-        param_list = [[1+i*n_t, n_t*(i+1)] for i in range(q)]
-        
-        # Handles trials which do not evenly fit into the desired size
-        if r != 0:
-            param_list.append([q*n_t+1, q*n_t+r])
-        
-        if plot_all:
-            param_list.append([1, self.sim_dict['max_num_trs']])
+        param_list = []
+        if n_t is not None and tr_list is None:
+            # This splits all trials into start-end pairs of the desired size
+            r = self.sim_dict['max_num_trs'] % n_t
+            q = self.sim_dict['max_num_trs'] // n_t
+            param_list = [[1+i*n_t, n_t*(i+1)] for i in range(q)]
             
-        print(param_list)
-        
-        delta_sum_list = []
+            # Handles trials which do not evenly fit into the desired size
+            if r != 0:
+                param_list.append([q*n_t+1, q*n_t+r])
+            
+            if plot_all:
+                param_list.append([1, self.sim_dict['max_num_trs']])
+        elif n_t is None and tr_list is not None:
+            param_list = tr_list
+        else:
+            raise ValueError('Delta_W plotter must receive exactly one trial selection parameter (n_t XOR tr_list)')
+
         fields = []
         times = []
+        goal_locs = []
+        r_v_sum_list = []
     
         for pair in param_list:
-#            delta_sum_list.append(self.plot_delta_w(pair[0], pair[1], pop=pop, frm=frm))
+            end_tr_dat = self.tr_params[self.tr_params['trial_num']==pair[-1]] # Takes last goal zone if multiple are used across the trials
+            goal_locs.append((end_tr_dat['goal_x'].to_numpy()[0], end_tr_dat['goal_y'].to_numpy()[0]))
             field, time = self.calc_delta_w(pair[0], pair[1], pop=pop)
             fields.append(field)
             times.append(time)
@@ -732,24 +750,47 @@ class Weight():
 
         for i, field in enumerate(split_fields):
             params = (param_list[i][0], param_list[i][1], times[i][0], times[i][1], colors[i])
-            self.plot_delta_w(params, field)
+            if rotate_dir is not None:
+                rotated_field = self.rotate_vec_grid(field, goal_locs[i], rotate_dir)
+                r_v_sum_list.append(self.plot_delta_w(params, field, rotated_field, pref='rotated-'))
+            else:
+                self.plot_delta_w(params, field)
         
-        return delta_sum_list
+        if rotate_dir is not None:
+            trial_pairs = [str(pair) for pair in param_list]
+            df = pd.DataFrame({'trials':trial_pairs, 'vector_sum':r_v_sum_list})
+            df.to_csv(os.path.join(self.fig_path, 'rotated_vector_sums.dat'), sep='\t')
+            
+    def rotate_vec_grid(self, delta_vecs, goal_loc, target_dir=(0,1)):
+        zipped = list(zip(delta_vecs[0, :], delta_vecs[1, :]))
+        rotated_vecs = np.empty_like(zipped)
+        
+        for i, vec in enumerate(zipped):
+            angle_to_goal = np.arctan2(goal_loc[1] - self.place_locs[i, 1], goal_loc[0] - self.place_locs[i, 0])
+            angle = np.arctan2(target_dir[1], target_dir[0]) - angle_to_goal
+            
+            rotation_matrix = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+            rotated_vecs[i] = np.dot(rotation_matrix, vec)
+
+        x, y = zip(*rotated_vecs)
+        
+        return np.array([list(x), list(y)])
+
     
-    def plot_delta_w(self, params, field, pop='place', frm='pdf'):
+    def plot_delta_w(self, params, field, rotated_field=None, pop='place', frm='pdf', pref=''):
         """
         Plots a single delta_w plot, using params given by delta_w_helper.
         """
         start, end, start_t, end_t, colors = params  
-        delta_sum = np.sum(field, axis=1)   
+        rotated_vec_sum = 0 
         
         cmap = ListedColormap(['black', 'red'])
         norm = BoundaryNorm([0, 2, 4], 2)             # Boundary values are arbitrary since each value is set explicitly
 
-        flname = '{}_vectorfield-delta_tr{}-{}.{}'.format(pop, start, end, frm)
+        flname = '{}{}_vectorfield-delta_tr{}-{}.{}'.format(pref, pop, start, end, frm)
         title = fr'$ \Delta w _{{[tr~{start}, tr~{end}]}}: {start_t:.2f}s-{end_t:.2f}s$'
         if start == end:
-            flname = '{}_vectorfield-delta_tr{}.{}'.format(pop, start, frm)
+            flname = '{}{}_vectorfield-delta_tr{}.{}'.format(pref, pop, start, frm)
             print('\tWeight: Plotting vector field delta for trial {}'.format(start) +
               ' and saving it as {} ...\n'.format(flname))
             title = fr'$ \Delta w _{{tr~{start}}}: {start_t:.2f}s-{end_t:.2f}s$'
@@ -762,13 +803,27 @@ class Weight():
                   self.place_locs[:, 1],
                   field[0, :],
                   field[1, :],
-#                  field[2, :],
                   colors,
                   scale_units='xy',
                   angles='xy',
                   scale=0.5,
                   norm=norm,
                   cmap=cmap)
+        if rotated_field is not None:
+            qr = ax.quiver(self.place_locs[:, 0],
+                      self.place_locs[:, 1],
+                      rotated_field[0, :],
+                      rotated_field[1, :],
+    #                  colors,
+                      scale_units='xy',
+                      angles='xy',
+                      scale=0.5,
+    #                  norm=norm,
+    #                  cmap=cmap,
+                      color='grey'
+                      )
+            plt.quiverkey(qr, 1.2, .7, .2, 'rotated', color='grey', labelpos='E')
+            rotated_vec_sum = np.sum(rotated_field, axis=1)
         ax.set_xlim(self.h_limit)
         ax.set_ylim(self.v_limit)
         ax.set_xlabel('x')
@@ -791,7 +846,7 @@ class Weight():
         fig.savefig(os.path.join(self.fig_path, flname), format=frm)
         plt.close(fig)
         
-        return delta_sum
+        return rotated_vec_sum
     
     def calc_delta_w(self, start=1, end=None, pop='place'):
         """
@@ -823,6 +878,8 @@ class Weight():
     def plot_delta_w_single(self, start=1, end=None, pop='place', frm='pdf'):
         """
         plots the change in the vector field across trials
+        Warning: delta_W_helper should generally be used instead of this 
+        function, as it handles normalization much better
         
         Parameters
         ----------
@@ -900,7 +957,7 @@ class Weight():
         plt.close(fig)
         
         return delta_sum
-
+    
     def vector_field(self, time, normalize=True):
         """
         calculates the vectorfield at the given time
@@ -1020,8 +1077,8 @@ class Weight():
         transform[indices] *= scaling_factor / magnitudes[indices][:, np.newaxis]
         
         # Add color information (integer values are arbitrary, as long as they are different)
-        colors = np.full_like(transform[:,0], 1).reshape(-1, 1)
-        np.put(colors, indices, 3)
+        colors = np.full_like(transform[:,0], 1.0, dtype=float).reshape(-1, 1)
+        np.put(colors, indices, 3.0)
 #        transform = np.hstack((transform, colors))
         
         return transform.T, colors.T

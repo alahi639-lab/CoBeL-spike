@@ -17,7 +17,7 @@ from analysis import RepresentationVisualization as RV
 PLOT_FIRINGMAP = False 
 PLOT_TRAJECTORY = False 
 PLOT_OCCUPANCY = False
-PLOT_INTERGOAL_TRAJ = True
+PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = False
 ANIMATION = False
 PLOT_AVR_FR_BORDER = False 
@@ -26,7 +26,8 @@ PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
-PLOT_WEIGHT_CHANGE = False
+PLOT_WEIGHT_CHANGE = True
+PLOT_WEIGHT_CHANGE_ROTATED = True
 DTW = False
 DTW_OPT = False
 PLOT_PERFORMANCE = False
@@ -236,13 +237,25 @@ VIS_NAME = "'weight change'"
 if PLOT_WEIGHT_CHANGE:
     try:
         w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-#        w_obj.plot_delta_w()
-        w_obj.delta_w_helper(2, plot_all=True)
+        w_obj.delta_w_helper(n_t=2, plot_all=True)
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
+
+
+VIS_NAME = "'rotated weight change'"
+if PLOT_WEIGHT_CHANGE_ROTATED:
+    try:
+        w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
+        w_obj.delta_w_helper(tr_list=[[1,4], [5,5], [6,10]], plot_all=False, rotate_dir=(0,1))
+        print_report(VIS_NAME, "done")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
     
     
 VIS_NAME = "'DTW Trial vs Trial'"
