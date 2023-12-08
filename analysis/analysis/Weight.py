@@ -726,8 +726,9 @@ class Weight():
             
             if plot_all:
                 param_list.append([1, self.sim_dict['max_num_trs']])
+            param_list=np.array(param_list)
         elif n_t is None and tr_list is not None:
-            param_list = tr_list
+            param_list = np.array(tr_list)
         else:
             raise ValueError('Delta_W plotter must receive exactly one trial selection parameter (n_t XOR tr_list)')
 
@@ -756,10 +757,15 @@ class Weight():
             else:
                 self.plot_delta_w(params, field)
         
+        
         if rotate_dir is not None:
-            trial_pairs = [str(pair) for pair in param_list]
-            df = pd.DataFrame({'trials':trial_pairs, 'vector_sum':r_v_sum_list})
-            df.to_csv(os.path.join(self.fig_path, 'rotated_vector_sums.dat'), sep='\t')
+            r_v_sum_list = np.array(r_v_sum_list)
+#            trial_pairs = [pair for pair in param_list]
+            df = pd.DataFrame({'trial_start':param_list[:, 0], 
+                               'trial_end':param_list[:, 1],
+                               'vector_sum_x':r_v_sum_list[:, 0],
+                               'vector_sum_y':r_v_sum_list[:, 1]})
+            df.to_csv(os.path.join(self.fig_path, 'TESTrotated_vector_sums.dat'), sep='\t')
             
     def rotate_vec_grid(self, delta_vecs, goal_loc, target_dir=(0,1)):
         zipped = list(zip(delta_vecs[0, :], delta_vecs[1, :]))

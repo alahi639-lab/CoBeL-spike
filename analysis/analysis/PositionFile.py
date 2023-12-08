@@ -144,8 +144,13 @@ class PositionFile():
         for tr in self.tr_ids:
             tr_dat = self.trial_data[self.trial_data['trial_num'] == tr]
             goal_x, goal_y = tr_dat['goal_x'], tr_dat['goal_y']
+            goal_rad = tr_dat['goal_size1'] # TODO: Support for rectangular goals
             start_x, start_y = tr_dat['start_x'], tr_dat['start_y']
-            optimal_path = np.linspace((start_x, start_y), (goal_x, goal_y), opt_path_size)
+            goal_vec = np.array([goal_x - start_x, goal_y - start_y])
+            goal_dir = goal_vec / np.linalg.norm(goal_vec)
+            goal_edge_x = goal_x - goal_rad * goal_dir[0]
+            goal_edge_y = goal_y - goal_rad * goal_dir[1]
+            optimal_path = np.linspace((start_x, start_y), (goal_edge_x, goal_edge_y), opt_path_size)
             traj = self.grp_data.get_group(tr).drop_duplicates(subset=['time']).to_numpy()[:, 2:]
             fig, ax = plt.subplots()    
             ax.plot(traj[:, 0], traj[:, 1], color='blue', label=f'trial {tr}', lw=2.5)

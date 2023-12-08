@@ -26,7 +26,7 @@ PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
-PLOT_WEIGHT_CHANGE = True
+PLOT_WEIGHT_CHANGE = False
 PLOT_WEIGHT_CHANGE_ROTATED = True
 DTW = False
 DTW_OPT = False
@@ -256,8 +256,7 @@ if PLOT_WEIGHT_CHANGE_ROTATED:
 else:
     print_report(VIS_NAME, "not demanded!")
     
-    
-    
+
 VIS_NAME = "'DTW Trial vs Trial'"
 if DTW:
     try:
