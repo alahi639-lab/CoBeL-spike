@@ -247,12 +247,12 @@ else:
 
 VIS_NAME = "'rotated weight change'"
 if PLOT_WEIGHT_CHANGE_ROTATED:
-    try:
+#    try:
         w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.delta_w_helper(tr_list=[[1,4], [5,5], [6,10]], plot_all=False, rotate_dir=(0,1))
+        w_obj.delta_w_helper(tr_list=[[1,4], [5,5], [6,10]], plot_all=False, rotate_dir=(0,1), calc_all_goals=False)
         print_report(VIS_NAME, "done")
-    except ValueError:
-        print_report(VIS_NAME, "error")
+#    except ValueError:
+#        print_report(VIS_NAME, "error")
 else:
     print_report(VIS_NAME, "not demanded!")
     
@@ -272,7 +272,7 @@ VIS_NAME = "'DTW vs Optimal Path'"
 if DTW_OPT:
     try:
         pos_obj.read_pos_file()
-        pos_obj.calc_DTW_optimal()
+        pos_obj.calc_DTW_optimal(calc_all_goals=True)
         print("DTW_opt plotted!")
     except ValueError:
         print_report(VIS_NAME, "error")

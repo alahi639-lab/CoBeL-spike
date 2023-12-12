@@ -135,22 +135,34 @@ class PositionFile():
 
     # calc optimal path per trial, then run DTW for each trial against that path
     # currently only works for openfield without obstacles
-    def calc_DTW_optimal(self, w=None, opt_path_size=300, space=25, legend_loc='best', formats=['png']):
+    def calc_DTW_optimal(self, calc_all_goals=False, w=None, opt_path_size=300, space=25, legend_loc='best', formats=['png']):    
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
+        if calc_all_goals:
+            # This creates a dataframe matching all trials to all unique goal zones
+            goal_list = self.trial_data.drop_duplicates(subset=['goal_shape', 'goal_size1', 'goal_size2', 'goal_x', 'goal_y']).drop(columns='trial_num')
+            tr_goal_pairs = (pd.concat([goal_list]*len(self.tr_ids), 
+                                       keys = self.tr_ids, 
+                                       names = ['trial_num'])).reset_index(level=0)
+        else:
+            tr_goal_pairs = self.trial_data
+
         DTW_dat = []
-        for tr in self.tr_ids:
-            tr_dat = self.trial_data[self.trial_data['trial_num'] == tr]
-            goal_x, goal_y = tr_dat['goal_x'], tr_dat['goal_y']
-            goal_rad = tr_dat['goal_size1'] # TODO: Support for rectangular goals
-            start_x, start_y = tr_dat['start_x'], tr_dat['start_y']
+
+        for i, row in tr_goal_pairs.iterrows():
+            # Generate optimal path for this trial
+            tr = row['trial_num']
+            goal_x, goal_y = row['goal_x'], row['goal_y']
+            goal_rad = row['goal_size1'] # TODO: Support for rectangular goals
+            start_x, start_y = row['start_x'], row['start_y']
             goal_vec = np.array([goal_x - start_x, goal_y - start_y])
             goal_dir = goal_vec / np.linalg.norm(goal_vec)
             goal_edge_x = goal_x - goal_rad * goal_dir[0]
             goal_edge_y = goal_y - goal_rad * goal_dir[1]
             optimal_path = np.linspace((start_x, start_y), (goal_edge_x, goal_edge_y), opt_path_size)
+            # Get trajectory information
             traj = self.grp_data.get_group(tr).drop_duplicates(subset=['time']).to_numpy()[:, 2:]
             fig, ax = plt.subplots()    
             ax.plot(traj[:, 0], traj[:, 1], color='blue', label=f'trial {tr}', lw=2.5)
@@ -189,7 +201,7 @@ class PositionFile():
             # Plot DTW lines
             for i in range(1, n, space):
                 match = np.argmin(DTW_mat[i])
-                ax.plot([traj[i, 0], optimal_path[match, 0][0]], [traj[i, 1], optimal_path[match, 1][0]], color='grey')
+                ax.plot([traj[i, 0], optimal_path[match, 0]], [traj[i, 1], optimal_path[match, 1]], color='grey')
 #            plt.show()
             # Finish plot and save
             ax.set_aspect(1)
@@ -197,12 +209,14 @@ class PositionFile():
             ax.set_ylim(self.vert_lim)
             plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
             plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
-            if w is None:
-                title = f'DTW vs optimal path for trial {tr}: {DTW_mat[-1, -1]:.2f}'
-                fl_name = 'DTW-opt-tr{}'.format(tr)
-            else:
-                title = f'{w} windowed DTW vs optimal path for trial {tr}: {DTW_mat[-1, -1]:.2f}'
-                fl_name = '{}-windowedDTW-tr{}'.format(w, tr)
+            
+            title = f'DTW vs optimal path for trial {tr}: {DTW_mat[-1, -1]:.2f}'
+            fl_name = f'DTW-opt-tr{tr}-goal({goal_x},{goal_y})r={goal_rad}'
+            
+            if w is not None:
+                title = f'{w} windowed ' + title
+                fl_name = f'{w}-windowed-' + fl_name
+                
             if legend_loc == 'best':
                 ax.legend()
             elif legend_loc == 'out':
@@ -218,7 +232,6 @@ class PositionFile():
         df.to_csv(os.path.join(self.fig_path, 'DTW_optimal_path.dat'), na_rep='None', sep="\t", index=False)
         return df
                         
-        
 
     def calc_DTW(self, trials, w=None, formats=['png'], show_obstacle=True, legend_loc='best'):
         if not hasattr(self, 'grp_data'):
