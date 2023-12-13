@@ -687,7 +687,7 @@ class Weight():
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
                 
-    def delta_w_helper(self, n_t=None, tr_list=None, pop='place', frm='pdf', plot_all=True, rotate_dir=None, calc_all_goals=False):
+    def delta_w_helper(self, n_t=None, tr_list=None, pop='place', frm='pdf', plot_all=True, rotate_dir=None, calc_all_goals=False, save_all_vecs=True):
         """
         Calls plot_delta_w() repeatedly for many trial subdivisions.
         Normalization is done across all requested trial subdivisions,
@@ -751,32 +751,55 @@ class Weight():
         all_fields = Weight.normalize_vec(all_fields, self.x_range, self.y_range)
         split_fields = np.split(all_fields, len(param_list), axis=1)
         colors = np.split(colors, len(param_list), axis=1)
-
+        
         for i, field in enumerate(split_fields):
             params = (param_list[i][0], param_list[i][1], times[i][0], times[i][1], colors[i])
             if rotate_dir is not None:
                 if calc_all_goals:
-                    for i, goal_dat in all_goal_locs.iterrows():
+                    # TODO: the current design for this block could be improved
+                    # by creating a function to reduce the redundancy of code 
+                    # run in each inner loop cycle/else block
+                    for j, goal_dat in all_goal_locs.iterrows():
                         goal_x, goal_y = goal_dat['goal_x'], goal_dat['goal_y']
                         goal = (goal_x, goal_y)
-                        rotated_field = self.rotate_vec_grid(field, goal, rotate_dir)
-                        tmp = goal_dat['trial_num']
-                        print(f'DEBUG:  {tmp}')
-                        r_v_sum_list.append(self.plot_delta_w(params, field, 
-                                                              rotated_field=rotated_field, 
-                                                              plot_tr_goal=goal_dat['trial_num'], 
-                                                              pref=f'goal({goal_x},{goal_y})rotated-'))
+                        rotated_field = self.rotate_vec_grid(field, goal, rotate_dir)          # The normalized field, for plotting
+                        rotated_field_real = self.rotate_vec_grid(fields[i], goal, rotate_dir) # The non-normalized field, for saving
+                        self.plot_delta_w(params, field, rotated_field=rotated_field, 
+                                          plot_tr_goal=goal_dat['trial_num'], pref=f'goal({goal_x},{goal_y})rotated-')
+                        r_v_sum_list.append(np.sum(rotated_field_real, axis=1))
                         tr_starts.append(params[0])
                         tr_ends.append(params[1])
                         goal_xs.append(goal_x)
                         goal_ys.append(goal_y)
+                        if save_all_vecs:
+                            df = pd.DataFrame({'gridpos_x': self.place_locs[:, 0],
+                                           'gridpos_y': self.place_locs[:, 1],
+                                           'vector_x': rotated_field_real[0, :],
+                                           'vector_y': rotated_field_real[1, :]})
+                            if params[0] == params[1]: # If start == end (delta across 1 trial)
+                                fl_name = f'delta_w_rotated_tr{params[0]}_goal({goal_x},{goal_y}).dat'
+                            else:
+                                fl_name = f'delta_w_rotated_tr{params[0]}-{params[1]}_goal({goal_x},{goal_y}).dat'
+                            df.to_csv(os.path.join(self.fig_path, fl_name), sep='\t')
                 else:
-                    rotated_field = self.rotate_vec_grid(field, goal_locs[i], rotate_dir)
-                    r_v_sum_list.append(self.plot_delta_w(params, field, rotated_field=rotated_field, pref='rotated-'))
+                    rotated_field = self.rotate_vec_grid(field, goal_locs[i], rotate_dir)  # The normalized field, for plotting
+                    rotated_field_real = self.rotate_vec_grid(fields[i], goal_locs[i], rotate_dir) # The non-normalized field, for saving
+                    self.plot_delta_w(params, field, rotated_field=rotated_field, pref='rotated-')
+                    r_v_sum_list.append(np.sum(rotated_field_real, axis=1))
                     tr_starts.append(params[0])
                     tr_ends.append(params[1])
                     goal_xs.append(goal_locs[i][0])
                     goal_ys.append(goal_locs[i][1])
+                    if save_all_vecs:
+                        df = pd.DataFrame({'gridpos_x': self.place_locs[:, 0],
+                                           'gridpos_y': self.place_locs[:, 1],
+                                           'vector_x': rotated_field_real[0, :],
+                                           'vector_y': rotated_field_real[1, :]})
+                        if params[0] == params[1]: # If start == end (delta across 1 trial)
+                            fl_name = f'delta_w_rotated_tr{params[0]}.dat'
+                        else:
+                            fl_name = f'delta_w_rotated_tr{params[0]}-{params[1]}.dat'
+                        df.to_csv(os.path.join(self.fig_path, fl_name), sep='\t')
             else:
                 self.plot_delta_w(params, field)
         
