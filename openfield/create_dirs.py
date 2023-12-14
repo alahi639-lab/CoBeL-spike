@@ -9,6 +9,11 @@ NEST simulation kernel.
 
 import os
 import json
+import time
+
+# This parameter defines how long execution will pause to allow the user to
+# cancel in the event that data would be overwritten
+waittime = 5
 
 with open('sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
@@ -23,4 +28,9 @@ for target_dir in [fig_dir, data_dir]:
         print("Creating {} if doesn't exist ...".format(target_dir))
         os.makedirs(target_dir)
     except FileExistsError:
-        print("{} already exists!".format(target_dir))
+        print('\033[33m') # Change text to yellow
+        print("{} already exists! Existing data will be overwritten unless execution is halted!".format(target_dir))
+        print('Execution will continue after {} seconds...'.format(waittime))
+        print('\033[0m') # Reset text color
+        time.sleep(waittime)
+        print('Continuing...')
