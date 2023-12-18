@@ -16,7 +16,7 @@ par_fl_names = ['network_params_spikingnet.json',
                 'sim_params.json', 'env_params.json',
                 'grid_pos.json','trials_params.dat']
 
-target_directories = [agent_dir]
+target_directories = [main_data_dir, agent_dir]
 
 for target_dir in target_directories:
     for fl_name in par_fl_names:
