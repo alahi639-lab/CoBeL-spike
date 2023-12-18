@@ -687,7 +687,7 @@ class Weight():
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
                 
-    def delta_w_helper(self, n_t=None, tr_list=None, pop='place', frm='pdf', plot_all=True, rotate_dir=None):
+    def delta_w_helper(self, n_t=None, tr_list=None, pop='place', frm='pdf', plot_all=True, rotate_dir=None, calc_all_goals=False, save_all_vecs=True):
         """
         Calls plot_delta_w() repeatedly for many trial subdivisions.
         Normalization is done across all requested trial subdivisions,
@@ -712,6 +712,9 @@ class Weight():
             how directly the original vector points to the goal area; vectors
             which point directly at the goal area will be rotated to point
             in the direction given by this parameter
+        calc_all_goals : bool
+            if True, this calculates a rotated vector field for each goal position
+            for each trial pair. A rotate_dir must also be given.
         """
         param_list = []
         if n_t is not None and tr_list is None:
@@ -726,16 +729,17 @@ class Weight():
             
             if plot_all:
                 param_list.append([1, self.sim_dict['max_num_trs']])
+            param_list=np.array(param_list)
         elif n_t is None and tr_list is not None:
-            param_list = tr_list
+            param_list = np.array(tr_list)
         else:
             raise ValueError('Delta_W plotter must receive exactly one trial selection parameter (n_t XOR tr_list)')
+        
+        fields, times, goal_locs = [], [], []
+        tr_starts, tr_ends, goal_xs, goal_ys, r_v_sum_list = [], [], [], [], []
+        
+        all_goal_locs = self.tr_params.drop_duplicates(subset=['goal_x', 'goal_y'])[['trial_num','goal_x', 'goal_y']]
 
-        fields = []
-        times = []
-        goal_locs = []
-        r_v_sum_list = []
-    
         for pair in param_list:
             end_tr_dat = self.tr_params[self.tr_params['trial_num']==pair[-1]] # Takes last goal zone if multiple are used across the trials
             goal_locs.append((end_tr_dat['goal_x'].to_numpy()[0], end_tr_dat['goal_y'].to_numpy()[0]))
@@ -747,19 +751,71 @@ class Weight():
         all_fields = Weight.normalize_vec(all_fields, self.x_range, self.y_range)
         split_fields = np.split(all_fields, len(param_list), axis=1)
         colors = np.split(colors, len(param_list), axis=1)
-
+        
         for i, field in enumerate(split_fields):
             params = (param_list[i][0], param_list[i][1], times[i][0], times[i][1], colors[i])
             if rotate_dir is not None:
-                rotated_field = self.rotate_vec_grid(field, goal_locs[i], rotate_dir)
-                r_v_sum_list.append(self.plot_delta_w(params, field, rotated_field, pref='rotated-'))
+                if calc_all_goals:
+                    # TODO: the current design for this block could be improved
+                    # by creating a function to reduce the redundancy of code 
+                    # run in each inner loop cycle/else block
+                    for j, goal_dat in all_goal_locs.iterrows():
+                        goal_x, goal_y = goal_dat['goal_x'], goal_dat['goal_y']
+                        goal = (goal_x, goal_y)
+                        rotated_field = self.rotate_vec_grid(field, goal, rotate_dir)          # The normalized field, for plotting
+                        rotated_field_real = self.rotate_vec_grid(fields[i], goal, rotate_dir) # The non-normalized field, for saving
+                        self.plot_delta_w(params, field, rotated_field=rotated_field, 
+                                          plot_tr_goal=goal_dat['trial_num'], pref=f'goal({goal_x},{goal_y})rotated-')
+                        r_v_sum_list.append(np.sum(rotated_field_real, axis=1))
+                        tr_starts.append(params[0])
+                        tr_ends.append(params[1])
+                        goal_xs.append(goal_x)
+                        goal_ys.append(goal_y)
+                        if save_all_vecs:
+                            df = pd.DataFrame({'gridpos_x': self.place_locs[:, 0],
+                                           'gridpos_y': self.place_locs[:, 1],
+                                           'vector_x': rotated_field_real[0, :],
+                                           'vector_y': rotated_field_real[1, :]})
+                            if params[0] == params[1]: # If start == end (delta across 1 trial)
+                                fl_name = f'delta_w_rotated_tr{params[0]}_goal({goal_x},{goal_y}).dat'
+                            else:
+                                fl_name = f'delta_w_rotated_tr{params[0]}-{params[1]}_goal({goal_x},{goal_y}).dat'
+                            df.to_csv(os.path.join(self.fig_path, fl_name), sep='\t')
+                else:
+                    rotated_field = self.rotate_vec_grid(field, goal_locs[i], rotate_dir)  # The normalized field, for plotting
+                    rotated_field_real = self.rotate_vec_grid(fields[i], goal_locs[i], rotate_dir) # The non-normalized field, for saving
+                    self.plot_delta_w(params, field, rotated_field=rotated_field, pref='rotated-')
+                    r_v_sum_list.append(np.sum(rotated_field_real, axis=1))
+                    tr_starts.append(params[0])
+                    tr_ends.append(params[1])
+                    goal_xs.append(goal_locs[i][0])
+                    goal_ys.append(goal_locs[i][1])
+                    if save_all_vecs:
+                        df = pd.DataFrame({'gridpos_x': self.place_locs[:, 0],
+                                           'gridpos_y': self.place_locs[:, 1],
+                                           'vector_x': rotated_field_real[0, :],
+                                           'vector_y': rotated_field_real[1, :]})
+                        if params[0] == params[1]: # If start == end (delta across 1 trial)
+                            fl_name = f'delta_w_rotated_tr{params[0]}.dat'
+                        else:
+                            fl_name = f'delta_w_rotated_tr{params[0]}-{params[1]}.dat'
+                        df.to_csv(os.path.join(self.fig_path, fl_name), sep='\t')
             else:
                 self.plot_delta_w(params, field)
         
+        
         if rotate_dir is not None:
-            trial_pairs = [str(pair) for pair in param_list]
-            df = pd.DataFrame({'trials':trial_pairs, 'vector_sum':r_v_sum_list})
-            df.to_csv(os.path.join(self.fig_path, 'rotated_vector_sums.dat'), sep='\t')
+            r_v_sum_list = np.array(r_v_sum_list)
+            df = pd.DataFrame({'trial_start':tr_starts, 
+                               'trial_end':tr_ends,
+                               'goal_x':goal_xs,
+                               'goal_y':goal_ys,
+                               'vector_sum_x':r_v_sum_list[:, 0],
+                               'vector_sum_y':r_v_sum_list[:, 1]})
+            fl_name = 'rotated_vector_sums.dat'
+            if calc_all_goals:
+                fl_name = 'all_goals_' + fl_name
+            df.to_csv(os.path.join(self.fig_path, fl_name), sep='\t')
             
     def rotate_vec_grid(self, delta_vecs, goal_loc, target_dir=(0,1)):
         zipped = list(zip(delta_vecs[0, :], delta_vecs[1, :]))
@@ -777,11 +833,13 @@ class Weight():
         return np.array([list(x), list(y)])
 
     
-    def plot_delta_w(self, params, field, rotated_field=None, pop='place', frm='pdf', pref=''):
+    def plot_delta_w(self, params, field, plot_tr_goal=None, rotated_field=None, pop='place', frm='pdf', pref=''):
         """
         Plots a single delta_w plot, using params given by delta_w_helper.
         """
-        start, end, start_t, end_t, colors = params  
+        start, end, start_t, end_t, colors = params
+        if plot_tr_goal is None:
+            plot_tr_goal = end
         rotated_vec_sum = 0 
         
         cmap = ListedColormap(['black', 'red'])
@@ -838,7 +896,7 @@ class Weight():
         plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
         
         if not self.hide_goal:
-            add_goal_zone(ax, self.sim_dict, tr=end)
+            add_goal_zone(ax, self.sim_dict, tr=plot_tr_goal)
         
         if self.env_dict['environment']['obstacles']['flag']:
             add_obstacles(ax, self.env_dict)
