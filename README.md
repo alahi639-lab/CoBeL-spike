@@ -6,14 +6,15 @@
 We developed a closed-loop simulator of complex behavior and learning Based on Spiking Neural Networks (CoBeL-spike), where we can establish a bidirectional connection between behavior and neuronal activity.      
 There are networks of spiking model neurons, which give rise to the neuronal activity. The neuronal activity is translated into behavior in a given environment, which updates the sensory input (e.g. agent's location) to the network.
 
+![Relationship between the components of the CoBeL-spike framework](images/cobel-spike.png.webp) 
 
 ## Table of Contents
 
 - [Installation](#installation)
   - Manual Installation        
   - Installation with Shell Script         
-  - Installation with Docker      
-- [High-Performance Computer (HPC) Usage](#high-performance-computer-hpc-usage)
+  - Installation with Docker        
+  - High-Performance Computer (HPC) Usage
 - [Contributors](#contributors)
 - [Publications](#publications)
 - [License](#license)
@@ -316,18 +317,14 @@ $ docker rm CONTAINER
 
 </details>
 
-
-## High-Performance Computer (HPC) Usage
+<details>
+  <summary> High-Performance Computer (HPC) Usage </summary>
 
 Here we provide the instructions on how to compile and use this system on a HPC.
 The modules and versions provided here are based on the state of CNS HPC on
 18.08.2020. The scheduling system on the HPC is SLURM and the commands for loading
 modules, specifying resources in the job description and commands for submitting,
 monitoring and etc. is based on SLURM (https://slurm.schedmd.com/overview.html).
-
- 
-<details>
-  <summary> How to use on HPC </summary>
 
 1- Loading the necessary modules:
 
@@ -534,19 +531,18 @@ then execute `nest_vars.sh` again.
 
 ## Contributors    
 
-Current members:        
+Current members:       
+- Amany Omar ([amany.omar@rub.de](mailto:amany.omar@rub.de))    
 - Behnam Ghazinouri ([behnam.ghazinouri@rub.de](mailto:behnam.ghazinouri@rub.de))    
 - Masud Ehsani ([masud.ehsani@rub.de](mailto:masud.ehsani@rub.de))     
 - Paul Adler ([paul.adler@rub.de](mailto:paul.adler@rub.de))    
-- Amany Omar ([amany.omar@rub.de](mailto:amany.omar@rub.de))    
 
 Former members:    
-- Raymond Black   
-- Amit Pal    
+- Amit Pal     
+- Kolja Dorschel      
 - Mohammadreza Mohagheghi Nejad     
-- Yorick Sens    
-- Kolja Dorschel     
-
+- Raymond Black     
+- Yorick Sens     
 
 ## Publications
 
