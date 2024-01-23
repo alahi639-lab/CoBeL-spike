@@ -10,9 +10,9 @@ There are networks of spiking model neurons, which give rise to the neuronal act
 ## Table of Contents
 
 - [Installation](#installation)
-  - [Manual Installation](#manual-installation)
-  - [Installation with Shell Script](#installation-with-shell-script)
-  - [Installation with Docker](#installation-with-docker)
+  - Manual Installation        
+  - Installation with Shell Script         
+  - Installation with Docker      
 - [High-Performance Computer (HPC) Usage](#high-performance-computer-hpc-usage)
 - [Contributors](#contributors)
 - [Publications](#publications)
@@ -21,8 +21,6 @@ There are networks of spiking model neurons, which give rise to the neuronal act
 ## Installation
 
 Step-by-step instructions on how to install CoBel-spike.
-
-### Manual Installation
 
 <details>
   <summary>Manual Installation </summary>
@@ -172,7 +170,6 @@ export LD_LIBRARY_PATH=$MUSIC_INSTALL_DIR/lib:$MUSIC_AD_INSTALL_DIR/lib
 export PATH=$NEST_INSTALL_DIR/bin:$MUSIC_INSTALL_DIR/bin:$MUSIC_AD_INSTALL_DIR/bin:$PATH
 ```
 
-------------------------------------------------------------------------------------------------------
 8- Finally, you should execute `nest_vars.sh`:
 
 ```bash
@@ -207,7 +204,6 @@ If required, provide the Git username and password.
 
 ---------------------------
 
-### Installation with Shell Script
 
 <details>
   <summary>Installation with Shell Script</summary>
@@ -225,12 +221,9 @@ $ ./install.sh
 </details>
 
 
-### Installation with Docker
-
-
 <details>
   <summary>Installation with Docker</summary>
-  
+
 1- Install Docker  
 Download and install Docker. Instructions how to install docker are provided in the following
 link: https://docs.docker.com/get-docker/ .
