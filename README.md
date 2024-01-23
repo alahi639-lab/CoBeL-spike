@@ -1,16 +1,29 @@
-**Goal**
 
-We developed a closed-loop simulator of complex behavior and learning Based on Spiking Neural Networks (CoBeL-spike), where we can establish a
-bidirectional connection between behavior and neuronal activity. There are
-networks of spiking model neurons, which give rise to the neuronal activity.
-The neuronal activity is translated into behavior in a given environment, which
-updates the sensory input (e.g. agent's location) to the network.
+# CoBeL-spike
 
----------------------------
+## Description
+
+We developed a closed-loop simulator of complex behavior and learning Based on Spiking Neural Networks (CoBeL-spike), where we can establish a bidirectional connection between behavior and neuronal activity.      
+There are networks of spiking model neurons, which give rise to the neuronal activity. The neuronal activity is translated into behavior in a given environment, which updates the sensory input (e.g. agent's location) to the network.
+
+
+## Table of Contents
+
+- [Installation](#installation)
+  - Manual Installation        
+  - Installation with Shell Script         
+  - Installation with Docker      
+- [High-Performance Computer (HPC) Usage](#high-performance-computer-hpc-usage)
+- [Contributors](#contributors)
+- [Publications](#publications)
+- [License](#license)
+
+## Installation
+
+Step-by-step instructions on how to install CoBel-spike.
+ 
 <details>
-<summary>
-Installation
-</summary>
+  <summary>Manual Installation </summary>
 
 0- Make sure that you have already installed the follow dependencies:
 
@@ -28,7 +41,7 @@ $ sudo apt-get install ffmpeg
 $ sudo apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev
 ```
 
-Make also sure you have Python3.8 installed if you are not using a conda environment.
+Make also sure you have Python3.8 installed if you are not using a conda environment.     
 
 1- Creation of virtual environments: You can create either a conda environment or a python environment.
 
@@ -51,7 +64,6 @@ $ python3.8 -m venv <path_to_dependencies>/cobel
 $ source <path_to_dependencies>/cobel/bin/activate
 $ pip install -r <path_to_repo>/install/environment.txt
 ```
-
 2- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
 the instructions provided in the README file there.
 
@@ -87,9 +99,11 @@ $ cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> </path/to/NEST/src> \
 
 Then compile and install NEST as per instruction.
 
+
 4- Download and install MUSIC-adapters from https://github.com/bghazinouri/music-adapters.
 The installation instruction is in README.rst. Make sure that you have all dependencies
 required installed (you will find them on top of the installation instruction page).
+
 
 5- Install the "openfield" environemnt. To do this, you should execute the
 following commands in your terminal:
@@ -188,13 +202,9 @@ $ git clone <http>
 If required, provide the Git username and password.
 </details>
 
----------------------------
 
 <details>
-<summary>
-Shell script
-</summary>
-
+  <summary>Installation with Shell Script</summary>
 1- Get Python3.8
 
 2- Clone this repository
@@ -206,15 +216,11 @@ Shell script
 ```bash
 $ ./install.sh
 ```
-
 </details>
 
----------------------------
 
 <details>
-<summary>
-Docker 
-</summary>
+  <summary>Installation with Docker</summary>
 
 1- Install Docker  
 Download and install Docker. Instructions how to install docker are provided in the following
@@ -310,18 +316,18 @@ $ docker rm CONTAINER
 
 </details>
 
----------------------------
 
-<details>
-<summary>
-How to use on a high-performance computer (HPC)
-</summary>
+## High-Performance Computer (HPC) Usage
 
 Here we provide the instructions on how to compile and use this system on a HPC.
 The modules and versions provided here are based on the state of CNS HPC on
 18.08.2020. The scheduling system on the HPC is SLURM and the commands for loading
 modules, specifying resources in the job description and commands for submitting,
 monitoring and etc. is based on SLURM (https://slurm.schedmd.com/overview.html).
+
+ 
+<details>
+  <summary> How to use on HPC </summary>
 
 1- Loading the necessary modules:
 
@@ -525,9 +531,30 @@ then execute `nest_vars.sh` again.
 </details>
 
 
-  
-  
-  
 
+## Contributors    
+
+Current members:        
+- Behnam Ghazinouri ([behnam.ghazinouri@rub.de](mailto:behnam.ghazinouri@rub.de))    
+- Masud Ehsani ([masud.ehsani@rub.de](mailto:masud.ehsani@rub.de))     
+- Paul Adler ([paul.adler@rub.de](mailto:paul.adler@rub.de))    
+- Amany Omar ([amany.omar@rub.de](mailto:amany.omar@rub.de))    
+
+Former members:    
+- Raymond Black   
+- Amit Pal    
+- Mohammadreza Mohagheghi Nejad     
+- Yorick Sens    
+- Kolja Dorschel     
+
+
+## Publications
+
+1. Navigation and the efficiency of spatial coding: insights from closed-loop simulations - [Link to Publication](https://doi.org/10.1007/s00429-023-02637-8)   
+   Ghazinouri, B., Nejad, M.M. & Cheng, S. Navigation and the efficiency of spatial coding: insights from closed-loop simulations. Brain Struct Funct (2023). [DOI: 10.1007/s00429-023-02637-8](https://doi.org/10.1007/s00429-023-02637-8)
+
+
+## License
+This project is licensed under GNU GENERAL PUBLIC LICENSE - see the [LICENSE](LICENSE) file for details.
 
 
