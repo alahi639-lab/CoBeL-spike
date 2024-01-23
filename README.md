@@ -24,6 +24,9 @@ Step-by-step instructions on how to install CoBel-spike.
 
 ### Manual Installation
 
+<details>
+  <summary>Manual Installation </summary>
+
 0- Make sure that you have already installed the follow dependencies:
 
 ```bash
@@ -206,6 +209,8 @@ If required, provide the Git username and password.
 
 ### Installation with Shell Script
 
+<details>
+  <summary>Installation with Shell Script</summary>
 1- Get Python3.8
 
 2- Clone this repository
@@ -217,11 +222,15 @@ If required, provide the Git username and password.
 ```bash
 $ ./install.sh
 ```
-
+</details>
 
 
 ### Installation with Docker
 
+
+<details>
+  <summary>Installation with Docker</summary>
+  
 1- Install Docker  
 Download and install Docker. Instructions how to install docker are provided in the following
 link: https://docs.docker.com/get-docker/ .
@@ -325,6 +334,10 @@ The modules and versions provided here are based on the state of CNS HPC on
 18.08.2020. The scheduling system on the HPC is SLURM and the commands for loading
 modules, specifying resources in the job description and commands for submitting,
 monitoring and etc. is based on SLURM (https://slurm.schedmd.com/overview.html).
+
+ 
+<details>
+  <summary> How to use on HPC </summary>
 
 1- Loading the necessary modules:
 
