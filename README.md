@@ -9,8 +9,6 @@ There are networks of spiking model neurons, which give rise to the neuronal act
 
 ## Table of Contents
 
-## Table of Contents
-
 - [Installation](#installation)
   - [Manual Installation](#manual-installation)
   - [Installation with Shell Script](#installation-with-shell-script)
@@ -220,7 +218,7 @@ If required, provide the Git username and password.
 $ ./install.sh
 ```
 
----------------------------
+
 
 ### Installation with Docker
 
