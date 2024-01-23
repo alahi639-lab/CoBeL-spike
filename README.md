@@ -22,6 +22,8 @@ There are networks of spiking model neurons, which give rise to the neuronal act
 
 Step-by-step instructions on how to install CoBel-spike.
 
+-----------------------------------------------------------------------------------------------------------------------
+
 <details>
   <summary>Manual Installation </summary>
 
@@ -201,9 +203,7 @@ $ git clone <http>
 
 If required, provide the Git username and password.
 </details>
-
----------------------------
-
+-----------------------------------------------------------------------------------------------------------------------
 
 <details>
   <summary>Installation with Shell Script</summary>
@@ -219,7 +219,7 @@ If required, provide the Git username and password.
 $ ./install.sh
 ```
 </details>
-
+-----------------------------------------------------------------------------------------------------------------------
 
 <details>
   <summary>Installation with Docker</summary>
