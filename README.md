@@ -7,6 +7,8 @@ We developed a closed-loop simulator of complex behavior and learning Based on S
 There are networks of spiking model neurons, which give rise to the neuronal activity. The neuronal activity is translated into behavior in a given environment, which updates the sensory input (e.g. agent's location) to the network.
 
 ![Relationship between the components of the CoBeL-spike framework](images/cobel-spike.png.webp) 
+*Relationship between the components of the CoBeL-spike framework.*
+
 
 ## Table of Contents
 
