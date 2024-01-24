@@ -536,17 +536,20 @@ then execute `nest_vars.sh` again.
 ## Contributors    
 
 Current members:       
-- Amany Omar ([amany.omar@rub.de](mailto:amany.omar@rub.de))    
-- Behnam Ghazinouri ([behnam.ghazinouri@rub.de](mailto:behnam.ghazinouri@rub.de))    
-- Masud Ehsani ([masud.ehsani@rub.de](mailto:masud.ehsani@rub.de))     
-- Paul Adler ([paul.adler@rub.de](mailto:paul.adler@rub.de))    
+- Amany Omar ([amany.omar@rub.de](mailto:amany.omar@rub.de))
+- Behnam Ghazinouri ([behnam.ghazinouri@rub.de](mailto:behnam.ghazinouri@rub.de))
+- Masud Ehsani ([masud.ehsani@rub.de](mailto:masud.ehsani@rub.de))
+- Paul Adler ([paul.adler@rub.de](mailto:paul.adler@rub.de))
 
-Former members:    
-- Amit Pal     
-- Kolja Dorschel      
-- Mohammadreza Mohagheghi Nejad     
-- Raymond Black     
-- Yorick Sens     
+Former members:
+- Amit Pal
+- Issam Boughedda
+- Jonas Aqua
+- Kolja Dorschel
+- Mohammadreza Mohagheghi Nejad
+- Raymond Black
+- Saba Abbbasi
+- Yorick Sens
 
 ## Publications
 
