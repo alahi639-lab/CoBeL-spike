@@ -1,9 +1,8 @@
-
 # CoBeL-spike
 
 ## Description
 
-We developed a closed-loop simulator of complex behavior and learning Based on Spiking Neural Networks (CoBeL-spike), where we can establish a bidirectional connection between behavior and neuronal activity. There are networks of spiking model neurons, which give rise to the neuronal activity. The neuronal activity is translated into behavior in a given environment, which updates the sensory input (e.g. agent's location) to the network.
+CoBel-Spike is a closed-loop simulator of complex behavior and learning based on spiking neural networks, where we can establish a bidirectional connection between behavior and neuronal activity. The CoBeL-spike tool-chain consists of two main components: the artificial agent and the environment. A spiking neural networks control the behavior of the agent in the simulated environment by giving rise to a certain neural activity. The environment sends the current state and rewards to the learning agent and receives the action from the agent. It's a continuous loop of interaction. 
 
 
 <div align="center">
