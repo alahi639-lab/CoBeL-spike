@@ -101,7 +101,7 @@ class Check_content:
     # Checks and update,if requires, the simulation time parameter from JSON dictionary to MUSIC list
     def check_simtime(self, data_json, data_music):
         len = np.size(data_music)
-        simulation_time = (data_json['simtime']) / 1000
+        simulation_time = ((data_json['simtime']) / 1000)+2
         for i in range(len):
             string = self.only_string(data_music[i])
             ##Check stop time
@@ -115,7 +115,7 @@ class Check_content:
     # Checks and update,if requires, the timestep parameter from JSON dictionary to MUSIC list
     def check_dt(self, data_json, data_music):
         len = np.size(data_music)
-        simulation_timestep = (data_json['dt']) / 1000
+        simulation_timestep = ((data_json['dt']) / 1000)
         for i in range(len):
             string = self.only_string(data_music[i])
             ##Check stop time
@@ -164,7 +164,7 @@ class Check_content:
         
         for cell_type, cell_line, n_cells in cell_data:
             
-            sensor_line = "sensor.out->discretize_{}.in[2]\n".format(cell_type[0])
+            sensor_line = "sensor.out->discretize_{}.in[4]\n".format(cell_type[0])
             dopspike_line = f"dopspike.out->nest.p_in_dop_{cell_type[0]}[1]\n"
             lines_to_check = [sensor_line, dopspike_line, cell_line]
             full_line = f"{cell_line}[{n_cells}]\n"
@@ -341,7 +341,7 @@ class File_operation(Check_content):
         self.data_music = Check_content().check_simtime(self.data_json, self.data_music)
         
     def update_simtime_json(self):
-        self.data_json['simtime'] = Check_content().calc_simtime(self.data_json)
+        self.data_json['simtime'] = Check_content().stoptime(self.data_json)
         self.update_jsonfile()
 
     def update_ports(self):

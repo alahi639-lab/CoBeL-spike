@@ -15,7 +15,7 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False 
-PLOT_TRAJECTORY = False 
+PLOT_TRAJECTORY = True 
 PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = False
@@ -27,7 +27,7 @@ PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
 PLOT_WEIGHT_CHANGE = False
-PLOT_WEIGHT_CHANGE_ROTATED = True
+PLOT_WEIGHT_CHANGE_ROTATED = False
 DTW = False
 DTW_OPT = False
 PLOT_PERFORMANCE = False
@@ -321,5 +321,5 @@ else:
     print_report(VIS_NAME, "not demanded!")
 
 # os.system("rm -rf "+sim_dict['data_path'])
-os.system("rm "+sim_dict['data_path']+'/agents_location.dat')
+#os.system("rm "+sim_dict['data_path']+'/agents_location.dat')
 print("DONE!!!!")

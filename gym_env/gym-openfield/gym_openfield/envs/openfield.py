@@ -44,13 +44,16 @@ class OpenFieldEnv(gym.Env):
 
         self.seed()
         self.read_trials_params()
-        self.trial_num = 1
+        
+        self.crnt_trial_num = 1
+        self.crnt_trial_time = 0
+        
         self.trials_update()
         self.cnt = 0
         self.cnt_begin = 0
         self.done = False
         self.cnt_rew_deliver = 5
-        self.prev_tr_dur = 0.0
+        self.prev_tr_end = 0.0
 
         self.f_tr_loc = open(os.path.join(self.data_path, 'locs_time.dat'), 'w')
         self.f_tr_loc.write('trial\ttime\tx\ty\n')
@@ -73,8 +76,8 @@ class OpenFieldEnv(gym.Env):
         self.trials_params = pd.read_csv(fl_name,sep = "\t")
         
     def trials_update(self):
-        if self.trial_num <=self.max_num_trs:
-            trial_dummy = self.trials_params.loc[self.trials_params['trial_num']==self.trial_num]    
+        if self.crnt_trial_num <=self.max_num_trs:
+            trial_dummy = self.trials_params.loc[self.trials_params['trial_num']==self.crnt_trial_num]    
             self.start_x = trial_dummy['start_x'].values[0]
             self.start_y = trial_dummy['start_y'].values[0]
             goal_x = trial_dummy['goal_x'].values[0]
@@ -87,8 +90,8 @@ class OpenFieldEnv(gym.Env):
             self.max_tr_dur = trial_dummy['max_tr_dur'].values[0] / 1000
 
         else:
-            self.start_x = self.xmax_position+10.
-            self.start_y = self.ymax_position+10.
+            self.start_x = self.xmax_position+5.
+            self.start_y = self.ymax_position+5.
             goal_x = self.xmin_position
             goal_y = self.ymin_position
             self.goal_shape = None
@@ -112,9 +115,10 @@ class OpenFieldEnv(gym.Env):
             self.cnt_begin += 1
 
         velocity = np.array(action)
+#        print('velocity=',velocity)
 
         self.action = np.arctan2(action[0], action[1])
-        position = self.state
+        position = self.state[0:2]
 
         tmp_pos = position + velocity
         
@@ -147,6 +151,7 @@ class OpenFieldEnv(gym.Env):
             tmp_pos[1] = self.ymin_position
 
         position = tmp_pos
+        reward = -1
 
         #field_geom_mean = np.sqrt((self.xmax_position - self.xmin_position) * (self.ymax_position - self.ymin_position))
         field_geom_mean = 1
@@ -161,27 +166,29 @@ class OpenFieldEnv(gym.Env):
         # if self.hide_goal == True:
         #     done = False
 
-        reward = -1
 
-        self.f_tr_loc.write('{:d}\t{:.5f}\t{:.5f}\t{:.5f}\n'.format(self.trial_num, runtime, position[0], position[1]))
+        self.f_tr_loc.write('{:d}\t{:.5f}\t{:.5f}\t{:.5f}\n'.format(self.crnt_trial_num, runtime, position[0], position[1]))
 
+        crnt_trial_time = runtime - self.prev_tr_end
+        
         if done:
             reward = 1
-            self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.trial_num, runtime, reward))
-            self.trial_num += 1
+            self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.crnt_trial_num, runtime, reward))
+            self.crnt_trial_num += 1
             self.trials_update()
-            self.prev_tr_dur = runtime
-        elif runtime - self.prev_tr_dur >= self.max_tr_dur:
-            self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.trial_num, runtime, reward))
-            self.prev_tr_dur = runtime
-            self.trial_num += 1
+            self.prev_tr_end = runtime
+        elif crnt_trial_time >= self.max_tr_dur:
+            self.f_tr_time_rew.write('{:d}\t{:.5f}\t{:.1f}\n'.format(self.crnt_trial_num, runtime, reward))
+            self.prev_tr_end = runtime
+            self.crnt_trial_num += 1
             self.trials_update()
             done = True
 
         self.state = position
         self.cnt += 1
+#        print("openfield state = ",np.append(self.state, [self.crnt_trial_num, crnt_trial_time]))
 
-        return np.array(self.state), reward, done, {}
+        return np.append(self.state, [self.crnt_trial_num, crnt_trial_time]) ,reward, done, {}
     
     @staticmethod
     def _inside_rect(x, y, r_center, field):
@@ -230,67 +237,67 @@ class OpenFieldEnv(gym.Env):
         return OpenFieldEnv._ccw(A, C, D) != OpenFieldEnv._ccw(B, C, D) and OpenFieldEnv._ccw(A, B, C) != OpenFieldEnv._ccw(A, B, D)
 
     def reset(self):
-        self.state = np.array([self.start_x, self.start_y])        
+        self.state = np.array([self.start_x, self.start_y,self.crnt_trial_time])  
         return np.array(self.state)
 
     def _height(self, xs):
         return self.ymax_position - self.ymin_position
 
-    def render(self, mode='human'):
-        screen_width = 600
-        screen_height = 600
+    # def render(self, mode='human'):
+    #     screen_width = 600
+    #     screen_height = 600
 
-        world_width = self.xmax_position - self.xmin_position
-        world_height = self.ymax_position - self.ymin_position
-        scale_w = screen_width / world_width
-        scale_h = screen_height / world_height
-        carwidth = 40
-        carheight = 20
+    #     world_width = self.xmax_position - self.xmin_position
+    #     world_height = self.ymax_position - self.ymin_position
+    #     scale_w = screen_width / world_width
+    #     scale_h = screen_height / world_height
+    #     carwidth = 40
+    #     carheight = 20
 
-        if self.viewer is None:
-            from gym.envs.classic_control import rendering
-            self.viewer = rendering.Viewer(screen_width, screen_height)
-            # xs = np.linspace(self.xmin_position, self.xmax_position, 100)
-            # ys = np.linspace(self.ymin_position, self.ymax_position, 100)
-            # xys = list(zip((xs-self.min_position)*scale, (ys-self.min_position)*scale))
+    #     if self.viewer is None:
+    #         from gym.envs.classic_control import rendering
+    #         self.viewer = rendering.Viewer(screen_width, screen_height)
+    #         # xs = np.linspace(self.xmin_position, self.xmax_position, 100)
+    #         # ys = np.linspace(self.ymin_position, self.ymax_position, 100)
+    #         # xys = list(zip((xs-self.min_position)*scale, (ys-self.min_position)*scale))
 
-            # self.track = rendering.make_polyline(xys)
-            # self.track.set_linewidth(4)
-            # self.viewer.add_geom(self.track)
+    #         # self.track = rendering.make_polyline(xys)
+    #         # self.track.set_linewidth(4)
+    #         # self.viewer.add_geom(self.track)
 
-            clearance = 10
+    #         clearance = 10
 
-            l, r, t, b = -carwidth / 2, carwidth / 2, carheight, 0
-            rat = rendering.make_circle(carheight)  # rendering.FilledPolygon([(l,b), (l,t), (r,t), (r,b)])#
-            rat.add_attr(rendering.Transform(translation=(0, clearance)))
-            self.cartrans = rendering.Transform()
-            rat.add_attr(self.cartrans)
-            self.viewer.add_geom(rat)
-            frontwheel = rendering.make_circle(carheight / 4)
-            frontwheel.set_color(.5, .5, .5)
-            frontwheel.add_attr(rendering.Transform(translation=(carwidth / 4, clearance)))
-            frontwheel.add_attr(self.cartrans)
-            self.viewer.add_geom(frontwheel)
-            # backwheel = rendering.make_circle(carheight/2.5)
-            # backwheel.add_attr(rendering.Transform(translation=(-carwidth/4,clearance)))
-            # backwheel.add_attr(self.cartrans)
-            # backwheel.set_color(.5, .5, .5)
-            # self.viewer.add_geom(backwheel)
-            flagx = (self.goal_position[0] - self.xmin_position) * scale_w
-            flagy1 = (self.goal_position[1] - self.ymin_position) * scale_h
-            flagy2 = flagy1 + 50
-            flagpole = rendering.Line((flagx, flagy1), (flagx, flagy2))
-            self.viewer.add_geom(flagpole)
-            flag = rendering.FilledPolygon([(flagx, flagy2), (flagx, flagy2 - 10), (flagx + 25, flagy2 - 5)])
-            flag.set_color(.8, .8, 0)
-            self.viewer.add_geom(flag)
+    #         l, r, t, b = -carwidth / 2, carwidth / 2, carheight, 0
+    #         rat = rendering.make_circle(carheight)  # rendering.FilledPolygon([(l,b), (l,t), (r,t), (r,b)])#
+    #         rat.add_attr(rendering.Transform(translation=(0, clearance)))
+    #         self.cartrans = rendering.Transform()
+    #         rat.add_attr(self.cartrans)
+    #         self.viewer.add_geom(rat)
+    #         frontwheel = rendering.make_circle(carheight / 4)
+    #         frontwheel.set_color(.5, .5, .5)
+    #         frontwheel.add_attr(rendering.Transform(translation=(carwidth / 4, clearance)))
+    #         frontwheel.add_attr(self.cartrans)
+    #         self.viewer.add_geom(frontwheel)
+    #         # backwheel = rendering.make_circle(carheight/2.5)
+    #         # backwheel.add_attr(rendering.Transform(translation=(-carwidth/4,clearance)))
+    #         # backwheel.add_attr(self.cartrans)
+    #         # backwheel.set_color(.5, .5, .5)
+    #         # self.viewer.add_geom(backwheel)
+    #         flagx = (self.goal_position[0] - self.xmin_position) * scale_w
+    #         flagy1 = (self.goal_position[1] - self.ymin_position) * scale_h
+    #         flagy2 = flagy1 + 50
+    #         flagpole = rendering.Line((flagx, flagy1), (flagx, flagy2))
+    #         self.viewer.add_geom(flagpole)
+    #         flag = rendering.FilledPolygon([(flagx, flagy2), (flagx, flagy2 - 10), (flagx + 25, flagy2 - 5)])
+    #         flag.set_color(.8, .8, 0)
+    #         self.viewer.add_geom(flag)
 
-        pos = self.state
-        self.cartrans.set_translation((pos[0] - self.xmin_position) * scale_w, (pos[1] - self.ymin_position) * scale_h)
-        self.cartrans.set_rotation(np.pi / 2 - self.action)
-        # self.last_action = np.copy(self.action)
+    #     pos = self.state
+    #     self.cartrans.set_translation((pos[0] - self.xmin_position) * scale_w, (pos[1] - self.ymin_position) * scale_h)
+    #     self.cartrans.set_rotation(np.pi / 2 - self.action)
+    #     # self.last_action = np.copy(self.action)
 
-        return self.viewer.render(return_rgb_array=mode == 'rgb_array')
+    #     return self.viewer.render(return_rgb_array=mode == 'rgb_array')
 
     def get_keys_to_action(self):
         return {(): 1, (276,): 0, (275,): 2, (275, 276): 1}  # control with left and right arrow keys

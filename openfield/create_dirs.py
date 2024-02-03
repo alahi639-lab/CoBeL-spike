@@ -13,7 +13,7 @@ import time
 
 # This parameter defines how long execution will pause to allow the user to
 # cancel in the event that data would be overwritten
-waittime = 5
+waittime = 0
 
 with open('sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
