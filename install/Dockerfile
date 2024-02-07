@@ -13,8 +13,8 @@ RUN	TZ=Europe/Berlin &&\
 	mkdir packages &&\
 	cd packages &&\
 	git clone https://github.com/INCF/MUSIC.git &&\
-	git clone https://github.com/mmohaghegh/python-gymz.git &&\
-	git clone https://github.com/mmohaghegh/music-adapters.git &&\
+	git clone https://github.com/bghazinouri/python-gymz.git &&\
+	git clone https://github.com/bghazinouri/music-adapters.git &&\
 	wget https://github.com/nest/nest-simulator/archive/v2.20.0.tar.gz &&\
 	tar -xzvf v2.20.0.tar.gz nest-simulator-2.20.0 &&\
 #Install MUSIC
