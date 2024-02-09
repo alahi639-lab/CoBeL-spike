@@ -58,9 +58,13 @@ try:
     obstacle = net_dict['obstacle']
 except KeyError:
     obstacle = {'num_neurons':0}
+try:
+    noise = net_dict['noise']
+except KeyError:
+    noise = {'num_neurons':0}
 
 # Lists to store all the different types of cells
-pos, place_pos, grid_pos, border_pos, obs_pos = [], [], [], [], []
+pos, place_pos, grid_pos, border_pos, obs_pos, noise_pos = [], [], [], [], [], []
 
 # If a grid point is outside the enviornment let its position wrap around
 # essentially making the enviornment into a torus
@@ -200,12 +204,32 @@ if sim_obs_dict['flag']:
         obs_pos.append([x - delta_x, y, ob_width, delta_y, ob_rep_index, ob_fr]) # left
         border_x = (x - delta_x, x + delta_x)
         border_y = (y - delta_y, y + delta_y)
+
+# Check that the amount of noise-cells is greater than 0
+if noise["num_neurons"]:
+    """[target_action
+    ,+1 exc./ -1 inh.
+    ,0 active after T within the trial
+    ,value of T
+    ,4,
+    fr]"""
+    noise_target_list = list(range(noise["num_neurons"]))
+    noise_connect_list = [1.0] * noise["num_neurons"] #TODO should be defined in network_params_spikingnet.json
+    noise_active_index = [0.0] * noise["num_neurons"] #TODO should be defined in network_params_spikingnet.json
+    noise_active_time = [2500.0] * noise["num_neurons"] #TODO should be defined in network_params_spikingnet.json
+    noise_index_list = [noise['cells_prop']['rep_index']] * noise["num_neurons"]
+    noise_fr_list = [noise['cells_prop']['max_fr']] * noise["num_neurons"]
+    # All the lists are of the same length
+    noise_pos = [[noise_target_list[i], noise_connect_list[i], noise_zeros[i], noise_zeros[i], noise_index_list[i], noise_fr_list[i]] for i in range(len(noise_target_list))]
+   
+    
                 
 # Combine populations into complete list
 pos = pos + place_pos
 pos = pos + grid_pos
 pos = pos + border_pos
 pos = pos + obs_pos
+pos = pos + noise_pos
 
 # write the data from all the cells to a file
 with open(out_all_cells, "w") as f:
@@ -231,6 +255,8 @@ ax.scatter(grid_posx, grid_posy, label=f'{len(grid_pos)} Grid Cells', marker='*'
 ax.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', marker='o', color='m')
 ax.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s', color='r')
 ax.scatter(sim_dict['trial_params']['start_x'], sim_dict['trial_params']['start_y'], label='Starting position(s)', color='g', marker='o')
+ax.scatter(1.4, 1.4, label='Noise generator', color='cyan', marker='x')
+
 
 add_goal_zone(ax, sim_dict, of_flag=True)
 
