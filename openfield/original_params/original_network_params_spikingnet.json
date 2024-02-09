@@ -225,6 +225,55 @@
       "spike_detector": {}
     }
   },
+  "noise": {
+    "model": "parrot_neuron",
+    "model_params": {},
+    "mdl_par_rand": {
+      "flag": false
+    },
+    "ext_inputs": {
+      "model": "music_event_in_proxy",
+      "model_params": {
+        "port_name": "p_in_n"
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "one_to_one"
+      }
+    },
+    "targets": "action",
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "model": "static_synapse",
+        "weight": 0.0
+      }
+    },
+    "trg_conn_rnd": {
+      "flag": false,
+      "dist": "normal",
+      "std": 5.0
+    },
+    "arange_spatial": true,
+    "representation_type": "noise",
+    "spatial_prop": {
+      "width": 2.4,
+      "height": 2.4
+    },
+    "num_neurons": 0,
+    "cells_prop": {
+      "flag": true,
+      "width": 0.2,
+      "rep_index": 4,
+      "max_fr": 500.0
+    },
+    "sinks": {
+      "spike_detector": {}
+    }
+  },
   "dopamine_p": {
     "model": "parrot_neuron",
     "model_params": {},
@@ -348,6 +397,41 @@
       }
     },
     "targets": "obstacle->action",
+    "num_neurons": 0,
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "weight": 1.0
+      }
+    },
+    "trg_conn_rnd": {
+      "flag": false
+    },
+    "arange_spatial": false,
+    "sinks": {
+      "spike_detector": {}
+    }
+  },
+    "dopamine_n": {
+    "model": "parrot_neuron",
+    "model_params": {},
+    "mdl_par_rand": {
+      "flag": false
+    },
+    "ext_inputs": {
+      "model": "music_event_in_proxy",
+      "model_params": {
+        "port_name": "p_in_dop_n"
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "one_to_one"
+      }
+    },
+    "targets": "noise->action",
     "num_neurons": 0,
     "trg_conn": {
       "conn_spec": {
