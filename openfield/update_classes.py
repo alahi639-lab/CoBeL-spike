@@ -153,6 +153,7 @@ class Check_content:
         'grid' : f"discretize_g.out->nest.p_in_g",
         'border' : f"discretize_b.out->nest.p_in_b",
         'obstacle': f"discretize_o.out->nest.p_in_o",
+        'noise': f"discretize_n.out->nest.p_in_n",
         }
         
         cell_data = []
@@ -383,6 +384,12 @@ class File_operation(Check_content):
         else:
             self.data_json['obstacle']['num_neurons'] = 0
             self.data_json['dopamine_o']['num_neurons'] = 0
+            
+        if self.data_json['noise']['num_neurons'] == 0:
+            self.data_json['dopamine_n']['num_neurons'] = 0
+        else:
+            self.data_json['dopamine_n']['num_neurons'] = 1
+            
         self.data_music = Check_content().check_input_num_neurons(self.data_json, self.data_music)
 
     def update_actor_num_neurons(self):

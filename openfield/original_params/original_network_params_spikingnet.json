@@ -414,7 +414,7 @@
       "spike_detector": {}
     }
   },
-    "dopamine_n": {
+  "dopamine_n": {
     "model": "parrot_neuron",
     "model_params": {},
     "mdl_par_rand": {

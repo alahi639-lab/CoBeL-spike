@@ -213,14 +213,15 @@ if noise["num_neurons"]:
     ,value of T
     ,4,
     fr]"""
-    noise_target_list = list(range(noise["num_neurons"]))
-    noise_connect_list = [1.0] * noise["num_neurons"] #TODO should be defined in network_params_spikingnet.json
-    noise_active_index = [0.0] * noise["num_neurons"] #TODO should be defined in network_params_spikingnet.json
-    noise_active_time = [2500.0] * noise["num_neurons"] #TODO should be defined in network_params_spikingnet.json
+    noise_target_list = list(range(noise["num_neurons"])) # Maybe just count action neurons?
+    noise_connect_list = [noise['cells_prop']['conn_weight']] * noise["num_neurons"]
+    noise_active_index = [noise['cells_prop']['start_trial']] * noise["num_neurons"]
+    noise_active_time = [noise['cells_prop']['start_time']] * noise["num_neurons"]
     noise_index_list = [noise['cells_prop']['rep_index']] * noise["num_neurons"]
     noise_fr_list = [noise['cells_prop']['max_fr']] * noise["num_neurons"]
     # All the lists are of the same length
-    noise_pos = [[noise_target_list[i], noise_connect_list[i], noise_zeros[i], noise_zeros[i], noise_index_list[i], noise_fr_list[i]] for i in range(len(noise_target_list))]
+    noise_pos = [[noise_target_list[i], noise_connect_list[i], noise_active_index[i], 
+                  noise_active_time[i], noise_index_list[i], noise_fr_list[i]] for i in range(len(noise_target_list))]
    
     
                 
