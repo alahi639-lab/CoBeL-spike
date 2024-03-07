@@ -10,7 +10,7 @@
 openfield/source_paths.sh
 
 # Data direcotry
-**/data
+**/data*
 **/mc
 
 # Parameter files

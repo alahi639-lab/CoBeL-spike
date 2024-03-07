@@ -22,6 +22,7 @@ PLOT_INTERGOAL_OCC = False
 ANIMATION = False
 PLOT_AVR_FR_BORDER = False 
 PLOT_AVR_FR_PLACE = False 
+PLOT_AVR_FR_NOISE = False
 PLOT_AVR_FR_ACTION = False 
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
@@ -30,7 +31,7 @@ PLOT_WEIGHT_CHANGE = False
 PLOT_WEIGHT_CHANGE_ROTATED = False
 DTW = False
 DTW_OPT = False
-PLOT_PERFORMANCE = False
+PLOT_PERFORMANCE = True
 
 # System call
 os.system("")
@@ -143,9 +144,9 @@ VIS_NAME = "'animation'"
 if ANIMATION:
     try:
         animation = MA( path=sim_dict['data_path'],
-                        flname_dict=[['loc', 'action', 'action_ring', 'p_stack']
-                                    ,['weight', 'place', 'border', 'BLANK']],
-                        fig_path=fig_p)
+                         flname_dict=[['loc', 'action', 'action_ring', 'p_stack']
+                                     ,['weight', 'place', 'border', 'noise']],
+                         fig_path=fig_p)
         animation.animate_tr_by_tr_loc(frame_dur=20, summary=False, dpi=200)
         #animation.plot_rat_pos_tr_by_tr_loc()
         print_report(VIS_NAME, "done")
@@ -168,6 +169,17 @@ if PLOT_AVR_FR_PLACE:
     try:
         spk_obj = spk(data_path=sim_dict['data_path'], filename='place-0.gdf', fig_path=fig_p)
         spk_obj.plot_avg_fr(fig_filename='place', tr_times=tr_times, frm='png')
+        print_report(VIS_NAME, "done")
+    except ValueError:
+        print_report(VIS_NAME, "error")
+else:
+    print_report(VIS_NAME, "not demanded!")
+    
+VIS_NAME = "'average firing rate of noise cells'"
+if PLOT_AVR_FR_NOISE:
+    try:
+        spk_obj = spk(data_path=sim_dict['data_path'], filename='noise-0.gdf', fig_path=fig_p)
+        spk_obj.plot_avg_fr(fig_filename='noise', tr_times=tr_times, frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -208,7 +220,7 @@ if PLOT_VEC_FIELD_STACK:
         cell_populations = ['border']
         for pop in cell_populations:
             try:
-                w_obj = W(data_path=sim_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
+                w_obj = W(data_path=sim_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([]), quiet=True)
                 w_obj.read_files(cell_type=pop)
                 w_obj.plot_vector_field_stack(frm='png', cell_type=pop, plot_ind=True)
             except FileNotFoundError:

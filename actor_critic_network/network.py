@@ -176,7 +176,6 @@ class Network:
             ID of all place, grid and border cells
 
         '''
-
         self.cell_center_list('../openfield/grid_pos.json', pop)
                 
         layer_dict = {"positions": self.cell_centers,

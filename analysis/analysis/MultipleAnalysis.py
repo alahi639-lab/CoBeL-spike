@@ -44,7 +44,7 @@ class MultipleAnalysis():
         self.path = path
         self.fig_path = fig_path
         self.max_num_anims_per_session = 5
-
+        self.trial_number = 1
         self._read_sim_data(data_path='../openfield', sim_file='sim_params.json')
         self.flname_dict = np.array(flname_dict)
         self.entries = {}
@@ -306,7 +306,7 @@ class MultipleAnalysis():
                 self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
 
         if not self.hide_goal:
-            add_goal_zone(self.ax["loc"], self.sim_dict)
+            add_goal_zone(self.ax["loc"], self.sim_dict,self.trial_number)
             
 
         if self.env_dict['environment']['obstacles']['flag']:
@@ -455,7 +455,7 @@ class MultipleAnalysis():
         )
         
         writer=writers['ffmpeg'](fps=15, metadata=dict(artist='Nejad'), bitrate=1800)
-        path = os.path.join(self.fig_path, 'pos-vecfield-frs-{}.mp4'.format(fl_suffix))
+        path = os.path.join(self.fig_path, 'animation-{}.mp4'.format(fl_suffix))
         anim.save(path, writer=writer, dpi=dpi)
         plt.close(self.fig)
         
@@ -542,6 +542,7 @@ class MultipleAnalysis():
             self.entries['action_ring'][0].get_data_range(global_time_bins)
 
         for idx, (ts, tb) in enumerate(zip(start_times, global_time_bins)):
+            self.trial_number = idx + 1
             print('\nRendering animation for trial #{} distinguished by location data'.format(idx + 1))
             self.__animate(time_bins=tb, mov_st_time=ts, frame_dur=frame_dur, dpi=dpi, fl_suffix='locfl-tr{}'.format(idx + 1))
 
