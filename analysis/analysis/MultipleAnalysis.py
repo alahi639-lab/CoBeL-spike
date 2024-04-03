@@ -44,10 +44,11 @@ class MultipleAnalysis():
         self.path = path
         self.fig_path = fig_path
         self.max_num_anims_per_session = 5
-        self.trial_number = 1
+
         self._read_sim_data(data_path='../openfield', sim_file='sim_params.json')
         self.flname_dict = np.array(flname_dict)
         self.entries = {}
+        self.tr = 1
         for entry in self.flname_dict.flatten():
             if entry in self.entries or entry == 'BLANK':
                 continue
@@ -306,7 +307,7 @@ class MultipleAnalysis():
                 self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
 
         if not self.hide_goal:
-            add_goal_zone(self.ax["loc"], self.sim_dict,self.trial_number)
+            add_goal_zone(self.ax["loc"], self.sim_dict, self.tr)
             
 
         if self.env_dict['environment']['obstacles']['flag']:
@@ -392,7 +393,7 @@ class MultipleAnalysis():
         return arr
 
 
-    def __animate(self, time_bins, mov_st_time, frame_dur=50, frame_dur_fr=500, dpi=100, fl_suffix=''):
+    def __animate(self, time_bins, mov_st_time, frame_dur=50, frame_dur_fr=500, dpi=10, fl_suffix=''):
         """ helper method to create the animation by calling
         '__anim_init' and '__update' method.
 
@@ -491,7 +492,7 @@ class MultipleAnalysis():
         reward_times_st = np.hstack((0, dop_spks[ids]))
         for idx, (ts, es) in enumerate(zip(reward_times_st, reward_times_end)):
             print('\nRendering animation for trial #{} distinguished by DA spike times'.format(idx + 1))
-            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, dpi=dpi, fl_suffix='DA_spk-tr{}'.format(idx + 1))
+            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, dpi=dpi, fl_suffix='DA_spk-tr{}'.format(idx+1))
 
 
     def animate_tr_by_tr_loc(self, frame_dur=100, dpi=100, summary=True):
@@ -542,9 +543,9 @@ class MultipleAnalysis():
             self.entries['action_ring'][0].get_data_range(global_time_bins)
 
         for idx, (ts, tb) in enumerate(zip(start_times, global_time_bins)):
-            self.trial_number = idx + 1
+            self.tr = idx+1
             print('\nRendering animation for trial #{} distinguished by location data'.format(idx + 1))
-            self.__animate(time_bins=tb, mov_st_time=ts, frame_dur=frame_dur, dpi=dpi, fl_suffix='locfl-tr{}'.format(idx + 1))
+            self.__animate(time_bins=tb, mov_st_time=ts, frame_dur=frame_dur, dpi=dpi, fl_suffix='-tr{}'.format(self.tr))
 
 
 '''

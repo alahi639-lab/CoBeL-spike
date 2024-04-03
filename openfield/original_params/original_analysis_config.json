@@ -1,0 +1,112 @@
+{  
+  "TRAJECTORY":{
+      "active":true,
+      "indv_plots": true, 
+      "format":"png",
+      "subplot":{
+          "active":true, 
+          "trail_ids":[1, 5, 10
+                      ,11,15,20
+                      ,21,25,30], 
+          "shape":[3, 3]
+      } 
+  },
+
+  "FIRINGMAP":{
+    "active": false, 
+    "format":"png"
+  },
+
+  "AVR_FR":{
+    "active":false,
+    "pop":["NOISE"]
+  },
+
+  "ANIMATION":{
+    "active": false, 
+    "flname": [
+        ["loc", "action", "action_ring", "p_stack"],
+        ["weight", "place", "border", "noise"]
+    ]
+  },
+  
+  "VEC_FIELD":{ 
+    "active": false, 
+    "stack": false
+  },
+
+  "OCCUPANCY":{
+    "active": false,
+    "start": 1,
+    "end": null,
+    "buckets": 100,
+    "formats": ["png"],
+    "show_obstacles": true
+  },
+
+  "INTERGOAL_TRAJ":{
+    "active": false,
+    "start": 7,
+    "end": 9, 
+    "formats": ["png"],
+    "title": false,
+    "legend_loc": "out",
+    "show_obstacles": true
+  },
+
+  "INTERGOAL_OCC":{
+    "active": false,
+    "start": 1,
+    "end": null,
+    "buckets": 100,
+    "formats": ["png"],
+    "show_obstacles": true
+  },
+
+  "VEC_FIELD_STACK":{
+    "active": false,
+    "fl_suffix": "",
+    "frm": "pdf",
+    "plot_ind": true,
+    "cell_type": null
+  },
+
+  "VEC_FIELD_COMPLETE":{
+    "active": false,
+    "fl_suffix": "",
+    "frm": "pdfs"
+  },
+
+  "WEIGHT_CHANGE": false,
+
+  "WEIGHT_CHANGE_ROTATED": false,
+
+  "DTW": false,
+
+  "DTW_OPT": false,
+
+  "PERFORMANCE": {
+    "active": false,
+    "plot":true,
+    "perf_params": [
+            "seed",
+            "trial",
+            "p_ncols",
+            "p_sigma",
+            "A_plus",
+            "A_minus",
+            "p_max_fr",
+            "tr_duration",
+            "traj_length",
+            "goal_size1",
+            "goal_x",
+            "goal_y",
+            "proximity_min",
+            "proximity_mean",
+            "DTW_opt"
+            ],
+    "perf_plots": [
+      "tr_duration",
+      "traj_length"] 
+  }
+}

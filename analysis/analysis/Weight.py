@@ -238,7 +238,7 @@ class Weight():
         scale = 0
         if cell_type == 'place':
             self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
-            scale = 2
+            scale = .5
         elif cell_type == 'grid':
             self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
             scale = .5
@@ -413,7 +413,7 @@ class Weight():
                           ' and saving it as {} ...\n'.format(flname))
                     clr = ['b', 'orange', 'g']
 
-                    scl = [25,25,10000]
+                    scl = self.place_locs[i, 5]
                     fig, ax = plt.subplots()
                     ax.quiver(self.temp_vec_field[0, :],
                               self.temp_vec_field[1, :],
@@ -422,7 +422,7 @@ class Weight():
                               scale_units='xy',
                               angles='xy',
                               color=clr[int(self.place_locs[i, 4])],
-                              scale=scl[int(self.place_locs[i, 4])])
+                              scale=scl)#[int(self.place_locs[i, 4])])
                     if not self.hide_goal:
                         tr = self.get_trial_from_t(time)
                         add_goal_zone(ax, self.sim_dict, tr=tr)
@@ -432,12 +432,12 @@ class Weight():
                                  self.place_locs[:, 1].max() + .5))
                     ax.set_xlabel('x')
                     ax.set_ylabel('y')
-#                    ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
+                    ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
                     plt.xticks(ticks=self.h_limit, labels=self.h_label)
                     plt.yticks(ticks=self.v_limit, labels=self.v_label)
-                    fig.savefig(os.path.join(path, flname), format=frm, dpi = 300)
+                    fig.savefig(os.path.join(path, flname), format=frm)
                     plt.close(fig)
             if cell_type == 'border':
                 return  # average border plot will always be empty, so there's not much point in making it 

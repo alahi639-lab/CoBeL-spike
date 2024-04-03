@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from analysis import SpikefileNest
 from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze, add_all_goal_zones
 from scipy.interpolate import griddata
+import math
 
 class PositionFile():
     """
@@ -99,7 +100,8 @@ class PositionFile():
             self.grp_data = tmp.groupby(by='trial')
             self.num_trials = self.grp_data.ngroups
             self.tr_ids = list(self.grp_data.groups.keys())
-
+        
+            
             if self.sim_dict['max_num_trs'] > self.num_trials:
                 print('\nInsufficient number of trials ...\n')
 
@@ -135,7 +137,7 @@ class PositionFile():
 
     # calc optimal path per trial, then run DTW for each trial against that path
     # currently only works for openfield without obstacles
-    def calc_DTW_optimal(self, calc_all_goals=False, w=None, opt_path_size=300, space=25, legend_loc='best', formats=['png']):    
+    def calc_DTW_optimal(self, calc_all_goals=False, w=None, opt_path_size=300, space=25, legend_loc='out', formats=['png']):    
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
@@ -148,9 +150,9 @@ class PositionFile():
                                        names = ['trial_num'])).reset_index(level=0)
         else:
             tr_goal_pairs = self.trial_data
-
+            
         DTW_dat = []
-
+        
         for i, row in tr_goal_pairs.iterrows():
             # Generate optimal path for this trial
             tr = row['trial_num']
@@ -165,7 +167,7 @@ class PositionFile():
             # Get trajectory information
             traj = self.grp_data.get_group(tr).drop_duplicates(subset=['time']).to_numpy()[:, 2:]
             fig, ax = plt.subplots()    
-            ax.plot(traj[:, 0], traj[:, 1], color='blue', label=f'trial {tr}', lw=2.5)
+            ax.plot(traj[:, 0], traj[:, 1], color='blue', label='traversed path', lw=2.5)
             ax.plot(traj[0, 0], traj[0, 1], marker='o', color='green', label='initial position')
             ax.plot(traj[-1, 0], traj[-1, 1], marker='o', color='red', label='final position')
             ax.plot(optimal_path[:, 0], optimal_path[:, 1], color='red', label=f'optimal path', lw=2.5)
@@ -201,7 +203,7 @@ class PositionFile():
             # Plot DTW lines
             for i in range(1, n, space):
                 match = np.argmin(DTW_mat[i])
-                ax.plot([traj[i, 0], optimal_path[match, 0]], [traj[i, 1], optimal_path[match, 1]], color='grey')
+                ax.plot([traj[i, 0], optimal_path[match, 0]], [traj[i, 1], optimal_path[match, 1]], color='grey',alpha = 0.6,lw = 1.3)
 #            plt.show()
             # Finish plot and save
             ax.set_aspect(1)
@@ -218,17 +220,17 @@ class PositionFile():
                 fl_name = f'{w}-windowed-' + fl_name
                 
             if legend_loc == 'best':
-                ax.legend()
+                ax.legend(fontsize = 'small')
             elif legend_loc == 'out':
-                ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
+                ax.legend(bbox_to_anchor=(0, 0), loc="lower left",fontsize = 'medium')
             ax.set_title(title)
     
             for frm in formats:
                 fig.savefig(os.path.join(self.fig_path, fl_name+f'.{frm}'), format=frm)
             plt.close(fig)
-            DTW_dat.append([tr, opt_path_size, w, DTW_mat[-1,-1]])
+            DTW_dat.append([tr, goal_x, goal_y, opt_path_size, w, DTW_mat[-1,-1]])
             plt.close(fig)
-        df = pd.DataFrame(data=DTW_dat, columns=['trial', 'opt_path_size', 'w', 'DTW'])
+        df = pd.DataFrame(data=DTW_dat, columns=['trial', 'goal_x', 'goal_y', 'opt_path_size', 'w', 'DTW'])
         df.to_csv(os.path.join(self.fig_path, 'DTW_optimal_path.dat'), na_rep='None', sep="\t", index=False)
         return df
                         
@@ -304,7 +306,7 @@ class PositionFile():
         if legend_loc == 'best':
             ax.legend()
         elif legend_loc == 'out':
-            ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
+            ax.legend(bbox_to_anchor=(0, 0), loc="lower left")
         ax.set_title(title)
 
         for frm in formats:
@@ -316,7 +318,7 @@ class PositionFile():
         return DTW_mat[-1, -1]
 
 
-    def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor = 12, formats=['png'], show_obstacle=True):
+    def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor=12, formats=['png'], show_obstacle=True):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
@@ -521,7 +523,7 @@ class PositionFile():
             if legend_loc == 'best':
                 ax.legend()
             elif legend_loc == 'out':
-                ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
+                ax.legend(bbox_to_anchor=(0, 0), loc="lower left")
             #else no legend
             
             plt.tight_layout()
@@ -532,7 +534,8 @@ class PositionFile():
 
         
     # Note: Must receive a *list* of formats, even if only a single element is contained
-    def plot_rat_pos(self, fl_suffix='line', formats=['pdf'], title=False, legend_loc='best', show_obstacle=True):
+    def plot_rat_pos(self, shape, subplot_ids, formats=format, title=True, legend_loc='out', show_obstacle=True):
+
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
         if not hasattr(self, 'grp_data'):
@@ -541,47 +544,151 @@ class PositionFile():
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
 
-        for ind, tr in enumerate(self.tr_ids):
-            tmp = self.grp_data.get_group(tr)
-            rat_pos = tmp.to_numpy()[:, 2:]
-            tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
-            fig, ax = plt.subplots()
-            if title:
-                ax.set_title("Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr_time[0]), int(tr_time[-1]),
-                                                                         int(tr_time[-1]) - int(tr_time[0])))
-            ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=2.5)
-            ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
-            ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
-            ax.set_aspect(1)
-            ax.set_xlim(self.horiz_lim)
-            ax.set_ylim(self.vert_lim)
-            
-            if show_obstacle:
-                add_obstacles(ax, self.env_dict)
-            
-            # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
-            plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
-            plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
-            
-            if not self.hide_goal:
-                add_goal_zone(ax, self.sim_dict, tr=tr)
+        if subplot_ids == None:
+            for ind, tr in enumerate(self.tr_ids):
+                tmp = self.grp_data.get_group(tr)
+                rat_pos = tmp.to_numpy()[:, 2:]
+                tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
+                fig, ax = plt.subplots()
+                # if title:
+                #     ax.set_title("Trial:{} ,Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr), int(tr_time[0]), int(tr_time[-1]),
+                #                                                             int(tr_time[-1]) - int(tr_time[0])))
+                if title:
+                     ax.set_title("Trial:{}".format(tr), fontsize=12) 
                 
-            if self.sim_env == 'tmaze':
-                add_tmaze(ax, self.env_dict)
+                ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=2.5)
+                ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
+                ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
+                
+                ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
 
-            # "best" legend location = 0
-            # to draw the legend outside the axes requires bbox
-            if legend_loc == 'best':
-                ax.legend()
-            elif legend_loc == 'out':
-                ax.legend(bbox_to_anchor=(1.04, 0), loc="lower left")
-            #else no legend
+                if show_obstacle:
+                    add_obstacles(ax, self.env_dict)
+                
+
+                ax.set_xlim(self.horiz_lim)
+                ax.set_ylim(self.vert_lim)
+                plt.sca(ax)  # Set the current axes to ax for further plotting
+
+                # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
+                plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+                plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+                
+                if not self.hide_goal:
+                    add_goal_zone(ax, self.sim_dict, tr=tr)
+                    
+                if self.sim_env == 'tmaze':
+                    add_tmaze(ax, self.env_dict)
+
+                # "best" legend location = 0
+                # to draw the legend outside the axes requires bbox
+                if legend_loc == 'best':
+                    ax.legend(fontsize='small')
+                elif legend_loc == 'out':
+                    ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize='medium')
+                
+                
+                plt.tight_layout()
+                
+                for frm in formats:
+                    fig.savefig(os.path.join(self.fig_path, 'trajectory-tr{:d}.{}'.format( tr, frm)), format=frm)
+                plt.close(fig)
+
+        if subplot_ids == "all":
+            row = shape[0]
+            col = shape[1]
+            print(f'Creating a subplot of {row}x{col} dimensions')
             
-            plt.tight_layout()
+            fig_height = row * 10
+            fig_width = col * 10
+            fig, axes = plt.subplots(row, col, figsize=(fig_width, fig_height))
+            for ax, tr in zip(axes.flatten(), self.tr_ids):
+                tmp = self.grp_data.get_group(tr)
+                rat_pos = tmp.to_numpy()[:, 2:]
+                tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
+
+                # if title:
+                #     ax.set_title("Trial:{} ,Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr), int(tr_time[0]), int(tr_time[-1]),
+                #                                                             int(tr_time[-1]) - int(tr_time[0])))
+                if title:
+                     ax.set_title("Trial:{}".format(tr), fontsize=20) 
+
+                ax.plot(rat_pos[:, 0], rat_pos[:, 1], label=f'Trajectory', lw=2.5)
+                ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green')
+                ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red')
+
+                if show_obstacle:
+                    add_obstacles(ax, self.env_dict)
+
+
+                ax.set_xlim(self.horiz_lim)  # Set x-axis limit
+                ax.set_ylim(self.vert_lim)   # Set y-axis limit
+                plt.sca(ax)  # Set the current axes to ax for further plotting
+
+                plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+                plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+
+                if not self.hide_goal:
+                    add_goal_zone(ax, self.sim_dict, tr=tr)
+
+                if self.sim_env == 'tmaze':
+                    add_tmaze(ax, self.env_dict)
+
+        elif isinstance(subplot_ids, list):
+            self.tr_ids = subplot_ids
+            row = shape[0]
+            col = shape[1]
+            print(f'Creating a subplot of {row}x{col} dimensions')
             
-            for frm in formats:
-                fig.savefig(os.path.join(self.fig_path, 'ratpos-{:s}-tr{:d}.{}'.format(fl_suffix, tr, frm)), format=frm)
-            plt.close(fig)
+            fig_height = row * 5
+            fig_width = col * 5
+            fig, axes = plt.subplots(row, col, figsize=(fig_width, fig_height))
+
+            for ax, tr in zip(axes.flatten(), self.tr_ids):
+                tmp = self.grp_data.get_group(tr)
+                rat_pos = tmp.to_numpy()[:, 2:]
+                tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
+                # if title:
+                #     ax.set_title("Trial:{} ,Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr), int(tr_time[0]), int(tr_time[-1]),
+                #                                                             int(tr_time[-1]) - int(tr_time[0])))
+                if title:
+                     ax.set_title("Trial:{}".format(tr), fontsize=25) 
+
+                ax.plot(rat_pos[:, 0], rat_pos[:, 1], label='traversed path', lw=5)
+                ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o',markersize=10, color='green',label='initial position')
+                ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o',markersize=10, color='red',label='final position')
+
+                if show_obstacle:
+                    add_obstacles(ax, self.env_dict)
+                
+                ax.set_xlim(self.horiz_lim)  # Set x-axis limit
+                ax.set_ylim(self.vert_lim)   # Set y-axis limit
+                ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+                plt.sca(ax)  # Set the current axes to ax for further plotting
+                
+                plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab, fontsize = 20)
+                plt.yticks(ticks=self.vert_lim, labels=self.vert_lab, fontsize = 20)
+                
+                if not self.hide_goal:
+                    add_goal_zone(ax, self.sim_dict, tr=tr)
+
+                if self.sim_env == 'tmaze':
+                    add_tmaze(ax, self.env_dict)
+
+        if legend_loc == 'best':
+            ax.legend(fontsize='small')
+        elif legend_loc == 'out':
+            ax.legend(bbox_to_anchor=(0.5, 0), loc="lower left", fontsize='medium')
+
+        plt.tight_layout()
+        for frm in formats:
+            # fig.savefig(os.path.join(self.fig_path, f'ratpos-{fl_suffix}-all.{frm}'), format=frm)
+            fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
+        plt.close(fig)
+
+        
+       
+        
 
     def plot_rat_pos_arrow(self, fl_suffix='arrow', frm='pdf'):
         """ Plotting agent's position using arrows to have some indication
@@ -640,7 +747,7 @@ class PositionFile():
             time_vec = np.arange(st_time, st_time + rat_pos.shape[0], 1) * sim_res
             fr = spk_obj.fr_vec[:, (spk_obj.hist_edges >= time_vec[0]) & (spk_obj.hist_edges < time_vec[-1])]
             time_hist = spk_obj.hist_edges[(spk_obj.hist_edges >= time_vec[0]) & (spk_obj.hist_edges < time_vec[-1])]
-            fig, ax = plt.subplots(nrows=2, ncols=1, sharex=True)
+            fig, ax = plt.subplot_ids(nrows=2, ncols=1, sharex=True)
             neuron_ids = np.arange(spk_obj.neuron_ids.min(), spk_obj.neuron_ids.max() + 1)
             im = ax[0].pcolor(time_hist, neuron_ids, fr, edgecolors='none')
             ax[0].set_ylabel('Neuron IDs')
@@ -650,7 +757,7 @@ class PositionFile():
             ax[1].set_ylabel('Coordinate (a.u.)')
             ax[1].set_ylim(self.vert_lim)
             ax[1].legend()
-            fig.subplots_adjust(right=0.8)
+            fig.subplot_ids_adjust(right=0.8)
             cbar_ax = fig.add_axes([0.85, 0.15, 0.05, 0.7])
             plt.colorbar(im, cax=cbar_ax)
             fig.savefig(os.path.join(self.fig_path, 'ratpos+fr-{:s}-tr{:d}.{}'.format(fl_suffix, ind + 1, frm)),

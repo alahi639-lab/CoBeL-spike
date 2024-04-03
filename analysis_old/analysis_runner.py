@@ -15,23 +15,37 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False 
-PLOT_TRAJECTORY = True 
+PLOT_TRAJECTORY = True #
 PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = False
+
 ANIMATION = False
+
 PLOT_AVR_FR_BORDER = False 
 PLOT_AVR_FR_PLACE = False 
-PLOT_AVR_FR_NOISE = False
 PLOT_AVR_FR_ACTION = False 
+
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
+
 PLOT_WEIGHT_CHANGE = False
-PLOT_WEIGHT_CHANGE_ROTATED = False
+PLOT_WEIGHT_CHANGE_ROTATED = False #
+
 DTW = False
-DTW_OPT = False
-PLOT_PERFORMANCE = False
+DTW_OPT = True #
+
+PLOT_PERFORMANCE = True#True
+
+
+PLOT_TRAJECTORY = True #
+PLOT_WEIGHT_CHANGE_ROTATED = False #
+DTW_OPT = True #
+
+
+
+
 
 # System call
 os.system("")
@@ -100,7 +114,7 @@ VIS_NAME = "'trajectories'"
 if PLOT_TRAJECTORY:
     try:
         pos_obj.read_pos_file()
-        pos_obj.plot_rat_pos(formats=['svg'], title=False, legend_loc='out')
+        pos_obj.plot_rat_pos(formats=['png'], title=False, legend_loc='out')
         print("Trajectories are plotted!")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -143,12 +157,9 @@ else:
 VIS_NAME = "'animation'"
 if ANIMATION:
     try:
-        # animation = MA( path=sim_dict['data_path'],
-        #                 flname_dict=[['loc', 'action', 'action_ring', 'p_stack']
-        #                             ,['weight', 'place', 'border', 'noise']],
-        #                 fig_path=fig_p)
         animation = MA( path=sim_dict['data_path'],
-                        flname_dict=[['loc', 'noise','action_ring']],
+                        flname_dict=[['loc', 'action', 'action_ring', 'p_stack']
+                                    ,['weight', 'place', 'border', 'BLANK']],
                         fig_path=fig_p)
         animation.animate_tr_by_tr_loc(frame_dur=20, summary=False, dpi=200)
         #animation.plot_rat_pos_tr_by_tr_loc()
@@ -172,17 +183,6 @@ if PLOT_AVR_FR_PLACE:
     try:
         spk_obj = spk(data_path=sim_dict['data_path'], filename='place-0.gdf', fig_path=fig_p)
         spk_obj.plot_avg_fr(fig_filename='place', tr_times=tr_times, frm='png')
-        print_report(VIS_NAME, "done")
-    except ValueError:
-        print_report(VIS_NAME, "error")
-else:
-    print_report(VIS_NAME, "not demanded!")
-    
-VIS_NAME = "'average firing rate of noise cells'"
-if PLOT_AVR_FR_NOISE:
-    try:
-        spk_obj = spk(data_path=sim_dict['data_path'], filename='noise-0.gdf', fig_path=fig_p)
-        spk_obj.plot_avg_fr(fig_filename='noise', tr_times=tr_times, frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -264,7 +264,7 @@ VIS_NAME = "'rotated weight change'"
 if PLOT_WEIGHT_CHANGE_ROTATED:
     try:
         w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.delta_w_helper(tr_list=[[1,4], [5,5], [6,10]], plot_all=False, rotate_dir=(0,1), calc_all_goals=False)
+        w_obj.delta_w_helper(tr_list=[[1,10], [11,20], [21,30], [1,30]], plot_all=False, rotate_dir=(0,1), calc_all_goals=False)
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -301,6 +301,7 @@ if PLOT_PERFORMANCE:
         # Preffered parameters to write to performance log
         perf_params = [
                 'seed',
+                'trial',
                 'p_ncols',
                 'p_sigma',
                 'A_plus',
@@ -309,15 +310,18 @@ if PLOT_PERFORMANCE:
                 'tr_duration',
                 'traj_length',
                 'goal_size1',
-                'proximity',
+                'goal_x',
+                'goal_y',
+                'proximity_min',
+                'proximity_mean',
                 'DTW_opt',
                 ]
         
         # Preffered values to plot in performance plot
         perf_plots = [
                 'tr_duration', 
-                'traj_length', 
-                'DTW_opt',
+                'traj_length',
+#                'DTW_opt',
                 ]
         
         beh_obj = BP({'nest_data_path': sim_dict['data_path'],
