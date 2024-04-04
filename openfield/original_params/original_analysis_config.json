@@ -41,7 +41,7 @@
     "end": null,
     "buckets": 100,
     "formats": ["png"],
-    "show_obstacles": true
+    "show_obstacle": true
   },
 
   "INTERGOAL_TRAJ":{
@@ -51,7 +51,7 @@
     "formats": ["png"],
     "title": false,
     "legend_loc": "out",
-    "show_obstacles": true
+    "show_obstacle": true
   },
 
   "INTERGOAL_OCC":{
@@ -60,7 +60,7 @@
     "end": null,
     "buckets": 100,
     "formats": ["png"],
-    "show_obstacles": true
+    "show_obstacle": true
   },
 
   "VEC_FIELD_STACK":{
@@ -77,13 +77,46 @@
     "frm": "pdfs"
   },
 
-  "WEIGHT_CHANGE": false,
+  "WEIGHT_CHANGE":{
+    "active": false,
+    "n_t": null,
+    "tr_list": null,
+    "pop": "place",
+    "plot_all": true,
+    "rotate_dir": null,
+    "calc_all_goals": false,
+    "save_all_vecs": true
+  },
 
-  "WEIGHT_CHANGE_ROTATED": false,
+  "WEIGHT_CHANGE_ROTATED":{
+    "active": false,
+    "n_t": null,
+    "tr_list": null,
+    "pop": "place",
+    "plot_all": true,
+    "rotate_dir": [0,1],
+    "calc_all_goals": false,
+    "save_all_vecs": true
+  },
 
-  "DTW": false,
+  "DTW":{
+    "active": false,
+    "trials": [1,3],
+    "w": null,
+    "formats": ["png"],
+    "show_obstacle": true,
+    "legend_loc": "best"
+  },
 
-  "DTW_OPT": false,
+  "DTW_OPT":{
+    "active": false,
+    "calc_all_goals": true,
+    "w": null, 
+    "opt_path_size": 300,
+    "space": 25,
+    "legend_loc": "out",
+    "formats": ["png"]
+  },
 
   "PERFORMANCE": {
     "active": false,
