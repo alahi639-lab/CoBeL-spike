@@ -1,3 +1,5 @@
+# Developing a customizable GUI for graphical analysis of spatial learning in a spiking neural network model
+
 # CoBeL-spike
 
 ## Description
