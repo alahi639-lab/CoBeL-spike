@@ -1,0 +1,43 @@
+stylesheet = """
+    QMainWindow {
+        background-color: #ffffff
+    }
+    
+    QPushButton {
+        background-color: #707070;
+        border: 1px solid #b8b8b8;
+        color: black;
+        padding: 10px 20px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 16px;
+        margin: 4px 2px;
+        border-radius: 10px;
+    }
+    
+    QTabWidget QScrollArea {
+        border: none;
+    }
+    
+    QTabWidget::pane {
+        border: 1px solid #b8b8b8;
+        top:-1px; 
+        background: rgb(245, 245, 245);
+    } 
+
+    QTabBar::tab {
+        background: #707070; 
+        border: 1px solid #b8b8b8; 
+        padding: 10px;
+        border-right: 0px;
+    } 
+
+    QTabBar::tab:selected { 
+        background: #efefef; 
+        margin-bottom: -1px; 
+    }
+    
+    QTabBar::tab:last {
+        border-right: 1px solid #b8b8b8; /* Reset margin for the last tab */
+    }
+"""

@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QSpacerItem, QTabWidget, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QTabWidget, QSizePolicy
 from PyQt5.QtCore import Qt
      
         
@@ -11,7 +11,7 @@ class StartSection(QWidget):
     def initUI(self):
         self.layout = QVBoxLayout(self)
         
-        self.layout.setAlignment(Qt.AlignTop)
+        self.layout.setAlignment(Qt.AlignBottom)
         
         self.start_button = QPushButton('Start')
         self.start_button.setFixedSize(125, 75)
@@ -24,10 +24,9 @@ class StartSection(QWidget):
         self.end_seed.setFixedWidth(self.start_button.width())
         self.end_seed.setPlaceholderText("End seed")
         
-        
-        self.layout.addWidget(self.start_button)
         self.layout.addWidget(self.start_seed)
         self.layout.addWidget(self.end_seed)
+        self.layout.addWidget(self.start_button)
         
         self.setLayout(self.layout)
         
@@ -113,6 +112,8 @@ class MainWindow(QMainWindow):
         self.central_widget.setLayout(self.main_layout)
 
         self.setCentralWidget(self.central_widget)
+        
+        self.resize(800, 600)
 
         self.show()
     
