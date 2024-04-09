@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QTabWidget, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QTabWidget, QSizePolicy, QAction
 from PyQt5.QtCore import Qt
      
         
@@ -65,6 +65,21 @@ class MainView(QWidget):
         self.analysis_parameter_area.setWidgetResizable(True)
         self.tab_widget.addTab(self.analysis_parameter_area, "Analysis")
         
+    
+    def switchToSimulationParamater(self):
+        self.tab_widget.setCurrentWidget(self.simulation_parameter_area)
+    
+    
+    def switchToEnvironmentParameter(self):
+        self.tab_widget.setCurrentWidget(self.environment_parameter_area)
+    
+    
+    def switchToNetworokParameter(self):
+        self.tab_widget.setCurrentWidget(self.network_parameter_area)
+    
+    
+    def switchToAnalysisParameter(self):
+        self.tab_widget.setCurrentWidget(self.analysis_parameter_area)
         
     
     def add_simulation_parameter(self):
@@ -96,6 +111,11 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self.initUI()
+        self.createMenuBar()
+        
+        self.resize(800, 600)
+        self.show()
+
 
     def initUI(self):
         self.setWindowTitle('CoBeL-spike')
@@ -111,10 +131,27 @@ class MainWindow(QMainWindow):
         self.central_widget = QWidget()
         self.central_widget.setLayout(self.main_layout)
 
-        self.setCentralWidget(self.central_widget)
+        self.setCentralWidget(self.central_widget)       
         
-        self.resize(800, 600)
+        
+    def createMenuBar(self):
+        # Create File menu
+        file_menu = self.menuBar().addMenu('&File')
+        parameter_selection_menu = self.menuBar().addMenu('&Parameter selection')
 
-        self.show()
+        self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
+        self.addAction(parameter_selection_menu, "&Simulation parameter", "Ctrl+U", "Selecting simulation parameter", self.main_view.switchToSimulationParamater)
+        self.addAction(parameter_selection_menu, "&Environment parameter", "Ctrl+I", "Selecting environment parameter", self.main_view.switchToEnvironmentParameter)
+        self.addAction(parameter_selection_menu, "&Network parameter", "Ctrl+O", "Selecting network parameter", self.main_view.switchToNetworokParameter)
+        self.addAction(parameter_selection_menu, "&Analysis parameter", "Ctrl+P", "Selecting analysis parameter", self.main_view.switchToAnalysisParameter)
+        
+        
+    def addAction(self, menu, name, shortcut, statusTip, trigger):
+        action = QAction(name, self)
+        action.setShortcut(shortcut)
+        action.setStatusTip(statusTip)
+        action.triggered.connect(trigger)
+
+        menu.addAction(action)
     
     
