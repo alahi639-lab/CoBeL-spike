@@ -1,5 +1,8 @@
 from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QTabWidget, QSizePolicy, QAction
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QProcess
+import subprocess
+import shlex
+import os
      
         
 class StartSection(QWidget):
@@ -7,6 +10,47 @@ class StartSection(QWidget):
         super().__init__()
         
         self.initUI()
+
+    def onStartButtonClicked(self):
+        #print(a)
+        print("Executing process.")
+        self.p = QProcess()  # Keep a reference to the QProcess (e.g. on self) while it's running.
+
+        self.p.readyReadStandardOutput.connect(self.handle_stdout)
+        self.p.readyReadStandardError.connect(self.handle_stderr)
+        self.p.stateChanged.connect(self.handle_state)
+        self.p.finished.connect(self.process_finished)  
+
+        self.p.start("python3", ['gui/app.py'])
+        #self.p.start("/bin/bash", ["openfield/run_sim_openfield_recursive.sh"])
+
+    def handle_stderr(self):
+        data = self.p.readAllStandardError()
+        stderr = bytes(data).decode("utf8")
+        print(stderr)
+
+    def handle_stdout(self):
+        data = self.p.readAllStandardOutput()
+        stdout = bytes(data).decode("utf8")
+        print(stdout)
+
+    def handle_state(self, state):
+        states = {
+            QProcess.NotRunning: 'Not running',
+            QProcess.Starting: 'Starting',
+            QProcess.Running: 'Running',
+        }
+        state_name = states[state]
+        print(f"State changed: {state_name}")
+
+    def process_finished(self):
+        print("Process finished.")
+        self.p = None
+
+
+
+
+
     
     def initUI(self):
         self.layout = QVBoxLayout(self)
@@ -15,6 +59,7 @@ class StartSection(QWidget):
         
         self.start_button = QPushButton('Start')
         self.start_button.setFixedSize(125, 75)
+        self.start_button.clicked.connect(self.onStartButtonClicked)
 
         self.start_seed = QLineEdit()
         self.start_seed.setFixedWidth(self.start_button.width())
