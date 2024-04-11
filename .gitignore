@@ -29,3 +29,4 @@ openfield/nest_openfield.music
 # Other unrelated things
 **/.DS_Store
 venv
+packages
