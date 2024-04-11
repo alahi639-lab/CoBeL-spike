@@ -17,7 +17,7 @@
 docker run -it \
   -e DISPLAY=192.168.178.21:0 \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
-  -v /Users/hannesehringfeld/SSD/Uni/Master/SS24/Studienprojekt/cobel-spike/:/cobel-spike \
+  -v /Users/hannesehringfeld/SSD/Uni/Master/SS24/Studienprojekt/cobel-spike:/cobel-spike \
   --name=cobel-spike-container cobel-spike /bin/bash
 
 
