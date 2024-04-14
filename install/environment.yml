@@ -67,3 +67,4 @@ dependencies:
       - traitlets==4.3.2
       - wcwidth==0.1.8
       - werkzeug==0.15.4
+      - pyqt5
