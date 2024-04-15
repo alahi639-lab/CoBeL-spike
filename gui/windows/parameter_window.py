@@ -59,22 +59,18 @@ class ParameterWindow(QWidget):
         self.analysis_parameter_area = QScrollArea()
         self.analysis_parameter_area.setWidgetResizable(True)
         self.tab_widget.addTab(self.analysis_parameter_area, "Analysis")
-        
-    
-    def switchToSimulationParamater(self):
-        self.tab_widget.setCurrentWidget(self.simulation_parameter_area)
     
     
-    def switchToEnvironmentParameter(self):
-        self.tab_widget.setCurrentWidget(self.environment_parameter_area)
+    def nextTab(self):
+        currentIndex = self.tab_widget.currentIndex()
+        newIndex = (currentIndex + 1) % self.tab_widget.count()
+        self.tab_widget.setCurrentIndex(newIndex)
     
     
-    def switchToNetworokParameter(self):
-        self.tab_widget.setCurrentWidget(self.network_parameter_area)
-    
-    
-    def switchToAnalysisParameter(self):
-        self.tab_widget.setCurrentWidget(self.analysis_parameter_area)
+    def prevTab(self):
+        currentIndex = self.tab_widget.currentIndex()
+        newIndex = (currentIndex - 1) % self.tab_widget.count()
+        self.tab_widget.setCurrentIndex(newIndex)
     
     
     def addContentToSimulation(self, widget):
