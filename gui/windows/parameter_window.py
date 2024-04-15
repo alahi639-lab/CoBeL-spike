@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QTabWidget, QSizePolicy, QAction
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QTabWidget, QSizePolicy, QAction, QMessageBox
 from PyQt5.QtCore import Qt
      
 
@@ -29,7 +29,39 @@ class StartSection(QWidget):
         self.setLayout(self.layout)
         
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
-  
+    
+    
+    def readStart(self):
+        start = self.start_seed.text()
+        return start
+
+    
+    def clearStart(self):
+        self.start_seed.clear()
+    
+    
+    def readEnd(self):
+        end = self.end_seed.text()
+        return end
+    
+    
+    def clearEnd(self):
+        self.end_seed.clear()
+    
+    
+    def checkSeed(self, seed, warning):
+        if not seed.isdigit():
+            QMessageBox.warning(self, "Warning", warning)
+            return False
+        return True
+    
+    
+    def checkSeedRatio(self, start, end, warning):
+        if end - start < 0:
+            QMessageBox.warning(self, "Warning", warning)
+            return False
+        return True
+    
 
     def addEventToButton(self, event):
         self.start_button.clicked.connect(event)
@@ -73,18 +105,18 @@ class ParameterWindow(QWidget):
         self.tab_widget.setCurrentIndex(newIndex)
     
     
-    def addContentToSimulation(self, widget):
+    def addContentToSimulation(self, widget:QWidget):
         self.simulation_parameter_area.setWidget(widget)
     
     
-    def addContentToEnvironment(self, widget):
+    def addContentToEnvironment(self, widget:QWidget):
         self.environment_parameter_area.setWidget(widget)
     
     
-    def addContentToNetwork(self, widget):
+    def addContentToNetwork(self, widget:QWidget):
         self.network_parameter_area.setWidget(widget)
     
     
-    def addcontentToAnalysis(self, widget):
+    def addcontentToAnalysis(self, widget:QWidget):
         self.analysis_parameter_area.setWidget(widget)
     
