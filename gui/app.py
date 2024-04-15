@@ -2,6 +2,7 @@ import sys
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QIcon
 from main import MainWindow, createExampleContent, createSingleExampleContent
+from windows.simulation_parameter_window import create_simulation_parameter_widget
 from stylesheet import stylesheet
 
 
@@ -12,7 +13,7 @@ if __name__ == '__main__':
     app.setWindowIcon(QIcon('resources/icons/app_icon.png'))
     window = MainWindow()
 
-    window.parameterWindow.addContentToSimulation(createExampleContent("Simulation"))
+    window.parameterWindow.addContentToSimulation(create_simulation_parameter_widget())
     window.parameterWindow.addContentToEnvironment(createExampleContent("Environment"))
     window.parameterWindow.addContentToNetwork(createExampleContent("Network"))
     window.parameterWindow.addcontentToAnalysis(createExampleContent("Analysis"))
