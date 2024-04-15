@@ -15,6 +15,11 @@ stylesheet = """
         border-radius: 10px;
     }
     
+    QLineEdit {
+        border: 1px solid #4a4d4b; 
+        border-radius: 4;
+    }
+    
     QTabWidget QScrollArea {
         border: none;
     }

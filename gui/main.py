@@ -79,8 +79,8 @@ class MainWindow(QMainWindow):
         parameter_selection_menu = self.menuBar().addMenu('&Parameter selection')
 
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
-        self.addAction(parameter_selection_menu, "Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.parameterWindow.nextTab)
-        self.addAction(parameter_selection_menu, "Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.parameterWindow.prevTab)
+        self.addAction(parameter_selection_menu, "&Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.parameterWindow.nextTab)
+        self.addAction(parameter_selection_menu, "&Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.parameterWindow.prevTab)
         
         
     def addAction(self, menu, name, shortcut, statusTip, trigger):
