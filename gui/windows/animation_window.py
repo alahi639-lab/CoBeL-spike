@@ -11,7 +11,7 @@ class AnimationWindow(QWidget):
         self.setLayout(self.layout)
 
     
-    def addContentToAnimation(self, widget, row, column, rowSpan=None, columnSpan=None):
+    def addContentToAnimation(self, widget:QWidget, row:int, column:int, rowSpan:int=None, columnSpan:int=None):
         if rowSpan == columnSpan == None:
             self.layout.addWidget(widget, row, column)
         else:
