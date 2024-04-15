@@ -4,8 +4,8 @@ stylesheet = """
     }
     
     QPushButton {
-        background-color: #707070;
-        border: 1px solid #b8b8b8;
+        background-color: #909190;
+        border: 1px solid #4a4d4b;
         color: black;
         padding: 10px 20px;
         text-align: center;
@@ -20,14 +20,14 @@ stylesheet = """
     }
     
     QTabWidget::pane {
-        border: 1px solid #b8b8b8;
+        border: 1px solid #4a4d4b;
         top:-1px; 
         background: rgb(245, 245, 245);
     } 
 
     QTabBar::tab {
-        background: #707070; 
-        border: 1px solid #b8b8b8; 
+        background: #909190; 
+        border: 1px solid #4a4d4b; 
         padding: 10px;
         border-right: 0px;
     } 
@@ -38,6 +38,6 @@ stylesheet = """
     }
     
     QTabBar::tab:last {
-        border-right: 1px solid #b8b8b8; /* Reset margin for the last tab */
+        border-right: 1px solid #4a4d4b;
     }
 """
