@@ -1,0 +1,140 @@
+from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QMainWindow, QAction, QLabel, QStackedLayout
+from PyQt5.QtCore import Qt
+from windows.parameter_window import ParameterWindow, StartSection
+from windows.animation_window import AnimationWindow, BreakSection
+
+
+
+def createSingleExampleContent(content):
+    simulation_layout = QVBoxLayout()
+    label = QLabel(content)
+    label.setAlignment(Qt.AlignCenter)
+    simulation_layout.addWidget(label)
+    
+    widget = QWidget()
+    widget.setLayout(simulation_layout)
+    return widget
+
+
+def createExampleContent(content):
+    simulation_layout = QVBoxLayout()
+    for i in range(100):
+        label = QLabel(f"{i}: {content}")
+        simulation_layout.addWidget(label)
+    
+    widget = QWidget()
+    widget.setLayout(simulation_layout)
+    return widget
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        
+        self.menuBarMenus = []
+        
+        self.setWindowTitle('CoBeL-spike')
+        
+        self.parameterWindow = ParameterWindow()
+        self.startSection = StartSection()
+        self.startSection.addEventToButton(self.setAnimationWindow)
+        self.parameterView = QHBoxLayout()
+        self.parameterView.addWidget(self.parameterWindow)
+        self.parameterView.addWidget(self.startSection)
+        self.parameterWidget = QWidget()
+        self.parameterWidget.setLayout(self.parameterView)
+        
+        self.animationWindow = AnimationWindow()
+        self.breakSection = BreakSection()
+        self.breakSection.addEventToButton(self.setParameterWindow)
+        self.animationView = QHBoxLayout()
+        self.animationView.addWidget(self.animationWindow)
+        self.animationView.addWidget(self.breakSection)
+        self.animationWidget = QWidget()
+        self.animationWidget.setLayout(self.animationView)
+        
+        self.main_layout = QStackedLayout()
+        self.main_layout.addWidget(self.parameterWidget)
+        self.main_layout.addWidget(self.animationWidget)
+        
+        self.central_widget = QWidget()
+        self.setCentralWidget(self.central_widget)  
+        self.central_widget.setLayout(self.main_layout)
+         
+        self.setParameterMenuBar()
+        
+        self.resize(800, 600)
+        self.show()
+        
+    
+    def setParameterWindow(self):
+        self.main_layout.setCurrentIndex(0)
+        self.removeMenuBar()
+        self.setParameterMenuBar()
+
+
+    def setAnimationWindow(self):
+        # check the content in the text boxes
+        startSeed = self.startSection.readStart()
+        endSeed = self.startSection.readEnd()
+        
+        
+        if not self.startSection.checkSeed(startSeed, "The start seed must be an integer"):
+            return
+        
+        if not self.startSection.checkSeed(endSeed, "The end seed must be an integer"):
+            return
+        
+        startSeed = int(startSeed)
+        endSeed = int(endSeed)
+        
+        if not self.startSection.checkSeedRatio(startSeed, endSeed, "The start seed must be smaller than the end seed"):
+            return
+        
+        self.startSection.clearStart()
+        self.startSection.clearEnd()
+
+        self.main_layout.setCurrentIndex(1)
+        self.removeMenuBar()
+        self.setAnimationMenuBar()
+                
+        
+    def setParameterMenuBar(self):
+        # Create File menu
+        file_menu = self.menuBar().addMenu('&File')
+        parameter_selection_menu = self.menuBar().addMenu('&Parameter selection')
+
+        self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
+        self.addAction(parameter_selection_menu, "&Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.parameterWindow.nextTab)
+        self.addAction(parameter_selection_menu, "&Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.parameterWindow.prevTab)
+        
+        self.menuBarMenus.append(file_menu)
+        self.menuBarMenus.append(parameter_selection_menu)
+    
+    
+    def setAnimationMenuBar(self):
+        file_menu = self.menuBar().addMenu('&File')
+        
+        self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
+        
+        self.menuBarMenus.append(file_menu)
+    
+    
+    def removeMenuBar(self):
+        while self.menuBarMenus:
+            menu = self.menuBarMenus.pop()
+            
+            for action in menu.actions():
+                menu.removeAction(action)
+            
+            self.menuBar().removeAction(menu.menuAction())
+       
+        
+    def addAction(self, menu, name, shortcut, statusTip, trigger):
+        action = QAction(name, self)
+        action.setShortcut(shortcut)
+        action.setStatusTip(statusTip)
+        action.triggered.connect(trigger)
+
+        menu.addAction(action)
+    

@@ -51,36 +51,32 @@ RUN	TZ=Europe/Berlin &&\
 	rm -r MUSIC nest-simulator-2.20.0 nest-build music-adapters music-adapters-build &&\
 	rm v2.20.0.tar.gz
 
+
+
 FROM ubuntu:20.04 as prod
 
-# Set environment variables
-ENV NEST_INSTALL_DIR=/cobel-spike/packages/nest-install \
-    MUSIC_INSTALL_DIR=/cobel-spike/packages/music-install \
-    MUSIC_AD_INSTALL_DIR=/cobel-spike/packages/music-adapters-install \
-    NEST_DATA_DIR=/cobel-spike/packages/nest-install/share/nest \
-    NEST_DOC_DIR=/cobel-spike/packages/nest-install/share/doc/nest \
-    NEST_MODULE_PATH=/cobel-spike/packages/nest-install/lib/nest \
-    NEST_PYTHON_PREFIX=/cobel-spike/packages/nest-install/lib/python3.8/site-packages \
-    MUSIC_PYTHON=/cobel-spike/packages/music-install/lib/python3.8/site-packages \
-    PYTHONPATH=/cobel-spike/packages/nest-install/lib/python3.8/site-packages:/cobel-spike/packages/music-install/lib/python3.8/site-packages:$PYTHONPATH \
-    LD_LIBRARY_PATH=/cobel-spike/packages/music-install/lib:/cobel-spike/packages/music-adapters-install/lib \
-    PATH=/cobel-spike/packages/nest-install/bin:/cobel-spike/packages/music-install/bin:/cobel-spike/packages/music-adapters-install/bin:$PATH \
-    XDG_RUNTIME_DIR=/tmp/runtime-root
+#Create variables
+ENV 	NEST_INSTALL_DIR=/cobel-spike/packages/nest-install\
+	MUSIC_INSTALL_DIR=/cobel-spike/packages/music-install\
+	MUSIC_AD_INSTALL_DIR=/cobel-spike/packages/music-adapters-install\
+	NEST_DATA_DIR=/cobel-spike/packages/nest-install/share/nest\
+	NEST_DOC_DIR=/cobel-spike/packages/nest-install/share/doc/nest\
+	NEST_MODULE_PATH=/cobel-spike/packages/nest-install/lib/nest\
+	NEST_PYTHON_PREFIX=/cobel-spike/packages/nest-install/lib/python3.8/site-packages\
+	MUSIC_PYTHON=/cobel-spike/packages/music-install/lib/python3.8/site-packages\
+	PYTHONPATH=/cobel-spike/packages/nest-install/lib/python3.8/site-packages:/cobel-spike/packages/music-install/lib/python3.8/site-packages:$PYTHONPATH\
+	LD_LIBRARY_PATH=/cobel-spike/packages/music-install/lib:/cobel-spike/packages/music-adapters-install/lib\
+	PATH=/cobel-spike/packages/nest-install/bin:/cobel-spike/packages/music-install/bin:/cobel-spike/packages/music-adapters-install/bin:$PATH
 
-# Create the XDG_RUNTIME_DIR with the correct permissions
-RUN mkdir -p $XDG_RUNTIME_DIR && chmod 0700 $XDG_RUNTIME_DIR
-
-# Install necessary packages for GUI and PyQt5 in the prod stage
-RUN TZ=Europe/Berlin && \
-    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone && \
-    apt-get update -y && \
-    apt-get install --no-install-recommends -y \
-    python3-dev python-is-python3 cython3 libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev \
-    python3-pyqt5 x11-apps && \
-    # Cleanup
-    apt-get clean && \
-    apt-get -y autoremove && \
-    rm -rf /var/lib/apt/lists/*
+#Get ubuntu packages
+RUN	TZ=Europe/Berlin &&\
+	ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone &&\
+	apt-get update -y &&\
+	apt-get install --no-install-recommends -y python3-dev python-is-python3 cython3 libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev python3-pyqt5 &&\
+#Cleanup
+	apt-get clean &&\
+	apt-get -y autoremove &&\
+	rm -rf /var/lib/apt/lists/*
 
 
 #Copy from the build image
