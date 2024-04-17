@@ -39,7 +39,7 @@ class Weight():
         self.v_limit = [env_limits['ymin_position'], env_limits['ymax_position']]
         self.h_label = [0, self.h_limit[1] - self.h_limit[0]]
         self.v_label = [0, self.v_limit[1] - self.v_limit[0]]
-        
+        self.read_files()
         self.times = times
         
     '''
@@ -238,7 +238,7 @@ class Weight():
         scale = 0
         if cell_type == 'place':
             self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
-            scale = 2
+            scale = .5
         elif cell_type == 'grid':
             self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
             scale = .5
@@ -412,8 +412,7 @@ class Weight():
                     print('\tWeight: Plotting vector field for time {}'.format(time) +
                           ' and saving it as {} ...\n'.format(flname))
                     clr = ['b', 'orange', 'g']
-
-                    scl = [25,25,10000]
+                    scl = 30
                     fig, ax = plt.subplots()
                     ax.quiver(self.temp_vec_field[0, :],
                               self.temp_vec_field[1, :],
@@ -422,7 +421,7 @@ class Weight():
                               scale_units='xy',
                               angles='xy',
                               color=clr[int(self.place_locs[i, 4])],
-                              scale=scl[int(self.place_locs[i, 4])])
+                              scale=scl)#[int(self.place_locs[i, 4])])
                     if not self.hide_goal:
                         tr = self.get_trial_from_t(time)
                         add_goal_zone(ax, self.sim_dict, tr=tr)
@@ -430,14 +429,18 @@ class Weight():
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
                                  self.place_locs[:, 1].max() + .5))
-                    ax.set_xlabel('x')
-                    ax.set_ylabel('y')
-#                    ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
+                    # ax.set_xlabel('x')
+                    # ax.set_ylabel('y')
+                    self.title = True
+                    if self.title:
+                        # ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
+                        ax.set_title('Trial: {} '.format(tr))#[int(self.place_locs[i, 4])]))
+                        
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
                     plt.xticks(ticks=self.h_limit, labels=self.h_label)
                     plt.yticks(ticks=self.v_limit, labels=self.v_label)
-                    fig.savefig(os.path.join(path, flname), format=frm, dpi = 300)
+                    fig.savefig(os.path.join(path, flname), format=frm)
                     plt.close(fig)
             if cell_type == 'border':
                 return  # average border plot will always be empty, so there's not much point in making it 
@@ -447,7 +450,7 @@ class Weight():
             fig, ax = plt.subplots()
             ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
-                      scale_units='xy', angles='xy', scale=1)
+                      scale_units='xy', angles='xy', scale=1,color = "b")
             if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
                 add_goal_zone(ax, self.sim_dict, tr=tr)
@@ -455,15 +458,18 @@ class Weight():
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,
                          self.place_locs[:, 1].max() + .5))
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
-            ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
+            # ax.set_xlabel('x')
+            # ax.set_ylabel('y')
+            if self.title:
+                # ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
+                ax.set_title('Trial: {} '.format(tr))#[int(self.place_locs[i, 4])]))
+
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
             
-            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm,dpi = 300)
             plt.close(fig)
             
     def calc_vector_field_stack_at_time(self, time, cell_type=None):
@@ -568,8 +574,8 @@ class Weight():
             
             ax.set_xlim((self.h_limit[0] - .5, self.h_limit[1] + .5))
             ax.set_ylim((self.v_limit[0] - .5, self.v_limit[1] + .5))
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
+            # ax.set_xlabel('x')
+            # ax.set_ylabel('y')
             ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
 
             ax.set_aspect(1)
@@ -653,8 +659,8 @@ class Weight():
                       )
             ax.set_xlim(self.h_limit)
             ax.set_ylim(self.v_limit)
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
+            # ax.set_xlabel('x')
+            # ax.set_ylabel('y')
             ax.set_title('t = {} ms'.format(self.times[i]))
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
@@ -884,8 +890,8 @@ class Weight():
             rotated_vec_sum = np.sum(rotated_field, axis=1)
         ax.set_xlim(self.h_limit)
         ax.set_ylim(self.v_limit)
-        ax.set_xlabel('x')
-        ax.set_ylabel('y')
+        # ax.set_xlabel('x')
+        # ax.set_ylabel('y')
         ax.set_title('Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
         ax.set_title(title)
         ax.set_aspect(1)
@@ -994,8 +1000,8 @@ class Weight():
                   cmap=cmap)
         ax.set_xlim(self.h_limit)
         ax.set_ylim(self.v_limit)
-        ax.set_xlabel('x')
-        ax.set_ylabel('y')
+        # ax.set_xlabel('x')
+        # ax.set_ylabel('y')
         ax.set_title('Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
         ax.set_title(title)
         ax.set_aspect(1)
