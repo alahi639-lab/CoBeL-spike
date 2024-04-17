@@ -24,7 +24,7 @@
   },
 
   "TRAJECTORY":{
-      "active": false,
+      "active": true,
       "format": ["png"],
       "title": true,
       "legend_loc": "out",
@@ -74,7 +74,7 @@
   },
   
   "VEC_FIELD":{ 
-    "active": true,
+    "active": false,
     "fl_suffix": "",
     "frm": "pdf",
     "cell_type": ["place"],
@@ -101,7 +101,7 @@
   },
 
   "VEC_FIELD_STACK":{
-    "active": true,
+    "active": false,
     "fl_suffix": "",
     "frm": "png",
     "plot_ind": true,
@@ -115,7 +115,7 @@
   },
 
   "WEIGHT_CHANGE":{
-    "active": true,
+    "active": false,
     "n_t": 1,
     "tr_list": null,
     "pop": ["place"],
@@ -126,7 +126,7 @@
   },
 
   "WEIGHT_CHANGE_ROTATED":{
-    "active": true,
+    "active": false,
     "n_t": 1,
     "tr_list": null,
     "pop": ["place"],
