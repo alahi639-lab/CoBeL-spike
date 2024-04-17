@@ -9,6 +9,7 @@ from analysis import SpikefileNest
 from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze, add_all_goal_zones
 from scipy.interpolate import griddata
 
+
 class PositionFile():
     """
     Representing a position file.

@@ -441,7 +441,9 @@ class Weight():
                     # ax.set_ylabel('y')
                     self.title = True
                     if self.title:
-                        ax.set_title([int(self.place_locs[i, 4])])
+                        # ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
+                        ax.set_title('Trial: {} '.format(tr))#[int(self.place_locs[i, 4])]))
+                        
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
                     plt.xticks(ticks=self.h_limit, labels=self.h_label)
@@ -467,7 +469,9 @@ class Weight():
             # ax.set_xlabel('x')
             # ax.set_ylabel('y')
             if self.title:
-                ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
+                # ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
+                ax.set_title('Trial: {} '.format(tr))#[int(self.place_locs[i, 4])]))
+
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
