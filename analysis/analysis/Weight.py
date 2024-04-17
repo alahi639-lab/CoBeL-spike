@@ -362,7 +362,7 @@ class Weight():
         else:
             print("Representation unknown! Check the create_grid_positions.py")
 
-    def plot_vector_field_stack(self, fl_suffix='', frm='pdf', plot_ind=True, cell_type=None):
+    def plot_vector_field_stack(self, fl_suffix='', frm='pdf', plot_ind=True, cell_type=None, title=True):
         '''
         sums up the individual vector fields
 
@@ -406,13 +406,15 @@ class Weight():
                 n += 1
 
         for time in self.times:
+            tr = self.get_trial_from_t(time)
+
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
-            path = os.path.join(self.fig_path, "VectorField_" + str(int(time)) + "ms")
+            path = os.path.join(self.fig_path, "VectorField_" + str(int(tr)))
             if not os.path.exists(path):
                 os.system("mkdir " + path)
             vector_field = self.vector_field(time)
             for i in range(len(vector_field[0, :])):
-                flname = '{}_vectorfield-weight-{:.0f}ms-{}{}.{}'.format(cell_type, time, fl_suffix, str(i), frm)
+                flname = '{}_vectorfield-weight-{}-{}{}.{}'.format(cell_type, tr, fl_suffix, str(i), frm)
                 self.vector_grid(vector_field, i, self.place_locs[i, 4])
                 if self.place_locs[i, 4] != 2:
                     self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
@@ -431,18 +433,14 @@ class Weight():
                               color=clr[int(self.place_locs[i, 4])],
                               scale=scl)#[int(self.place_locs[i, 4])])
                     if not self.hide_goal:
-                        tr = self.get_trial_from_t(time)
                         add_goal_zone(ax, self.sim_dict, tr=tr)
                     ax.set_xlim((self.place_locs[:, 0].min() - .5,
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
                                  self.place_locs[:, 1].max() + .5))
-                    # ax.set_xlabel('x')
-                    # ax.set_ylabel('y')
-                    self.title = True
-                    if self.title:
-                        # ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
-                        ax.set_title('Trial: {} '.format(tr))#[int(self.place_locs[i, 4])]))
+
+                    if title:
+                        ax.set_title('Trial: {} '.format(tr))
                         
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
@@ -452,7 +450,7 @@ class Weight():
                     plt.close(fig)
             if cell_type == 'border':
                 return  # average border plot will always be empty, so there's not much point in making it 
-            flname = 'average-{}-vectorfield-'.format(cell_type) + 'weight-{:.0f}ms-{}.{}'.format(time, fl_suffix, frm)
+            flname = 'average-{}-vectorfield-'.format(cell_type) + 'weight-{}-{}.{}'.format(tr, fl_suffix, frm)
             print('\tWeight: Plotting {} stack-vector field for time {}'.format(cell_type, time) +
                   ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
@@ -466,11 +464,9 @@ class Weight():
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,
                          self.place_locs[:, 1].max() + .5))
-            # ax.set_xlabel('x')
-            # ax.set_ylabel('y')
-            if self.title:
-                # ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
-                ax.set_title('Trial: {} '.format(tr))#[int(self.place_locs[i, 4])]))
+
+            if title:
+                ax.set_title('Trial: {} '.format(tr))
 
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
@@ -619,7 +615,7 @@ class Weight():
                 self.times = np.concatenate((dummy1, dummy2), axis=None)
                 print(self.times)
                 
-    def vector_field_batch(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False):
+    def vector_field_batch(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False, title=True):
         """
         """
         self.read_files(cell_type=cell_type)
@@ -650,27 +646,30 @@ class Weight():
         norm = BoundaryNorm([0, 2, 4], 2)             # Boundary values are arbitrary since each value is set explicitly
 
         for i, field in enumerate(split_fields):
-            flname = 'vectorfield-weight_{}-{:.0f}ms-{}.{}'.format(cell_type[0], self.times[i], fl_suffix, frm)
+            tr = self.get_trial_from_t(self.times[i])
+            flname = 'vectorfield-weight_{}-{}-{}.{}'.format(cell_type[0], tr, fl_suffix, frm)
             print('\tWeight: Plotting vector field for time {}'.format(self.times[i]) +
                   ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
             
-            q = ax.quiver(self.place_locs[:, 0],
-                      self.place_locs[:, 1],
-                      field[0, :],
-                      field[1, :],
-                      colors[i],
-                      scale_units='xy',
-                      angles='xy',
-                      norm=norm,
-                      cmap=cmap
-                      )
+            q = ax.quiver(
+                self.place_locs[:, 0],
+                self.place_locs[:, 1],
+                field[0, :],
+                field[1, :],
+                colors[i],
+                scale_units='xy',
+                angles='xy',
+                norm=norm,
+                cmap=cmap
+            )
+            
             ax.set_xlim(self.h_limit)
             ax.set_ylim(self.v_limit)
-            # ax.set_xlabel('x')
-            # ax.set_ylabel('y')
-            ax.set_title('t = {} ms'.format(self.times[i]))
             ax.set_aspect(1)
+            if title:
+                ax.set_title('Trial: {} '.format(tr))
+
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
@@ -690,7 +689,6 @@ class Weight():
                     scale=1.8)
             
             if not self.hide_goal:
-                tr = self.get_trial_from_t(time)
                 if tr <= self.sim_dict['max_num_trs']: 
                     add_goal_zone(ax, self.sim_dict, tr=tr)
                 else:

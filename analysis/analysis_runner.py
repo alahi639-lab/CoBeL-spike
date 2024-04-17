@@ -220,7 +220,8 @@ def main():
                 frm=config['VEC_FIELD']['frm'],
                 cell_type=pop,
                 border_flag=config['VEC_FIELD']['border_flag'],
-                show_obs=config['VEC_FIELD']['show_obs']
+                show_obs=config['VEC_FIELD']['show_obs'],
+                title=config['VEC_FIELD']["title"]
             )
 
     if config['OCCUPANCY']['active']:
@@ -253,7 +254,8 @@ def main():
                 fl_suffix=config['VEC_FIELD_STACK']['fl_suffix'],
                 frm=config['VEC_FIELD_STACK']['frm'],
                 plot_ind=config['VEC_FIELD_STACK']['plot_ind'],
-                cell_type=pop
+                cell_type=pop,
+                title=config['VEC_FIELD_STACK']['title']
             )
 
     #TODO: check, not working

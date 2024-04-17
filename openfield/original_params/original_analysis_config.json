@@ -79,7 +79,8 @@
     "frm": "pdf",
     "cell_type": ["place"],
     "border_flag": false,
-    "show_obs": false
+    "show_obs": false,
+    "title": true
   },
 
   "OCCUPANCY":{
@@ -105,7 +106,8 @@
     "fl_suffix": "",
     "frm": "png",
     "plot_ind": true,
-    "cell_type": ["place"]
+    "cell_type": ["place"],
+    "title": true
   },
 
   "VEC_FIELD_COMPLETE":{
