@@ -30,344 +30,299 @@ def print_report(vis_name, error_type, error=None):
         print("\nThe visualisation of the {} is not demanded!\n".format(vis_name))
 
 
-# Function to plot firing maps
-def plot_firing_maps_dict(firing_format, sim_dict, fig_p):
+def error_block(analysis_case, f, *args, **kwargs):
     try:
-        if 'data_path' not in sim_dict:
-            raise ValueError("Data path not found in sim_dict.")
-        repres_vis = RV(sim_dict['data_path'], flname='grid_pos.json', fig_path=fig_p,
-                        cal_covarage=True, firing_rate_quota=0.75,
-                        param_file={'sim': 'sim_params.json',
-                                    'net': 'network_params_spikingnet.json',
-                                    'env': 'env_params.json'}, resolution=300)
-        repres_vis.plot_firing_maps(frm=firing_format, plot_inds=True, show_obs=True)
-        print_report("FIRINGMAP", "done")
+        out = f(*args, **kwargs)
+        if analysis_case is not None:
+            print_report(analysis_case, "done")
+        return out
     except ValueError as e:
-        print_report("FIRINGMAP", "error", e)
+        if analysis_case is None:
+            print_report(f.__name__, "error", e)
+        else:
+            print_report(analysis_case, "error", e)
+        return None
 
-    
-# Function to plot trajectories
-def plot_trajectories(pos_obj,  frmt, shape, subplot_ids):
-    try:
+
+def create_pos_obj(sim_config, fig_p, config):
+    if (
+        config["TRAJECTORY"]["active"] or
+        config["TRAJECTORY"]["subplot"]["active"] or
+        config['AVR_FR']["active"] or
+        config['OCCUPANCY']['active'] or
+        config['INTERGOAL_OCC']['active'] or
+        config['DTW']['active'] or
+        config['DTW_OPT']['active']
+    ):
+        print("Create pos obj")
+        pos_obj = pos(data_path=sim_config['data_path'], filename='locs_time.dat', fig_path=fig_p)
         pos_obj.read_pos_file()
-        pos_obj.plot_rat_pos(shape,subplot_ids, formats=frmt, title=True, legend_loc='out')
-        print_report("TRAJECTORY", "done")
-    except ValueError as e:
-        print_report("TRAJECTORY", "error", e)
+        return pos_obj
+    return None
 
 
-# Function to plot occupancy
-def plot_occupancy(pos_obj, config):
-    try:
-        pos_obj.plot_occupancy(
-            start=config['start'],
-            end=config['end'],
-            buckets=config['buckets'],
-            formats=config['formats'],
-            show_obstacle=config['show_obstacle']
+def create_weight_obj(sim_config, fig_p, config):
+    if (
+        config['VEC_FIELD']["active"] or
+        config['VEC_FIELD_STACK']['active'] or
+        config['VEC_FIELD_COMPLETE']['active'] or
+        config['WEIGHT_CHANGE']['active'] or
+        config['WEIGHT_CHANGE_ROTATED']['active']
+    ):
+        print("Create weight obj")
+        w_obj = W(data_path=sim_config['data_path'], cell_type=config['w_obj']['cell_type'], fig_path=fig_p, times=np.array([0.0]), quiet=True)
+        w_obj.read_files(cell_type=config['w_obj']['cell_type'], quiet=True)
+        return w_obj
+    return None
+
+
+def create_beh_obj(sim_config, fig_p, config):
+    if (
+        config['PERFORMANCE']["active"]
+    ):
+        beh_obj = BP(
+            {
+                'nest_data_path': sim_config['data_path'],
+                'param_path': sim_config['data_path']
+            },
+            {
+                'tr_time_pos': 'locs_time.dat',
+                'param_file': {
+                    'sim': 'sim_params.json', 
+                    'net': 'network_params_spikingnet.json',
+                    'env': 'env_params.json'
+                }
+            },
+            fig_path=fig_p, 
+            reset_summary_file=True, 
+            perf_params=config['perf_params']
         )
-        print_report("OCCUPANCY", "done")
-    except ValueError as e:
-        print_report("OCCUPANCY", "error", e)
-
-
-# Function to plot intergoal trajectory
-def plot_intergoal_trajectory(pos_obj, config):
-    try:
-        pos_obj.read_pos_file()
-        pos_obj.plot_intergoal_trajectory(
-            start=config['start'],
-            end=config['end'],
-            formats=config['formats'],
-            title=config['title'],
-            legend_loc=config['legend_loc'],
-            show_obstacle=config['show_obstacle']
-        )
-        print_report("INTERGOAL_TRAJ", "done")
-    except (ValueError, IndexError) as e:
-        print_report("INTERGOAL_TRAJ", "error", e)
-
-
-# Function to plot intergoal occupancy
-def plot_intergoal_occupancy_dict(pos_obj, config):
-    try:
-        pos_obj.read_pos_file()
-        pos_obj.plot_intergoal_occupancy(
-            start=config["start"],
-            end=config["end"],
-            buckets=config["buckets"],
-            formats=config["formats"],
-            show_obstacle=config['show_obstacle']
-        )
-        print_report("INTERGOAL_OCC", "done")
-    except (ValueError, IndexError) as e:
-        print_report("INTERGOAL_OCC", "error", e)
-
-
-# Function to plot animation
-def plot_animation(sim_dict, fig_p, flname):
-    try:
-        animation = MA(path=sim_dict['data_path'],
-                       flname_dict=flname,
-                       fig_path=fig_p)
-        
-        animation.animate_tr_by_tr_loc(frame_dur=20, summary=False, dpi=200)
-        print_report("ANIMATION", "done")
-    except ValueError as e:
-        print_report("ANIMATION", "error", e)
-
-
-# Function to plot average firing rate of cells
-def plot_avg_fr_population(sim_dict, tr_times, fig_p, cell_type):
-    try:
-        filename = f"{cell_type.lower()}-0.gdf"
-        spk_obj = spk(data_path=sim_dict['data_path'], filename=filename, fig_path=fig_p)
-        spk_obj.plot_avg_fr(fig_filename=cell_type, tr_times=tr_times, frm='png')
-        print_report(f"AVR_FR_{cell_type.upper()}", "done")
-    except (ValueError, FileNotFoundError):
-        print_report(f"AVR_FR_{cell_type.upper()}", "error")
-
-
-def plot_vector_fields_and_stack(sim_dict, fig_p, stack=False):
-    try:
-        cell_populations = ['place', 'grid', 'border']
-        for pop in cell_populations:
-            try:
-                w_obj = W(data_path=sim_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-                w_obj.vector_field_batch(frm='pdf', cell_type=pop)
-            except FileNotFoundError:
-                pass
-        print_report("VEC_FIELD", "done")
-    except ValueError as e:
-        print_report("VEC_FIELD", "error", e)
-
-    if stack:
-        try:
-            cell_populations = ['border']
-            for pop in cell_populations:
-                    w_obj = W(data_path=sim_dict['data_path'], filename=pop+'-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-                    w_obj.read_files(cell_type=pop)
-                    w_obj.plot_vector_field_stack(frm='png', cell_type=pop, plot_ind=True)
-            print_report("VEC_FIELD_STACK", "done")
-        except ValueError as e:
-            print_report("VEC_FIELD_STACK", "error", e)
-
-
-def plot_vector_field_stack_dict(sim_dict, fig_p, config):
-    try:
-        w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.plot_vector_field_stack(
-            fl_suffix=config['fl_suffix'],
-            frm=config['frm'],
-            plot_ind=config['plot_ind'],
-            cell_type=config['cell_type']
-        )
-        print_report("VEC_FIELD_COMPLETE", "done")
-    except ValueError as e:
-        print_report("VEC_FIELD_COMPLETE", "error", e)
-    except FileNotFoundError as e:
-        print_report("VEC_FIELD_COMPLETE", "invalid", e)
-
-
-# Function to plot vector field (complete)
-def plot_vector_field_complete(sim_dict, fig_p, config):
-    w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-    w_obj.plot_vector_field_all(
-        fl_suffix=config['fl_suffix'],
-        frm=config['frm']
-    )
-    exit()
-
-    try:
-        w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.plot_vector_field_all(
-            fl_suffix=config['fl_suffix'],
-            frm=config['frm']
-        )
-        print_report("VEC_FIELD_COMPLETE", "done")
-    except ValueError as e:
-        print_report("VEC_FIELD_COMPLETE", "error", e)
-    except FileNotFoundError as e:
-        print_report("VEC_FIELD_COMPLETE", "invalid", e)
-
-
-# Function to plot weight change
-def plot_weight_change(sim_dict, fig_p, config):
-    try:
-        w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.delta_w_helper(
-            n_t=config['n_t'],
-            tr_list=config['tr_list'],
-            pop=config['pop'],
-            plot_all=config['plot_all'],
-            rotate_dir=config['rotate_dir'],
-            calc_all_goals=config['calc_all_goals'],
-            save_all_vecs=config['save_all_vecs']
-        )
-        print_report("WEIGHT_CHANGE", "done")
-    except ValueError as e:
-        print_report("WEIGHT_CHANGE", "error", e)
-
-
-# Function to plot rotated weight change
-def plot_weight_change_rotated(sim_dict, fig_p, config):
-    try:
-        w_obj = W(data_path=sim_dict['data_path'], filename='place-0.csv', fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.delta_w_helper(
-            n_t=config['n_t'],
-            tr_list=config['tr_list'],
-            pop=config['pop'],
-            plot_all=config['plot_all'],
-            rotate_dir=config['rotate_dir'],
-            calc_all_goals=config['calc_all_goals'],
-            save_all_vecs=config['save_all_vecs']
-        )
-        print_report("WEIGHT_CHANGE_ROTATED", "done")
-    except ValueError as e:
-        print_report("WEIGHT_CHANGE_ROTATED", "error", e)
-
-
-# Function to calculate and plot DTW Trial vs Trial
-def plot_DTW_trial_vs_trial(pos_obj, config):
-    try:
-        pos_obj.read_pos_file()
-        pos_obj.calc_DTW(
-            trials=config['trials'],
-            w=config['w'],
-            formats=config['formats'],
-            show_obstacle=config['show_obstacle'],
-            legend_loc=config['legend_loc']
-        )
-        print_report("DTW", "done")
-    except ValueError as e:
-        print_report("DTW", "error", e)
-
-
-# Function to calculate and plot DTW vs Optimal Path
-def plot_DTW_vs_optimal_path(pos_obj, config):
-    try:
-        pos_obj.read_pos_file()
-        pos_obj.calc_DTW_optimal(
-            calc_all_goals=config['calc_all_goals'],
-            w=config['w'],
-            opt_path_size=config['opt_path_size'],
-            space=config['space'],
-            legend_loc=config['legend_loc'],
-            formats=config['formats']
-        )
-        print_report("DTW_OPT", "done")
-    except ValueError as e:
-        print_report("DTW_OPT", "error", e)
-
-
-# Function to plot performance
-def plot_performance_dict(sim_dict, fig_p,perf_params, perf_plots):
-        try:
-            beh_obj = BP({'nest_data_path': sim_dict['data_path'],
-                        'param_path': sim_dict['data_path']}, #os.path.join(*sim_dict['data_path'].split('/')[0:-1])},
-                        {'tr_time_pos': 'locs_time.dat',
-                        'param_file': {'sim': 'sim_params.json', 
-                                        'net': 'network_params_spikingnet.json',
-                                        'env': 'env_params.json'}},
-                        fig_path=fig_p, reset_summary_file=True, perf_params=perf_params)
-            beh_obj.get_performance()
-            beh_obj.plot_performance(perf_plots=perf_plots)
-            print_report("PERFORMANCE", "done")
-        except ValueError as e:
-            print_report("PERFORMANCE", "error", e)
+        beh_obj.get_performance()
+        return beh_obj
+    return None
         
 
 def main():
     with open('../openfield/sim_params.json', 'r') as fl:
         sim_config = json.load(fl)
-
-        
-    seed = sim_config['master_rng_seed']    
-    fig_p = os.path.join(*sim_config['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
-    
-    print(f"fig_path is: {fig_p}")
-
-    pos_obj = pos(data_path=sim_config['data_path'], filename='locs_time.dat', fig_path=fig_p)
-    tr_times = pos_obj.get_times_from_pos_file()
     
     with open('../openfield/analysis_config.json', 'r') as f:
         config = json.load(f)
+
+    fig_p = os.path.join(*sim_config['data_path'].split('/')[0:-1], 'fig-{}/'.format(sim_config['master_rng_seed'] ))
+    pos_obj = create_pos_obj(sim_config, fig_p, config)
+    w_obj = create_weight_obj(sim_config, fig_p, config)
+    beh_obj = create_beh_obj(sim_config, fig_p, config)
+
+    print(f"fig_path is: {fig_p}")
     
     if config["TRAJECTORY"]["active"]:
-        traj_format = config["TRAJECTORY"]["format"]
-        indv_plots = config["TRAJECTORY"]["indv_plots"]
-        subplot = config["TRAJECTORY"]["subplot"]
+        error_block(None, pos_obj.read_pos_file)
 
-        if indv_plots:
-            plot_trajectories(pos_obj, [traj_format], shape=[3, 3], subplot_ids=None)
+        error_block(
+            "TRAJECTORY", 
+            pos_obj.plot_rat_pos,
+            None,
+            None,
+            config["TRAJECTORY"]["format"], 
+            config["TRAJECTORY"]["title"], 
+            config["TRAJECTORY"]["legend_loc"],
+            config["TRAJECTORY"]["show_obstacle"]
+        )
 
-        if subplot["active"]:
-            subplot_ids = subplot["trail_ids"]
-            shape = subplot["shape"]
-            plot_trajectories(pos_obj, [traj_format], shape, subplot_ids)
+    if config["TRAJECTORY"]["subplot"]["active"]:
+        error_block(None, pos_obj.read_pos_file)
+
+        error_block(
+            "TRAJECTORY", 
+            pos_obj.plot_rat_pos,
+            config["TRAJECTORY"]["subplot"]["shape"],
+            config["TRAJECTORY"]["subplot"]["trial_ids"],
+            config["TRAJECTORY"]["subplot"]["format"], 
+            config["TRAJECTORY"]["subplot"]["title"], 
+            config["TRAJECTORY"]["subplot"]["legend_loc"],
+            config["TRAJECTORY"]["subplot"]["show_obstacle"]
+        )
     
     if config['FIRINGMAP']["active"]:
-        firing_format = config["FIRINGMAP"]["format"]
-        plot_firing_maps_dict(firing_format, sim_config, fig_p)
+        if 'data_path' not in sim_config:
+            raise ValueError("Data path not found in sim_dict.")
+        
+        repres_vis = error_block(
+            None,
+            RV,
+            sim_config['data_path'],
+            flname='grid_pos.json',
+            fig_path=fig_p,
+            cal_covarage=config['FIRINGMAP']["active"]['cal_coverage'],
+            firing_rate_quota=config['FIRINGMAP']["active"]['firing_rate_quota'],
+            param_file={'sim': 'sim_params.json',
+                        'net': 'network_params_spikingnet.json',
+                        'env': 'env_params.json'}, 
+            resolution=config['FIRINGMAP']["active"]['resolution']
+        )
+
+        for pop in config['FIRINGMAP']['cell_type']:
+            error_block(
+                'FIRINGMAP',
+                repres_vis.plot_firing_maps,
+                frm=config['FIRINGMAP']['format'], 
+                save=config['FIRINGMAP']['save'], 
+                plot_inds=config['FIRINGMAP']['plot_inds'], 
+                pop_up=config['FIRINGMAP']['pop_up'], 
+                show_obs=config['FIRINGMAP']['show_obstacle'], 
+                cell_type=pop
+            )
 
     if config['AVR_FR']["active"]:
-        active_populations = config['AVR_FR']['pop']
-        
-        for pop in active_populations:
-            plot_avg_fr_population(sim_config, tr_times, fig_p, pop)
+        tr_times = pos_obj.get_times_from_pos_file()
+
+        for pop in config['AVR_FR']['pop']:
+            filename = f"{pop.lower()}-0.gdf"
+            spk_obj = error_block(
+                None,
+                spk,
+                data_path=sim_config['data_path'],
+                filename=filename,
+                fig_path=fig_p
+            )
+            error_block(
+                'AVR_FR',
+                spk_obj.plot_avg_fr,
+                fig_filename=pop,
+                tr_times=tr_times,
+                frm=config['AVR_FR']['format']
+            )            
     
     if config['ANIMATION']["active"]:
-        flname = config['ANIMATION']["flname"]
-        plot_animation(sim_config, fig_p, flname)
+        animation = error_block(
+            None,
+            MA,
+            path=sim_config['data_path'],
+            flname_dict=config['ANIMATION']["flname"],
+            fig_path=fig_p
+        )
+        error_block(
+            'ANIMATION',
+            animation.animate_tr_by_tr_loc,
+            frame_dur=config['ANIMATION']["frame_dur"],
+            trials=config['ANIMATION']["trials"],
+            summary=config['ANIMATION']["summary"],
+            dpi=config['ANIMATION']["dpi"]
+        )
 
     if config['VEC_FIELD']["active"]:
-        stack = config['VEC_FIELD']["stack"]
-        plot_vector_fields_and_stack(sim_config, fig_p, stack)
+        for pop in config['VEC_FIELD']['cell_type']:
+            error_block(
+                'VEC_FIELD',
+                w_obj.vector_field_batch,
+                fl_suffix=config['VEC_FIELD']['fl_suffix'],
+                frm=config['VEC_FIELD']['frm'],
+                cell_type=pop,
+                border_flag=config['VEC_FIELD']['border_flag'],
+                show_obs=config['VEC_FIELD']['show_obs']
+            )
 
     if config['OCCUPANCY']['active']:
-        plot_occupancy(pos_obj, config['OCCUPANCY'])
-
-    #TODO: check, not working
-    if config['INTERGOAL_TRAJ']['active']:
-        plot_intergoal_trajectory(pos_obj, config['INTERGOAL_TRAJ'])
+        error_block(
+           'OCCUPANCY',
+            pos_obj.plot_occupancy,
+            start=config['OCCUPANCY']['start'],
+            end=config['OCCUPANCY']['end'],
+            buckets=config['OCCUPANCY']['buckets'],
+            formats=config['OCCUPANCY']['formats'],
+            show_obstacle=config['OCCUPANCY']['show_obstacle']
+        )
 
     if config['INTERGOAL_OCC']['active']:
-        plot_intergoal_occupancy_dict(pos_obj, config['INTERGOAL_OCC'])
+        error_block(
+            'INTERGOAL_OCC',
+            pos_obj.plot_intergoal_occupancy,
+            start=config['INTERGOAL_OCC']["start"],
+            end=config['INTERGOAL_OCC']["end"],
+            buckets=config['INTERGOAL_OCC']["buckets"],
+            formats=config['INTERGOAL_OCC']["formats"],
+            show_obstacle=config['INTERGOAL_OCC']['show_obstacle']
+        )
 
-    #TODO: check, only working with border cells (grid, place not working)
     if config['VEC_FIELD_STACK']['active']:
-        plot_vector_field_stack_dict(sim_config, fig_p, config['VEC_FIELD_STACK'])
+        for pop in config['VEC_FIELD_STACK']['cell_type']:
+            error_block(
+                'VEC_FIELD_STACK',
+                w_obj.plot_vector_field_stack,
+                fl_suffix=config['VEC_FIELD_STACK']['fl_suffix'],
+                frm=config['VEC_FIELD_STACK']['frm'],
+                plot_ind=config['VEC_FIELD_STACK']['plot_ind'],
+                cell_type=pop
+            )
 
     #TODO: check, not working
     if config['VEC_FIELD_COMPLETE']['active']:
-        plot_vector_field_complete(sim_config, fig_p, config['VEC_FIELD_COMPLETE'])
+        error_block(
+            'VEC_FIELD_COMPLETE', 
+            w_obj.plot_vector_field_all, 
+            fl_suffix=config['VEC_FIELD_COMPLETE']['fl_suffix'], 
+            frm=config['VEC_FIELD_COMPLETE']['frm']
+        )
 
     if config['WEIGHT_CHANGE']['active']:
-        plot_weight_change(sim_config, fig_p, config['WEIGHT_CHANGE'])
+        for pop in config['WEIGHT_CHANGE']['pop']:
+            error_block(
+                'WEIGHT_CHANGE',
+                w_obj.delta_w_helper,
+                n_t=config['WEIGHT_CHANGE']['n_t'],
+                tr_list=config['WEIGHT_CHANGE']['tr_list'],
+                pop=pop,
+                plot_all=config['WEIGHT_CHANGE']['plot_all'],
+                rotate_dir=config['WEIGHT_CHANGE']['rotate_dir'],
+                calc_all_goals=config['WEIGHT_CHANGE']['calc_all_goals'],
+                save_all_vecs=config['WEIGHT_CHANGE']['save_all_vecs']
+            )
     
     if config['WEIGHT_CHANGE_ROTATED']['active']:
-        plot_weight_change_rotated(sim_config, fig_p, config['WEIGHT_CHANGE_ROTATED'])
+        for pop in config['WEIGHT_CHANGE_ROTATED']['pop']:
+            error_block(
+                'WEIGHT_CHANGE_ROTATED',
+                w_obj.delta_w_helper,
+                n_t=config['WEIGHT_CHANGE_ROTATED']['n_t'],
+                tr_list=config['WEIGHT_CHANGE_ROTATED']['tr_list'],
+                pop=pop,
+                plot_all=config['WEIGHT_CHANGE_ROTATED']['plot_all'],
+                rotate_dir=config['WEIGHT_CHANGE_ROTATED']['rotate_dir'],
+                calc_all_goals=config['WEIGHT_CHANGE_ROTATED']['calc_all_goals'],
+                save_all_vecs=config['WEIGHT_CHANGE_ROTATED']['save_all_vecs']
+            )
 
     if config['DTW']['active']:
-        plot_DTW_trial_vs_trial(pos_obj, config['DTW'])
+        error_block(
+            'DTW',
+            pos_obj.calc_DTW,
+            trials=config['DTW']['trials'],
+            w=config['DTW']['w'],
+            formats=config['DTW']['formats'],
+            show_obstacle=config['DTW']['show_obstacle'],
+            legend_loc=config['DTW']['legend_loc']
+        )
 
     if config['DTW_OPT']['active']:
-        plot_DTW_vs_optimal_path(pos_obj, config['DTW_OPT'])
+        error_block(
+            'DTW_OPT',
+            pos_obj.calc_DTW_optimal,
+            calc_all_goals=config['DTW_OPT']['calc_all_goals'],
+            w=config['DTW_OPT']['w'],
+            opt_path_size=config['DTW_OPT']['opt_path_size'],
+            space=config['DTW_OPT']['space'],
+            legend_loc=config['DTW_OPT']['legend_loc'],
+            formats=config['DTW_OPT']['formats']
+        )
 
     if config['PERFORMANCE']["active"]:
-        perf_params = config['PERFORMANCE']['perf_params']
-        perf_plots = config['PERFORMANCE']['perf_plots']
-        plot_performance_dict(sim_config, fig_p, perf_params, perf_plots)
+        error_block(
+            'PERFORMANCE',
+            beh_obj.plot_performance,
+            perf_plots=config['PERFORMANCE']['perf_plots']
+        )
+
 
 if __name__ == "__main__":
-    main()
-
-
-
-    
-
-
-
-    
-
-    
+    main() 

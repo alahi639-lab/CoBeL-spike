@@ -16,10 +16,14 @@ class RepresentationVisualization():
 
     def __init__(self, data_path, flname, fig_path, cal_covarage, firing_rate_quota, param_file, resolution=20):
         self.read_sim_data(data_path='../openfield', sim_file=param_file['sim'], env_file=param_file['env'])
+        
         with open(os.path.join(data_path, param_file['net'])) as fl:
             self.nps = json.load(fl)
+
         with open(os.path.join(data_path, flname)) as fl:
             self.cell_centers = np.array(json.load(fl))
+            self.cell_centers = self.cell_centers[self.cell_centers[:, -2] != 4]
+
         self.Field_data_filnam = 'coverage_summary.dat'
         self.max_fr_grids = max(self.cell_centers[:, 5])
         self.fig_path = fig_path
@@ -213,6 +217,7 @@ class RepresentationVisualization():
 
         self.log_file.write('\n')
 
+    #TODO: remove (commented in 446)
     def save_coverage_log(self):
         ############
         place_params = self.nps['place']['cells_prop']
@@ -247,8 +252,7 @@ class RepresentationVisualization():
         field = np.where(field < env_fr_thold, 0, field)
         return field, coverage_rate
 
-    def plot_firing_maps(self, frm='pdf', save=True,
-                         plot_inds=True, pop_up=False, show_obs=False):
+    def plot_firing_maps(self, frm='pdf', save=True, plot_inds=True, pop_up=False, show_obs=False, cell_type=None):
         """
         plots sum of the firing maps of place and grid cells:
             - colorbar in range of 0 to max(fr)
@@ -277,10 +281,11 @@ class RepresentationVisualization():
         fig_filepath = os.path.join(self.fig_path, "firing-field")
         fig_filepath_sub = os.path.join(self.fig_path_sub, "firing-field")
         total_tl_list = []
+
         for i, center in enumerate(self.cell_centers):
-            sys.stdout.write('\rvisualizing firing maps {} of {} spatial '
-                             'selective cells'.format(i, len(self.cell_centers)))
+            sys.stdout.write('\rvisualizing firing maps {} of {} spatial selective cells'.format(i, len(self.cell_centers)))
             sys.stdout.flush()
+
             if center[4] == 0:
                 field = self.compute_place_firingfield(center)
                 ind_tl = r'$N_{PC} = $'+'{}, '.format(num_place) 
@@ -303,59 +308,54 @@ class RepresentationVisualization():
             elif center[4] == 3:
                 field = self.compute_border_firingfield(center)
                 ind_tl = "delta_x={}, delta_y={} - obstacle cell".format(center[2], center[3])
+
             if self.cal_covarage and center[4] != 2:
                 cov_field, covarage_rate = self.calculate_covarage(center, field)
-#                coverage_text = '\n firing range quota = {}, field coverage={}'.format(
-#                    np.round(1 - self.firing_rate_quota, 2), covarage_rate)
+                #coverage_text = '\n firing range quota = {}, field coverage={}'.format(np.round(1 - self.firing_rate_quota, 2), covarage_rate)
                 list_coverage.append(covarage_rate)
+
             if center[4] in [0, 1]:
                 sum_field += field
 
-#            start_point = [self.sim_dict['start']['x_position'],
-#                           self.sim_dict['start']['y_position']]
+            #start_point = [self.sim_dict['start']['x_position'], self.sim_dict['start']['y_position']]
 
             if plot_inds:  # saves individual fields
                 fig, ax = plt.subplots()
-                im = ax.pcolor(self.x_pos,
-                               self.y_pos,
-                               field,
-                               edgecolors='none',
-                               vmin=0,
-                               shading='auto')
+                im = ax.pcolor(
+                    self.x_pos,
+                    self.y_pos,
+                    field,
+                    edgecolors='none',
+                    vmin=0,
+                    shading='auto'
+                )
+
                 ax.set_ylabel('y')
                 ax.set_xlabel('x')
-#                plt.scatter(start_point[0],
-#                            start_point[1],
-#                            marker='X', color='r')
-                if not self.hide_goal:
-                    add_goal_zone(ax, self.sim_dict)
-                    
-                
-                if center[4] == 2 and self.sim_env == 'tmaze':
-                    add_tmaze(ax, self.env_dict)
-                    
                 ax.set_title(ind_tl)
 
-                ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1],
-                          color='black', label='environment')
-                ax.hlines(self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1],
-                          color='black')
-                ax.vlines(self.opn_fld_xlim[0], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
-                          color='black')
-                ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1],
-                          color='black')
+                ax.hlines(self.opn_fld_ylim[0], self.opn_fld_xlim[0], self.opn_fld_xlim[1], color='black', label='environment')
+                ax.hlines(self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], color='black')
+                ax.vlines(self.opn_fld_xlim[0], self.opn_fld_ylim[0], self.opn_fld_ylim[1], color='black')
+                ax.vlines(self.opn_fld_xlim[1], self.opn_fld_ylim[0], self.opn_fld_ylim[1], color='black')
                 
                 # rewrite the environment limits to start from 0
                 plt.xticks(ticks=self.opn_fld_xlim, labels=self.h_label)
                 plt.yticks(ticks=self.opn_fld_ylim, labels=self.v_label)
                 
+                if not self.hide_goal:
+                    add_goal_zone(ax, self.sim_dict)
+                    
+                if center[4] == 2 and self.sim_env == 'tmaze':
+                    add_tmaze(ax, self.env_dict)
+
                 if show_obs:
                     add_obstacles(ax, self.env_dict)
                 
-                # ax.set_xlim([0, 5000])
                 plt.colorbar(im, label = "Firing Rate (Hz)")
                 fig.savefig(fig_filepath_sub + '-unit{}.{}'.format(i, frm), format=frm)
                 plt.close(fig)
+
         total_tl = str(total_tl_list)
         total_tl = total_tl.replace("['", "")
         total_tl = total_tl.replace("']", "")
@@ -551,5 +551,4 @@ class RepresentationVisualization():
         plt.yticks(ticks=self.opn_fld_ylim, labels=self.v_label)
         
         return self.x_pos, self.y_pos, sum_field # Used for creating the color bar in the animation
-            
-        
+       

@@ -141,6 +141,7 @@ class SpikefileNest():
         for k_ in self.neuron_ids:
             self.fr_vec_smth[k_, :] = np.convolve(self.fr_vec[k_, :], window, mode='same')
 
+    #TODO: remove
     def calc_isi(self, stop_isi=100., bin_size=1.):
         """
         Calculate the ISI distribution.
@@ -200,7 +201,7 @@ class SpikefileNest():
         fig.savefig(figfile_path + f"/{fig_filename}_colorplot" +'.{}'.format(frm), format=frm)
         plt.close(fig)
 
-
+    #TODO: remove
     def plot_isi(self, fig_filename, frm='pdf'):
         """
         Plot the ISI distribution.

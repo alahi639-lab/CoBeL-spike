@@ -18,20 +18,26 @@ class Weight():
     spatially distributed cell populations (i.e. place/grid) and the action cell population.
     """
 
-    def __init__(self, data_path, filename, fig_path=None, times=[0], quiet=False):
-        if not quiet:
-            print("Starting connections weights data from {} ...\n".format(filename))
-        self.file_path = os.path.join(data_path, filename)
+    def __init__(self, data_path, cell_type, fig_path=None, times=[0], quiet=False):
+        self.cell_type = cell_type
+        self.filename = f'{cell_type}-0.csv'
+        self.file_path = os.path.join(data_path, self.filename)
         self.data_path = data_path
-        if not os.path.exists(self.file_path) and not quiet:
-            print('Could not find {}. Check whether the data file exists'
-                  ' and whether the path to the file is correct!'.format(filename))
-        if fig_path is not None:
-            if not os.path.exists(fig_path):
-                os.makedirs(fig_path)
         self.fig_path = fig_path
+        self.times = times
+
+        if not quiet:
+            print(f"Starting connections weights data from {self.filename} ...\n")
+
+        if not os.path.exists(self.file_path) and not quiet:
+            print(f'Could not find {self.filename}. Check whether the data file exists and whether the path to the file is correct!')
+
+        if fig_path is not None and not os.path.exists(fig_path):
+            os.makedirs(fig_path)
+
         self.read_sim_data()
         self.get_trial_data()
+
         # Used to rewrite the environment limits to start from 0
         env_limits = self.env_dict['environment']['openfield']
         self.hide_goal = self.env_dict['environment']['goal']['hide_goal']
@@ -40,7 +46,6 @@ class Weight():
         self.h_label = [0, self.h_limit[1] - self.h_limit[0]]
         self.v_label = [0, self.v_limit[1] - self.v_limit[0]]
         
-        self.times = times
         
     '''
     Loads time-trial information so that accurate goal zones can be
@@ -65,8 +70,7 @@ class Weight():
         return trial
 
 
-    def read_sim_data(self, data_path='../openfield',
-                      sim_file='sim_params.json', env_file='env_params.json'):
+    def read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='env_params.json'):
         """
         reads the simulation parameters from the json file
 
@@ -91,7 +95,7 @@ class Weight():
             self.env_dict = json.load(f)
             
 
-    def read_files(self, cell_type='place', quiet=False):
+    def read_files(self, cell_type=None, quiet=False):
         """
         Reads the weight, action vector and place field files and 
         writes them into the object.
@@ -99,22 +103,26 @@ class Weight():
         Parameters
         ----------
         cell_type : string
-            The desired cell population to retreive data for. The default is 'place'.
+            The desired cell population to retreive data for. If no cell_type is specified the cell type specified in the initialization is used. The default is 'None'.
 
         Returns
         -------
         None.
         """
+
         # Border cells have constant weights throughout simulations
         if cell_type == 'border':
             self.w_range = [0, 1]
             self.times = [0]
+            cell_type = 'border'
         else:
             if not quiet:
                 print('\tWeight: Reading weight file: {}\n'.format(self.file_path))
+            
+            if cell_type is None:
+                cell_type = self.cell_type
     
-            data = pd.read_csv(self.file_path, sep='\t',
-                               names=['pre', 'post', 'time', 'weight', 'N'])
+            data = pd.read_csv(self.file_path, sep='\t', names=['pre', 'post', 'time', 'weight', 'N'])
     
             self.data = data.drop('N', axis=1)
             w_min = data.weight.values.min()
@@ -148,7 +156,7 @@ class Weight():
         self.post_ids = self.action_vecs.id.values
         self.action_dirs = self.action_vecs.to_numpy()[:, 1:].T
 
-    def get_firing_fields(self, filename='placeID_pos.dat', quiet=False):
+    def get_firing_fields(self, filename, quiet=False):
         """
         Reads the firing field file and writes it into the object.
         """
@@ -412,8 +420,7 @@ class Weight():
                     print('\tWeight: Plotting vector field for time {}'.format(time) +
                           ' and saving it as {} ...\n'.format(flname))
                     clr = ['b', 'orange', 'g']
-
-                    scl = self.place_locs[i, 5]
+                    scl = 30
                     fig, ax = plt.subplots()
                     ax.quiver(self.temp_vec_field[0, :],
                               self.temp_vec_field[1, :],
@@ -430,9 +437,11 @@ class Weight():
                                  self.place_locs[:, 0].max() + .5))
                     ax.set_ylim((self.place_locs[:, 1].min() - .5,
                                  self.place_locs[:, 1].max() + .5))
-                    ax.set_xlabel('x')
-                    ax.set_ylabel('y')
-                    ax.set_title('t = {} ms, scale: 1:{}'.format(time, scl))#[int(self.place_locs[i, 4])]))
+                    # ax.set_xlabel('x')
+                    # ax.set_ylabel('y')
+                    self.title = True
+                    if self.title:
+                        ax.set_title([int(self.place_locs[i, 4])])
                     ax.set_aspect(1)
                     # rewrite the environment limits to start from 0
                     plt.xticks(ticks=self.h_limit, labels=self.h_label)
@@ -447,7 +456,7 @@ class Weight():
             fig, ax = plt.subplots()
             ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
                       self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
-                      scale_units='xy', angles='xy', scale=1)
+                      scale_units='xy', angles='xy', scale=1,color = "b")
             if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
                 add_goal_zone(ax, self.sim_dict, tr=tr)
@@ -455,15 +464,16 @@ class Weight():
                          self.place_locs[:, 0].max() + .5))
             ax.set_ylim((self.place_locs[:, 1].min() - .5,
                          self.place_locs[:, 1].max() + .5))
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
-            ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
+            # ax.set_xlabel('x')
+            # ax.set_ylabel('y')
+            if self.title:
+                ax.set_title('average-{}-vectorfield-weight-{:.0f}ms-{} scale:2:1'.format(cell_type, time, fl_suffix))
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
             plt.xticks(ticks=self.h_limit, labels=self.h_label)
             plt.yticks(ticks=self.v_limit, labels=self.v_label)
             
-            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm,dpi = 300)
             plt.close(fig)
             
     def calc_vector_field_stack_at_time(self, time, cell_type=None):
@@ -568,8 +578,8 @@ class Weight():
             
             ax.set_xlim((self.h_limit[0] - .5, self.h_limit[1] + .5))
             ax.set_ylim((self.v_limit[0] - .5, self.v_limit[1] + .5))
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
+            # ax.set_xlabel('x')
+            # ax.set_ylabel('y')
             ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
 
             ax.set_aspect(1)
@@ -653,8 +663,8 @@ class Weight():
                       )
             ax.set_xlim(self.h_limit)
             ax.set_ylim(self.v_limit)
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
+            # ax.set_xlabel('x')
+            # ax.set_ylabel('y')
             ax.set_title('t = {} ms'.format(self.times[i]))
             ax.set_aspect(1)
             # rewrite the environment limits to start from 0
@@ -832,7 +842,6 @@ class Weight():
         
         return np.array([list(x), list(y)])
 
-    
     def plot_delta_w(self, params, field, plot_tr_goal=None, rotated_field=None, pop='place', frm='pdf', pref=''):
         """
         Plots a single delta_w plot, using params given by delta_w_helper.
@@ -884,8 +893,8 @@ class Weight():
             rotated_vec_sum = np.sum(rotated_field, axis=1)
         ax.set_xlim(self.h_limit)
         ax.set_ylim(self.v_limit)
-        ax.set_xlabel('x')
-        ax.set_ylabel('y')
+        # ax.set_xlabel('x')
+        # ax.set_ylabel('y')
         ax.set_title('Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
         ax.set_title(title)
         ax.set_aspect(1)
@@ -994,8 +1003,8 @@ class Weight():
                   cmap=cmap)
         ax.set_xlim(self.h_limit)
         ax.set_ylim(self.v_limit)
-        ax.set_xlabel('x')
-        ax.set_ylabel('y')
+        # ax.set_xlabel('x')
+        # ax.set_ylabel('y')
         ax.set_title('Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
         ax.set_title(title)
         ax.set_aspect(1)
@@ -1051,9 +1060,6 @@ class Weight():
 #                weight_field[1][cell_num] = 0
         return weight_field
 
-    def get_update_times(self):
-        self.plot_vector_field_placecells()
-
     def get_weight_matrix(self, T):
         print('\tWeight: Computing weight matrix for t={}ms\n'.format(T))
         data_grp = self.data[self.data.time < T].groupby(by=['pre', 'post'])
@@ -1082,9 +1088,7 @@ class Weight():
                     print(f'!!!!!!!!!!!!!!!! ValueError: post:{post} pre:{pre}')
                     exit
         return self.init_w_mat
-
-
-   
+ 
     def get_data_smth(self, bins):
         self.data_smth = self.data.copy(deep=True)
 
@@ -1095,7 +1099,6 @@ class Weight():
         summed_weights = self.data_smth.groupby(['post', 'time_bin'])['weight'].mean().reset_index()
         pivoted = summed_weights.pivot(index='post', columns='time_bin', values='weight')
         self.data_smth = pivoted.fillna(0).values
-
     
     def get_data_range(self, bins):
         self.vmin = np.inf
@@ -1120,6 +1123,7 @@ class Weight():
 
 
         # detect outliers using the Z-score
+    
     @staticmethod
     def trim_outliers_zscore(data, threshold=3):
         
@@ -1141,7 +1145,6 @@ class Weight():
         
         return transform.T, colors.T
     
-
     @staticmethod
     def normalize(var, var_range):
         min_ = var_range[0]

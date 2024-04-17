@@ -8,13 +8,11 @@ import matplotlib.pyplot as plt
 from analysis import SpikefileNest
 from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze, add_all_goal_zones
 from scipy.interpolate import griddata
-import math
 
 class PositionFile():
     """
     Representing a position file.
     """
-
     def __init__(self, data_path, filename, fig_path):
         print("Starting processing agent's location using json file ...\n")
 
@@ -33,6 +31,7 @@ class PositionFile():
         self.env_extent = tmp_dict['place']['spatial_prop']
         self.fl_type = filename.split('.')[-1]
         self.read_sim_data(data_path=data_path)
+
 
     def read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', tr_file='trials_params.dat'):
         """
@@ -121,8 +120,6 @@ class PositionFile():
         return trial_times
 
 
-
-
     def set_xy_lims(self):
         """
         Sets `self.horiz_lim` and `self.vert_lim`.
@@ -132,8 +129,6 @@ class PositionFile():
         self.horiz_lab = np.array([0, self.env_extent['width']])
         self.vert_lab = np.array([0, self.env_extent['height']])
         
-    
-
 
     # calc optimal path per trial, then run DTW for each trial against that path
     # currently only works for openfield without obstacles
@@ -480,6 +475,7 @@ class PositionFile():
             self.ig_traj[tr]['eg1'] = self.pos_xy[tmp.index[0]:ig_start] #Extragoal path 1 (before reaching first goal)
             self.ig_traj[tr]['eg2'] = self.pos_xy[ig_end:tmp.index[-1]] #Extragoal path 2 (after reaching second goal)   
     
+
     def plot_intergoal_trajectory(self, start, end, formats=['png'], title=False, legend_loc='out', show_obstacle=True):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
@@ -489,7 +485,6 @@ class PositionFile():
         self.find_intergoal_traj(start, end)
         
         for tr in self.tr_ids[start-1:end]:
-
             if self.ig_traj[tr] is None:
                 print(f'First goal zone was never reached for trial {tr}. Continuing...')
                 continue
@@ -534,7 +529,7 @@ class PositionFile():
 
         
     # Note: Must receive a *list* of formats, even if only a single element is contained
-    def plot_rat_pos(self, shape, subplot_ids, formats=format, title=True, legend_loc='out', show_obstacle=True):
+    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True):
 
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
@@ -686,9 +681,6 @@ class PositionFile():
             fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
         plt.close(fig)
 
-        
-       
-        
 
     def plot_rat_pos_arrow(self, fl_suffix='arrow', frm='pdf'):
         """ Plotting agent's position using arrows to have some indication
@@ -730,6 +722,7 @@ class PositionFile():
                         format=frm)
             plt.close(fig)
 
+
     def plot_pos_action(self, fl_suffix='pos-action', frm='pdf', path_dic={'data_path': None, 'filename': None}):
         print("\tposfile_json: Plotting agent's position and action vs. time ...\n")
         if not hasattr(self, 'pos_data'):
@@ -765,6 +758,7 @@ class PositionFile():
             plt.close(fig)
             st_time = st_time + rat_pos.shape[0]
 
+
     def plot_dir_dist(self, fl_suffix='phase_dist', frm='pdf'):
         """ Plotting the distribution of action vectors including zeros.
 
@@ -798,6 +792,7 @@ class PositionFile():
             fig.savefig(os.path.join(self.fig_path, 'ratmovvec-{:s}-tr{:d}.{}'.format(fl_suffix, ind + 1, frm)),
                         format=frm)
             plt.close(fig)
+
 
     def plot_dir_dist_nonzero(self, fl_suffix='phase_dist', frm='pdf'):
         """ Plotting the distribution of action vectors that are nonzeros.

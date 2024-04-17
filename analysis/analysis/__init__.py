@@ -1,6 +1,5 @@
 from .ActionVector import ActionVector
 from .BehavioralPerformance import BehavioralPerformance
-from .BehavioralPerformanceComparison import BehavioralPerformanceComparison
 from .MultipleAnalysis import MultipleAnalysis
 from .PositionFile import PositionFile
 from .PositionFileAdapter import PositionFileAdapter
