@@ -1,4 +1,5 @@
 from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QPushButton
+import utils.CobelSpikeOriginalParams as OriginalParameters
 
 class SimulationParameterWidget(QWidget):
     def __init__(self):
@@ -8,15 +9,17 @@ class SimulationParameterWidget(QWidget):
     def init_ui(self):
         self.layout = QVBoxLayout(self)
 
-        # TODO load them from the default json file
+        original_sim_params = OriginalParameters.getSimParameters()
+        origianl_trial_params = original_sim_params['trial_params']
+        
         self.input_fields = [
-            {"label": "goal_shape", "default": "round"},
-            {"label": "goal_size1", "default": "0.2"},
-            {"label": "goal_x", "default": "0.5"},
-            {"label": "goal_y", "default": "0.5"},
-            {"label": "start_x", "default": "0.0"},
-            {"label": "start_y", "default": "0.0"},
-            {"label": "max_tr_dur", "default": "5000"}
+            {"label": "goal_shape", "default": origianl_trial_params['goal_shape'][0]},
+            {"label": "goal_size1", "default": str(origianl_trial_params['goal_size1'][0])},
+            {"label": "goal_x", "default": str(origianl_trial_params['goal_x'][0])},
+            {"label": "goal_y", "default": str(origianl_trial_params['goal_y'][0])},
+            {"label": "start_x", "default": str(origianl_trial_params['start_x'][0])},
+            {"label": "start_y", "default": str(origianl_trial_params['start_y'][0])},
+            {"label": "max_tr_dur", "default": str(origianl_trial_params['max_tr_dur'][0])}
         ]
         
         # Create the initial row of input widgets
