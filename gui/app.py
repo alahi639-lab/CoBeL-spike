@@ -10,7 +10,7 @@ from stylesheet import stylesheet
 if __name__ == '__main__':
     app = QApplication(sys.argv)
     app.setStyleSheet(stylesheet)
-    app.setWindowIcon(QIcon('resources/icons/app_icon.png'))
+    app.setWindowIcon(QIcon('gui/resources/icons/app_icon.png'))
     window = MainWindow()
 
     window.parameterWindow.addContentToSimulation(create_simulation_parameter_widget())
