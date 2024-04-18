@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import json
-#from analysis import SpikefileNest
 from analysis import PositionFile as pos
 from .PlotHelper import read_trials_params, tr_reward
 

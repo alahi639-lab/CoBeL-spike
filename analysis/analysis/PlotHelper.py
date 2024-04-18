@@ -29,7 +29,6 @@ def read_trials_params(sim_dict, of_flag=False):
 def tr_reward(tr,trials_params):
     try:
         if tr:
-            
             trial_dummy = trials_params.loc[trials_params['trial_num']==tr]
             start_x = trial_dummy['start_x'].values[0]
             start_y = trial_dummy['start_y'].values[0]
@@ -40,6 +39,16 @@ def tr_reward(tr,trials_params):
             goal_shape = trial_dummy['goal_shape'].values[0]   
             goal_size1 = trial_dummy['goal_size1'].values[0]
             goal_size2 = trial_dummy['goal_size2'].values[0]
+        else:
+            start_x = 0
+            start_y = 0
+
+            goal_x = 0
+            goal_y = 0
+
+            goal_shape = None
+            goal_size1 = 0
+            goal_size2 = 0
     except IndexError:
         print(f'Trial reward data not found for trial {tr}!')
         raise IndexError
