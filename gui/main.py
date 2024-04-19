@@ -105,6 +105,7 @@ class MainWindow(QMainWindow):
         parameter_selection_menu = self.menuBar().addMenu('&Parameter selection')
 
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
+        self.addAction(file_menu, "&Start simulation", "Ctrl+shift+Enter", "Start simulation", self.startSection.start_button.click)
         self.addAction(parameter_selection_menu, "&Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.parameterWindow.nextTab)
         self.addAction(parameter_selection_menu, "&Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.parameterWindow.prevTab)
         
@@ -116,6 +117,7 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu('&File')
         
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
+        self.addAction(file_menu, "&Break simulation", "Ctrl+shift+b", "Break simulation", self.breakSection.break_button.click)
         
         self.menuBarMenus.append(file_menu)
     
