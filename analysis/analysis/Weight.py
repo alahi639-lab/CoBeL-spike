@@ -47,7 +47,6 @@ class Weight():
         self.v_label = [0, self.v_limit[1] - self.v_limit[0]]
         
         
-    
     def get_trial_data(self, loc_filename='locs_time.dat', tr_filename='trials_params.dat'):
         '''
         Loads time-trial information so that accurate goal zones can be
@@ -134,6 +133,7 @@ class Weight():
         self.get_action_vecs(quiet=quiet)
         self.get_firing_fields(filename=(cell_type + 'ID_pos.dat'), quiet=quiet)
 
+
     def get_init_ws(self, filename='initial_weights.dat', quiet=False):
         """
         Reads the weight file and writes it into the object.
@@ -143,6 +143,7 @@ class Weight():
 
         self.init_ws = pd.read_csv(os.path.join(self.data_path, filename),
                                    sep='\t')
+
 
     def get_action_vecs(self, filename='actionID_dir.dat', quiet=False):
         """
@@ -156,6 +157,7 @@ class Weight():
 
         self.post_ids = self.action_vecs.id.values
         self.action_dirs = self.action_vecs.to_numpy()[:, 1:].T
+
 
     def get_firing_fields(self, filename, quiet=False):
         """
@@ -172,6 +174,7 @@ class Weight():
 
         self.x_range = np.array([0, np.diff(np.unique(self.place_locs[:, 0]))[0]])
         self.y_range = np.array([0, np.diff(np.unique(self.place_locs[:, 1]))[0]])
+
 
     def vector_border(self, ax, cl = "k", lw_ = 2, ls = 'solid'):
         """
@@ -219,95 +222,7 @@ class Weight():
                   color=cl,
                   lw=lw_,
                   linestyle=ls)
-        
-    def plot_vector_field(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False):
-        """
-        plots the vector feedforward weight of each cell of the desired type 
-        and represents an arrow at the topological position of that cell
 
-        Parameters
-        ----------
-        fl_suffix : string
-            suffix to append to saved file name. The default is ''.
-        frm : string 
-            format of the saved file. The default is 'pdf'.
-        cell_type : string
-            The population to draw a vector field for. The default is 'place'.
-        border_flag : bool
-            Option determining whether or not a border should be drawn around the vector field.
-            This may not be the same borders as those defined by the environment boundaries- see vector_border()
-        show_obs : bool
-            Option determining whether or not to draw vectors for obstacle cells.
-        Returns
-        -------
-        None.
-
-        """
-        self.read_files(cell_type=cell_type)
-        scale = 0
-        if cell_type == 'place':
-            self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
-            scale = .5
-        elif cell_type == 'grid':
-            self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
-            scale = .5
-        elif cell_type == 'border':
-            self.get_times_from_DA(dop_flname='dopamine_b-0.gdf')
-            self.get_init_ws()
-            self.get_action_vecs()
-            self.get_firing_fields(filename='borderID_pos.dat')
-            self.w_range = [0, 1]
-            self.times = [0]
-            scale = 1.8
-        else:
-            raise ValueError('cell_type must be provided to plot_vector_field')
-        
-        for time in self.times:
-            flname = 'vectorfield-weight_{}-{:.0f}ms-{}.{}'.format(cell_type[0], time, fl_suffix, frm)
-            print('\tWeight: Plotting vector field for time {}'.format(time) +
-                  ' and saving it as {} ...\n'.format(flname))
-            fig, ax = plt.subplots()
-            vector_field = self.vector_field(time)
-            ax.quiver(self.place_locs[:, 0],
-                      self.place_locs[:, 1],
-                      vector_field[0, :],
-                      vector_field[1, :],
-                      scale_units='xy',
-                      angles='xy',
-                      scale=scale)
-            ax.set_xlim(self.h_limit)
-            ax.set_ylim(self.v_limit)
-            ax.set_xlabel('x')
-            ax.set_ylabel('y')
-            ax.set_title('t = {} ms'.format(time))
-            ax.set_aspect(1)
-            # rewrite the environment limits to start from 0
-            plt.xticks(ticks=self.h_limit, labels=self.h_label)
-            plt.yticks(ticks=self.v_limit, labels=self.v_label)
-
-            if cell_type == 'border' and show_obs:
-                if self.sim_dict['environment']['obstacles']['flag']:
-                    self.get_firing_fields(filename='obstacleID_pos.dat')
-                    vector_field = self.vector_field(time)
-                    ax.quiver(self.place_locs[:, 0],
-                    self.place_locs[:, 1],
-                    vector_field[0, :],
-                    vector_field[1, :],
-                    scale_units='xy',
-                    angles='xy',
-                    scale=1.8)
-            
-            if not self.hide_goal:
-                tr = self.get_trial_from_t(time)
-                if tr <= self.sim_dict['max_num_trs']: 
-                    add_goal_zone(ax, self.sim_dict, tr=tr)
-                else:
-                    print(f'Warning: found dopamine spikes after {self.sim_dict["max_num_trs"]} trials concluded')
-            
-            if border_flag:
-                self.vector_border(ax, ls='dotted')
-            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
-            plt.close(fig)
 
     def vector_grid(self, vector_field, cell_num, rep_type):
         """
@@ -402,26 +317,17 @@ class Weight():
 
         '''
         self.set_cell_type(cell_type)
-        
-        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
-        n = 0
-        for j in range(self.x_vect_pos.shape[0]):
-            for k in range(self.y_vect_pos.shape[0]):
-                self.temp_vec_field[0, n] = self.x_vect_pos[j]
-                self.temp_vec_field[1, n] = self.y_vect_pos[k]
-                n += 1
+        self.calc_temp_vec_field()
 
         for time in self.times:
             tr = self.get_trial_from_t(time)
-
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+            vector_field = self.vector_field(time)
+            
             path = os.path.join(self.fig_path, f"VectorField_{tr}_{time}_ms")
             if not os.path.exists(path):
                 os.system("mkdir " + path)
-
-            vector_field = self.vector_field(time)
+                
             for i in range(len(vector_field[0, :])):
                 flname = f'{cell_type}_vectorfield-weight-{tr}-{time}ms-{fl_suffix}{str(i)}.{frm}'
                 self.vector_grid(vector_field, i, self.place_locs[i, 4])
@@ -445,20 +351,8 @@ class Weight():
                         scale=scl
                     )
 
-                    if not self.hide_goal:
-                        add_goal_zone(ax, self.sim_dict, tr=tr)
-
-                    if title:
-                        ax.set_title('Trial: {} '.format(tr))
-                    
-                    ax.set_xlim((self.place_locs[:, 0].min() - .5, self.place_locs[:, 0].max() + .5))
-                    ax.set_ylim((self.place_locs[:, 1].min() - .5,  self.place_locs[:, 1].max() + .5))
-                    ax.set_aspect(1)
-
-                    # rewrite the environment limits to start from 0
-                    plt.xticks(ticks=self.h_limit, labels=self.h_label)
-                    plt.yticks(ticks=self.v_limit, labels=self.v_label)
-                    plt.tight_layout()
+                    self.format_plot(ax, tr, f"Trial: {tr}")
+                    fig.tight_layout()
                     fig.savefig(os.path.join(path, flname), format=frm)
                     plt.close(fig)
 
@@ -472,46 +366,51 @@ class Weight():
             ax.quiver(
                 self.temp_vec_field[0, :],
                 self.temp_vec_field[1, :],
-                self.stack_vec_field[0, :] / n, 
-                self.stack_vec_field[1, :] / n,
+                self.stack_vec_field[0, :] / self.n, 
+                self.stack_vec_field[1, :] / self.n,
                 scale_units='xy', 
                 angles='xy', 
                 scale=1,
                 color = "b"
             )
             
-            if not self.hide_goal:
-                tr = self.get_trial_from_t(time)
-                add_goal_zone(ax, self.sim_dict, tr=tr)
-
-            if title:
-                ax.set_title('Trial: {} '.format(tr))
-
-            ax.set_xlim((self.place_locs[:, 0].min() - .5, self.place_locs[:, 0].max() + .5))
-            ax.set_ylim((self.place_locs[:, 1].min() - .5, self.place_locs[:, 1].max() + .5))
-            ax.set_aspect(1)
-
-            # rewrite the environment limits to start from 0
-            plt.xticks(ticks=self.h_limit, labels=self.h_label)
-            plt.yticks(ticks=self.v_limit, labels=self.v_label)
-            plt.tight_layout()    
+            self.format_plot(ax, tr, f"Trial: {tr}")
+            fig.tight_layout()    
             fig.savefig(os.path.join(self.fig_path, flname), format=frm, dpi = 300)
             plt.close(fig)
+
+    #TODO: check because of self.hide_goal and tr
+    def format_plot(self, ax, title=None, tr=None):
+        if not self.hide_goal:
+            add_goal_zone(ax, self.sim_dict, tr=tr)
+
+        if title:
+            ax.set_title(title)
             
-    def calc_vector_field_stack_at_time(self, time, cell_type=None):
+        ax.set_xlim((self.h_limit[0] - .5, self.h_limit[1] + .5))
+        ax.set_ylim((self.v_limit[0] - .5, self.v_limit[1] + .5))
+        ax.set_xticks(ticks=self.h_limit, labels=self.h_label)
+        ax.set_yticks(ticks=self.v_limit, labels=self.v_label)
+        ax.set_aspect(1)
+    
+    
+    def calc_temp_vec_field(self):
+        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
+        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
+        self.n = 0
+        for j in range(self.x_vect_pos.shape[0]):
+            for k in range(self.y_vect_pos.shape[0]):
+                self.temp_vec_field[0, self.n] = self.x_vect_pos[j]
+                self.temp_vec_field[1, self.n] = self.y_vect_pos[k]
+                self.n += 1
+    
+            
+    def calc_vector_field_stack_at_time(self, time):
         '''
         Calculates the average vector field as above without plotting. This is useful for animation
         '''
-        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
-        n = 0
-        for j in range(self.x_vect_pos.shape[0]):
-            for k in range(self.y_vect_pos.shape[0]):
-                self.temp_vec_field[0, n] = self.x_vect_pos[j]
-                self.temp_vec_field[1, n] = self.y_vect_pos[k]
-                n += 1
-
+        self.calc_temp_vec_field()
         self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
         vector_field = self.vector_field(time)
         for i in range(len(vector_field[0, :])):
@@ -519,7 +418,8 @@ class Weight():
             if self.place_locs[i, 4] != 2:
                 self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
                 
-        return self.temp_vec_field, self.stack_vec_field, n
+        return self.temp_vec_field, self.stack_vec_field, self.n
+   
             
     def plot_vector_field_all(self, fl_suffix='', frm='pdf'):
         '''
@@ -538,16 +438,7 @@ class Weight():
 
         '''
         self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
-        
-        self.x_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.y_vect_pos = np.linspace(-1.2, 1.2, 16)
-        self.temp_vec_field = np.zeros([4, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
-        n = 0
-        for j in range(self.x_vect_pos.shape[0]):
-            for k in range(self.y_vect_pos.shape[0]):
-                self.temp_vec_field[0, n] = self.x_vect_pos[j]
-                self.temp_vec_field[1, n] = self.y_vect_pos[k]
-                n += 1
+        self.calc_delta_w()
 
         for time in self.times:
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
@@ -573,30 +464,20 @@ class Weight():
             print('\tWeight: Plotting complete stack-vector field for time {}'.format(time) +
                   ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
-            ax.quiver(self.temp_vec_field[0, :], self.temp_vec_field[1, :],
-                      self.stack_vec_field[0, :] / n, self.stack_vec_field[1, :] / n,
-                      scale_units='xy', angles='xy', scale=1)
-            if not self.hide_goal:
-                tr = self.get_trial_from_t(time)
-                add_goal_zone(ax, self.sim_dict, tr=tr)
-#            ax.set_xlim((self.place_locs[:, 0].min() - .5,
-#                         self.place_locs[:, 0].max() + .5))
-#            ax.set_ylim((self.place_locs[:, 1].min() - .5,
-#                         self.place_locs[:, 1].max() + .5))
+            ax.quiver(
+                self.temp_vec_field[0, :],
+                self.temp_vec_field[1, :],
+                self.stack_vec_field[0, :] / self.n,
+                self.stack_vec_field[1, :] / self.n,
+                scale_units='xy', 
+                angles='xy', 
+                scale=1
+            )
             
-            ax.set_xlim((self.h_limit[0] - .5, self.h_limit[1] + .5))
-            ax.set_ylim((self.v_limit[0] - .5, self.v_limit[1] + .5))
-            # ax.set_xlabel('x')
-            # ax.set_ylabel('y')
-            ax.set_title('complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))
-
-            ax.set_aspect(1)
-            # rewrite the environment limits to start from 0
-            plt.xticks(ticks=self.h_limit, labels=self.h_label)
-            plt.yticks(ticks=self.v_limit, labels=self.v_label)
-            
+            self.format_plot(ax, 'complete-vectorfield-weight-{:.0f}ms-{}'.format(time, fl_suffix))            
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
+
 
     def get_times_from_DA(self, dop_flname, plot_selective=False, max_times=4):
         """
@@ -619,7 +500,6 @@ class Weight():
                 dummy1 = self.times[0:int((max_num_trs - max_times) / 2)]
                 dummy2 = self.times[int((max_num_trs + max_times) / 2):max_num_trs]
                 self.times = np.concatenate((dummy1, dummy2), axis=None)
-                print(self.times)
 
                 
     def vector_field_batch(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False, title=True):
@@ -652,15 +532,7 @@ class Weight():
                 cmap=cmap
             )
             
-            ax.set_xlim(self.h_limit)
-            ax.set_ylim(self.v_limit)
-            ax.set_aspect(1)
-            if title:
-                ax.set_title('Trial: {} '.format(tr))
-
-            # rewrite the environment limits to start from 0
-            plt.xticks(ticks=self.h_limit, labels=self.h_label)
-            plt.yticks(ticks=self.v_limit, labels=self.v_label)
+            self.format_plot(ax, 'Trial: {} '.format(tr))
             plt.quiverkey(q, 1.2, .9, .2, 'real', color='k', labelpos='E')
             plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
 
@@ -688,6 +560,7 @@ class Weight():
 
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
+       
                 
     def delta_w_helper(self, n_t=None, tr_list=None, pop='place', frm='pdf', plot_all=True, rotate_dir=None, calc_all_goals=False, save_all_vecs=True):
         """
@@ -818,6 +691,7 @@ class Weight():
             if calc_all_goals:
                 fl_name = 'all_goals_' + fl_name
             df.to_csv(os.path.join(self.fig_path, fl_name), sep='\t')
+       
             
     def rotate_vec_grid(self, delta_vecs, goal_loc, target_dir=(0,1)):
         zipped = list(zip(delta_vecs[0, :], delta_vecs[1, :]))
@@ -833,6 +707,7 @@ class Weight():
         x, y = zip(*rotated_vecs)
         
         return np.array([list(x), list(y)])
+
 
     def plot_delta_w(self, params, field, plot_tr_goal=None, rotated_field=None, pop='place', frm='pdf', pref=''):
         """
@@ -873,26 +748,15 @@ class Weight():
                       self.place_locs[:, 1],
                       rotated_field[0, :],
                       rotated_field[1, :],
-    #                  colors,
                       scale_units='xy',
                       angles='xy',
                       scale=0.5,
-    #                  norm=norm,
-    #                  cmap=cmap,
                       color='grey'
                       )
             plt.quiverkey(qr, 1.2, .7, .2, 'rotated', color='grey', labelpos='E')
             rotated_vec_sum = np.sum(rotated_field, axis=1)
-        ax.set_xlim(self.h_limit)
-        ax.set_ylim(self.v_limit)
-        # ax.set_xlabel('x')
-        # ax.set_ylabel('y')
-        ax.set_title('Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
-        ax.set_title(title)
-        ax.set_aspect(1)
-        # rewrite the environment limits to start from 0
-        plt.xticks(ticks=self.h_limit, labels=self.h_label)
-        plt.yticks(ticks=self.v_limit, labels=self.v_label)
+            
+        self.format_plot(ax, title)
         plt.quiverkey(q, 1.2, .9, .2, 'real', color='k', labelpos='E')
         plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
         
@@ -906,6 +770,7 @@ class Weight():
         plt.close(fig)
         
         return rotated_vec_sum
+
     
     def calc_delta_w(self, start=1, end=None, pop='place'):
         """
@@ -933,7 +798,151 @@ class Weight():
 #        delta_sum = np.sum(delta_field, axis=1)   
         
         return delta_field, (start_t, end_t)
-                
+
+    
+    def vector_field(self, time, normalize=True):
+        """
+        calculates the vectorfield at the given time
+
+        Parameters
+        -data_CHANGE---------
+        time : float
+            time of the simulation, where the vectorfield is demanded
+
+        Returns
+        -------
+        weight_field : np.array
+            vectorfield
+
+        """
+        print('\tWeight: Computing weight matrix for vector field ...')
+
+        if time == 0:
+            W = self.get_init_weight_matrix(self.init_ws)
+        else:
+            if not hasattr(self, 'init_w_mat'):
+                self.get_init_weight_matrix(self.init_ws)
+            W = self.get_weight_matrix(time)
+
+        W = Weight.normalize(W, self.w_range)
+
+        weight_field = self.action_dirs.dot(W)
+        if normalize:
+            weight_field = Weight.normalize_vec(weight_field, self.x_range, self.y_range)
+
+        return weight_field
+
+
+    def get_weight_matrix(self, T):
+        print('\tWeight: Computing weight matrix for t={}ms\n'.format(T))
+        data_grp = self.data[self.data.time < T].groupby(by=['pre', 'post'])
+        grp_keys = data_grp.groups.keys()
+
+        W = copy.deepcopy(self.init_w_mat)
+
+        for id_pr, pre in enumerate(self.pre_ids):
+            for id_po, post in enumerate(self.post_ids):
+                if (pre, post) in grp_keys:
+                    W[id_po, id_pr] = data_grp.get_group((pre, post)).weight.values[-1]
+
+        return W
+
+
+    def get_init_weight_matrix(self, W):
+        print('\tWeight: Computing weight matrix for t=0 ms\n')
+
+        self.init_w_mat = np.zeros(shape=(self.post_ids.size, self.pre_ids.size))
+
+        for id_pr, pre in enumerate(self.pre_ids):
+            for id_po, post in enumerate(self.post_ids):
+                try:
+                    self.init_w_mat[id_po, id_pr] = W.weight.values[
+                        (W['post'] == post) & (W['pre'] == pre)][0]
+                except IndexError:
+                    print(f'!!!!!!!!!!!!!!!! ValueError: post:{post} pre:{pre}')
+                    exit
+        return self.init_w_mat
+
+ 
+    def get_data_smth(self, bins):
+        self.data_smth = self.data.copy(deep=True)
+
+        bins = np.append(bins, [2*bins[-1]- bins[-2]])
+        bin_labels = bins[:-1]
+
+        self.data_smth['time_bin'] = pd.cut(self.data_smth['time'], bins=bins, labels=bin_labels, right=False)   
+        summed_weights = self.data_smth.groupby(['post', 'time_bin'])['weight'].mean().reset_index()
+        pivoted = summed_weights.pivot(index='post', columns='time_bin', values='weight')
+        self.data_smth = pivoted.fillna(0).values
+
+    
+    def get_data_range(self, bins):
+        self.vmin = np.inf
+        self.vmax = 0
+
+        for bin in bins:
+            data_smth = self.data.copy(deep=True)
+
+            bin = np.append(bin, [2*bin[-1]- bin[-2]])
+            bin_labels = bin[:-1]
+
+            data_smth['time_bin'] = pd.cut(data_smth['time'], bins=bin, labels=bin_labels, right=False)   
+            summed_weights = data_smth.groupby(['post', 'time_bin'])['weight'].mean().reset_index()
+            pivoted = summed_weights.pivot(index='post', columns='time_bin', values='weight')
+            data_smth = pivoted.fillna(0).values
+
+            if np.min(data_smth) < self.vmin:
+                self.vmin = np.min(data_smth)
+            
+            if np.max(data_smth) > self.vmax:
+                self.vmax = np.max(data_smth)
+
+
+        # detect outliers using the Z-score
+
+    
+    @staticmethod
+    def trim_outliers_zscore(data, threshold=3):
+        
+        transform = data.copy().T
+        magnitudes = np.linalg.norm(transform, axis=1)
+        z_scores = stats.zscore(magnitudes)
+        indices = np.nonzero(np.abs(z_scores) > threshold)
+        
+        non_outliers = magnitudes[np.where(np.abs(z_scores) <= threshold)]
+        scaling_factor = np.max(non_outliers)
+
+        # Scale down the outlier vectors while preserving direction
+        transform[indices] *= scaling_factor / magnitudes[indices][:, np.newaxis]
+        
+        # Add color information (integer values are arbitrary, as long as they are different)
+        colors = np.full_like(transform[:,0], 1.0, dtype=float).reshape(-1, 1)
+        np.put(colors, indices, 3.0)
+#        transform = np.hstack((transform, colors))
+        
+        return transform.T, colors.T
+   
+    
+    @staticmethod
+    def normalize(var, var_range):
+        min_ = var_range[0]
+        max_ = var_range[1]
+        return (var - min_) / (max_ - min_)
+
+
+    @staticmethod
+    def normalize_vec(var, rangex, rangey):
+        var = var / var.max()
+        min_ = rangex[0]
+        max_ = rangex[1]
+        var[0, :] = var[0, :] * (max_ - min_)
+        min_ = rangey[0]
+        max_ = rangey[1]
+        var[1, :] = var[1, :] * (max_ - min_)
+        return var
+
+
+'''              
     def plot_delta_w_single(self, start=1, end=None, pop='place', frm='pdf'):
         """
         plots the change in the vector field across trials
@@ -993,16 +1002,8 @@ class Weight():
                   scale=0.5,
                   norm=norm,
                   cmap=cmap)
-        ax.set_xlim(self.h_limit)
-        ax.set_ylim(self.v_limit)
-        # ax.set_xlabel('x')
-        # ax.set_ylabel('y')
-        ax.set_title('Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
-        ax.set_title(title)
-        ax.set_aspect(1)
-        # rewrite the environment limits to start from 0
-        plt.xticks(ticks=self.h_limit, labels=self.h_label)
-        plt.yticks(ticks=self.v_limit, labels=self.v_label)
+        
+        self.format_plot(ax, 'Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
         plt.quiverkey(q, 1.2, .9, .2, 'real', color='k', labelpos='E')
         plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
         
@@ -1016,137 +1017,89 @@ class Weight():
         plt.close(fig)
         
         return delta_sum
+
     
-    def vector_field(self, time, normalize=True):
+        def plot_vector_field(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False):
         """
-        calculates the vectorfield at the given time
+        plots the vector feedforward weight of each cell of the desired type 
+        and represents an arrow at the topological position of that cell
 
         Parameters
-        -data_CHANGE---------
-        time : float
-            time of the simulation, where the vectorfield is demanded
-
+        ----------
+        fl_suffix : string
+            suffix to append to saved file name. The default is ''.
+        frm : string 
+            format of the saved file. The default is 'pdf'.
+        cell_type : string
+            The population to draw a vector field for. The default is 'place'.
+        border_flag : bool
+            Option determining whether or not a border should be drawn around the vector field.
+            This may not be the same borders as those defined by the environment boundaries- see vector_border()
+        show_obs : bool
+            Option determining whether or not to draw vectors for obstacle cells.
         Returns
         -------
-        weight_field : np.array
-            vectorfield
+        None.
 
         """
-        print('\tWeight: Computing weight matrix for vector field ...')
-
-        if time == 0:
-            W = self.get_init_weight_matrix(self.init_ws)
+        self.read_files(cell_type=cell_type)
+        scale = 0
+        if cell_type == 'place':
+            self.get_times_from_DA(dop_flname='dopamine_p-0.gdf')
+            scale = .5
+        elif cell_type == 'grid':
+            self.get_times_from_DA(dop_flname='dopamine_g-0.gdf')
+            scale = .5
+        elif cell_type == 'border':
+            self.get_times_from_DA(dop_flname='dopamine_b-0.gdf')
+            self.get_init_ws()
+            self.get_action_vecs()
+            self.get_firing_fields(filename='borderID_pos.dat')
+            self.w_range = [0, 1]
+            self.times = [0]
+            scale = 1.8
         else:
-            if not hasattr(self, 'init_w_mat'):
-                self.get_init_weight_matrix(self.init_ws)
-            W = self.get_weight_matrix(time)
-
-        W = Weight.normalize(W, self.w_range)
-
-        weight_field = self.action_dirs.dot(W)
-        if normalize:
-            weight_field = Weight.normalize_vec(weight_field, self.x_range, self.y_range)
-
-        return weight_field
-
-    def get_weight_matrix(self, T):
-        print('\tWeight: Computing weight matrix for t={}ms\n'.format(T))
-        data_grp = self.data[self.data.time < T].groupby(by=['pre', 'post'])
-        grp_keys = data_grp.groups.keys()
-
-        W = copy.deepcopy(self.init_w_mat)
-
-        for id_pr, pre in enumerate(self.pre_ids):
-            for id_po, post in enumerate(self.post_ids):
-                if (pre, post) in grp_keys:
-                    W[id_po, id_pr] = data_grp.get_group((pre, post)).weight.values[-1]
-
-        return W
-
-    def get_init_weight_matrix(self, W):
-        print('\tWeight: Computing weight matrix for t=0 ms\n')
-
-        self.init_w_mat = np.zeros(shape=(self.post_ids.size, self.pre_ids.size))
-
-        for id_pr, pre in enumerate(self.pre_ids):
-            for id_po, post in enumerate(self.post_ids):
-                try:
-                    self.init_w_mat[id_po, id_pr] = W.weight.values[
-                        (W['post'] == post) & (W['pre'] == pre)][0]
-                except IndexError:
-                    print(f'!!!!!!!!!!!!!!!! ValueError: post:{post} pre:{pre}')
-                    exit
-        return self.init_w_mat
- 
-    def get_data_smth(self, bins):
-        self.data_smth = self.data.copy(deep=True)
-
-        bins = np.append(bins, [2*bins[-1]- bins[-2]])
-        bin_labels = bins[:-1]
-
-        self.data_smth['time_bin'] = pd.cut(self.data_smth['time'], bins=bins, labels=bin_labels, right=False)   
-        summed_weights = self.data_smth.groupby(['post', 'time_bin'])['weight'].mean().reset_index()
-        pivoted = summed_weights.pivot(index='post', columns='time_bin', values='weight')
-        self.data_smth = pivoted.fillna(0).values
-    
-    def get_data_range(self, bins):
-        self.vmin = np.inf
-        self.vmax = 0
-
-        for bin in bins:
-            data_smth = self.data.copy(deep=True)
-
-            bin = np.append(bin, [2*bin[-1]- bin[-2]])
-            bin_labels = bin[:-1]
-
-            data_smth['time_bin'] = pd.cut(data_smth['time'], bins=bin, labels=bin_labels, right=False)   
-            summed_weights = data_smth.groupby(['post', 'time_bin'])['weight'].mean().reset_index()
-            pivoted = summed_weights.pivot(index='post', columns='time_bin', values='weight')
-            data_smth = pivoted.fillna(0).values
-
-            if np.min(data_smth) < self.vmin:
-                self.vmin = np.min(data_smth)
+            raise ValueError('cell_type must be provided to plot_vector_field')
+        
+        for time in self.times:
+            flname = 'vectorfield-weight_{}-{:.0f}ms-{}.{}'.format(cell_type[0], time, fl_suffix, frm)
+            print('\tWeight: Plotting vector field for time {}'.format(time) +
+                  ' and saving it as {} ...\n'.format(flname))
+            fig, ax = plt.subplots()
+            vector_field = self.vector_field(time)
+            ax.quiver(self.place_locs[:, 0],
+                      self.place_locs[:, 1],
+                      vector_field[0, :],
+                      vector_field[1, :],
+                      scale_units='xy',
+                      angles='xy',
+                      scale=scale)
             
-            if np.max(data_smth) > self.vmax:
-                self.vmax = np.max(data_smth)
+            self.format_plot(ax, 't = {} ms'.format(time))
+            ax.set_xlabel('x')
+            ax.set_ylabel('y')
 
-
-        # detect outliers using the Z-score
-    
-    @staticmethod
-    def trim_outliers_zscore(data, threshold=3):
-        
-        transform = data.copy().T
-        magnitudes = np.linalg.norm(transform, axis=1)
-        z_scores = stats.zscore(magnitudes)
-        indices = np.nonzero(np.abs(z_scores) > threshold)
-        
-        non_outliers = magnitudes[np.where(np.abs(z_scores) <= threshold)]
-        scaling_factor = np.max(non_outliers)
-
-        # Scale down the outlier vectors while preserving direction
-        transform[indices] *= scaling_factor / magnitudes[indices][:, np.newaxis]
-        
-        # Add color information (integer values are arbitrary, as long as they are different)
-        colors = np.full_like(transform[:,0], 1.0, dtype=float).reshape(-1, 1)
-        np.put(colors, indices, 3.0)
-#        transform = np.hstack((transform, colors))
-        
-        return transform.T, colors.T
-    
-    @staticmethod
-    def normalize(var, var_range):
-        min_ = var_range[0]
-        max_ = var_range[1]
-        return (var - min_) / (max_ - min_)
-
-    @staticmethod
-    def normalize_vec(var, rangex, rangey):
-        var = var / var.max()
-        min_ = rangex[0]
-        max_ = rangex[1]
-        var[0, :] = var[0, :] * (max_ - min_)
-        min_ = rangey[0]
-        max_ = rangey[1]
-        var[1, :] = var[1, :] * (max_ - min_)
-        return var
+            if cell_type == 'border' and show_obs:
+                if self.sim_dict['environment']['obstacles']['flag']:
+                    self.get_firing_fields(filename='obstacleID_pos.dat')
+                    vector_field = self.vector_field(time)
+                    ax.quiver(self.place_locs[:, 0],
+                    self.place_locs[:, 1],
+                    vector_field[0, :],
+                    vector_field[1, :],
+                    scale_units='xy',
+                    angles='xy',
+                    scale=1.8)
+            
+            if not self.hide_goal:
+                tr = self.get_trial_from_t(time)
+                if tr <= self.sim_dict['max_num_trs']: 
+                    add_goal_zone(ax, self.sim_dict, tr=tr)
+                else:
+                    print(f'Warning: found dopamine spikes after {self.sim_dict["max_num_trs"]} trials concluded')
+            
+            if border_flag:
+                self.vector_border(ax, ls='dotted')
+            fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+            plt.close(fig)
+'''

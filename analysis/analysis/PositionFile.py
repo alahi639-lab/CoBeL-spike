@@ -528,7 +528,99 @@ class PositionFile():
                 fig.savefig(os.path.join(self.fig_path, 'test2INTERGOAL-tr{:d}.{}'.format(tr, frm)), format=frm)
             plt.close(fig)
 
+    
+    def _create_trajectory(self, tr, ax, title, show_obstacle, legend_loc):
+        tmp = self.grp_data.get_group(tr)
+        rat_pos = tmp.to_numpy()[:, 2:]
         
+        ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=2.5)
+        ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
+        ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
+        
+        ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        ax.set_xlim(self.horiz_lim)
+        ax.set_ylim(self.vert_lim)
+        #plt.sca(ax)  # Set the current axes to ax for further plotting
+
+        # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
+        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        
+        if title:
+            ax.set_title("Trial:{}".format(tr), fontsize=12) 
+                
+        if show_obstacle:
+            add_obstacles(ax, self.env_dict)
+        
+        if not self.hide_goal:
+            add_goal_zone(ax, self.sim_dict, tr=tr)
+            
+        if self.sim_env == 'tmaze':
+            add_tmaze(ax, self.env_dict)
+
+        if legend_loc == 'best':
+            # "best" legend location = 0
+            # to draw the legend outside the axes requires bbox
+            ax.legend(fontsize='small')
+        elif legend_loc == 'out':
+            ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize='medium')  
+    
+    # Note: Must receive a *list* of formats, even if only a single element is contained
+    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True, return_fig=False):
+
+        print("\tposfile_json: Plotting (line) agent's position ...\n")
+
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+
+        if subplot_ids == None:
+            figs = []
+            for tr in self.tr_ids:
+                fig, ax = plt.subplots()
+                self._create_trajectory(tr, ax, title, show_obstacle, legend_loc)
+                fig.tight_layout()
+                
+                if return_fig:
+                    figs.append(fig)
+                    continue
+                
+                for frm in formats:
+                    fig.savefig(os.path.join(self.fig_path, f'trajectory-tr{int(tr)}.{frm}'), format=frm) 
+                plt.close(fig)
+            
+            if return_fig:
+                return fig    
+        else:
+            if subplot_ids == 'all':
+                row, col = shape[0], shape[1]
+                ids = self.tr_ids
+            else:
+                subplot_ids = np.array(subplot_ids)
+                ids = subplot_ids.flatten()
+                row, col = subplot_ids.shape
+                
+            fig, axes = plt.subplots(row, col, figsize=(col * 5, row * 5))
+            print(f'Creating a subplot of {row}x{col} dimensions')
+
+            for index, (ax, tr) in enumerate(zip(axes.flatten(), ids)):
+                loc = None
+                if index == len(ids) - 1:
+                    loc = legend_loc
+                
+                self._create_trajectory(tr, ax, title, show_obstacle, loc)
+            fig.tight_layout()
+            
+            if return_fig:
+                return fig
+            
+            for frm in formats:
+                fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
+            plt.close(fig)
+
+    """
     # Note: Must receive a *list* of formats, even if only a single element is contained
     def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True):
 
@@ -643,10 +735,7 @@ class PositionFile():
             for ax, tr in zip(axes.flatten(), self.tr_ids):
                 tmp = self.grp_data.get_group(tr)
                 rat_pos = tmp.to_numpy()[:, 2:]
-                tr_time = tmp.to_numpy()[:, 1] * 1000  # ms
-                # if title:
-                #     ax.set_title("Trial:{} ,Start: {}ms, End: {}ms\n Duration:{}ms".format(int(tr), int(tr_time[0]), int(tr_time[-1]),
-                #                                                             int(tr_time[-1]) - int(tr_time[0])))
+
                 if title:
                      ax.set_title("Trial:{}".format(tr), fontsize=25) 
 
@@ -681,7 +770,7 @@ class PositionFile():
             # fig.savefig(os.path.join(self.fig_path, f'ratpos-{fl_suffix}-all.{frm}'), format=frm)
             fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
         plt.close(fig)
-
+    """
 
     def plot_rat_pos_arrow(self, fl_suffix='arrow', frm='pdf'):
         """ Plotting agent's position using arrows to have some indication

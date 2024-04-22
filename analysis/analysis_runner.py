@@ -136,12 +136,12 @@ def main():
         error_block(
             "TRAJECTORY", 
             pos_obj.plot_rat_pos,
-            config["TRAJECTORY"]["subplot"]["shape"],
-            config["TRAJECTORY"]["subplot"]["trial_ids"],
-            config["TRAJECTORY"]["subplot"]["format"], 
-            config["TRAJECTORY"]["subplot"]["title"], 
-            config["TRAJECTORY"]["subplot"]["legend_loc"],
-            config["TRAJECTORY"]["subplot"]["show_obstacle"]
+            subplot_ids = config["TRAJECTORY"]["subplot"]["subplot_ids"],
+            shape = config["TRAJECTORY"]["subplot"]["shape"],
+            formats = config["TRAJECTORY"]["subplot"]["format"], 
+            title = config["TRAJECTORY"]["subplot"]["title"], 
+            legend_loc = config["TRAJECTORY"]["subplot"]["legend_loc"],
+            show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"]
         )
     
     if config['FIRINGMAP']["active"]:

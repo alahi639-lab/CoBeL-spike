@@ -24,23 +24,25 @@
   },
 
   "TRAJECTORY":{
-      "active": true,
-      "format": ["png"],
-      "title": true,
-      "legend_loc": "out",
-      "show_obstacle": true,
-      "subplot":{
-          "active":false, 
-          "shape":[3, 3], 
-          "trial_ids":[1, 5, 10
-                      ,11,15,20
-                      ,21,25,30], 
-          "format": ["png"],
-          "title": true,
-          "legend_loc": "out",
-          "show_obstacle": true
-      } 
-  },
+    "active": true,
+    "format": ["pdf"],
+    "title": true,
+    "legend_loc": "out",
+    "show_obstacle": true,
+    "subplot":{
+        "active": false, 
+        "shape": null,
+        "subplot_ids": [
+          [1, 5, 10],
+          [11, 15, 20],
+          [21, 25, 30]
+        ],
+        "format": ["pdf"],
+        "title": true,
+        "legend_loc": "out",
+        "show_obstacle": true
+    } 
+},
 
   "FIRINGMAP":{
     "active": false, 
