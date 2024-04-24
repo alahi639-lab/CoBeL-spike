@@ -374,7 +374,7 @@ class Weight():
                 color = "b"
             )
             
-            self.format_plot(ax, tr, f"Trial: {tr}")
+            self.format_plot(ax, f"Trial: {tr}", tr)
             fig.tight_layout()    
             fig.savefig(os.path.join(self.fig_path, flname), format=frm, dpi = 300)
             plt.close(fig)
