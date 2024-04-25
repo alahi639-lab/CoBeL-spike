@@ -20,8 +20,7 @@ def createTitle(df, first_line_bold=False, second_line_bold=False, third_line_bo
     N_pc = df['p_ncols'].unique()[0]
     omega_nc = df['fr_noise'].unique()[0]
 
-    first_line = f"Symmetric STDP" if a_minus < 0 else f"Asymmetric STDP"
-    first_line = f"$\\mathbf{{{first_line}}}$" if first_line_bold else first_line
+    first_line = f"Symmetric STDP" if a_minus < 0 else f"$\\bf{{Asymmetric}}$" + " " + f"$\\bf{{STDP}}$"
     second_line = f"$\\mathbf{{\sigma_{{PC}} = {sigma_pc} m, N_{{PC}} = {N_pc}^2}}$" if second_line_bold else f"$\sigma_{{PC}} = {sigma_pc} m, N_{{PC}} = {N_pc}^2$"
     third_line = f"$\\mathbf{{\\Omega_{{NC}}={omega_nc}}}$" if third_line_bold else f"$\Omega_{{NC}}=${omega_nc}"
     
