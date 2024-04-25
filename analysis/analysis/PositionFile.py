@@ -529,13 +529,13 @@ class PositionFile():
             plt.close(fig)
 
     
-    def _create_trajectory(self, tr, ax, title, show_obstacle, legend_loc):
+    def _create_trajectory(self, tr, ax, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small"):
         tmp = self.grp_data.get_group(tr)
         rat_pos = tmp.to_numpy()[:, 2:]
         
-        ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=2.5)
-        ax.plot(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position')
-        ax.plot(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position')
+        ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=linewidth, zorder=1)
+        ax.scatter(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
+        ax.scatter(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position', zorder=2, s=markersize**2)
         
         ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
         ax.set_xlim(self.horiz_lim)
@@ -546,8 +546,8 @@ class PositionFile():
         ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
         ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab)
         
-        if title:
-            ax.set_title("Trial:{}".format(tr), fontsize=12) 
+        if title is not None:
+            ax.set_title(title, fontsize=titlesize) 
                 
         if show_obstacle:
             add_obstacles(ax, self.env_dict)
@@ -559,11 +559,9 @@ class PositionFile():
             add_tmaze(ax, self.env_dict)
 
         if legend_loc == 'best':
-            # "best" legend location = 0
-            # to draw the legend outside the axes requires bbox
-            ax.legend(fontsize='small')
+            ax.legend(fontsize=legendsize)
         elif legend_loc == 'out':
-            ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize='medium')  
+            ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)  
     
     # Note: Must receive a *list* of formats, even if only a single element is contained
     def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True, return_fig=False):
@@ -579,8 +577,12 @@ class PositionFile():
         if subplot_ids == None:
             figs = []
             for tr in self.tr_ids:
+                traj_title = None
+                if title:
+                    traj_title = f"Trial:{tr}"
+
                 fig, ax = plt.subplots()
-                self._create_trajectory(tr, ax, title, show_obstacle, legend_loc)
+                self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc)
                 fig.tight_layout()
                 
                 if return_fig:
@@ -610,7 +612,11 @@ class PositionFile():
                 if index == len(ids) - 1:
                     loc = legend_loc
                 
-                self._create_trajectory(tr, ax, title, show_obstacle, loc)
+                traj_title = None
+                if title:
+                    traj_title = f"Trial:{tr}"
+                
+                self._create_trajectory(tr, ax, traj_title, show_obstacle, loc)
             fig.tight_layout()
             
             if return_fig:
