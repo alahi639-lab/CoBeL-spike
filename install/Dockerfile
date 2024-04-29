@@ -65,7 +65,9 @@ ENV 	NEST_INSTALL_DIR=/cobel-spike/packages/nest-install\
 	MUSIC_PYTHON=/cobel-spike/packages/music-install/lib/python3.8/site-packages\
 	PYTHONPATH=/cobel-spike/packages/nest-install/lib/python3.8/site-packages:/cobel-spike/packages/music-install/lib/python3.8/site-packages:$PYTHONPATH\
 	LD_LIBRARY_PATH=/cobel-spike/packages/music-install/lib:/cobel-spike/packages/music-adapters-install/lib\
-	PATH=/cobel-spike/packages/nest-install/bin:/cobel-spike/packages/music-install/bin:/cobel-spike/packages/music-adapters-install/bin:$PATH
+	PATH=/cobel-spike/packages/nest-install/bin:/cobel-spike/packages/music-install/bin:/cobel-spike/packages/music-adapters-install/bin:$PATH\
+	OMPI_ALLOW_RUN_AS_ROOT=1\
+	OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
 
 #Get ubuntu packages
 RUN	TZ=Europe/Berlin &&\
