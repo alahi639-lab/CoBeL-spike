@@ -1,0 +1,9 @@
+[from]
+binary=./send.py
+np=2
+
+[to]
+binary=./receive2.py
+np=2
+
+from.p_out -> to.p_in_continuous [2]
