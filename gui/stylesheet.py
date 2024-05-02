@@ -2,7 +2,7 @@ stylesheet = """
     QMainWindow {
         background-color: #ffffff
     }
-    
+
     QPushButton {
         background-color: #909190;
         border: 1px solid #4a4d4b;
@@ -13,6 +13,18 @@ stylesheet = """
         font-size: 16px;
         margin: 4px 2px;
         border-radius: 10px;
+    }
+    
+    #accordionHeaderButton {
+        background-color: none;
+        border: none;
+        color: black;
+        padding: 0px 0px;
+        text-align: left;
+        text-decoration: none;
+        font-size: 20px;
+        font-weight: bolder;
+        margin: 4px 2px;
     }
     
     QLineEdit {
@@ -45,4 +57,6 @@ stylesheet = """
     QTabBar::tab:last {
         border-right: 1px solid #4a4d4b;
     }
+
+   
 """

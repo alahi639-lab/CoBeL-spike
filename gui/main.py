@@ -21,14 +21,14 @@ def createExampleContent(content):
     simulation_layout = QVBoxLayout()
 
     if content == "Environment":
-        original_env_params = OriginalParameters.getEnvParameters()
+        original_env_params = OriginalParameters.getAllEnvParameters()
 
         for key,value in recursive_items(original_env_params):
             label = QLabel(f"{key}: {value}")
             simulation_layout.addWidget(label) 
 
     elif content == "Network":
-        original_network_params = OriginalParameters.getNetworkParameters()
+        original_network_params = OriginalParameters.getAllNetworkParameters()
 
         for key,value in recursive_items(original_network_params):
             label = QLabel(f"{key}: {value}")
