@@ -31,14 +31,30 @@ class EnvironmentParameterWidget(QWidget):
         original_env_params = OriginalParameters.getAllEnvParameters()
         env_container = QVBoxLayout()
 
-        self.create_view_recursive_from_dict(original_env_params, None)
+        #self.create_view_recursive_from_dict(original_env_params, None)
         
         for key, value in original_env_params.items():
             if type(value) is dict:
-                params_acc_container = self.create_accordion_widget(key, QWidget())
+
+                acc_body_container = QVBoxLayout()
+                for k, v in value.items():
+                    if type(v) is dict:
+                        params_acc_container = self.create_accordion_widget(k, QWidget())
+                        acc_body_container.addLayout(params_acc_container)
+                    else:
+                        param_grid = QGridLayout()
+                        param_grid.setColumnStretch(0,1)
+                        param_grid.addWidget(QLabel(k + ":  "), 0,0)
+                        param_grid.addWidget(QLineEdit(str(v)), 0,1, alignment=Qt.AlignRight)
+                        acc_body_container.addLayout(param_grid)
+
+                acc_body_widget = QWidget()
+                acc_body_widget.setLayout(acc_body_container)
+                params_acc_container = self.create_accordion_widget(key, acc_body_widget)
                 env_container.addLayout(params_acc_container)
             else: 
                 param_grid = QGridLayout()
+                param_grid.setContentsMargins(0,0,10,0)
                 param_grid.addWidget(QLabel(key + ":  "), 0,0)
                 param_grid.addWidget(QLineEdit(str(value)), 0,1, alignment=Qt.AlignRight)
                 env_container.addLayout(param_grid)
@@ -47,6 +63,7 @@ class EnvironmentParameterWidget(QWidget):
 
         img_pixmap = QPixmap('gui/resources/imgs/network_params.png')
         img = QLabel()
+        img.setMargin(50)
         img.setPixmap(img_pixmap)
 
         env_tab_container = QHBoxLayout()

@@ -46,6 +46,7 @@ class NetworkParameterWidget(QWidget):
 
         img_pixmap = QPixmap('gui/resources/imgs/network_params.png')
         img = QLabel()
+        img.setMargin(50)
         img.setPixmap(img_pixmap)
 
         network_tab_container = QHBoxLayout()
@@ -68,6 +69,7 @@ class NetworkParameterWidget(QWidget):
 
         #create cell properties tab
         cell_properties_grid = QGridLayout()
+        cell_properties_grid.setColumnStretch(0,1)
         for i, prop in enumerate(cell_props.keys()):
             cell_properties_grid.addWidget(QLabel(prop + ":  "), i, 0)
             cell_properties_grid.addWidget(QLineEdit(str(cell_props[prop])), i, 1, alignment=Qt.AlignRight)
@@ -88,6 +90,7 @@ class NetworkParameterWidget(QWidget):
 
         #create synapsis tab
         synapsis_params_grid = QGridLayout()
+        synapsis_params_grid.setColumnStretch(0,1)
         synapsis_params_grid.setAlignment(Qt.AlignRight)
         for i, param in enumerate(syn_params.keys()):
             synapsis_params_grid.addWidget(QLabel(param + ":  "), i, 0)
@@ -104,6 +107,7 @@ class NetworkParameterWidget(QWidget):
         #--------
         
         place_grid = QGridLayout()
+        place_grid.setColumnStretch(0,1)
         place_grid.addWidget(QLabel("Model:  "), 0,0)
         model_combo_box = QComboBox()
         model_combo_box.addItem(place_model)
@@ -111,6 +115,7 @@ class NetworkParameterWidget(QWidget):
         place_grid.addWidget(model_combo_box, 0,1)
         place_grid.addWidget(QLabel("Nr. of Neurons:  "), 1,0)
         place_grid.addWidget(QLineEdit(str(num_neurons)), 1,1, alignment=Qt.AlignRight)
+        place_grid.setContentsMargins(0,0,10,0)
 
         #create accordion-body for place tab
         place_hidden_container.addLayout(place_grid)

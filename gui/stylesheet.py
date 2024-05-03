@@ -26,6 +26,10 @@ stylesheet = """
         font-weight: bolder;
         margin: 2px 2px;
     }
+
+    QGridLayout {
+        background: #909190; 
+    }
     
     QLineEdit {
         border: 1px solid #4a4d4b; 
