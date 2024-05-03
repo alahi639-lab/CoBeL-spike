@@ -12,7 +12,7 @@ stylesheet = """
         text-decoration: none;
         font-size: 16px;
         margin: 4px 2px;
-        border-radius: 10px;
+        border-radius: 3px;
     }
     
     #accordionHeaderButton {
@@ -24,12 +24,18 @@ stylesheet = """
         text-decoration: none;
         font-size: 20px;
         font-weight: bolder;
-        margin: 4px 2px;
+        margin: 2px 2px;
     }
     
     QLineEdit {
         border: 1px solid #4a4d4b; 
-        border-radius: 4;
+        border-radius: 0;
+        text-align: right;
+    }
+
+    QComboBox {
+        border: 1px solid #4a4d4b; 
+        border-radius: 0;
     }
     
     QTabWidget QScrollArea {

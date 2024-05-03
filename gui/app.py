@@ -4,6 +4,7 @@ from PyQt5.QtGui import QIcon
 from main import MainWindow, createExampleContent, createSingleExampleContent
 from windows.simulation_parameter_window import create_simulation_parameter_widget
 from windows.network_parameter_window import create_network_parameter_widget
+from windows.environment_parameter_window import create_environment_parameter_widget
 from stylesheet import stylesheet
 
 
@@ -15,7 +16,7 @@ if __name__ == '__main__':
     window = MainWindow()
 
     window.parameterWindow.addContentToSimulation(create_simulation_parameter_widget())
-    window.parameterWindow.addContentToEnvironment(createExampleContent("Environment"))
+    window.parameterWindow.addContentToEnvironment(create_environment_parameter_widget())
     window.parameterWindow.addContentToNetwork(create_network_parameter_widget())
     window.parameterWindow.addcontentToAnalysis(createExampleContent("Analysis"))
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation1"), 0, 0)

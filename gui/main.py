@@ -82,7 +82,7 @@ class MainWindow(QMainWindow):
          
         self.setParameterMenuBar()
         
-        self.resize(800, 600)
+        self.resize(1400, 800)
         self.show()
         
     

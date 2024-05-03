@@ -28,73 +28,104 @@ class NetworkParameterWidget(QWidget):
     
     def init_ui(self):
 
-        original_network_params = OriginalParameters.getAllNetworkParameters()
+        
         network_container = QVBoxLayout()
+        
+        place_container = self.create_place_accordion()
+        action_container = self.create_accordion_widget("Action", QWidget())
+        grid_container = self.create_accordion_widget("Grid", QWidget())
+        noise_container = self.create_accordion_widget("Noise", QWidget())
+        border_container = self.create_accordion_widget("Border", QWidget())
+
+        network_container.addLayout(place_container)
+        network_container.addLayout(action_container)
+        network_container.addLayout(grid_container)
+        network_container.addLayout(noise_container)
+        network_container.addLayout(border_container)
+        network_container.setAlignment(Qt.AlignTop)
+
+        img_pixmap = QPixmap('gui/resources/imgs/network_params.png')
+        img = QLabel()
+        img.setPixmap(img_pixmap)
+
+        network_tab_container = QHBoxLayout()
+        network_tab_container.addLayout(network_container)
+        network_tab_container.addWidget(img)
+
+
+        self.setLayout(network_tab_container)
+
+
+    def create_place_accordion(self):
         place_hidden_container = QVBoxLayout()
 
-
+        #get all nessecary params/dicts of params
+        original_network_params = OriginalParameters.getAllNetworkParameters()
         place_model = original_network_params['place']['model']
         num_neurons = original_network_params['place']['num_neurons']
-        p_nrows = original_network_params['place']['cells_prop']['p_nrows']
-        p_ncols = original_network_params['place']['cells_prop']['p_ncols']
-        p_row_sigma = original_network_params['place']['cells_prop']['p_row_sigma']
-        p_col_sigma = original_network_params['place']['cells_prop']['p_col_sigma']
-        rep_index = original_network_params['place']['cells_prop']['rep_index']
-        max_fr = original_network_params['place']['cells_prop']['max_fr']
+        cell_props = original_network_params['place']['cells_prop']
+        syn_params = original_network_params['place']['syn_params']
 
-        
+        #create cell properties tab
         cell_properties_grid = QGridLayout()
-        cell_properties_grid.addWidget(QLabel("p_nrows"), 0,0)
-        cell_properties_grid.addWidget(QLineEdit(str(p_nrows)), 0,1)
-        cell_properties_grid.addWidget(QLabel("p_ncols"), 1,0)
-        cell_properties_grid.addWidget(QLineEdit(str(p_ncols)), 1,1)
-        cell_properties_grid.addWidget(QLabel("p_row_sigma"), 2,0)
-        cell_properties_grid.addWidget(QLineEdit(str(p_row_sigma)), 2,1)
-        cell_properties_grid.addWidget(QLabel("p_col_sigma"), 3,0)
-        cell_properties_grid.addWidget(QLineEdit(str(p_col_sigma)), 3,1)
-        cell_properties_grid.addWidget(QLabel("rep_Index"), 4,0)
-        cell_properties_grid.addWidget(QLineEdit(str(rep_index)), 4,1)
-        cell_properties_grid.addWidget(QLabel("max_fr"), 5,0)
-        cell_properties_grid.addWidget(QLineEdit(str(max_fr)), 5,1)
+        for i, prop in enumerate(cell_props.keys()):
+            cell_properties_grid.addWidget(QLabel(prop + ":  "), i, 0)
+            cell_properties_grid.addWidget(QLineEdit(str(cell_props[prop])), i, 1, alignment=Qt.AlignRight)
+
 
         cell_properties_widget = QWidget()
         cell_properties_widget.setLayout(cell_properties_grid)
-
         cell_properties_container = self.create_accordion_widget("Cell Properties", cell_properties_widget)
-        inputs_container = self.create_accordion_widget("Inputs", QWidget())
-        targets_container = self.create_accordion_widget("Targets", QWidget())
-        synapsis_container = self.create_accordion_widget("Synapsis", QWidget())
-        dopamin_container = self.create_accordion_widget("Dopamin", QWidget())
+        #--------
 
+        #create inputs tab
+        inputs_container = self.create_accordion_widget("Inputs", QWidget())
+        #--------
+
+        #create targets tab
+        targets_container = self.create_accordion_widget("Targets", QWidget())
+        #--------
+
+        #create synapsis tab
+        synapsis_params_grid = QGridLayout()
+        synapsis_params_grid.setAlignment(Qt.AlignRight)
+        for i, param in enumerate(syn_params.keys()):
+            synapsis_params_grid.addWidget(QLabel(param + ":  "), i, 0)
+            synapsis_params_grid.addWidget(QLineEdit(str(syn_params[param])), i, 1, alignment=Qt.AlignRight)
+
+        synapsis_params_widget = QWidget()
+        synapsis_params_widget.setStyleSheet("")
+        synapsis_params_widget.setLayout(synapsis_params_grid)
+        synapsis_params_container = self.create_accordion_widget("Synapsis", synapsis_params_widget)
+        #--------
+
+        #create dopamin tab
+        dopamin_container = self.create_accordion_widget("Dopamin", QWidget())
+        #--------
         
         place_grid = QGridLayout()
-        place_grid.addWidget(QLabel("Model"), 0,0)
+        place_grid.addWidget(QLabel("Model:  "), 0,0)
         model_combo_box = QComboBox()
         model_combo_box.addItem(place_model)
+        model_combo_box.setEditable(False)
         place_grid.addWidget(model_combo_box, 0,1)
-        place_grid.addWidget(QLabel("Nr. of Neurons"), 1,0)
-        place_grid.addWidget(QLineEdit(str(num_neurons)), 1,1)
-        
+        place_grid.addWidget(QLabel("Nr. of Neurons:  "), 1,0)
+        place_grid.addWidget(QLineEdit(str(num_neurons)), 1,1, alignment=Qt.AlignRight)
 
+        #create accordion-body for place tab
         place_hidden_container.addLayout(place_grid)
         place_hidden_container.addLayout(cell_properties_container)
         place_hidden_container.addLayout(inputs_container)
         place_hidden_container.addLayout(targets_container)
-        place_hidden_container.addLayout(synapsis_container)
+        place_hidden_container.addLayout(synapsis_params_container)
         place_hidden_container.addLayout(dopamin_container)
 
         place_widget = QWidget()
         place_widget.setLayout(place_hidden_container)
+        place_container = self.create_accordion_widget("Place", place_widget, True) #True: is already open at start
+        #----------
 
-        place_container = self.create_accordion_widget("Place", place_widget, True)
-
-        network_container.addLayout(place_container)
-        network_container.addWidget(QLabel("Action"))
-        network_container.addWidget(QLabel("Grid"))
-        network_container.addWidget(QLabel("Noise"))
-        network_container.addWidget(QLabel("Border"))
-        self.setLayout(network_container)
-
+        return place_container
 
     def on_accordion_clicked(self,acc_body, acc_button):
         acc_body.setHidden(not acc_body.isHidden())
@@ -109,13 +140,14 @@ class NetworkParameterWidget(QWidget):
         else:
             acc_button.setIcon(iconOpen)
 
-    def create_accordion_widget(self, acc_title, acc_body_widget, hidden = False):
+    #creates a button (accordion header) and links it with given QWidget (accordion body), that gets hidden/shows when accordion header is clicked
+    def create_accordion_widget(self, acc_title, acc_body_widget, hidden_at_start = False):
         vContainer = QVBoxLayout()
         vContainer.setAlignment(Qt.AlignLeft)
         acc_button = QPushButton(acc_title, objectName='accordionHeaderButton')
 
         acc_body_widget.setContentsMargins(50,0,0,0)
-        acc_body_widget.setHidden(hidden)
+        acc_body_widget.setHidden(hidden_at_start)
 
         acc_button.clicked.connect(lambda: self.on_accordion_clicked(acc_body_widget, acc_button))
         self.on_accordion_clicked(acc_body_widget, acc_button)
