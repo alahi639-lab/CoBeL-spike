@@ -30,3 +30,4 @@ openfield/nest_openfield.music
 **/.DS_Store
 venv
 packages
+/.vscode
