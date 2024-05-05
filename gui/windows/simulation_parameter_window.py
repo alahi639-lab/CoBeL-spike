@@ -9,7 +9,7 @@ class SimulationParameterWidget(QWidget):
     def init_ui(self):
         self.layout = QVBoxLayout(self)
 
-        original_sim_params = OriginalParameters.getSimParameters()
+        original_sim_params = OriginalParameters.getAllSimParameters()
         origianl_trial_params = original_sim_params['trial_params']
         
         self.input_fields = [
