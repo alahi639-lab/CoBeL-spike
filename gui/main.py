@@ -2,6 +2,9 @@ from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QMainWindow, QAct
 from PyQt5.QtCore import Qt
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
+import subprocess
+import signal
+import os
 
 
 
@@ -71,7 +74,21 @@ class MainWindow(QMainWindow):
         self.main_layout.setCurrentIndex(0)
         self.removeMenuBar()
         self.setParameterMenuBar()
-
+        
+        os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
+        """
+        print("HELLO")
+        while self.process.poll() is None:
+            self.process.kill()
+            print(f"STATUS {self.process.poll()}, PID: {self.process.pid}")
+        print("WORLD")
+        """
+        """
+        status = self.process.poll()
+        print(f"PROCESS: {self.process}, STATUS: {status}")
+        self.process.kill()
+        self.process.wait() 
+        """
 
     def setAnimationWindow(self):
         # check the content in the text boxes
@@ -97,6 +114,14 @@ class MainWindow(QMainWindow):
         self.main_layout.setCurrentIndex(1)
         self.removeMenuBar()
         self.setAnimationMenuBar()
+        
+        # Start the simulation
+        self.process = subprocess.Popen(
+            f"./run_sim_openfield_recursive.sh {startSeed} {endSeed}",
+            shell=True,
+            text=True,
+            preexec_fn=os.setsid
+        )
                 
         
     def setParameterMenuBar(self):
