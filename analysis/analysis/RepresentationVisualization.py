@@ -13,7 +13,6 @@ from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 class RepresentationVisualization():
     """ Plotting a representation of firing maps.
     """
-
     def __init__(self, data_path, flname, fig_path, cal_covarage, firing_rate_quota, param_file, resolution=20):
         self.read_sim_data(data_path='../openfield', sim_file=param_file['sim'], env_file=param_file['env'])
         
@@ -45,11 +44,13 @@ class RepresentationVisualization():
         ################
         self.firing_rate_quota = firing_rate_quota
 
+
     def assign_fig_margin(self):
         if self.cal_covarage:
             return 0
         else:
             return 0.2
+
 
     def read_sim_data(self, data_path, sim_file, env_file):
         """ This function reads the simulation parameters in the json file.
@@ -132,6 +133,7 @@ class RepresentationVisualization():
                 field[yi, xi] = point_fr
         return field
 
+
     def compute_place_firingfield(self, pars):
         """ returns the firing field of a single place cell.
         Parameters
@@ -156,6 +158,7 @@ class RepresentationVisualization():
                 j = ((y - pars[1]) / pars[3]) ** 2
                 field[xi, yi] = np.exp(-(i + j) / 2) * pars[5]
         return field
+
 
     def compute_border_firingfield(self, pars):
         """ returns the firing field of a single border cell.
@@ -183,6 +186,7 @@ class RepresentationVisualization():
                         # x and y are swapped here due to the way that pcolor works, see matplotlib page for details
                         field[yi, xi] = pars[5]  
         return field
+
 
     def write_header(self):
         """ Writing the header of the performance data file.
@@ -217,31 +221,6 @@ class RepresentationVisualization():
 
         self.log_file.write('\n')
 
-    #TODO: remove (commented in 446)
-    def save_coverage_log(self):
-        ############
-        place_params = self.nps['place']['cells_prop']
-        grid_params = self.nps['grid']['cells_prop']
-        self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format(place_params['p_nrows'],
-                                                          place_params['p_ncols'],
-                                                          place_params['p_row_sigma'],
-                                                          place_params['p_col_sigma'],
-                                                          place_params['max_fr']))
-        self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format(grid_params['g_nrows'][0],
-                                                          grid_params['g_ncols'][0],
-                                                          grid_params['g_kappa'][0],
-                                                          grid_params['g_lambda'][0],
-                                                          grid_params['max_fr'][0]))
-        # self.log_file.write('{}\t{}\t{}\t{}\t{}\t'.format(grid_params['g_nrows'][1],
-        #                                                   grid_params['g_ncols'][1],
-        #                                                   grid_params['g_kappa'][1],
-        #                                                   grid_params['g_lambda'][1],
-        #                                                   grid_params['max_fr'][1])),
-        self.log_file.write('{}\t{}'.format(self.mean_coverage,
-                                            self.firing_rate_quota))
-        self.log_file.write('\n')
-
-    ###############
 
     def calculate_covarage(self, center, field):
         mean_ind_field = np.min(field)
@@ -251,6 +230,7 @@ class RepresentationVisualization():
         coverage_rate = np.count_nonzero(field > env_fr_thold) / np.prod(field.shape)
         field = np.where(field < env_fr_thold, 0, field)
         return field, coverage_rate
+
 
     def plot_firing_maps(self, frm='pdf', save=True, plot_inds=True, pop_up=False, show_obs=False, cell_type=None):
         """
@@ -442,7 +422,7 @@ class RepresentationVisualization():
             self.log_file = open(field_data_path, 'a')  # creates the text file
             if not file_exists:
                 self.write_header()
-#            self.save_coverage_log()
+
                 
     def plot_firing_maps_on_ax(self, ax, show_obs=False):
         """

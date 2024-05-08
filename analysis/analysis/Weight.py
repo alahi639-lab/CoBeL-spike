@@ -325,7 +325,7 @@ class Weight():
             vector_field = self.vector_field(time)
             
             path = os.path.join(self.fig_path, f"VectorField_{tr}_{time}_ms")
-            if not os.path.exists(path):
+            if not os.path.exists(path) and plot_ind:
                 os.system("mkdir " + path)
                 
             for i in range(len(vector_field[0, :])):
@@ -379,7 +379,7 @@ class Weight():
             fig.savefig(os.path.join(self.fig_path, flname), format=frm, dpi = 300)
             plt.close(fig)
 
-    #TODO: check because of self.hide_goal and tr
+
     def format_plot(self, ax, title=None, tr=None):
         if not self.hide_goal:
             add_goal_zone(ax, self.sim_dict, tr=tr)
@@ -942,84 +942,8 @@ class Weight():
         return var
 
 
-'''              
-    def plot_delta_w_single(self, start=1, end=None, pop='place', frm='pdf'):
-        """
-        plots the change in the vector field across trials
-        Warning: delta_W_helper should generally be used instead of this 
-        function, as it handles normalization much better
-        
-        Parameters
-        ----------
-        start : int
-            starting trial to calculate
-        end : int
-            ending trial to calculate
-        """
-        self.read_files(cell_type=pop)
-        if end == None or end > self.sim_dict['max_num_trs']:
-            end = self.sim_dict['max_num_trs']
-        if start < 1:
-            start = 1
-
-        start_t = self.tr_start_times.at[start, 'time']
-        end_t = self.tr_end_times.at[end, 'time']
-        
-        start_field = self.vector_field(start_t*1000)
-        end_field = self.vector_field(end_t*1000)
-        delta_field = end_field - start_field
-        delta_sum = np.sum(delta_field, axis=1)   
-        # trim outliers and mark them for recoloring
-        delta_field, outlier_i = Weight.trim_outliers_zscore(delta_field, threshold=3)
-        cmap = ListedColormap(['black', 'red'])
-        norm = BoundaryNorm([0, 2, 4], 2)             # Boundary values are arbitrary 
-        arrow_c = np.full_like(delta_field[0, :], 1)  # since each value is set explicitly
-        np.put(arrow_c,outlier_i, 3)
-
-        delta_field = Weight.normalize_vec(delta_field,
-                                                self.x_range,
-                                                self.y_range)
-        
-        flname = '{}_vectorfield-delta_tr{}-{}.{}'.format(pop, start, end, frm)
-        title = fr'$ \Delta w _{{tr~{start} - tr~{end}}}: {start_t:.2f}s-{end_t:.2f}s$'
-        if start == end:
-            flname = '{}_vectorfield-delta_tr{}.{}'.format(pop, start, frm)
-            print('\tWeight: Plotting vector field delta for trial {}'.format(start) +
-              ' and saving it as {} ...\n'.format(flname))
-            title = fr'$ \Delta w _{{tr~{start}}}: {start_t:.2f}s-{end_t:.2f}s$'
-        else:
-            print('\tWeight: Plotting vector field delta for trials {} - {}'.format(start, end) +
-              ' and saving it as {} ...\n'.format(flname))      
-        fig, ax = plt.subplots()
-        
-        q = ax.quiver(self.place_locs[:, 0],
-                  self.place_locs[:, 1],
-                  delta_field[0, :],
-                  delta_field[1, :],
-                  arrow_c,
-                  scale_units='xy',
-                  angles='xy',
-                  scale=0.5,
-                  norm=norm,
-                  cmap=cmap)
-        
-        self.format_plot(ax, 'Trials {} - {} (t={:.2f}s - {:.2f}s)'.format(start, end, start_t, end_t))
-        plt.quiverkey(q, 1.2, .9, .2, 'real', color='k', labelpos='E')
-        plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
-        
-        if not self.hide_goal:
-            add_goal_zone(ax, self.sim_dict, tr=end)
-        
-        if self.env_dict['environment']['obstacles']['flag']:
-            add_obstacles(ax, self.env_dict)
-        
-        fig.savefig(os.path.join(self.fig_path, flname), format=frm)
-        plt.close(fig)
-        
-        return delta_sum
-
-    
-        def plot_vector_field(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False):
+    # TODO: very similiar to vector_field_batch
+    def plot_vector_field(self, fl_suffix='', frm='pdf', cell_type='place', border_flag=False, show_obs=False):
         """
         plots the vector feedforward weight of each cell of the desired type 
         and represents an arrow at the topological position of that cell
@@ -1064,16 +988,16 @@ class Weight():
         for time in self.times:
             flname = 'vectorfield-weight_{}-{:.0f}ms-{}.{}'.format(cell_type[0], time, fl_suffix, frm)
             print('\tWeight: Plotting vector field for time {}'.format(time) +
-                  ' and saving it as {} ...\n'.format(flname))
+                    ' and saving it as {} ...\n'.format(flname))
             fig, ax = plt.subplots()
             vector_field = self.vector_field(time)
             ax.quiver(self.place_locs[:, 0],
-                      self.place_locs[:, 1],
-                      vector_field[0, :],
-                      vector_field[1, :],
-                      scale_units='xy',
-                      angles='xy',
-                      scale=scale)
+                        self.place_locs[:, 1],
+                        vector_field[0, :],
+                        vector_field[1, :],
+                        scale_units='xy',
+                        angles='xy',
+                        scale=scale)
             
             self.format_plot(ax, 't = {} ms'.format(time))
             ax.set_xlabel('x')
@@ -1102,4 +1026,3 @@ class Weight():
                 self.vector_border(ax, ls='dotted')
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
             plt.close(fig)
-'''

@@ -469,30 +469,6 @@ class MultipleAnalysis():
             item.pop()
             item.pop()
 
-    #TODO: not used
-    def animate_tr_by_tr_DA(self, dopamine, frame_dur=100, dpi=100):
-        """ 
-        create animation based on the time stamps (separating the trials)        
-            derived from the spiking data of the dopamine neurons.
-        Parameters
-        ----------
-        frame_dur : float, optional
-            duration of individual frames in ms. The default is 100.
-
-        Returns
-        -------
-        None.
-
-        """
-        dopamine = SpikefileNest(self.path, f'{dopamine}.gdf', fig_path=self.fig_path)
-        dop_spks = dopamine.spk_data.get_group(0).time.values
-        ids = np.hstack((np.where(np.abs(np.diff(dop_spks) - 0.1) > 1e-2)[0], -1))
-        reward_times_end = np.hstack((dop_spks[ids], self.entries["loc"][0].pos_time[-1]))
-        reward_times_st = np.hstack((0, dop_spks[ids]))
-        for idx, (ts, es) in enumerate(zip(reward_times_st, reward_times_end)):
-            print('\nRendering animation for trial #{} distinguished by DA spike times'.format(idx + 1))
-            self.__animate(frame_dur=frame_dur, mov_st_time=ts, mov_end_time=es, dpi=dpi, fl_suffix='DA_spk-tr{}'.format(idx+1))
-
 
     def animate_tr_by_tr_loc(self, frame_dur=100, trials=[], summary=True, dpi=100):
         """ 
