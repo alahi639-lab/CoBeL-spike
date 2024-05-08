@@ -1,5 +1,6 @@
+from misc import set_params_plots, get_formats, get_figure_size_multiplier
+
 import matplotlib.pyplot as plt
-import matplotlib as mpl
 import pandas as pd
 
 
@@ -32,7 +33,7 @@ def add_legend(ax, colors=['red', 'green', 'blue'], markers = ["*","o","*"], lab
     ax.legend(loc='best', frameon=True)
 
 
-def plot_sigma(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*","o","*"], trials=[10, 20, 30], p_sigma_value=0.2, title_addition=False):
+def plot_sigma(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*","o","*"], trials=[10, 20, 30], p_sigma_value=0.2, xticks=[0, 20, 40, 60, 80, 100], title_addition=False):
     data = df[df['p_sigma'] == p_sigma_value]
 
     for color, marker, trial in zip(colors, markers, trials):
@@ -52,7 +53,8 @@ def plot_sigma(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*","
     ax.set_ylabel(column['title'])
     ax.set_xlabel(f"$N_{{PC}}$")
 
-    ax.set_xticklabels(f'{xtick:.0f}²' for xtick in ax.get_xticks())
+    ax.set_xticks(xticks)
+    ax.set_xticklabels([f'{xtick:.0f}²' for xtick in xticks])
     ax.set_yticks(column['y_ticks'])
 
     
@@ -68,7 +70,7 @@ def plot_N(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*","o","
         x = trial_data['p_sigma'].tolist()
         ax.plot(x, y, marker=marker, color=color)
     
-    ax.set_title(f"$N_{{PC}} = {p_ncols_value}~m$")
+    ax.set_title(f"$N_{{PC}} = {p_ncols_value}^2$")
     ax.set_ylabel(column['title'])
     ax.set_xlabel(f'$\sigma_{{PC}} [m]$')
 
@@ -76,7 +78,7 @@ def plot_N(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*","o","
     ax.invert_xaxis()
 
 
-def plot_N_sigma(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*","o","*"], trials=[10, 20, 30]):
+def plot_N_sigma(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*","o","*"], trials=[10, 20, 30], xticks=[0, 20, 40, 60, 80, 100]):
     epsilon = 0.5  # Tolerance for comparing the product to 4.2
     data = df[(df['p_ncols'] * df['p_sigma']).abs().sub(4.2).abs() < epsilon]
 
@@ -92,7 +94,8 @@ def plot_N_sigma(ax, df, column, colors=['red', 'green', 'blue'], markers = ["*"
     ax.set_ylabel(column['title'])
     ax.set_xlabel("$N_{PC}, \sigma_{PC}$")
     ax.set_yticks(column['y_ticks'])
-    labels_inf = [f'{xtick:.0f}²'+"\n{}".format(round(4.2/xtick,2)) for xtick in ax.get_xticks()]
+    ax.set_xticks(xticks)
+    labels_inf = [f'{xtick:.0f}²'+f"\n{' ' if xtick==0 else round(4.2/xtick,2)}" for xtick in xticks]
     labels = [s.replace("0²\ninf", "0") for s in labels_inf]
     ax.set_xticklabels(labels)
 
@@ -109,27 +112,22 @@ rows = [
     {'title':'minimum proximity', 'data_column': 'proximity_min', 'y_ticks': [0, 0.1, 0.2, 0.3, 0.4, 0.5]}
 ]
 
-
-mpl.rcParams['xtick.labelsize'] = 15
-mpl.rcParams['ytick.labelsize'] = 15 
-mpl.rcParams['axes.titlesize'] = 20
-mpl.rcParams['axes.labelsize'] = 18
-mpl.rcParams['axes.linewidth'] = 2
-mpl.rcParams['lines.linewidth'] = 5
-mpl.rcParams['lines.markersize'] = 12.5
-mpl.rcParams['legend.fontsize'] = 18
-padding_title = 30
-
 data_path = "summary_beh_dataframe_final.csv"
-formats = ["pdf", "jpg", "png", "svg"]
+data_path_old_data = "complete_beh_data_formatted.csv"
 merging_columns = ['trial', 'p_ncols', 'p_sigma']
 
+set_params_plots()
 for row in rows:
-    fig, axes = plt.subplots(3, 3, figsize=(15, 15))
+    fig, axes = plt.subplots(3, len(df_specs), figsize=(len(df_specs)*get_figure_size_multiplier(), 3*get_figure_size_multiplier()))
     add_legend(axes[0, 0])
 
     for i, df_spec in enumerate(df_specs):
         df = load_filtered_data(data_path, df_spec['a_plus'], df_spec['a_minus'], df_spec['fr_noise'])
+
+        if row['data_column'] == 'tr_duration':
+            df_beh_data = load_filtered_data(data_path_old_data, df_spec['a_plus'], df_spec['a_minus'], df_spec['fr_noise'])
+            df = pd.concat([df, df_beh_data], ignore_index=True)
+
         title = create_title()
 
         df = df.groupby(merging_columns+[row['data_column']]).mean()
@@ -140,5 +138,5 @@ for row in rows:
         plot_N_sigma(axes[2, i], df, row)
 
     fig.tight_layout()
-    for frm in formats:
+    for frm in get_formats():
         fig.savefig(f"../../data/escape_latencies_{row['data_column']}.{frm}")

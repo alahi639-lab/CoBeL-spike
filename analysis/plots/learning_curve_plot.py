@@ -1,4 +1,4 @@
-from misc import set_params_plots, get_padding_title, get_formats
+from misc import set_params_plots, get_padding_title, get_formats, get_figure_size_multiplier
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
@@ -92,22 +92,13 @@ yticks = {
     'proximity': [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
 }
 
-mpl.rcParams['xtick.labelsize'] = 15
-mpl.rcParams['ytick.labelsize'] = 15 
-mpl.rcParams['axes.titlesize'] = 20
-mpl.rcParams['axes.labelsize'] = 18
-mpl.rcParams['axes.linewidth'] = 2
-mpl.rcParams['lines.linewidth'] = 5
-mpl.rcParams['lines.markersize'] = 12.5
-mpl.rcParams['legend.fontsize'] = 18
-padding_title = 30
 
 data_path = "summary_beh_dataframe.csv"
-formats = ["pdf", "jpg", "png", "svg"]
 merging_columns = ['trial', 'p_ncols', 'p_sigma', 'A_plus', 'p_max_fr', 'goal_size1', 'goal_x', 'goal_y', 'trial_switch', 'with_trial_switch']
 rows = [r'$\tau$[s]', 'DTW', 'minimum proximity']
-fig, axes = plt.subplots(3, 4, figsize=(20, 15))
 
+set_params_plots()
+fig, axes = plt.subplots(3, 4, figsize=(4*get_figure_size_multiplier(), 3*get_figure_size_multiplier()))
 add_legend(axes[0, 0])
 
 for i, row in enumerate(rows):
@@ -140,7 +131,7 @@ for i, df_spec in enumerate(df_specs):
     axes[1, i].set_yticks(yticks['DTW'])
     axes[2, i].set_yticks(yticks['proximity'])
 
-    axes[0, i].set_title(title, pad=padding_title)
+    axes[0, i].set_title(title, pad=get_padding_title())
     axes[-1, i].set_xlabel("Trials")
 
 
@@ -162,5 +153,5 @@ for i, df_spec in enumerate(df_specs):
 
 
 fig.tight_layout()
-for frm in formats:
+for frm in get_formats():
     fig.savefig(f"../../data/learning_curve.{frm}")
