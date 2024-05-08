@@ -60,4 +60,4 @@ for i, (start, end) in enumerate(zip(start_times, end_times)):
 
 
 for frm in formats:
-    fig.savefig(f"vector_mosaic.{frm}")
+    fig.savefig(f"../../data/vector_mosaic.{frm}")

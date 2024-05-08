@@ -1,3 +1,5 @@
+from misc import set_params_plots, get_padding_title, get_formats
+
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import pandas as pd
@@ -96,7 +98,8 @@ mpl.rcParams['axes.titlesize'] = 20
 mpl.rcParams['axes.labelsize'] = 18
 mpl.rcParams['axes.linewidth'] = 2
 mpl.rcParams['lines.linewidth'] = 5
-plt.rcParams['legend.fontsize'] = 18
+mpl.rcParams['lines.markersize'] = 12.5
+mpl.rcParams['legend.fontsize'] = 18
 padding_title = 30
 
 data_path = "summary_beh_dataframe.csv"
@@ -107,8 +110,8 @@ fig, axes = plt.subplots(3, 4, figsize=(20, 15))
 
 add_legend(axes[0, 0])
 
-for j, row in enumerate(rows):
-    axes[j, 0].set_ylabel(row)
+for i, row in enumerate(rows):
+    axes[i, 0].set_ylabel(row)
 
 for i, df_spec in enumerate(df_specs):
     df = load_filtered_data(data_path, df_spec['a_plus'], df_spec['a_minus'], df_spec['p_sigma'], df_spec['p_ncols'], df_spec['fr_noise'])
@@ -160,4 +163,4 @@ for i, df_spec in enumerate(df_specs):
 
 fig.tight_layout()
 for frm in formats:
-    fig.savefig(f"../data/learning_curve.{frm}")
+    fig.savefig(f"../../data/learning_curve.{frm}")
