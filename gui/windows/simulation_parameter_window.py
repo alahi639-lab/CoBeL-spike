@@ -131,7 +131,7 @@ class SimulationParameterWidget(QWidget):
         start_pos_accordion = self.create_accordion_layout("Start Position", start_pos_layout, hidden_at_start=False)
         return start_pos_accordion
 
-    def get_goal_pos(self, trial_params, add_delete_button=False):
+    def get_goal_pos(self, trial_params, add_delete_button=False, goal_count=1):
         goal_pos_layout = QGridLayout()
         goal_pos_layout.setColumnStretch(0, 1)
         goal_pos_layout.addWidget(QLabel("Goal Shape"), 0, 0)
@@ -142,10 +142,10 @@ class SimulationParameterWidget(QWidget):
         goal_pos_layout.addWidget(QLineEdit(str(trial_params.get('goal_x', [0.0])[0])), 2, 1, alignment=Qt.AlignLeft)
         goal_pos_layout.addWidget(QLabel("Goal y"), 3, 0)
         goal_pos_layout.addWidget(QLineEdit(str(trial_params.get('goal_y', [0.0])[0])), 3, 1, alignment=Qt.AlignLeft)
-        goal_pos_accordion = self.create_accordion_layout("Goal Position", goal_pos_layout, hidden_at_start=False, add_delete_button=add_delete_button)
+        goal_pos_accordion = self.create_accordion_layout(f"Goal Position {goal_count}", goal_pos_layout, hidden_at_start=False, add_delete_button=add_delete_button, delete_button_name='deleteGoalButton')
         return goal_pos_accordion
             
-    def create_accordion_layout(self, acc_title, acc_body_layout, hidden_at_start=True, add_delete_button=False):
+    def create_accordion_layout(self, acc_title, acc_body_layout, hidden_at_start=True, add_delete_button=False, delete_button_name='deleteTrialButton'):
         # Turn acc_body_layout into a widget
         acc_body_widget = QWidget()
         acc_body_widget.setLayout(acc_body_layout)
@@ -166,7 +166,7 @@ class SimulationParameterWidget(QWidget):
         if add_delete_button:
             delete_button = QPushButton("-")
             delete_button.clicked.connect(self.on_delete_trial_clicked)
-            delete_button.setObjectName('deleteTrialButton')
+            delete_button.setObjectName(delete_button_name)
             delete_button.setFixedWidth(40) 
             delete_button.setFixedHeight(40)
             button_layout.addWidget(delete_button)
@@ -212,7 +212,6 @@ class SimulationParameterWidget(QWidget):
         add_button_layout.setObjectName('addGoalButtonLayout')
         return add_button_layout
 
-
     def on_add_goal_clicked(self):
         all_sim_params = self.original_sim_params
         trial_params = all_sim_params.get('trial_params', {})
@@ -225,13 +224,17 @@ class SimulationParameterWidget(QWidget):
         parent_of_immediate = immediate_parent_widget.parentWidget()
         parent_layout = parent_of_immediate.layout()
 
+        # get length of the parent layout
+        nr_of_widgets = parent_layout.count()
+
         # add goal position accordion
-        goal_pos_accordion = self.get_goal_pos(trial_params, add_delete_button=True)
+        goal_pos_accordion = self.get_goal_pos(trial_params, add_delete_button=True, goal_count=nr_of_widgets - 2)
         add_goal_button_layout = self.get_add_goal_button_layout()
         # remove the add goal button layout
         parent_layout.removeWidget(immediate_parent_widget)
         parent_layout = self.add_layout_to_layout(goal_pos_accordion, parent_layout)
-        parent_layout = self.add_layout_to_layout(add_goal_button_layout, parent_layout)
+        if nr_of_widgets - 2 < 2:
+            parent_layout = self.add_layout_to_layout(add_goal_button_layout, parent_layout)
 
     def on_add_trial_clicked(self):
         add_trial_button_layout = self.sender().parentWidget().layout()
@@ -255,8 +258,15 @@ class SimulationParameterWidget(QWidget):
         return delete_trial_button_layout
     
     def on_delete_trial_clicked(self):
-        delete_button_layout = self.sender().parentWidget().layout()
-        self.sim_params_layout.removeWidget(delete_button_layout.parentWidget())
+        button_widget = self.sender()
+        name_of_the_button = button_widget.objectName()
+        immediate_parent_widget = button_widget.parentWidget()
+        parent_of_immediate = immediate_parent_widget.parentWidget()
+        parent_layout = parent_of_immediate.layout()
+        self.sim_params_layout.removeWidget(immediate_parent_widget.layout().parentWidget())
+        if name_of_the_button == 'deleteGoalButton':
+            add_goal_button_layout = self.get_add_goal_button_layout()
+            parent_layout = self.add_layout_to_layout(add_goal_button_layout, parent_layout)
 
     def add_layout_to_layout(self, layout_1, layout_2):
         """Converts layout_1 to a widget and adds it to layout_2."""
