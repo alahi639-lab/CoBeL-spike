@@ -65,17 +65,17 @@ class OpenFieldEnv(gym.Env):
         
         self.host = socket.gethostname()
         self.port = 42069
-        self.socket = socket.socket()
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.socket.settimeout(5)
         try:
             self.socket.connect((self.host, self.port))
             self.connected = True
-        except socket.error:
+        except socket.error as e:
+            print(f"[CONNECTION NOT POSSIBLE] {e}")
             self.connected = False
             
         
-        
-
     def read_trials_params(self):
         with open('sim_params.json', 'r') as fl:
             sim_dict = json.load(fl)
@@ -185,10 +185,6 @@ class OpenFieldEnv(gym.Env):
         if self.connected:
             serialized_data = pickle.dumps((self.crnt_trial_num, runtime, position[0], position[1]))
             self.socket.send(serialized_data)
-
-        
-        
-        
 
         crnt_trial_time = runtime - self.prev_tr_end
         

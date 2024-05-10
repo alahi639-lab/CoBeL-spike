@@ -14,7 +14,7 @@ if __name__ == '__main__':
     window.parameterWindow.addContentToEnvironment(createExampleContent("Environment"))
     window.parameterWindow.addContentToNetwork(createExampleContent("Network"))
     window.parameterWindow.addcontentToAnalysis(createExampleContent("Analysis"))
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation1"), 0, 0)
+    #window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation1"), 0, 0)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation3"), 0, 2)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation4"), 1, 0)

@@ -2,6 +2,7 @@ from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QMainWindow, QAct
 from PyQt5.QtCore import Qt
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
+from widgets.trajectory_animation import TrajectoryAnimation
 import subprocess
 import signal
 import os
@@ -75,20 +76,12 @@ class MainWindow(QMainWindow):
         self.removeMenuBar()
         self.setParameterMenuBar()
         
+        self.trajectory_animation.stop_animation()
+        self.trajectory_animation.stop_listening()
+        del self.trajectory_animation
+        
         os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
-        """
-        print("HELLO")
-        while self.process.poll() is None:
-            self.process.kill()
-            print(f"STATUS {self.process.poll()}, PID: {self.process.pid}")
-        print("WORLD")
-        """
-        """
-        status = self.process.poll()
-        print(f"PROCESS: {self.process}, STATUS: {status}")
-        self.process.kill()
-        self.process.wait() 
-        """
+
 
     def setAnimationWindow(self):
         # check the content in the text boxes
@@ -114,6 +107,11 @@ class MainWindow(QMainWindow):
         self.main_layout.setCurrentIndex(1)
         self.removeMenuBar()
         self.setAnimationMenuBar()
+        
+        # Set the trajectory animation
+        self.trajectory_animation = TrajectoryAnimation()
+        self.animationWindow.addContentToAnimation(self.trajectory_animation, 0, 0)
+        self.trajectory_animation.start_animation()
         
         # Start the simulation
         self.process = subprocess.Popen(

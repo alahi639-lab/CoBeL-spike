@@ -31,7 +31,7 @@ PLOT_WEIGHT_CHANGE = False
 PLOT_WEIGHT_CHANGE_ROTATED = False
 DTW = False
 DTW_OPT = False
-PLOT_PERFORMANCE = True
+PLOT_PERFORMANCE = False
 
 # System call
 os.system("")
