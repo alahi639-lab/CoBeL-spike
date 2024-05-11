@@ -13,7 +13,6 @@ class SimulationParams:
         # Logic to add a new trial with default or empty parameters
         trial_params = self.create_default_trial_params()
         self.ui_model['trial_params'].append(trial_params)
-        return trial_params
 
     def delete_trial(self, trial_id):
         # Remove a trial by index or ID

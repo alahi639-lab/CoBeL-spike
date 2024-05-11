@@ -39,43 +39,42 @@ class SimulationParameterWidget(QWidget):
 
     def add_simulation_parameters_section(self):
         # Scroll area for parameters
-        scroll_area = QScrollArea()
-        scroll_area.setWidgetResizable(True)
-        scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.sim_params_widget = QWidget()
-        scroll_area.setWidget(self.sim_params_widget)
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
-        # Layout for the parameters inside the scrollable area
-        self.sim_params_layout = QVBoxLayout()
-        self.sim_params_widget.setLayout(self.sim_params_layout)
-        self.sim_params_layout.setAlignment(Qt.AlignTop)
+        # Create a new sim_params_widget
+        self.sim_params_widget = None
 
         # Initial trial configuration (modularized to allow dynamic updates)
         self.update_simulation_parameters()
 
         # Add to main layout
-        self.layout.addWidget(scroll_area)
+        self.layout.addWidget(self.scroll_area)
 
     def update_simulation_parameters(self):
-        # Clear existing layouts/widgets
-        for i in reversed(range(self.sim_params_layout.count())): 
-            widget_to_remove = self.sim_params_layout.itemAt(i).widget()
-            if widget_to_remove:
-                self.sim_params_layout.removeWidget(widget_to_remove)
-                widget_to_remove.setParent(None)
+        # Remove the old sim_params_widget and its layout if it exists
+        if self.sim_params_widget:
+            self.sim_params_widget.deleteLater()  # Ensure the old widget is marked for deletion
 
-        # Adding trial config sections based on model data
+        # Create a new sim_params_widget
+        self.sim_params_widget = QWidget()
+        self.sim_params_layout = QVBoxLayout(self.sim_params_widget)
+        self.sim_params_layout.setAlignment(Qt.AlignTop)
+
+        # Populate the new sim_params_layout
         ui_model = self.controller.get_ui_model()  # Controller fetches model data
         for index, trial_params in enumerate(ui_model["trial_params"]):
-            print(f"Trial {index} Params: {trial_params}")
             self.sim_params_layout.addLayout(self.create_trial_config_layout(trial_params, index))
 
-    def create_trial_config_layout(self, trial_params, index):
-        # Layout for trial config
-        layout = QVBoxLayout()
-        layout.addWidget(QLabel(f"Trial {index+1} Config"))
-        # Add more widgets as needed
+        # Add the add trial button
+        add_trial_button_layout = self.get_add_trial_button_layout()
+        self.sim_params_layout.addLayout(add_trial_button_layout)
 
+        # Set the new widget in the scroll area again
+        self.scroll_area.setWidget(self.sim_params_widget)
+
+    def create_trial_config_layout(self, trial_params, index):
         # create a vertical layout for the trial parameters
         trial_config_layout = QVBoxLayout()
 
@@ -104,7 +103,6 @@ class SimulationParameterWidget(QWidget):
             goal_pos_accordion = self.get_goal_pos(goal_position, add_delete_button=add_delete_button, goal_count=i+1)
             trial_config_layout = self.add_layout_to_layout(goal_pos_accordion, trial_config_layout)
             if i+1 == number_of_goals and i+1 != 2:
-                print(i+1 == number_of_goals and i+1 != 2)
                 add_goal_button_layout = self.get_add_goal_button_layout()
                 trial_config_layout = self.add_layout_to_layout(add_goal_button_layout, trial_config_layout)
 
@@ -114,8 +112,14 @@ class SimulationParameterWidget(QWidget):
         if index + 1 > 1:
             add_delete_button = True
 
-        trial_config_layout.setObjectName(f"trialConfigLayout{index + 1}")
-        trial_config_accordion = self.create_accordion_layout(f"Trial Config {index + 1}", trial_config_layout, True, add_delete_button)
+        trial_config_layout.setObjectName(f"trialConfigLayout_{str(index)}")
+        trial_config_accordion = self.create_accordion_layout(
+            f"Trial Config {index + 1}", 
+            trial_config_layout, 
+            False, 
+            add_delete_button,
+            delete_button_name=f'deleteTrialButton_{index}'
+            )
         return trial_config_accordion
     
     def get_start_pos(self, trial_params):
@@ -138,11 +142,11 @@ class SimulationParameterWidget(QWidget):
                 goal_pos_layout, 
                 hidden_at_start=False, 
                 add_delete_button=add_delete_button, 
-                delete_button_name='deleteGoalButton'
+                delete_button_name=f'deleteGoalButton_{goal_count-1}'
                 )
         return goal_pos_accordion
     
-    def create_accordion_layout(self, acc_title, acc_body_layout, hidden_at_start=True, add_delete_button=False, delete_button_name='deleteTrialButton'):
+    def create_accordion_layout(self, acc_title, acc_body_layout, hidden_at_start=True, add_delete_button=False, delete_button_name=''):
         # Turn acc_body_layout into a widget
         acc_body_widget = QWidget()
         acc_body_widget.setLayout(acc_body_layout)
@@ -162,7 +166,7 @@ class SimulationParameterWidget(QWidget):
         # Delete button
         if add_delete_button:
             delete_button = QPushButton("-")
-            delete_button.clicked.connect(self.on_delete_trial_clicked)
+            delete_button.clicked.connect(self.controller.on_delete_button_clicked)
             delete_button.setObjectName(delete_button_name)
             delete_button.setFixedWidth(40) 
             delete_button.setFixedHeight(40)
@@ -179,7 +183,7 @@ class SimulationParameterWidget(QWidget):
     def get_add_trial_button_layout(self):
         # create button itself
         add_button = QPushButton("+")
-        add_button.clicked.connect(self.on_add_trial_clicked)
+        add_button.clicked.connect(self.controller.on_add_trial_clicked)
 
         # create layout for the button
         add_button_layout = QVBoxLayout()
@@ -213,20 +217,23 @@ class SimulationParameterWidget(QWidget):
         return delete_trial_button_layout
     
     def add_visualization_section(self):
+
         # Placeholder for visualization
         visualization_layout = QVBoxLayout()
         img_pixmap = QPixmap('gui/resources/imgs/network_params.png')
         img_label = QLabel()
         img_label.setPixmap(img_pixmap)
         visualization_layout.addWidget(img_label)
-
+        # # just add a text box and print the ui_model
+        # ui_model = self.controller.get_ui_model()
+        # visualization_layout.addWidget(QLabel(str(ui_model)))
         self.layout.addLayout(visualization_layout)
 
     def add_layout_to_layout(self, layout_1, layout_2):
         """Converts layout_1 to a widget and adds it to layout_2."""
         layout_1_widget = QWidget()
         layout_1_widget.setLayout(layout_1)
-        layout_2.addWidget(layout_1_widget)
+        layout_2.addWidget(layout_1_widget, alignment=Qt.AlignTop)
         return layout_2
 
     # Methods to interact with the controller
