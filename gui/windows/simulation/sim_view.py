@@ -250,16 +250,3 @@ class SimulationParameterWidget(QWidget):
         layout_1_widget.setLayout(layout_1)
         layout_2.addWidget(layout_1_widget, alignment=Qt.AlignTop)
         return layout_2
-
-    # Methods to interact with the controller
-    def add_trial(self):
-        self.controller.add_trial()
-
-    def delete_trial(self, trial_id):
-        self.controller.delete_trial(trial_id)
-
-    def add_goal(self, trial_id):
-        self.controller.add_goal(trial_id)
-
-    
-
