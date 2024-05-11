@@ -13,6 +13,10 @@ class SimulationParams:
         # Logic to add a new trial with default or empty parameters
         trial_params = self.create_default_trial_params()
         self.ui_model['trial_params'].append(trial_params)
+        # set all other trials to closed
+        for i, trial in enumerate(self.ui_model['trial_params']):
+            if i != len(self.ui_model['trial_params']) -1:
+                trial["acc_closed"] = True
 
     def delete_trial(self, trial_id):
         # Remove a trial by index or ID
@@ -37,6 +41,7 @@ class SimulationParams:
             "Number of trials": self.original_trial_params.get('num_trials', [1])[0],
             "Start Position": self.create_default_start_params(),
             "Goal Positions": [self.create_default_goal_params()],
+            "acc_closed": False,
         }
         return default_trial_params
     
@@ -45,6 +50,7 @@ class SimulationParams:
         default_start_params = {
             "Start x": self.original_trial_params.get('start_x', [0.0])[0],
             "Start y": self.original_trial_params.get('start_y', [0.0])[0],
+            "acc_closed": False,
         }
         return default_start_params
 
@@ -55,6 +61,23 @@ class SimulationParams:
             "Goal Size": self.original_trial_params.get('goal_size1', [0.0])[0],
             "Goal x": self.original_trial_params.get('goal_x', [0.0])[0],
             "Goal y": self.original_trial_params.get('goal_y', [0.0])[0],
+            "acc_closed": False,
         }
 
         return default_goal_params
+    
+    def update_trial_accordion(self, trial_index):
+        self.ui_model['trial_params'][trial_index]["acc_closed"] = not self.ui_model['trial_params'][trial_index]["acc_closed"]
+        # if that trial is open, close all other trials
+        if self.ui_model['trial_params'][trial_index]["acc_closed"] == False:
+            for i, trial in enumerate(self.ui_model['trial_params']):
+                if i != trial_index:
+                    trial["acc_closed"] = True
+
+    def update_goal_accordion(self, trial_index, goal_index):
+        # Update the view when a goal accordion is clicked
+        self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index]["acc_closed"] = not self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index]["acc_closed"]
+
+    def update_start_position_accordion(self, trial_index):
+        # Update the view when a start position accordion is clicked
+        self.ui_model['trial_params'][trial_index]["Start Position"]["acc_closed"] = not self.ui_model['trial_params'][trial_index]["Start Position"]["acc_closed"]

@@ -41,15 +41,34 @@ class SimulationController:
         return self.model.ui_model
     
     ### methods that need to be moved to the controller:
-    def on_accordion_clicked(self, acc_body, acc_button):
-        # Toggle visibility of the accordion body
-        acc_body.setHidden(not acc_body.isHidden())
+    def on_accordion_clicked(self, acc_button):
+        button_text = acc_button.text()
 
-        # Update the button text based on whether the accordion is open or closed
-        if acc_body.isHidden():
-            acc_button.setText("▶ " + acc_button.text().strip("▶ ▼"))
-        else:
-            acc_button.setText("▼ " + acc_button.text().strip("▶ ▼"))
+        # if button_text contains "Trial Config" extract the trial index
+        if "Trial Config" in button_text:
+            button_index = int(button_text.split()[-1])
+            self.model.update_trial_accordion(button_index -1)
+        elif "Goal Position" in button_text:
+            # find the parent widget of the button
+            button_index = int(button_text.split()[-1])
+            button_widget = self.view.sender()
+            button_parent_widget = button_widget.parentWidget()
+            trail_config_widget = button_parent_widget.parentWidget()
+            trail_config_layout = trail_config_widget.layout()
+            name_of_trial_config_layout = trail_config_layout.objectName()
+            trial_index = int(name_of_trial_config_layout.split('_')[-1])
+            self.model.update_goal_accordion(trial_index, button_index -1)
+        elif "Start Position" in button_text:
+            button_widget = self.view.sender()
+            button_parent_widget = button_widget.parentWidget()
+            trail_config_widget = button_parent_widget.parentWidget()
+            trail_config_layout = trail_config_widget.layout()
+            name_of_trial_config_layout = trail_config_layout.objectName()
+            trial_index = int(name_of_trial_config_layout.split('_')[-1])
+            self.model.update_start_position_accordion(trial_index)
+        
+        self.view.update_simulation_parameters()
+
 
     def on_delete_button_clicked(self):
         # logic to identify which delete button was clicked

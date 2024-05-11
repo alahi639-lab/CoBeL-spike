@@ -82,7 +82,7 @@ class SimulationParameterWidget(QWidget):
         nr_and_time_grid = QGridLayout()
         nr_and_time_grid.setColumnStretch(0, 1)
         for i, key in enumerate(trial_params.keys()):
-            if key == 'Start Position' or key == 'Goal Positions':
+            if key == 'Start Position' or key == 'Goal Positions' or key == 'acc_closed':
                 continue
             nr_and_time_grid.addWidget(QLabel(f"{key}: "), i, 0)
             nr_and_time_grid.addWidget(QLineEdit(str(trial_params[key])), i, 1, alignment=Qt.AlignLeft)
@@ -113,50 +113,65 @@ class SimulationParameterWidget(QWidget):
             add_delete_button = True
 
         trial_config_layout.setObjectName(f"trialConfigLayout_{str(index)}")
+        acc_closed = trial_params.get('acc_closed', False)
         trial_config_accordion = self.create_accordion_layout(
             f"Trial Config {index + 1}", 
             trial_config_layout, 
-            False, 
+            acc_closed, 
             add_delete_button,
             delete_button_name=f'deleteTrialButton_{index}'
             )
         return trial_config_accordion
     
-    def get_start_pos(self, trial_params):
+    def get_start_pos(self, start_params):
         start_pos_layout = QGridLayout()
         start_pos_layout.setColumnStretch(0, 1)
-        for i, key in enumerate(trial_params.keys()):
+        acc_closed = start_params.get('acc_closed', False)
+        for i, key in enumerate(start_params.keys()):
+            if key == "acc_closed":
+                continue
             start_pos_layout.addWidget(QLabel(f"{key}: "), i, 0)
-            start_pos_layout.addWidget(QLineEdit(str(trial_params[key])), i, 1, alignment=Qt.AlignLeft)
-        start_pos_accordion = self.create_accordion_layout("Start Position", start_pos_layout, hidden_at_start=False)
+            start_pos_layout.addWidget(QLineEdit(str(start_params[key])), i, 1, alignment=Qt.AlignLeft)
+        start_pos_accordion = self.create_accordion_layout(
+            "Start Position", 
+            start_pos_layout, 
+            acc_closed=acc_closed
+            )
         return start_pos_accordion
 
     def get_goal_pos(self, goal_position, add_delete_button, goal_count):
         goal_pos_layout = QGridLayout()
         goal_pos_layout.setColumnStretch(0, 1)
+        acc_closed = goal_position.get('acc_closed', False)
         for j, key in enumerate(goal_position.keys()):
+            if key == "acc_closed":
+                continue
             goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
             goal_pos_layout.addWidget(QLineEdit(str(goal_position[key])), j, 1, alignment=Qt.AlignLeft)
-            goal_pos_accordion = self.create_accordion_layout(
-                f"Goal Position {goal_count}", 
-                goal_pos_layout, 
-                hidden_at_start=False, 
-                add_delete_button=add_delete_button, 
-                delete_button_name=f'deleteGoalButton_{goal_count-1}'
-                )
+        goal_pos_accordion = self.create_accordion_layout(
+            f"Goal Position {goal_count}", 
+            goal_pos_layout, 
+            acc_closed=acc_closed, 
+            add_delete_button=add_delete_button, 
+            delete_button_name=f'deleteGoalButton_{goal_count-1}'
+            )
         return goal_pos_accordion
     
-    def create_accordion_layout(self, acc_title, acc_body_layout, hidden_at_start=True, add_delete_button=False, delete_button_name=''):
+    def create_accordion_layout(self, acc_title, acc_body_layout, acc_closed, add_delete_button=False, delete_button_name=''):
         # Turn acc_body_layout into a widget
         acc_body_widget = QWidget()
         acc_body_widget.setLayout(acc_body_layout)
         acc_body_widget.setContentsMargins(50, 0, 0, 0)
-        acc_body_widget.setHidden(hidden_at_start)
+        acc_body_widget.setHidden(acc_closed)
 
         # Open/close button
-        acc_button = QPushButton(acc_title, objectName='accordionHeaderButton')
-        acc_button.clicked.connect(lambda: self.controller.on_accordion_clicked(acc_body_widget, acc_button))
-        self.controller.on_accordion_clicked(acc_body_widget, acc_button)
+        if acc_closed:
+            acc_button = QPushButton("▶ " + acc_title, objectName='accordionHeaderButton')
+        else:
+            acc_button = QPushButton("▼ " + acc_title, objectName='accordionHeaderButton')
+
+        acc_button.clicked.connect(lambda: self.controller.on_accordion_clicked(acc_button))
+        # self.controller.on_accordion_clicked(acc_body_widget, acc_button)
 
         # Button layout: Horizontal layout to contain both the accordion and delete buttons
         button_layout = QHBoxLayout()
