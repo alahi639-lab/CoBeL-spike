@@ -4,6 +4,8 @@ from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
 from widgets.trajectory_animation import TrajectoryAnimation
 import subprocess
+import threading
+import time
 import signal
 import os
 
@@ -80,7 +82,9 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.stop_listening()
         del self.trajectory_animation
         
-        os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
+        if not self.simulation_finished:
+            self.stopListening()
+            os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
 
 
     def setAnimationWindow(self):
@@ -103,6 +107,9 @@ class MainWindow(QMainWindow):
         
         self.startSection.clearStart()
         self.startSection.clearEnd()
+        
+        self.breakSection.nameButton('Break')
+        self.breakSection.clearInfo()
 
         self.main_layout.setCurrentIndex(1)
         self.removeMenuBar()
@@ -111,15 +118,18 @@ class MainWindow(QMainWindow):
         # Set the trajectory animation
         self.trajectory_animation = TrajectoryAnimation()
         self.animationWindow.addContentToAnimation(self.trajectory_animation, 0, 0)
+        self.trajectory_animation.start_listening_to_port()
         self.trajectory_animation.start_animation()
         
         # Start the simulation
+        self.simulation_finished = False
         self.process = subprocess.Popen(
             f"./run_sim_openfield_recursive.sh {startSeed} {endSeed}",
             shell=True,
             text=True,
             preexec_fn=os.setsid
         )
+        self.startListenToAnimation()
                 
         
     def setParameterMenuBar(self):
@@ -140,7 +150,7 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu('&File')
         
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
-        self.addAction(file_menu, "&Break simulation", "Ctrl+shift+b", "Break simulation", self.breakSection.break_button.click)
+        self.addAction(file_menu, "&Break simulation", "Ctrl+shift+b", "Break simulation", self.breakSection.button.click)
         
         self.menuBarMenus.append(file_menu)
     
@@ -162,4 +172,29 @@ class MainWindow(QMainWindow):
         action.triggered.connect(trigger)
 
         menu.addAction(action)
+    
+    
+    def listenAnimation(self):
+        self.listening = True
+        
+        while self.listening:
+            if self.process.poll() is None:
+                time.sleep(0.5)
+            else:
+                self.breakSection.nameButton('Return')
+                self.breakSection.addInfo()
+                self.simulation_finished = True
+                break
+    
+    
+    def startListenToAnimation(self):
+        # Start listening to port for data
+        self.animation_thread = threading.Thread(target=self.listenAnimation)
+        self.animation_thread.daemon = True
+        self.animation_thread.start()
+    
+    
+    def stopListening(self):
+        self.listening = False
+        self.animation_thread.join()
     
