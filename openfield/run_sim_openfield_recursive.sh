@@ -82,7 +82,7 @@ if [ $1 -le $2 ]; then
     
     gymz-controller gym env_params.json &
     gym_pid=$(echo $!)
-    mpirun --allow-run-as-root --hostfile hostfile -np $ports music nest_openfield.music
+    mpirun --hostfile hostfile -np $ports music nest_openfield.music
     # sleep 1m
     kill $gym_pid
     python ../analysis/analysis_runner.py

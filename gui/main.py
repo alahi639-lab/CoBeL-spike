@@ -2,6 +2,10 @@ from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QMainWindow, QAct
 from PyQt5.QtCore import Qt
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
+from widgets.trajectory_animation import TrajectoryAnimation
+import subprocess
+import signal
+import os
 
 import utils.CobelSpikeOriginalParams as OriginalParameters
 
@@ -90,6 +94,12 @@ class MainWindow(QMainWindow):
         self.main_layout.setCurrentIndex(0)
         self.removeMenuBar()
         self.setParameterMenuBar()
+        
+        self.trajectory_animation.stop_animation()
+        self.trajectory_animation.stop_listening()
+        del self.trajectory_animation
+        
+        os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
 
 
     def setAnimationWindow(self):
@@ -116,6 +126,19 @@ class MainWindow(QMainWindow):
         self.main_layout.setCurrentIndex(1)
         self.removeMenuBar()
         self.setAnimationMenuBar()
+        
+        # Set the trajectory animation
+        self.trajectory_animation = TrajectoryAnimation()
+        self.animationWindow.addContentToAnimation(self.trajectory_animation, 0, 0)
+        self.trajectory_animation.start_animation()
+        
+        # Start the simulation
+        self.process = subprocess.Popen(
+            f"./run_sim_openfield_recursive.sh {startSeed} {endSeed}",
+            shell=True,
+            text=True,
+            preexec_fn=os.setsid
+        )
                 
         
     def setParameterMenuBar(self):
@@ -124,6 +147,7 @@ class MainWindow(QMainWindow):
         parameter_selection_menu = self.menuBar().addMenu('&Parameter selection')
 
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
+        self.addAction(file_menu, "&Start simulation", "Ctrl+shift+Enter", "Start simulation", self.startSection.start_button.click)
         self.addAction(parameter_selection_menu, "&Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.parameterWindow.nextTab)
         self.addAction(parameter_selection_menu, "&Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.parameterWindow.prevTab)
         
@@ -135,6 +159,7 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu('&File')
         
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
+        self.addAction(file_menu, "&Break simulation", "Ctrl+shift+b", "Break simulation", self.breakSection.break_button.click)
         
         self.menuBarMenus.append(file_menu)
     

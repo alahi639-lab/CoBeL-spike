@@ -13,6 +13,8 @@ from gym.utils import seeding
 import json
 import os
 import pandas as pd
+import socket
+import pickle
 
 
 class OpenFieldEnv(gym.Env):
@@ -61,8 +63,19 @@ class OpenFieldEnv(gym.Env):
         self.f_tr_time_rew = open(os.path.join(self.data_path, 'trial_time_rew.dat'), 'w')
         self.f_tr_time_rew.write('trial\ttime\treward\n')
         
+        self.host = socket.gethostname()
+        self.port = 42069
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.socket.settimeout(5)
+        try:
+            self.socket.connect((self.host, self.port))
+            self.connected = True
+        except socket.error as e:
+            print(f"[CONNECTION NOT POSSIBLE] {e}")
+            self.connected = False
+            
         
-
     def read_trials_params(self):
         with open('sim_params.json', 'r') as fl:
             sim_dict = json.load(fl)
@@ -168,6 +181,10 @@ class OpenFieldEnv(gym.Env):
 
 
         self.f_tr_loc.write('{:d}\t{:.5f}\t{:.5f}\t{:.5f}\n'.format(self.crnt_trial_num, runtime, position[0], position[1]))
+        
+        if self.connected:
+            serialized_data = pickle.dumps((self.crnt_trial_num, runtime, position[0], position[1]))
+            self.socket.send(serialized_data)
 
         crnt_trial_time = runtime - self.prev_tr_end
         

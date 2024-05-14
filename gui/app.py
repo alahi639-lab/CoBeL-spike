@@ -24,7 +24,7 @@ def main():
     window.parameterWindow.addContentToEnvironment(create_environment_parameter_widget())
     window.parameterWindow.addContentToNetwork(create_network_parameter_widget())
     window.parameterWindow.addcontentToAnalysis(createExampleContent("Analysis"))
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation1"), 0, 0)
+    #window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation1"), 0, 0)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation3"), 0, 2)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation4"), 1, 0)
