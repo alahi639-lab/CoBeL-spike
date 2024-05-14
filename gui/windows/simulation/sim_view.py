@@ -1,5 +1,8 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
+
 from PyQt5.QtWidgets import (
     QWidget, 
     QVBoxLayout, 
@@ -12,6 +15,7 @@ from PyQt5.QtWidgets import (
     QHBoxLayout,
     QScrollArea
 )
+import matplotlib.pyplot as plt
 
 # to get rid of circular imports and still be able to jump to the definition of SimulationController
 from typing import TYPE_CHECKING
@@ -21,7 +25,6 @@ if TYPE_CHECKING:
 class SimulationParameterWidget(QWidget):
     def __init__(self):
         super().__init__()
-        # self.controller = None
         self.controller: SimulationController = None
 
     def set_controller(self, controller):
@@ -36,6 +39,14 @@ class SimulationParameterWidget(QWidget):
         # Add the parameter and visualization sections
         self.add_simulation_parameters_section()
         self.add_visualization_section()
+    
+    def add_visualization_section(self):
+        # Initialize the plot widget once
+        self.plot_widget = PlotCanvas(self, width=10, height=4, dpi=60)
+        self.layout.addWidget(self.plot_widget)
+
+        # Initial plot update
+        self.update_plot()
 
     def add_simulation_parameters_section(self):
         # Scroll area for parameters
@@ -73,6 +84,12 @@ class SimulationParameterWidget(QWidget):
 
         # Set the new widget in the scroll area again
         self.scroll_area.setWidget(self.sim_params_widget)
+    
+    def update_plot(self):
+        ui_model = self.controller.get_ui_model()
+        if self.plot_widget:
+            self.plot_widget.plot(ui_model)
+
 
     def create_trial_config_layout(self, trial_params, index):
         # create a vertical layout for the trial parameters
@@ -231,22 +248,56 @@ class SimulationParameterWidget(QWidget):
         delete_trial_button_layout.setObjectName('deleteTrialButtonLayout')
         return delete_trial_button_layout
     
-    def add_visualization_section(self):
-
-        # Placeholder for visualization
-        visualization_layout = QVBoxLayout()
-        img_pixmap = QPixmap('gui/resources/imgs/network_params.png')
-        img_label = QLabel()
-        img_label.setPixmap(img_pixmap)
-        visualization_layout.addWidget(img_label)
-        # # just add a text box and print the ui_model
-        # ui_model = self.controller.get_ui_model()
-        # visualization_layout.addWidget(QLabel(str(ui_model)))
-        self.layout.addLayout(visualization_layout)
-
     def add_layout_to_layout(self, layout_1, layout_2):
         """Converts layout_1 to a widget and adds it to layout_2."""
         layout_1_widget = QWidget()
         layout_1_widget.setLayout(layout_1)
         layout_2.addWidget(layout_1_widget, alignment=Qt.AlignTop)
         return layout_2
+
+class PlotCanvas(FigureCanvas):
+    def __init__(self, parent=None, width=5, height=4, dpi=100):
+        self.fig = Figure(figsize=(width, height), dpi=dpi)
+        self.axes = self.fig.add_subplot(111)
+        super().__init__(self.fig)
+        self.setParent(parent)
+
+    def plot(self, ui_model):
+        # Clear the previous plot
+        self.axes.clear()
+
+        # Set plot boundaries
+        self.axes.set_xlim(-1, 1)
+        self.axes.set_ylim(-1, 1)
+
+        # Extract the specific trial configuration where acc_closed == False
+        trial_config = next((trial for trial in ui_model["trial_params"] if not trial["acc_closed"]), None)
+        
+        if trial_config:
+            # Plot start position
+            start_pos = trial_config["Start Position"]
+            if not start_pos["acc_closed"]:
+                self.axes.plot(start_pos["Start x"], start_pos["Start y"], 'bo', label='Start')
+
+            # Track if 'Goal' label has been added to avoid duplicates
+            goal_label_added = False
+
+            # Plot goal positions
+            for goal in trial_config["Goal Positions"]:
+                if not goal["acc_closed"]:
+                    if goal["Goal Shape"] == "round":
+                        circle = plt.Circle((goal["Goal x"], goal["Goal y"]), goal["Goal Size"], color='r', fill=False, label='Goal' if not goal_label_added else "")
+                        self.axes.add_patch(circle)
+                    elif goal["Goal Shape"] == "square":
+                        square = plt.Rectangle((goal["Goal x"] - goal["Goal Size"]/2, goal["Goal y"] - goal["Goal Size"]/2), goal["Goal Size"], goal["Goal Size"], color='r', fill=False, label='Goal' if not goal_label_added else "")
+                        self.axes.add_patch(square)
+                    goal_label_added = True
+
+        # Add labels and legend
+        self.axes.set_xlabel("X")
+        self.axes.set_ylabel("Y")
+        self.axes.set_title("Start and Goal Positions")
+        self.axes.legend()
+
+        # Draw the canvas
+        self.draw()

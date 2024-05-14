@@ -1,0 +1,42 @@
+{
+    "trial_params": [
+        {
+            "Max trial durtion": 5000,
+            "Number of trials": 1,
+            "Start Position": {
+                "Start x": 0.0,
+                "Start y": 0.0,
+                "acc_closed": False
+            },
+            "Goal Positions": [
+                {
+                    "Goal Shape": "round",
+                    "Goal Size": 0.2,
+                    "Goal x": 0.5,
+                    "Goal y": 0.5,
+                    "acc_closed": False
+                }
+            ],
+            "acc_closed": False
+        },
+        {
+            "Max trial durtion": 5000,
+            "Number of trials": 1,
+            "Start Position": {
+                "Start x": 0.0,
+                "Start y": 0.0,
+                "acc_closed": False
+            },
+            "Goal Positions": [
+                {
+                    "Goal Shape": "round",
+                    "Goal Size": 0.2,
+                    "Goal x": 0.5,
+                    "Goal y": 0.5,
+                    "acc_closed": False
+                }
+            ],
+            "acc_closed": True
+        }
+    ]
+}
