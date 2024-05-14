@@ -9,6 +9,7 @@ import time
 import signal
 import os
 
+import utils.CobelSpikeOriginalParams as OriginalParameters
 
 
 def createSingleExampleContent(content):
@@ -24,14 +25,32 @@ def createSingleExampleContent(content):
 
 def createExampleContent(content):
     simulation_layout = QVBoxLayout()
-    for i in range(100):
-        label = QLabel(f"{i}: {content}")
-        simulation_layout.addWidget(label)
+
+    if content == "Environment":
+        original_env_params = OriginalParameters.getAllEnvParameters()
+
+        for key,value in recursive_items(original_env_params):
+            label = QLabel(f"{key}: {value}")
+            simulation_layout.addWidget(label) 
+
+    elif content == "Network":
+        original_network_params = OriginalParameters.getAllNetworkParameters()
+
+        for key,value in recursive_items(original_network_params):
+            label = QLabel(f"{key}: {value}")
+            simulation_layout.addWidget(label) 
+    
     
     widget = QWidget()
     widget.setLayout(simulation_layout)
     return widget
 
+def recursive_items(dictionary):
+    for key, value in dictionary.items():
+        if type(value) is dict:
+            yield from recursive_items(value)
+        else:
+            yield (key, value)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -69,7 +88,7 @@ class MainWindow(QMainWindow):
          
         self.setParameterMenuBar()
         
-        self.resize(800, 600)
+        self.resize(1400, 800)
         self.show()
         
     

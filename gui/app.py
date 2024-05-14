@@ -1,18 +1,28 @@
 import sys
 from PyQt5.QtWidgets import QApplication
+from PyQt5.QtGui import QIcon
 from main import MainWindow, createExampleContent, createSingleExampleContent
+from windows.network_parameter_window import create_network_parameter_widget
+from windows.environment_parameter_window import create_environment_parameter_widget
+from windows.simulation import sim_view, sim_controller, sim_model
 from stylesheet import stylesheet
 
 
+def main():
 
-if __name__ == '__main__':
+
     app = QApplication(sys.argv)
     app.setStyleSheet(stylesheet)
+    app.setWindowIcon(QIcon('gui/resources/icons/app_icon.png'))
     window = MainWindow()
-    
-    window.parameterWindow.addContentToSimulation(createExampleContent("Simulation"))
-    window.parameterWindow.addContentToEnvironment(createExampleContent("Environment"))
-    window.parameterWindow.addContentToNetwork(createExampleContent("Network"))
+
+    simulation_params_model = sim_model.SimulationParams()
+    simulation_params_view = sim_view.SimulationParameterWidget()
+    sim_controller.SimulationController(simulation_params_model, simulation_params_view)
+
+    window.parameterWindow.addContentToSimulation(simulation_params_view)
+    window.parameterWindow.addContentToEnvironment(create_environment_parameter_widget())
+    window.parameterWindow.addContentToNetwork(create_network_parameter_widget())
     window.parameterWindow.addcontentToAnalysis(createExampleContent("Analysis"))
     #window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation1"), 0, 0)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)
@@ -22,3 +32,8 @@ if __name__ == '__main__':
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation6"), 1, 2)
     
     sys.exit(app.exec_())
+
+
+
+if __name__ == '__main__':
+    main()
