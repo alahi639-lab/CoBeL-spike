@@ -22,16 +22,13 @@ class SimulationController:
         # Logic to remove a goal from a trial
         self.model.delete_goal(trial_id, goal_id)
         self.view.update_simulation_parameters()
+        self.view.update_plot()
 
     def add_goal(self, trial_id):
         # Add a goal to a specific trial
         self.model.add_goal(trial_id)  # Assuming the model has an 'add_goal' method
         self.view.update_simulation_parameters()  # Update the view
-
-    def update_trial_parameter(self, trial_id, param_name, value):
-        # Update a specific parameter of a trial
-        self.model.update_trial_parameter(trial_id, param_name, value)
-        self.view.update_simulation_parameters()
+        self.view.update_plot()
 
     def load_initial_data(self):
         # Load initial data into the model from an external source or defaults

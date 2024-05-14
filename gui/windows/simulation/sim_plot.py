@@ -3,7 +3,7 @@ from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 
 class PlotCanvas(FigureCanvas):
-    def __init__(self, parent=None, width=5, height=4, dpi=100):
+    def __init__(self, parent=None, width=5, height=5, dpi=100):
         self.fig = Figure(figsize=(width, height), dpi=dpi)
         self.axes = self.fig.add_subplot(111)
         super().__init__(self.fig)
@@ -16,6 +16,9 @@ class PlotCanvas(FigureCanvas):
         # Set plot boundaries
         self.axes.set_xlim(-1, 1)
         self.axes.set_ylim(-1, 1)
+
+        # Enforce equal aspect ratio
+        self.axes.set_aspect('equal', adjustable='box')
 
         # Extract the specific trial configuration where acc_closed == False
         trial_config = next((trial for trial in ui_model["trial_params"] if not trial["acc_closed"]), None)

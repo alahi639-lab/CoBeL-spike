@@ -1,5 +1,4 @@
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
     QWidget, 
     QVBoxLayout, 
@@ -39,7 +38,7 @@ class SimulationParameterWidget(QWidget):
     
     def add_visualization_section(self):
         # Initialize the plot widget once
-        self.plot_widget = PlotCanvas(self, width=10, height=4, dpi=60)
+        self.plot_widget = PlotCanvas(self, width=10, height=10, dpi=60)
         self.layout.addWidget(self.plot_widget)
 
         # Initial plot update
