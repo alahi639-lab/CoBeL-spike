@@ -78,6 +78,20 @@ class SimulationParams:
         # Update the view when a goal accordion is clicked
         self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index]["acc_closed"] = not self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index]["acc_closed"]
 
-    def update_start_position_accordion(self, trial_index):
-        # Update the view when a start position accordion is clicked
-        self.ui_model['trial_params'][trial_index]["Start Position"]["acc_closed"] = not self.ui_model['trial_params'][trial_index]["Start Position"]["acc_closed"]
+    def update_start_position(self, trial_index, param_name, value):
+        # Update the specific start position parameter
+        if trial_index < len(self.ui_model['trial_params']):
+            try:
+                self.ui_model['trial_params'][trial_index]['Start Position'][param_name] = float(value)
+            except ValueError:
+                self.ui_model['trial_params'][trial_index]['Start Position'][param_name] = value
+
+    def update_goal_position(self, trial_index, goal_index, param_name, value):
+        # Update the specific goal position parameter
+        if trial_index < len(self.ui_model['trial_params']):
+            if goal_index < len(self.ui_model['trial_params'][trial_index]['Goal Positions']):
+                try:
+                    self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index][param_name] = float(value)
+                except ValueError:
+                    self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index][param_name] = value
+

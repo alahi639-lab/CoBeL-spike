@@ -1,8 +1,5 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.figure import Figure
-
 from PyQt5.QtWidgets import (
     QWidget, 
     QVBoxLayout, 
@@ -15,7 +12,7 @@ from PyQt5.QtWidgets import (
     QHBoxLayout,
     QScrollArea
 )
-import matplotlib.pyplot as plt
+from windows.simulation.sim_plot import PlotCanvas
 
 # to get rid of circular imports and still be able to jump to the definition of SimulationController
 from typing import TYPE_CHECKING
@@ -107,7 +104,7 @@ class SimulationParameterWidget(QWidget):
 
 
         # add start position accordion
-        start_pos_accordion = self.get_start_pos(trial_params["Start Position"])
+        start_pos_accordion = self.get_start_pos(trial_params["Start Position"], index)
         trial_config_layout = self.add_layout_to_layout(start_pos_accordion, trial_config_layout)
 
 
@@ -117,7 +114,11 @@ class SimulationParameterWidget(QWidget):
             add_delete_button = False
             if i > 0:
                 add_delete_button = True
-            goal_pos_accordion = self.get_goal_pos(goal_position, add_delete_button=add_delete_button, goal_count=i+1)
+            goal_pos_accordion = self.get_goal_pos(
+                goal_position, 
+                add_delete_button=add_delete_button, 
+                trial_index=index,
+                goal_index=i+1)
             trial_config_layout = self.add_layout_to_layout(goal_pos_accordion, trial_config_layout)
             if i+1 == number_of_goals and i+1 != 2:
                 add_goal_button_layout = self.get_add_goal_button_layout()
@@ -140,7 +141,7 @@ class SimulationParameterWidget(QWidget):
             )
         return trial_config_accordion
     
-    def get_start_pos(self, start_params):
+    def get_start_pos(self, start_params, trial_index):
         start_pos_layout = QGridLayout()
         start_pos_layout.setColumnStretch(0, 1)
         acc_closed = start_params.get('acc_closed', False)
@@ -148,15 +149,18 @@ class SimulationParameterWidget(QWidget):
             if key == "acc_closed":
                 continue
             start_pos_layout.addWidget(QLabel(f"{key}: "), i, 0)
-            start_pos_layout.addWidget(QLineEdit(str(start_params[key])), i, 1, alignment=Qt.AlignLeft)
+            line_edit = QLineEdit(str(start_params[key]))
+            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_start_position(trial_index, k, le.text()))
+            start_pos_layout.addWidget(line_edit, i, 1, alignment=Qt.AlignLeft)
         start_pos_accordion = self.create_accordion_layout(
-            "Start Position", 
-            start_pos_layout, 
+            "Start Position",
+            start_pos_layout,
             acc_closed=acc_closed
-            )
+        )
         return start_pos_accordion
 
-    def get_goal_pos(self, goal_position, add_delete_button, goal_count):
+
+    def get_goal_pos(self, goal_position, add_delete_button, trial_index, goal_index):
         goal_pos_layout = QGridLayout()
         goal_pos_layout.setColumnStretch(0, 1)
         acc_closed = goal_position.get('acc_closed', False)
@@ -164,15 +168,18 @@ class SimulationParameterWidget(QWidget):
             if key == "acc_closed":
                 continue
             goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
-            goal_pos_layout.addWidget(QLineEdit(str(goal_position[key])), j, 1, alignment=Qt.AlignLeft)
+            line_edit = QLineEdit(str(goal_position[key]))
+            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_goal_position(trial_index, goal_index - 1, k, le.text()))
+            goal_pos_layout.addWidget(line_edit, j, 1, alignment=Qt.AlignLeft)
         goal_pos_accordion = self.create_accordion_layout(
-            f"Goal Position {goal_count}", 
-            goal_pos_layout, 
-            acc_closed=acc_closed, 
-            add_delete_button=add_delete_button, 
-            delete_button_name=f'deleteGoalButton_{goal_count-1}'
-            )
+            f"Goal Position {goal_index}",
+            goal_pos_layout,
+            acc_closed=acc_closed,
+            add_delete_button=add_delete_button,
+            delete_button_name=f'deleteGoalButton_{goal_index - 1}'
+        )
         return goal_pos_accordion
+
     
     def create_accordion_layout(self, acc_title, acc_body_layout, acc_closed, add_delete_button=False, delete_button_name=''):
         # Turn acc_body_layout into a widget
@@ -254,50 +261,3 @@ class SimulationParameterWidget(QWidget):
         layout_1_widget.setLayout(layout_1)
         layout_2.addWidget(layout_1_widget, alignment=Qt.AlignTop)
         return layout_2
-
-class PlotCanvas(FigureCanvas):
-    def __init__(self, parent=None, width=5, height=4, dpi=100):
-        self.fig = Figure(figsize=(width, height), dpi=dpi)
-        self.axes = self.fig.add_subplot(111)
-        super().__init__(self.fig)
-        self.setParent(parent)
-
-    def plot(self, ui_model):
-        # Clear the previous plot
-        self.axes.clear()
-
-        # Set plot boundaries
-        self.axes.set_xlim(-1, 1)
-        self.axes.set_ylim(-1, 1)
-
-        # Extract the specific trial configuration where acc_closed == False
-        trial_config = next((trial for trial in ui_model["trial_params"] if not trial["acc_closed"]), None)
-        
-        if trial_config:
-            # Plot start position
-            start_pos = trial_config["Start Position"]
-            if not start_pos["acc_closed"]:
-                self.axes.plot(start_pos["Start x"], start_pos["Start y"], 'bo', label='Start')
-
-            # Track if 'Goal' label has been added to avoid duplicates
-            goal_label_added = False
-
-            # Plot goal positions
-            for goal in trial_config["Goal Positions"]:
-                if not goal["acc_closed"]:
-                    if goal["Goal Shape"] == "round":
-                        circle = plt.Circle((goal["Goal x"], goal["Goal y"]), goal["Goal Size"], color='r', fill=False, label='Goal' if not goal_label_added else "")
-                        self.axes.add_patch(circle)
-                    elif goal["Goal Shape"] == "square":
-                        square = plt.Rectangle((goal["Goal x"] - goal["Goal Size"]/2, goal["Goal y"] - goal["Goal Size"]/2), goal["Goal Size"], goal["Goal Size"], color='r', fill=False, label='Goal' if not goal_label_added else "")
-                        self.axes.add_patch(square)
-                    goal_label_added = True
-
-        # Add labels and legend
-        self.axes.set_xlabel("X")
-        self.axes.set_ylabel("Y")
-        self.axes.set_title("Start and Goal Positions")
-        self.axes.legend()
-
-        # Draw the canvas
-        self.draw()

@@ -11,6 +11,7 @@ class SimulationController:
         # Logic to add a new trial to the model
         self.model.add_trial()  # Assuming the model has an 'add_trial' method
         self.view.update_simulation_parameters()  # Trigger the view to reflect the model changes
+        self.view.update_plot()  # Replot with the updated model data
 
     def delete_trial(self, trial_id):
         # Logic to remove a trial from the model
@@ -68,6 +69,7 @@ class SimulationController:
             self.model.update_start_position_accordion(trial_index)
         
         self.view.update_simulation_parameters()
+        self.view.update_plot()
 
 
     def on_delete_button_clicked(self):
@@ -100,5 +102,15 @@ class SimulationController:
 
     def on_add_trial_clicked(self):
         self.add_trial()
+    
+    def update_start_position(self, trial_index, param_name, value):
+        # Update the start position parameter in the model
+        self.model.update_start_position(trial_index, param_name, value)
+        self.view.update_plot()  # Replot with the updated model data
+
+    def update_goal_position(self, trial_index, goal_index, param_name, value):
+        # Update the goal position parameter in the model
+        self.model.update_goal_position(trial_index, goal_index, param_name, value)
+        self.view.update_plot()  # Replot with the updated model data
 
 
