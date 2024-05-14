@@ -18,7 +18,9 @@ def main():
 
     simulation_params_model = sim_model.SimulationParams()
     simulation_params_view = sim_view.SimulationParameterWidget()
-    sim_controller.SimulationController(simulation_params_model, simulation_params_view)
+    sim_params_controller = sim_controller.SimulationController(simulation_params_model, simulation_params_view)
+    sim_params = sim_params_controller.get_ui_model()
+    print(sim_params)
 
     window.parameterWindow.addContentToSimulation(simulation_params_view)
     window.parameterWindow.addContentToEnvironment(create_environment_parameter_widget())
