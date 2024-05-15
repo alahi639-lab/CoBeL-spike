@@ -49,7 +49,9 @@ RUN	TZ=Europe/Berlin &&\
 	cd .. &&\
 #Clean packages folder
 	rm -r MUSIC nest-simulator-2.20.0 nest-build music-adapters music-adapters-build &&\
-	rm v2.20.0.tar.gz
+	rm v2.20.0.tar.gz && \
+#Permissions
+	chmod +x /cobel-spike/oprnfield/run_sim_openfield_recursive.sh
 
 
 FROM ubuntu:20.04 as prod
