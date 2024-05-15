@@ -2,12 +2,18 @@ from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QMainWindow, QAct
 from PyQt5.QtCore import Qt
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
-from widgets.trajectory_animation import TrajectoryAnimation
+from windows.animations.trajectory_animation import TrajectoryAnimation
 import subprocess
+import threading
+import time
 import signal
 import os
 
 import utils.CobelSpikeOriginalParams as OriginalParameters
+from windows.network import network_view
+from windows.environment import environment_view
+from windows.simulation import sim_view, sim_controller, sim_model
+
 
 
 def createSingleExampleContent(content):
@@ -43,12 +49,14 @@ def createExampleContent(content):
     widget.setLayout(simulation_layout)
     return widget
 
+
 def recursive_items(dictionary):
     for key, value in dictionary.items():
         if type(value) is dict:
             yield from recursive_items(value)
         else:
             yield (key, value)
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -58,6 +66,7 @@ class MainWindow(QMainWindow):
         
         self.setWindowTitle('CoBeL-spike')
         
+        # Parameter view construction
         self.parameterWindow = ParameterWindow()
         self.startSection = StartSection()
         self.startSection.addEventToButton(self.setAnimationWindow)
@@ -67,6 +76,21 @@ class MainWindow(QMainWindow):
         self.parameterWidget = QWidget()
         self.parameterWidget.setLayout(self.parameterView)
         
+        # Create simulation params in the parameter view
+        self.simulation_params_model = sim_model.SimulationParams()
+        self.simulation_params_view = sim_view.SimulationParameterWidget()
+        sim_controller.SimulationController(self.simulation_params_model, self.simulation_params_view)
+        self.parameterWindow.addContentToSimulation(self.simulation_params_view)
+        
+        # Create network params in the parameter view
+        self.network_params_view = network_view.NetworkParameterWidget()
+        self.parameterWindow.addContentToNetwork(self.network_params_view)
+        
+        # Create environment params in paramter view
+        self.environment_params_view = environment_view.EnvironmentParameterWidget()
+        self.parameterWindow.addContentToEnvironment(self.environment_params_view)
+        
+        # Animation view construction
         self.animationWindow = AnimationWindow()
         self.breakSection = BreakSection()
         self.breakSection.addEventToButton(self.setParameterWindow)
@@ -76,6 +100,7 @@ class MainWindow(QMainWindow):
         self.animationWidget = QWidget()
         self.animationWidget.setLayout(self.animationView)
         
+        # Putting both views together
         self.main_layout = QStackedLayout()
         self.main_layout.addWidget(self.parameterWidget)
         self.main_layout.addWidget(self.animationWidget)
@@ -99,7 +124,9 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.stop_listening()
         del self.trajectory_animation
         
-        os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
+        if not self.simulation_finished:
+            self.stopListening()
+            os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
 
 
     def setAnimationWindow(self):
@@ -122,6 +149,9 @@ class MainWindow(QMainWindow):
         
         self.startSection.clearStart()
         self.startSection.clearEnd()
+        
+        self.breakSection.nameButton('Break')
+        self.breakSection.clearInfo()
 
         self.main_layout.setCurrentIndex(1)
         self.removeMenuBar()
@@ -130,15 +160,18 @@ class MainWindow(QMainWindow):
         # Set the trajectory animation
         self.trajectory_animation = TrajectoryAnimation()
         self.animationWindow.addContentToAnimation(self.trajectory_animation, 0, 0)
+        self.trajectory_animation.start_listening_to_port()
         self.trajectory_animation.start_animation()
         
         # Start the simulation
+        self.simulation_finished = False
         self.process = subprocess.Popen(
             f"./run_sim_openfield_recursive.sh {startSeed} {endSeed}",
             shell=True,
             text=True,
             preexec_fn=os.setsid
         )
+        self.startListenToAnimation()
                 
         
     def setParameterMenuBar(self):
@@ -159,7 +192,7 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu('&File')
         
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
-        self.addAction(file_menu, "&Break simulation", "Ctrl+shift+b", "Break simulation", self.breakSection.break_button.click)
+        self.addAction(file_menu, "&Break simulation", "Ctrl+shift+b", "Break simulation", self.breakSection.button.click)
         
         self.menuBarMenus.append(file_menu)
     
@@ -181,4 +214,29 @@ class MainWindow(QMainWindow):
         action.triggered.connect(trigger)
 
         menu.addAction(action)
+    
+    
+    def listenAnimation(self):
+        self.listening = True
+        
+        while self.listening:
+            if self.process.poll() is None:
+                time.sleep(0.5)
+            else:
+                self.breakSection.nameButton('Return')
+                self.breakSection.addInfo()
+                self.simulation_finished = True
+                break
+    
+    
+    def startListenToAnimation(self):
+        # Start listening to port for data
+        self.animation_thread = threading.Thread(target=self.listenAnimation)
+        self.animation_thread.daemon = True
+        self.animation_thread.start()
+    
+    
+    def stopListening(self):
+        self.listening = False
+        self.animation_thread.join()
     

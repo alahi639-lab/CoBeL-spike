@@ -12,7 +12,7 @@ class StartSection(QWidget):
         self.layout.setAlignment(Qt.AlignBottom)
         
         self.start_button = QPushButton('Start')
-        self.start_button.setFixedSize(125, 75)
+        self.start_button.setFixedSize(150, 75)
 
         self.start_seed = QLineEdit()
         self.start_seed.setFixedWidth(self.start_button.width())

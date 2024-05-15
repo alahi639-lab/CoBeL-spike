@@ -49,7 +49,6 @@ class TrajectoryAnimation(QWidget):
         self.port = 42069
         
         self.ports_opened = False
-        self.start_listening_to_port()
     
     
     def start_listening_to_port(self):
@@ -61,13 +60,14 @@ class TrajectoryAnimation(QWidget):
     
     def stop_listening(self):
         self.listening = False
+        self.close_server_socket()
         self.close_connections()
         self.port_thread.join()
     
     
     def connect(self):
         print("[INFO] Opening port")
-        self.ports_opened = False  # Start with ports closed by default
+
         try:
             self.server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self.server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) # Enable SO_REUSEADDR option
@@ -75,11 +75,11 @@ class TrajectoryAnimation(QWidget):
             self.server_socket.listen(1)  # Start listening for connections
             
             # Accept a connection
-            self.client_socket, _ = self.server_socket.accept()
-            self.client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            self.ports_opened = True  # Set flag to True when port is successfully opened
+            self.c, _ = self.server_socket.accept()
+            self.c.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
             print("[INFO] Connection accepted")
+            self.ports_opened = True  # Set flag to True when port is successfully opened
         except socket.error as e:
             print(f"[ERROR] Failed to open port: {e}")
             self.ports_opened = False
@@ -88,9 +88,24 @@ class TrajectoryAnimation(QWidget):
             self.ports_opened = False
     
     
+    def close_server_socket(self):
+        client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        client_socket.settimeout(5)
+        try:
+            client_socket.connect((self.host, self.port))
+        except socket.error as e:
+            print(f"[CONNECTION NOT POSSIBLE] {e}")
+            self.connected = False
+        
+        client_socket.shutdown(socket.SHUT_RDWR)
+    
+    
+    
     def close_connections(self):
+        print("[INFO] Connection closed")
         if self.ports_opened:
-            self.client_socket.close() # Close connection
+            self.c.close() # Close connection
             self.server_socket.close() # Close server socket
             self.ports_opened = False
     
@@ -102,7 +117,7 @@ class TrajectoryAnimation(QWidget):
         while self.listening: 
             try:
                 # If the socket is ready for reading, receive data
-                data = self.client_socket.recv(4096)
+                data = self.c.recv(4096)
                 
                 # Deserialize data
                 self.prev_trial = self.current_trial
@@ -115,7 +130,7 @@ class TrajectoryAnimation(QWidget):
                     self.y_data = []
             except Exception as e:
                 # Handle other exceptions
-                print(f"[INFO] Error: {e}")
+                print(f"[ERROR] {e}")
                 time.sleep(1.0)
                 self.close_connections()
                 self.connect()

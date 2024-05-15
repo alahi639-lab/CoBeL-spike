@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QPushButton, QSizePolicy, QGridLayout
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QPushButton, QSizePolicy, QGridLayout, QLabel
 from PyQt5.QtCore import Qt
 
 
@@ -24,12 +24,19 @@ class BreakSection(QWidget):
         
         self.layout = QVBoxLayout(self)
         
-        self.layout.setAlignment(Qt.AlignBottom)
+        # Add QLabel for text field
+        self.info = QLabel("")
+        self.info.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        self.info.setFixedSize(150, 250)
+        self.info.setAlignment(Qt.AlignCenter)
+        self.layout.addWidget(self.info)
         
-        self.break_button = QPushButton('Break')
-        self.break_button.setFixedSize(125, 75)
+        self.button = QPushButton()
+        self.button.setFixedSize(150, 75)
+        self.layout.addWidget(self.button)
         
-        self.layout.addWidget(self.break_button)
+        self.layout.setAlignment(self.button, Qt.AlignBottom)
+        self.layout.setAlignment(self.info, Qt.AlignCenter)
         
         self.setLayout(self.layout)
         
@@ -37,4 +44,16 @@ class BreakSection(QWidget):
 
 
     def addEventToButton(self, event):
-        self.break_button.clicked.connect(event)
+        self.button.clicked.connect(event)
+    
+        
+    def nameButton(self, name):
+        self.button.setText(name)
+    
+    
+    def addInfo(self):
+        self.info.setText("The simulation is\n finished. Return\n to the main\n screen with the\n button below.")
+    
+    
+    def clearInfo(self):
+        self.info.setText("")    
