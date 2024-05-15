@@ -10,6 +10,10 @@ import signal
 import os
 
 import utils.CobelSpikeOriginalParams as OriginalParameters
+from windows.network import network_view
+from windows.environment import environment_view
+from windows.simulation import sim_view, sim_controller, sim_model
+
 
 
 def createSingleExampleContent(content):
@@ -45,12 +49,14 @@ def createExampleContent(content):
     widget.setLayout(simulation_layout)
     return widget
 
+
 def recursive_items(dictionary):
     for key, value in dictionary.items():
         if type(value) is dict:
             yield from recursive_items(value)
         else:
             yield (key, value)
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -60,6 +66,7 @@ class MainWindow(QMainWindow):
         
         self.setWindowTitle('CoBeL-spike')
         
+        # Parameter view construction
         self.parameterWindow = ParameterWindow()
         self.startSection = StartSection()
         self.startSection.addEventToButton(self.setAnimationWindow)
@@ -69,6 +76,21 @@ class MainWindow(QMainWindow):
         self.parameterWidget = QWidget()
         self.parameterWidget.setLayout(self.parameterView)
         
+        # Create simulation params in the parameter view
+        self.simulation_params_model = sim_model.SimulationParams()
+        self.simulation_params_view = sim_view.SimulationParameterWidget()
+        sim_controller.SimulationController(self.simulation_params_model, self.simulation_params_view)
+        self.parameterWindow.addContentToSimulation(self.simulation_params_view)
+        
+        # Create network params in the parameter view
+        self.network_params_view = network_view.NetworkParameterWidget()
+        self.parameterWindow.addContentToNetwork(self.network_params_view)
+        
+        # Create environment params in paramter view
+        self.environment_params_view = environment_view.EnvironmentParameterWidget()
+        self.parameterWindow.addContentToEnvironment(self.environment_params_view)
+        
+        # Animation view construction
         self.animationWindow = AnimationWindow()
         self.breakSection = BreakSection()
         self.breakSection.addEventToButton(self.setParameterWindow)
@@ -78,6 +100,7 @@ class MainWindow(QMainWindow):
         self.animationWidget = QWidget()
         self.animationWidget.setLayout(self.animationView)
         
+        # Putting both views together
         self.main_layout = QStackedLayout()
         self.main_layout.addWidget(self.parameterWidget)
         self.main_layout.addWidget(self.animationWidget)
