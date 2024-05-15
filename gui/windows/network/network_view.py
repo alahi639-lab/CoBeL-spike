@@ -20,7 +20,7 @@ from PyQt5.QtWidgets import (
     QScrollArea
 )
 
-from windows.simulation.sim_plot import PlotCanvas
+from windows.network.network_plot import PlotCanvas
 import utils.CobelSpikeOriginalParams as OriginalParameters
 
 class NetworkParameterWidget(QWidget):
@@ -56,6 +56,10 @@ class NetworkParameterWidget(QWidget):
 
         self.plot_widget = PlotCanvas(self, width=10,height=10,dpi=60)
         self.layout.addWidget(self.plot_widget)
+        self.update_plot()
+
+    def update_plot(self):
+        self.plot_widget.plot(self.ui_model)
 
     def update_network_parameters(self):
 
@@ -84,6 +88,7 @@ class NetworkParameterWidget(QWidget):
 
         #get all nessecary params/dicts of params
         original_network_params = OriginalParameters.getAllNetworkParameters()
+        self.ui_model = original_network_params
         place_model = original_network_params['place']['model']
         num_neurons = original_network_params['place']['num_neurons']
         cell_props = original_network_params['place']['cells_prop']
@@ -94,12 +99,14 @@ class NetworkParameterWidget(QWidget):
         cell_properties_grid.setColumnStretch(0,1)
         for i, prop in enumerate(cell_props.keys()):
             cell_properties_grid.addWidget(QLabel(prop + ":  "), i, 0)
-            cell_properties_grid.addWidget(QLineEdit(str(cell_props[prop])), i, 1, alignment=Qt.AlignRight)
+            prop_line_edit = QLineEdit(str(cell_props[prop]))
+            prop_line_edit.editingFinished.connect(lambda le=prop_line_edit, p=prop: self.update_place_cells_properties(p, le.text()))
+            cell_properties_grid.addWidget(prop_line_edit, i, 1, alignment=Qt.AlignRight)
 
 
         cell_properties_widget = QWidget()
         cell_properties_widget.setLayout(cell_properties_grid)
-        cell_properties_container = self.create_accordion_widget("Cell Properties", cell_properties_widget)
+        cell_properties_container = self.create_accordion_widget("Cell Properties", cell_properties_widget, True)
         #--------
 
         #create inputs tab
@@ -136,7 +143,8 @@ class NetworkParameterWidget(QWidget):
         model_combo_box.setEditable(False)
         place_grid.addWidget(model_combo_box, 0,1)
         place_grid.addWidget(QLabel("Nr. of Neurons:  "), 1,0)
-        place_grid.addWidget(QLineEdit(str(num_neurons)), 1,1, alignment=Qt.AlignRight)
+        self.num_neurons_line_edit = QLineEdit(str(num_neurons), readOnly = True)
+        place_grid.addWidget(self.num_neurons_line_edit, 1,1, alignment=Qt.AlignRight)
         place_grid.setContentsMargins(0,0,10,0)
 
         #create accordion-body for place tab
@@ -153,6 +161,14 @@ class NetworkParameterWidget(QWidget):
         #----------
 
         return place_container
+    
+    def update_place_cells_properties(self, changed_property, new_property_value):
+
+        self.ui_model['place']['cells_prop'][changed_property] = new_property_value       
+        self.ui_model['place']['num_neurons'] = str(int(self.ui_model['place']['cells_prop']['p_nrows']) * int(self.ui_model['place']['cells_prop']['p_ncols']))
+        self.num_neurons_line_edit.setText(self.ui_model['place']['num_neurons'])
+        
+        self.update_plot()
 
     def on_accordion_clicked(self,acc_body, acc_button):
         acc_body.setHidden(not acc_body.isHidden())
