@@ -2,7 +2,7 @@ from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QMainWindow, QAct
 from PyQt5.QtCore import Qt
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
-from widgets.trajectory_animation import TrajectoryAnimation
+from windows.animations.trajectory_animation import TrajectoryAnimation
 import subprocess
 import threading
 import time
