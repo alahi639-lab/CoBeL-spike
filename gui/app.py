@@ -2,8 +2,8 @@ import sys
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QIcon
 from main import MainWindow, createExampleContent, createSingleExampleContent
-from windows.network_parameter_window import create_network_parameter_widget
-from windows.environment_parameter_window import create_environment_parameter_widget
+from windows.network import network_view
+from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller, sim_model
 from stylesheet import stylesheet
 
@@ -20,9 +20,12 @@ def main():
     simulation_params_view = sim_view.SimulationParameterWidget()
     sim_controller.SimulationController(simulation_params_model, simulation_params_view)
 
+    network_params_view = network_view.NetworkParameterWidget()
+    environment_params_view = environment_view.EnvironmentParameterWidget()
+
     window.parameterWindow.addContentToSimulation(simulation_params_view)
-    window.parameterWindow.addContentToEnvironment(create_environment_parameter_widget())
-    window.parameterWindow.addContentToNetwork(create_network_parameter_widget())
+    window.parameterWindow.addContentToEnvironment(environment_params_view)
+    window.parameterWindow.addContentToNetwork(network_params_view)
     window.parameterWindow.addcontentToAnalysis(createExampleContent("Analysis"))
     #window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation1"), 0, 0)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)

@@ -16,9 +16,11 @@ from PyQt5.QtWidgets import (
     QHBoxLayout,
     QGridLayout,
     QPushButton,
-    QStyle
+    QStyle,
+    QScrollArea
 )
 
+from windows.simulation.sim_plot import PlotCanvas
 import utils.CobelSpikeOriginalParams as OriginalParameters
 
 class NetworkParameterWidget(QWidget):
@@ -28,8 +30,37 @@ class NetworkParameterWidget(QWidget):
     
     def init_ui(self):
 
+        self.layout = QHBoxLayout(self)
+        self.setLayout(self.layout)
+
+        self.add_network_parameters()
+        self.add_visualization()
+
+        # network_tab_container = QHBoxLayout()
+        # network_tab_container.addLayout(network_container)
+        # network_tab_container.addWidget(img)
+
+
+        # self.setLayout(network_tab_container)
+
+    def add_network_parameters(self):
         
-        network_container = QVBoxLayout()
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        #self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+        self.update_network_parameters()
+        self.layout.addWidget(self.scroll_area)
+
+    def add_visualization(self):
+
+        self.plot_widget = PlotCanvas(self, width=10,height=10,dpi=60)
+        self.layout.addWidget(self.plot_widget)
+
+    def update_network_parameters(self):
+
+        self.network_params_widget = QWidget()
+        self.network_params_layout = QVBoxLayout(self.network_params_widget)
         
         place_container = self.create_place_accordion()
         action_container = self.create_accordion_widget("Action", QWidget())
@@ -37,24 +68,15 @@ class NetworkParameterWidget(QWidget):
         noise_container = self.create_accordion_widget("Noise", QWidget())
         border_container = self.create_accordion_widget("Border", QWidget())
 
-        network_container.addLayout(place_container)
-        network_container.addLayout(action_container)
-        network_container.addLayout(grid_container)
-        network_container.addLayout(noise_container)
-        network_container.addLayout(border_container)
-        network_container.setAlignment(Qt.AlignTop)
+        self.network_params_layout.addLayout(place_container)
+        self.network_params_layout.addLayout(action_container)
+        self.network_params_layout.addLayout(grid_container)
+        self.network_params_layout.addLayout(noise_container)
+        self.network_params_layout.addLayout(border_container)
+        self.network_params_layout.setAlignment(Qt.AlignTop)
 
-        img_pixmap = QPixmap('gui/resources/imgs/network_params.png')
-        img = QLabel()
-        img.setMargin(50)
-        img.setPixmap(img_pixmap)
+        self.scroll_area.setWidget(self.network_params_widget)
 
-        network_tab_container = QHBoxLayout()
-        network_tab_container.addLayout(network_container)
-        network_tab_container.addWidget(img)
-
-
-        self.setLayout(network_tab_container)
 
 
     def create_place_accordion(self):
@@ -134,25 +156,25 @@ class NetworkParameterWidget(QWidget):
 
     def on_accordion_clicked(self,acc_body, acc_button):
         acc_body.setHidden(not acc_body.isHidden())
-
-        pixmapiOpen = getattr(QStyle, "SP_TitleBarUnshadeButton")
-        iconOpen = self.style().standardIcon(pixmapiOpen)
-        pixmapiClosed = getattr(QStyle, "SP_MediaPlay")
-        iconClosed = self.style().standardIcon(pixmapiClosed)
+        button_text = acc_button.text()[2:]
 
         if acc_body.isHidden():
-            acc_button.setIcon(iconClosed)
+            acc_button.setText("▶ " + button_text)
         else:
-            acc_button.setIcon(iconOpen)
+            acc_button.setText("▼ " + button_text)
 
     #creates a button (accordion header) and links it with given QWidget (accordion body), that gets hidden/shows when accordion header is clicked
-    def create_accordion_widget(self, acc_title, acc_body_widget, hidden_at_start = False):
+    def create_accordion_widget(self, acc_title, acc_body_widget, acc_open = False):
         vContainer = QVBoxLayout()
         vContainer.setAlignment(Qt.AlignLeft)
-        acc_button = QPushButton(acc_title, objectName='accordionHeaderButton')
 
+        if acc_open:
+            acc_button = QPushButton("▼ " + acc_title, objectName='accordionHeaderButton')
+        else:
+            acc_button = QPushButton("▶ " + acc_title, objectName='accordionHeaderButton')
+        
         acc_body_widget.setContentsMargins(50,0,0,0)
-        acc_body_widget.setHidden(hidden_at_start)
+        acc_body_widget.setHidden(acc_open)
 
         acc_button.clicked.connect(lambda: self.on_accordion_clicked(acc_body_widget, acc_button))
         self.on_accordion_clicked(acc_body_widget, acc_button)
