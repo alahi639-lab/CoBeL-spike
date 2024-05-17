@@ -53,16 +53,30 @@ class EnvironmentParameterWidget(QWidget):
     def update_environment_parameters(self):
 
         original_env_params = OriginalParameters.getAllEnvParameters()
+        self.ui_model = original_env_params
         
         self.environment_params_widget = QWidget()
         self.environment_params_layout = QVBoxLayout(self.environment_params_widget)
         self.environment_params_layout.setAlignment(Qt.AlignTop)
 
-        self.create_full_layout_from_dict(original_env_params, self.environment_params_layout)
+        self.create_full_layout_from_dict(original_env_params, self.environment_params_layout, "")
         self.scroll_area.setWidget(self.environment_params_widget)
 
+    def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
 
-    def create_full_layout_from_dict(self, dictionary : dict, parent_layout):
+        prop = self.ui_model
+
+        for d in property_parent_dict.split(","):
+            if d == "":
+                continue
+            prop = prop[d]
+
+        prop[changed_property] = new_property_value
+
+        #self.update_plot()
+
+
+    def create_full_layout_from_dict(self, dictionary : dict, parent_layout, parent_dict):
 
         for key in dictionary.keys():             
 
@@ -70,9 +84,8 @@ class EnvironmentParameterWidget(QWidget):
                 open = False
                 if key == "All":
                     open = True
-
                 acc_layout = self.create_accordion_widget(key, QWidget(), open)
-                self.create_full_layout_from_dict(dictionary[key], acc_layout.acc_body)
+                self.create_full_layout_from_dict(dictionary[key], acc_layout.acc_body, parent_dict + "," + key)
 
                 if type(parent_layout) is QWidget:
                     if(parent_layout.layout() is not None):
@@ -91,7 +104,9 @@ class EnvironmentParameterWidget(QWidget):
                 param_grid.setColumnStretch(0,1)
                 param_grid.setAlignment(Qt.AlignRight)
                 param_grid.addWidget(QLabel(key + ":  "), 0,0)
-                param_grid.addWidget(QLineEdit(str(dictionary[key])), 0,1, alignment=Qt.AlignRight)
+                line_edit = QLineEdit(str(dictionary[key]))
+                line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary))
+                param_grid.addWidget(line_edit, 0,1, alignment=Qt.AlignRight)
 
                 param_layout.addLayout(param_grid)
                 

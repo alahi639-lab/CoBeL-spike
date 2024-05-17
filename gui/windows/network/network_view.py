@@ -196,9 +196,6 @@ class NetworkParameterWidget(QWidget):
 
             if type(dictionary[key]) is dict:
                 open = False
-                if key == "All":
-                    open = True
-
                 acc_layout = self.create_accordion_widget(key, QWidget(), open)
                 self.create_full_layout_from_dict(dictionary[key], acc_layout.acc_body, parent_dict + "," + key)
 
