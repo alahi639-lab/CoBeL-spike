@@ -63,26 +63,32 @@ class NetworkParameterWidget(QWidget):
 
     def update_network_parameters(self):
 
+        original_network_params = OriginalParameters.getAllNetworkParameters()
+        self.ui_model = original_network_params
+
         self.network_params_widget = QWidget()
         self.network_params_layout = QVBoxLayout(self.network_params_widget)
-        
-        place_container = self.create_place_accordion()
-        action_container = self.create_accordion_widget("Action", QWidget())
-        grid_container = self.create_accordion_widget("Grid", QWidget())
-        noise_container = self.create_accordion_widget("Noise", QWidget())
-        border_container = self.create_accordion_widget("Border", QWidget())
-
-        self.network_params_layout.addLayout(place_container)
-        self.network_params_layout.addLayout(action_container)
-        self.network_params_layout.addLayout(grid_container)
-        self.network_params_layout.addLayout(noise_container)
-        self.network_params_layout.addLayout(border_container)
         self.network_params_layout.setAlignment(Qt.AlignTop)
+        
+        # place_container = self.create_place_accordion()
+        # action_container = self.create_accordion_widget("Action", QWidget())
+        # grid_container = self.create_accordion_widget("Grid", QWidget())
+        # noise_container = self.create_accordion_widget("Noise", QWidget())
+        # border_container = self.create_accordion_widget("Border", QWidget())
+
+        # self.network_params_layout.addLayout(place_container)
+        # self.network_params_layout.addLayout(action_container)
+        # self.network_params_layout.addLayout(grid_container)
+        # self.network_params_layout.addLayout(noise_container)
+        # self.network_params_layout.addLayout(border_container)
+        
+
+        self.create_full_layout_from_dict(original_network_params, self.network_params_layout, "")
 
         self.scroll_area.setWidget(self.network_params_widget)
 
 
-
+    #obsolet
     def create_place_accordion(self):
         place_hidden_container = QVBoxLayout()
 
@@ -162,6 +168,7 @@ class NetworkParameterWidget(QWidget):
 
         return place_container
     
+    #obsolet
     def update_place_cells_properties(self, changed_property, new_property_value):
 
         self.ui_model['place']['cells_prop'][changed_property] = new_property_value       
@@ -169,6 +176,67 @@ class NetworkParameterWidget(QWidget):
         self.num_neurons_line_edit.setText(self.ui_model['place']['num_neurons'])
         
         self.update_plot()
+
+    def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
+
+        prop = self.ui_model
+
+        for d in property_parent_dict.split(","):
+            if d == "":
+                continue
+            prop = prop[d]
+
+        prop[changed_property] = new_property_value
+
+        self.update_plot()
+
+    def create_full_layout_from_dict(self, dictionary : dict, parent_layout, parent_dict):
+
+        for key in dictionary.keys():             
+
+            if type(dictionary[key]) is dict:
+                open = False
+                if key == "All":
+                    open = True
+
+                acc_layout = self.create_accordion_widget(key, QWidget(), open)
+                self.create_full_layout_from_dict(dictionary[key], acc_layout.acc_body, parent_dict + "," + key)
+
+                if type(parent_layout) is QWidget:
+                    if(parent_layout.layout() is not None):
+                        current_layout = parent_layout.layout()
+                        current_layout.addLayout(acc_layout)
+                    else:
+                        current_layout = acc_layout
+
+                    parent_layout.setLayout(current_layout)
+                else:
+                    parent_layout.addLayout(acc_layout)
+            else:
+                param_layout = QVBoxLayout()
+
+                param_grid = QGridLayout()
+                param_grid.setColumnStretch(0,1)
+                param_grid.setAlignment(Qt.AlignRight)
+                param_grid.addWidget(QLabel(key + ":  "), 0,0)
+                line_edit = QLineEdit(str(dictionary[key]))
+                line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary))
+                param_grid.addWidget(line_edit, 0,1, alignment=Qt.AlignRight)
+
+                param_layout.addLayout(param_grid)
+                
+                if type(parent_layout) is QWidget:
+
+                    if(parent_layout.layout() is not None):
+                        current_layout = parent_layout.layout()
+                        current_layout.addLayout(param_layout)
+                    else:
+                        current_layout = param_layout
+
+                    parent_layout.setLayout(current_layout)
+                else:
+                    param_grid.setContentsMargins(0,0,10,0)
+                    parent_layout.addLayout(param_layout)
 
     def on_accordion_clicked(self,acc_body, acc_button):
         acc_body.setHidden(not acc_body.isHidden())
@@ -184,18 +252,20 @@ class NetworkParameterWidget(QWidget):
         vContainer = QVBoxLayout()
         vContainer.setAlignment(Qt.AlignLeft)
 
-        if acc_open:
-            acc_button = QPushButton("▼ " + acc_title, objectName='accordionHeaderButton')
-        else:
-            acc_button = QPushButton("▶ " + acc_title, objectName='accordionHeaderButton')
-        
-        acc_body_widget.setContentsMargins(50,0,0,0)
-        acc_body_widget.setHidden(acc_open)
+        vContainer.acc_body = acc_body_widget
 
-        acc_button.clicked.connect(lambda: self.on_accordion_clicked(acc_body_widget, acc_button))
-        self.on_accordion_clicked(acc_body_widget, acc_button)
-        vContainer.addWidget(acc_button)
-        vContainer.addWidget(acc_body_widget)
+        if acc_open:
+            vContainer.acc_button = QPushButton("▼ " + acc_title, objectName='accordionHeaderButton')
+        else:
+            vContainer.acc_button = QPushButton("▶ " + acc_title, objectName='accordionHeaderButton')
+        
+        vContainer.acc_body.setContentsMargins(50,0,0,0)
+        vContainer.acc_body.setHidden(acc_open)
+
+        vContainer.acc_button.clicked.connect(lambda: self.on_accordion_clicked(vContainer.acc_body, vContainer.acc_button))
+        self.on_accordion_clicked(vContainer.acc_body, vContainer.acc_button)
+        vContainer.addWidget(vContainer.acc_button)
+        vContainer.addWidget(vContainer.acc_body)
 
         return vContainer
         
