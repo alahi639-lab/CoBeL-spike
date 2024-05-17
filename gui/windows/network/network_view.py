@@ -45,12 +45,18 @@ class NetworkParameterWidget(QWidget):
 
     def add_network_parameters(self):
         
+        network_parameter_layout = QVBoxLayout(self)
+        reset_button = QPushButton("Reset Parameters")
+        reset_button.clicked.connect(lambda: self.reset_network_parameters())
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
         #self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         self.update_network_parameters()
-        self.layout.addWidget(self.scroll_area)
+
+        network_parameter_layout.addWidget(self.scroll_area)     
+        network_parameter_layout.addWidget(reset_button, alignment=Qt.AlignRight)
+        self.layout.addLayout(network_parameter_layout)
 
     def add_visualization(self):
 
@@ -87,6 +93,9 @@ class NetworkParameterWidget(QWidget):
 
         self.scroll_area.setWidget(self.network_params_widget)
 
+    def reset_network_parameters(self):
+        self.update_network_parameters()
+        self.update_plot()
 
     #obsolet
     def create_place_accordion(self):
