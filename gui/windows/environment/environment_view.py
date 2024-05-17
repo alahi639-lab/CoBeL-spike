@@ -56,36 +56,57 @@ class EnvironmentParameterWidget(QWidget):
         
         self.environment_params_widget = QWidget()
         self.environment_params_layout = QVBoxLayout(self.environment_params_widget)
-
-        for key, value in original_env_params.items():
-            if type(value) is dict:
-
-                acc_body_container = QVBoxLayout()
-                for k, v in value.items():
-                    if type(v) is dict:
-                        params_acc_container = self.create_accordion_widget(k, QWidget())
-                        acc_body_container.addLayout(params_acc_container)
-                    else:
-                        param_grid = QGridLayout()
-                        param_grid.setColumnStretch(0,1)
-                        param_grid.addWidget(QLabel(k + ":  "), 0,0)
-                        param_grid.addWidget(QLineEdit(str(v)), 0,1, alignment=Qt.AlignRight)
-                        acc_body_container.addLayout(param_grid)
-
-                acc_body_widget = QWidget()
-                acc_body_widget.setLayout(acc_body_container)
-                params_acc_container = self.create_accordion_widget(key, acc_body_widget)
-                self.environment_params_layout.addLayout(params_acc_container)
-            else: 
-                param_grid = QGridLayout()
-                param_grid.setContentsMargins(0,0,10,0)
-                param_grid.addWidget(QLabel(key + ":  "), 0,0)
-                param_grid.addWidget(QLineEdit(str(value)), 0,1, alignment=Qt.AlignRight)
-                self.environment_params_layout.addLayout(param_grid)
-
         self.environment_params_layout.setAlignment(Qt.AlignTop)
 
+        self.create_full_layout_from_dict(original_env_params, self.environment_params_layout)
         self.scroll_area.setWidget(self.environment_params_widget)
+
+
+    def create_full_layout_from_dict(self, dictionary : dict, parent_layout):
+
+        for key in dictionary.keys():             
+
+            if type(dictionary[key]) is dict:
+                open = False
+                if key == "All":
+                    open = True
+
+                acc_layout = self.create_accordion_widget(key, QWidget(), open)
+                self.create_full_layout_from_dict(dictionary[key], acc_layout.acc_body)
+
+                if type(parent_layout) is QWidget:
+                    if(parent_layout.layout() is not None):
+                        current_layout = parent_layout.layout()
+                        current_layout.addLayout(acc_layout)
+                    else:
+                        current_layout = acc_layout
+
+                    parent_layout.setLayout(current_layout)
+                else:
+                    parent_layout.addLayout(acc_layout)
+            else:
+                param_layout = QVBoxLayout()
+
+                param_grid = QGridLayout()
+                param_grid.setColumnStretch(0,1)
+                param_grid.setAlignment(Qt.AlignRight)
+                param_grid.addWidget(QLabel(key + ":  "), 0,0)
+                param_grid.addWidget(QLineEdit(str(dictionary[key])), 0,1, alignment=Qt.AlignRight)
+
+                param_layout.addLayout(param_grid)
+                
+                if type(parent_layout) is QWidget:
+
+                    if(parent_layout.layout() is not None):
+                        current_layout = parent_layout.layout()
+                        current_layout.addLayout(param_layout)
+                    else:
+                        current_layout = param_layout
+
+                    parent_layout.setLayout(current_layout)
+                else:
+                    param_grid.setContentsMargins(0,0,10,0)
+                    parent_layout.addLayout(param_layout)
 
 
     def on_accordion_clicked(self,acc_body, acc_button):
@@ -102,18 +123,20 @@ class EnvironmentParameterWidget(QWidget):
         vContainer = QVBoxLayout()
         vContainer.setAlignment(Qt.AlignLeft)
 
-        if acc_open:
-            acc_button = QPushButton("▼ " + acc_title, objectName='accordionHeaderButton')
-        else:
-            acc_button = QPushButton("▶ " + acc_title, objectName='accordionHeaderButton')
-        
-        acc_body_widget.setContentsMargins(50,0,0,0)
-        acc_body_widget.setHidden(acc_open)
+        vContainer.acc_body = acc_body_widget
 
-        acc_button.clicked.connect(lambda: self.on_accordion_clicked(acc_body_widget, acc_button))
-        self.on_accordion_clicked(acc_body_widget, acc_button)
-        vContainer.addWidget(acc_button)
-        vContainer.addWidget(acc_body_widget)
+        if acc_open:
+            vContainer.acc_button = QPushButton("▼ " + acc_title, objectName='accordionHeaderButton')
+        else:
+            vContainer.acc_button = QPushButton("▶ " + acc_title, objectName='accordionHeaderButton')
+        
+        vContainer.acc_body.setContentsMargins(50,0,0,0)
+        vContainer.acc_body.setHidden(acc_open)
+
+        vContainer.acc_button.clicked.connect(lambda: self.on_accordion_clicked(vContainer.acc_body, vContainer.acc_button))
+        self.on_accordion_clicked(vContainer.acc_body, vContainer.acc_button)
+        vContainer.addWidget(vContainer.acc_button)
+        vContainer.addWidget(vContainer.acc_body)
 
         return vContainer
         
