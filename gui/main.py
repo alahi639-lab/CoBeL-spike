@@ -13,9 +13,10 @@ import utils.CobelSpikeOriginalParams as OriginalParameters
 from windows.network import network_view
 from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller, sim_model
+import windows.models.openfield_parameter_model as OpenfieldParametersModel
 
 
-
+#Obsolet?
 def createSingleExampleContent(content):
     simulation_layout = QVBoxLayout()
     label = QLabel(content)
@@ -26,7 +27,7 @@ def createSingleExampleContent(content):
     widget.setLayout(simulation_layout)
     return widget
 
-
+#Obsolet
 def createExampleContent(content):
     simulation_layout = QVBoxLayout()
 
@@ -49,7 +50,7 @@ def createExampleContent(content):
     widget.setLayout(simulation_layout)
     return widget
 
-
+#Obsolet
 def recursive_items(dictionary):
     for key, value in dictionary.items():
         if type(value) is dict:
@@ -75,6 +76,9 @@ class MainWindow(QMainWindow):
         self.parameterView.addWidget(self.startSection)
         self.parameterWidget = QWidget()
         self.parameterWidget.setLayout(self.parameterView)
+
+        #Create Openfield Params Model
+        self.openfield_params_model = OpenfieldParametersModel.OpenfieldParams()
         
         # Create simulation params in the parameter view
         self.simulation_params_model = sim_model.SimulationParams()
@@ -83,11 +87,11 @@ class MainWindow(QMainWindow):
         self.parameterWindow.addContentToSimulation(self.simulation_params_view)
         
         # Create network params in the parameter view
-        self.network_params_view = network_view.NetworkParameterWidget()
+        self.network_params_view = network_view.NetworkParameterWidget(self.openfield_params_model)
         self.parameterWindow.addContentToNetwork(self.network_params_view)
         
         # Create environment params in paramter view
-        self.environment_params_view = environment_view.EnvironmentParameterWidget()
+        self.environment_params_view = environment_view.EnvironmentParameterWidget(self.openfield_params_model)
         self.parameterWindow.addContentToEnvironment(self.environment_params_view)
         
         # Animation view construction

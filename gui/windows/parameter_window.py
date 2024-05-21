@@ -74,6 +74,7 @@ class ParameterWindow(QWidget):
         self.layout = QVBoxLayout(self)
         
         self.tab_widget = QTabWidget()
+        self.tab_widget.currentChanged.connect(self.on_tab_changed)
         self.layout.addWidget(self.tab_widget)
         
         self.simulation_parameter_area = QScrollArea()
@@ -104,16 +105,23 @@ class ParameterWindow(QWidget):
         newIndex = (currentIndex - 1) % self.tab_widget.count()
         self.tab_widget.setCurrentIndex(newIndex)
     
+    def on_tab_changed(self, i):
+        if i == 1:
+            self.env_widget.update_plot()
+        elif i == 2:
+            self.content_widget.update_plot()
     
     def addContentToSimulation(self, widget:QWidget):
         self.simulation_parameter_area.setWidget(widget)
     
     
     def addContentToEnvironment(self, widget:QWidget):
+        self.env_widget = widget
         self.environment_parameter_area.setWidget(widget)
     
     
     def addContentToNetwork(self, widget:QWidget):
+        self.content_widget = widget
         self.network_parameter_area.setWidget(widget)
     
     
