@@ -24,8 +24,10 @@ from windows.network.network_plot import PlotCanvas
 import utils.CobelSpikeOriginalParams as OriginalParameters
 
 class NetworkParameterWidget(QWidget):
-    def __init__(self):
+    def __init__(self, openfield_params_model):
         super().__init__()
+
+        self.openfield_params_model = openfield_params_model
         self.init_ui()
     
     def init_ui(self):
@@ -46,7 +48,7 @@ class NetworkParameterWidget(QWidget):
     def add_network_parameters(self):
         
         network_parameter_layout = QVBoxLayout(self)
-        reset_button = QPushButton("Reset Parameters")
+        reset_button = QPushButton("Reset Network Parameters")
         reset_button.clicked.connect(lambda: self.reset_network_parameters())
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
@@ -60,17 +62,16 @@ class NetworkParameterWidget(QWidget):
 
     def add_visualization(self):
 
-        self.plot_widget = PlotCanvas(self, width=10,height=10,dpi=60)
+        self.plot_widget = PlotCanvas(openfield_params_model=self.openfield_params_model, parent=self, width=10,height=10,dpi=60)
         self.layout.addWidget(self.plot_widget)
         self.update_plot()
 
     def update_plot(self):
-        self.plot_widget.plot(self.ui_model)
+        self.plot_widget.plot()
 
     def update_network_parameters(self):
 
-        original_network_params = OriginalParameters.getAllNetworkParameters()
-        self.ui_model = original_network_params
+        original_network_params = self.openfield_params_model.get_network_params()
 
         self.network_params_widget = QWidget()
         self.network_params_layout = QVBoxLayout(self.network_params_widget)
@@ -94,6 +95,7 @@ class NetworkParameterWidget(QWidget):
         self.scroll_area.setWidget(self.network_params_widget)
 
     def reset_network_parameters(self):
+        self.openfield_params_model.reset_network_params()
         self.update_network_parameters()
         self.update_plot()
 
@@ -188,7 +190,7 @@ class NetworkParameterWidget(QWidget):
 
     def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
 
-        prop = self.ui_model
+        prop = self.openfield_params_model.get_network_params()
 
         for d in property_parent_dict.split(","):
             if d == "":
@@ -205,6 +207,8 @@ class NetworkParameterWidget(QWidget):
 
             if type(dictionary[key]) is dict:
                 open = False
+                if key == "place":
+                    open = True
                 acc_layout = self.create_accordion_widget(key, QWidget(), open)
                 self.create_full_layout_from_dict(dictionary[key], acc_layout.acc_body, parent_dict + "," + key)
 

@@ -1,0 +1,38 @@
+import utils.CobelSpikeOriginalParams as OriginalParameters
+
+
+class OpenfieldParams:
+    def __init__(self):
+        # Initialize the simulation parameters from an external source or with defaults
+        self.reset_to_original_params()
+
+    def reset_to_original_params(self):
+        print("reset done")
+
+        self.sim_params = OriginalParameters.getAllSimParameters()
+        self.network_params = OriginalParameters.getAllNetworkParameters()
+        self.env_params = OriginalParameters.getAllEnvParameters()
+
+    def reset_network_params(self):
+        self.network_params = OriginalParameters.getAllNetworkParameters()
+
+    def reset_env_params(self):
+        self.env_params = OriginalParameters.getAllEnvParameters()
+
+    def reset_sim_params(self):
+        self.sim_params = OriginalParameters.getAllSimParameters()
+
+    def get_env_params(self):
+        return self.env_params
+    
+    def get_network_params(self):
+        return self.network_params
+    
+    def get_sim_params(self):
+        return self.sim_params
+    
+    def set_env_params(self, env:dict):
+        self.env_params = env
+
+
+   

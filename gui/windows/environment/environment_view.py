@@ -20,12 +20,14 @@ from PyQt5.QtWidgets import (
     QScrollArea
 )
 
-from windows.simulation.sim_plot import PlotCanvas
+from windows.environment.environment_plot import PlotCanvas
 import utils.CobelSpikeOriginalParams as OriginalParameters
 
 class EnvironmentParameterWidget(QWidget):
-    def __init__(self):
+    def __init__(self, openfield_params_model):
         super().__init__()
+
+        self.openfield_params_model = openfield_params_model
         self.init_ui()
     
     def init_ui(self):
@@ -38,22 +40,33 @@ class EnvironmentParameterWidget(QWidget):
 
     def add_environment_parameters(self):
         
+        env_parameter_layout = QVBoxLayout(self)
+        reset_button = QPushButton("Reset Environment Parameters")
+        reset_button.clicked.connect(lambda: self.reset_env_parameters())
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
         #self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         self.update_environment_parameters()
-        self.layout.addWidget(self.scroll_area)
+
+        env_parameter_layout.addWidget(self.scroll_area)     
+        env_parameter_layout.addWidget(reset_button, alignment=Qt.AlignRight)
+        self.layout.addLayout(env_parameter_layout)
 
     def add_visualization(self):
 
-        self.plot_widget = PlotCanvas(self, width=10,height=10,dpi=60)
+        #print(self.params_model.get_env_params())
+        self.plot_widget = PlotCanvas(openfield_params_model=self.openfield_params_model, parent=self, width=10,height=10,dpi=60)
         self.layout.addWidget(self.plot_widget)
+        self.update_plot()
+
+    def update_plot(self):
+        self.plot_widget.plot()
 
     def update_environment_parameters(self):
 
         original_env_params = OriginalParameters.getAllEnvParameters()
-        self.ui_model = original_env_params
+        # self.ui_model = original_env_params
         
         self.environment_params_widget = QWidget()
         self.environment_params_layout = QVBoxLayout(self.environment_params_widget)
@@ -62,9 +75,14 @@ class EnvironmentParameterWidget(QWidget):
         self.create_full_layout_from_dict(original_env_params, self.environment_params_layout, "")
         self.scroll_area.setWidget(self.environment_params_widget)
 
+    def reset_env_parameters(self):
+        self.openfield_params_model.reset_env_params()
+        self.update_environment_parameters()
+        self.update_plot()
+
     def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
 
-        prop = self.ui_model
+        prop = self.openfield_params_model.get_env_params()
 
         for d in property_parent_dict.split(","):
             if d == "":
@@ -73,7 +91,7 @@ class EnvironmentParameterWidget(QWidget):
 
         prop[changed_property] = new_property_value
 
-        #self.update_plot()
+        self.update_plot()
 
 
     def create_full_layout_from_dict(self, dictionary : dict, parent_layout, parent_dict):

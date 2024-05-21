@@ -2,7 +2,7 @@ import json
 
 def getAllEnvParameters():
 
-    with open("original_params/original_env_params.json") as json_file:
+    with open("openfield/original_params/original_env_params.json") as json_file:
         env_params_dict = json.load(json_file)
 
     return env_params_dict
@@ -16,7 +16,7 @@ def getEnvParameter(param):
 
 def getAllNetworkParameters():
 
-    with open("original_params/original_network_params_spikingnet.json") as json_file:
+    with open("openfield/original_params/original_network_params_spikingnet.json") as json_file:
         env_params_dict = json.load(json_file)
 
     return env_params_dict
@@ -30,7 +30,7 @@ def getNetworkParameter(param):
 
 def getAllSimParameters():
 
-    with open("original_params/original_sim_params.json") as json_file:
+    with open("openfield/original_params/original_sim_params.json") as json_file:
         env_params_dict = json.load(json_file)
 
     return env_params_dict
