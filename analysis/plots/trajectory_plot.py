@@ -1,89 +1,100 @@
+import sys
+sys.path.append("..")
+
+import os
 import json
 import numpy as np
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
 from analysis import PositionFile as pos
+from misc import set_params_plots, return_trajectory_plot_params, get_formats, get_figure_size_multiplier
 
 
 
-def createTitle(net_config):
+def createTitle(net_config, base_net_config):
     a_minus = net_config['place']['syn_params']['A_minus']
     sigma_pc = net_config['place']['cells_prop']['p_row_sigma']
     N_pc = net_config['place']['cells_prop']['p_nrows']
     omega_nc = net_config['noise']['cells_prop']['max_fr'] if 'noise' in net_config else 0
 
-    group_text = f"$\sigma_{{PC}} = {sigma_pc}~$m, $N_{{PC}} = {N_pc}^2$, $\Omega_{{NC}}=${omega_nc}"
+    base_a_minus = base_net_config['place']['syn_params']['A_minus']
+    base_sigma_pc = base_net_config['place']['cells_prop']['p_row_sigma']
+    base_N_pc = base_net_config['place']['cells_prop']['p_nrows']
+    base_omega_nc = base_net_config['noise']['cells_prop']['max_fr'] if 'noise' in base_net_config else 0
 
-    if a_minus < 0:
-        return f"Symmetric STDP\n" + group_text
-    return f"Asymmetric STDP\n" + group_text
+    check_numbers = lambda num1, num2: (num1 < 0 and num2 < 0) or (num1 > 0 and num2 > 0)
+
+    if a_minus < 0 and check_numbers(a_minus, base_a_minus):
+        a_minus_string = "Symmetric STDP"
+    elif a_minus > 0 and check_numbers(a_minus, base_a_minus):
+        a_minus_string = "Asymmetric STDP"
+    elif a_minus < 0 and not check_numbers(a_minus, base_a_minus):
+        a_minus_string = f"$\\bf{{Symmetric}}$" + " " + f"$\\bf{{STDP}}$"
+    elif a_minus > 0 and not check_numbers(a_minus, base_a_minus):
+        a_minus_string = f"$\\bf{{Asymmetric}}$" + " " + f"$\\bf{{STDP}}$"
+
+    sigma_pc_string = f'$\\mathbf{{\sigma_{{PC}} = {sigma_pc}~m}}$' if sigma_pc != base_sigma_pc else f'$\sigma_{{PC}} = {sigma_pc}~m$'
+    N_pc_string = f'$\\mathbf{{ N_{{PC}} = {N_pc}^2}}$' if N_pc != base_N_pc else  f'$N_{{PC}} = {N_pc}^2$'
+    omega_nc_string = f'$\\mathbf{{ \Omega_{{NC}}={omega_nc}}}$' if omega_nc != base_omega_nc else f'$\Omega_{{NC}}={omega_nc}$'
+
+    return a_minus_string + '\n' + sigma_pc_string + ', ' + N_pc_string + ', ' + omega_nc_string
     
 
-formats = ["pdf"]
 shape = [2, 2]
 plots = [
     {
-        "sim_path": "../data/test/agent25/sim_params.json",
-        "net_path": "../data/test/agent25/network_params_spikingnet.json",
-        "fig_path": "../data/test/fig-25",
+        "data_path": "../../data/test/agent25/",
+        "fig_path": "../../data/test/fig-25",
         "subplot_ids": [[1, 5, 10],
                         [11, 15, 20],
                         [21, 25, 30]]
     },
     {
-        "sim_path": "../data/test/agent30/sim_params.json",
-        "net_path": "../data/test/agent30/network_params_spikingnet.json",
-        "fig_path": "../data/test/fig-30",
+        "data_path": "../../data/test/agent30/",
+        "fig_path": "../../data/test/fig-30",
         "subplot_ids": [[1, 5, 10],
                         [11, 15, 20],
                         [21, 25, 30]]
     },
     {
-        "sim_path": "../data/test/agent34/sim_params.json",
-        "net_path": "../data/test/agent34/network_params_spikingnet.json",
-        "fig_path": "../data/test/fig-34",
+        "data_path": "../../data/test/agent34/",
+        "fig_path": "../../data/test/fig-34",
         "subplot_ids": [[1, 5, 10],
                         [11, 15, 20],
                         [21, 25, 30]]
     },
     {
-        "sim_path": "../data/test/agent38/sim_params.json",
-        "net_path": "../data/test/agent38/network_params_spikingnet.json",
-        "fig_path": "../data/test/fig-38",
+        "data_path": "../../data/test/agent38/",
+        "fig_path": "../../data/test/fig-38",
         "subplot_ids": [[1, 5, 10],
                         [11, 15, 20],
                         [21, 25, 30]]
     }
 ]
 
+set_params_plots()
+linewidth, markersize, trial_titlesize, titlesize, padding_title, legendsize, label_fontsize = return_trajectory_plot_params()
 
-mpl.rcParams['xtick.labelsize'] = 16
-mpl.rcParams['ytick.labelsize'] = 16 
-mpl.rcParams['axes.linewidth'] = 2
-linewidth = 4 
-markersize = 8
-trial_titlesize = 18
-titlesize = 22
-padding_title = 35
-legendsize = 10
-
-
-fig = plt.figure(figsize=(30, 30))
+fig = plt.figure(figsize=(shape[0]*3*get_figure_size_multiplier(), shape[1]*3*get_figure_size_multiplier()))
 outer = gridspec.GridSpec(*shape, wspace=0.3, hspace=0.3)
 
 for i in range(np.prod(shape)):
-    with open(plots[i]['sim_path'], 'r') as fl:
+    sim_path = os.path.join(plots[i]['data_path'], "sim_params.json")
+    with open(sim_path, 'r') as fl:
         sim_config = json.load(fl)
 
-    with open(plots[i]['net_path'], 'r') as fl:
+    net_path = os.path.join(plots[i]['data_path'], "network_params_spikingnet.json")
+    with open(net_path, 'r') as fl:
         net_config = json.load(fl)
     
+    base_net_path = os.path.join(plots[0]['data_path'], "network_params_spikingnet.json")
+    with open(base_net_path) as fl:
+        base_net_config = json.load(fl)
     
-    title = createTitle(net_config)
-
-    pos_obj = pos(data_path=sim_config['data_path'], filename='locs_time.dat', fig_path=plots[i]['fig_path'])
+    
+    title = createTitle(net_config, base_net_config)
+    pos_obj = pos(data_path=plots[i]['data_path'], filename='locs_time.dat', fig_path=plots[i]['fig_path'])
     pos_obj.read_pos_file()
     pos_obj.set_xy_lims()
     
@@ -95,14 +106,28 @@ for i in range(np.prod(shape)):
     inner = gridspec.GridSpecFromSubplotSpec(*subplot_ids.shape, subplot_spec=outer[i], wspace=0.25, hspace=0.25)
 
     for j, tr in enumerate(subplot_ids.flatten()):
+        ax = plt.Subplot(fig, inner[j])
+        
         loc = None
         if j == len(subplot_ids.flatten()) - 1:
             loc = "best"
-                    
-        ax = plt.Subplot(fig, inner[j])
-        pos_obj._create_trajectory(tr=tr, ax=ax, title=f"Trial: {tr}", show_obstacle=True, legend_loc=loc, linewidth=linewidth, markersize=markersize, titlesize=trial_titlesize, legendsize=legendsize)
+        
+        if j == 0:
+            ax.text(-0.09, 1.6, chr(i + 65), horizontalalignment='left', verticalalignment='top', fontsize=label_fontsize, transform=ax.transAxes, weight='bold')
+        
+        pos_obj._create_trajectory(
+            tr=tr,
+            ax=ax,
+            title=f"Trial: {tr}",
+            show_obstacle=True,
+            legend_loc=loc,
+            linewidth=linewidth,
+            markersize=markersize,
+            titlesize=trial_titlesize,
+            legendsize=legendsize
+        )
         fig.add_subplot(ax)
 
-for frm in formats:
-    fig.savefig(f"trajectories_different_trials.{frm}")
+for frm in get_formats():
+    fig.savefig(f"../../data/trajectories_different_trials.{frm}")
     

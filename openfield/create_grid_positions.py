@@ -259,7 +259,7 @@ ax.scatter(sim_dict['trial_params']['start_x'], sim_dict['trial_params']['start_
 ax.scatter(1.4, 1.4, label='Noise generator', color='cyan', marker='x')
 
 
-add_goal_zone(ax, sim_dict, of_flag=True)
+add_goal_zone(ax, os.path.join(sim_dict['data_path'], 'trials_params.dat'), of_flag=True)
 
 ax.set_title('Location of cells')
 ax.set_aspect(1)

@@ -11,9 +11,21 @@ def set_params_plots():
         'axes.linewidth': 2,
         'lines.linewidth': 5,
         'lines.markersize': 12.5,
-        'legend.fontsize': 18
+        'legend.fontsize': 18,
+        'figure.subplot.wspace': 0.3
     })
     
+
+def return_trajectory_plot_params():
+    linewidth = 4 
+    markersize = 8
+    trial_titlesize = 18
+    titlesize = 22
+    padding_title = 35
+    legendsize = 10
+    label_fontsize = 40
+    return linewidth, markersize, trial_titlesize, titlesize, padding_title, legendsize, label_fontsize
+
 
 def get_padding_title():
     padding_title = 30

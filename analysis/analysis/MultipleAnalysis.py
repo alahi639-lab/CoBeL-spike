@@ -260,7 +260,7 @@ class MultipleAnalysis():
                 self.ax[key].set_box_aspect(1)
                 self.ax[key].set_xlim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
                 self.ax[key].set_ylim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
-                field_pos, arrows, n = item[0].calc_vector_field_stack_at_time(trial_start_time, cell_type=self.population)
+                field_pos, arrows, n = item[0].calc_vector_field_stack_at_time(trial_start_time)
                 self.p_stack = self.ax['p_stack'].quiver(
                         field_pos[0, :], field_pos[1, :],
                       arrows[0, :] / n, arrows[1, :] / n,
@@ -310,7 +310,7 @@ class MultipleAnalysis():
                 self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
 
         if not self.hide_goal:
-            add_goal_zone(self.ax["loc"], self.sim_dict, self.tr)
+            add_goal_zone(self.ax["loc"], os.path.join(self.sim_dict['data_path'], 'trials_params.dat'), self.tr)
             
         if self.env_dict['environment']['obstacles']['flag']:
             add_obstacles(self.ax["loc"], self.env_dict)

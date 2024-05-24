@@ -324,7 +324,7 @@ class RepresentationVisualization():
                 plt.yticks(ticks=self.opn_fld_ylim, labels=self.v_label)
                 
                 if not self.hide_goal:
-                    add_goal_zone(ax, self.sim_dict)
+                    add_goal_zone(ax, os.path.join(self.sim_dict['data_path'], 'trials_params.dat'))
                     
                 if center[4] == 2 and self.sim_env == 'tmaze':
                     add_tmaze(ax, self.env_dict)
@@ -375,7 +375,7 @@ class RepresentationVisualization():
             #ax.set_ylabel('y (a.u.)')
             #ax.set_xlabel('x (a.u.)')
             if self.hide_goal == False:
-                add_goal_zone(ax, self.sim_dict)
+                add_goal_zone(ax, os.path.join(self.sim_dict['data_path'], 'trials_params.dat'))
                 
             if self.nps['border']['num_neurons']:
                 env_col = 'yellow'
@@ -507,7 +507,7 @@ class RepresentationVisualization():
         #ax.set_ylabel('y (a.u.)')
         #ax.set_xlabel('x (a.u.)')
         if self.hide_goal == False:
-            add_goal_zone(ax, self.sim_dict)
+            add_goal_zone(ax, os.path.join(self.sim_dict['data_path'], 'trials_params.dat'))
             
         if self.nps['border']['num_neurons']:
             env_col = 'yellow'

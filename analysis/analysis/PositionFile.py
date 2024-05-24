@@ -15,6 +15,7 @@ class PositionFile():
     def __init__(self, data_path, filename, fig_path):
         print("Starting processing agent's location using json file ...\n")
 
+        self.data_path = data_path
         self.file_path = os.path.join(data_path, filename)
         if not os.path.exists(self.file_path):
             print('Could not find {}. Check whether the '
@@ -25,7 +26,7 @@ class PositionFile():
         self.fig_path = fig_path
         # self.bin_width = 50.0
         # self.ms_scale = 1000.0
-        with open('../openfield/network_params_spikingnet.json', 'r') as fl:
+        with open(os.path.join(data_path, "network_params_spikingnet.json"), 'r') as fl:
             tmp_dict = json.load(fl)
         self.env_extent = tmp_dict['place']['spatial_prop']
         self.read_sim_data(data_path=data_path)
@@ -51,7 +52,7 @@ class PositionFile():
         trial_data_path = os.path.join(data_path, tr_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)     
-        with open('../openfield/env_params.json', 'r') as f:
+        with open(os.path.join(data_path, 'env_params.json'), 'r') as f:
             self.env_dict = json.load(f)
         with open(trial_data_path, 'r') as f:
             self.trial_data = pd.read_csv(f, sep='\t')
@@ -126,7 +127,8 @@ class PositionFile():
 
     # calc optimal path per trial, then run DTW for each trial against that path
     # currently only works for openfield without obstacles
-    def calc_DTW_optimal(self, calc_all_goals=False, w=None, opt_path_size=300, space=25, legend_loc='out', formats=['png']):    
+    def calc_DTW_optimal(self, calc_all_goals=True, w=None, opt_path_size=300, space=25, legend_loc='out', formats=['png']):    
+        #TODO: calc_all_goals does not work with false
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
@@ -160,7 +162,7 @@ class PositionFile():
             ax.plot(traj[0, 0], traj[0, 1], marker='o', color='green', label='initial position')
             ax.plot(traj[-1, 0], traj[-1, 1], marker='o', color='red', label='final position')
             ax.plot(optimal_path[:, 0], optimal_path[:, 1], color='red', label=f'optimal path', lw=2.5)
-            add_goal_zone(ax, self.sim_dict, tr=tr, lw=2)
+            add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=tr, lw=2)
             # Calculate DTW matrix
             n = len(traj)
             m = len(optimal_path)
@@ -291,7 +293,7 @@ class PositionFile():
         else:
             title = f'{w} windowed DTW for trials {trials[0]} and {trials[1]}: {DTW_mat[-1, -1]:.2f}'
             fl_name = '{}-windowedDTW-tr{}-tr{}'.format(w, trials[0], trials[1])
-        add_goal_zone(ax, self.sim_dict, tr=trials[0], lw=2)
+        add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=trials[0], lw=2)
         if legend_loc == 'best':
             ax.legend()
         elif legend_loc == 'out':
@@ -363,7 +365,7 @@ class PositionFile():
         
 #        ax.imshow(grid_smooth)
 #        add_all_goal_zones(ax, self.sim_dict, c='crimson')
-        add_goal_zone(ax, self.sim_dict, tr=1, lw=2)
+        add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=1, lw=2)
 #        plt.show()
         for frm in formats:
             fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_occ.{}'.format(start,end,frm)), format=frm)
@@ -420,7 +422,7 @@ class PositionFile():
         if show_obstacle:
             add_obstacles(ax, self.env_dict)
         
-        add_goal_zone(ax, self.sim_dict, tr=1, lw=2)
+        add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=1, lw=2)
 #        plt.show()
         for frm in formats:
             fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_ig_occ.{}'.format(start,end,frm)), format=frm)
@@ -474,7 +476,7 @@ class PositionFile():
         tmp = self.grp_data.get_group(tr)
         rat_pos = tmp.to_numpy()[:, 2:]
         
-        ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=linewidth, zorder=1)
+        ax.plot(rat_pos[:, 0], rat_pos[:, 1], 'o',markersize=0.1, color='blue', label='traversed path', lw=linewidth, zorder=1)
         ax.scatter(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
         ax.scatter(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position', zorder=2, s=markersize**2)
         
@@ -494,7 +496,7 @@ class PositionFile():
             add_obstacles(ax, self.env_dict)
         
         if not self.hide_goal:
-            add_goal_zone(ax, self.sim_dict, tr=tr)
+            add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=tr)
             
         if self.sim_env == 'tmaze':
             add_tmaze(ax, self.env_dict)

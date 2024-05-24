@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
-
 import os
 
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import json
+#from analysis import SpikefileNest
 from analysis import PositionFile as pos
 from .PlotHelper import read_trials_params, tr_reward
 
@@ -14,29 +13,35 @@ class BehavioralPerformance():
     """ Computes some measures about the performance of the agent.
     """
 
-    def __init__(self, path_dict={'nest_data_path': '', 'param_path': ''},
-                 flname_dict={'tr_time_pos': '',
-                              'param_file': {'sim': '',
-                                             'net': ''}},
-                 fig_path='', rec_all_beh_data=True,
-                 beh_data_flname='complete_beh_data.dat',
-                 dtw_opt_flname='DTW_optimal_path.dat',
-                 reset_summary_file=False,
-                 perf_params=None):
-        with open(os.path.join(path_dict['param_path'],
-                               flname_dict['param_file']['sim'])) as par_f:
+    def __init__(
+        self, 
+        path_dict={'nest_data_path': '', 'param_path': ''},
+        flname_dict={
+            'tr_time_pos': '',
+            'param_file': {'sim': '', 'net': ''}
+        },
+        fig_path='', 
+        rec_all_beh_data=True,
+        beh_data_flname='complete_beh_data.dat',
+        dtw_opt_flname='DTW_optimal_path.dat',
+        reset_summary_file=False,
+        perf_params=None
+    ):
+        
+        with open(os.path.join(path_dict['param_path'], flname_dict['param_file']['sim'])) as par_f:
             self.sim_params = json.load(par_f)
 
-        with open(os.path.join(path_dict['param_path'],
-                               flname_dict['param_file']['net'])) as par_f:
+        with open(os.path.join(path_dict['param_path'], flname_dict['param_file']['net'])) as par_f:
             self.net_params = json.load(par_f)
-        with open(os.path.join(path_dict['param_path'],
-                               flname_dict['param_file']['env'])) as par_f:
+
+        with open(os.path.join(path_dict['param_path'], flname_dict['param_file']['env'])) as par_f:
             self.env_params = json.load(par_f)
 
-        self.data = pd.read_csv(os.path.join(path_dict['nest_data_path'],
-                                             flname_dict['tr_time_pos']),
-                                sep='\t')
+        self.data = pd.read_csv(
+            os.path.join(path_dict['nest_data_path'], flname_dict['tr_time_pos']),
+            sep='\t'
+        )
+        
         self.fig_path = fig_path
         self.perf_params = perf_params        
         
@@ -55,7 +60,7 @@ class BehavioralPerformance():
             self.log_file = open(beh_data_flpath, 'a')  # creates the text file
             if not file_exists:
                 self.write_header()
-        self.trials_params = read_trials_params(self.sim_params)
+        self.trials_params = read_trials_params(os.path.join(self.sim_params['data_path'], 'trials_params.dat'))
         self.group_data()
         if self.sim_params['max_num_trs'] > self.num_trials:
             print('\nInsufficient number of trials ...\n')
@@ -70,20 +75,20 @@ class BehavioralPerformance():
             # tr_goal_pairs = (pd.concat([goal_list]*len(self.tr_ids), 
             #                            keys = self.tr_ids, 
             #                            names = ['trial_num'])).reset_index(level=0)
-            goal_per_trial = len(goal_list)
+            goal_per_simulation = len(goal_list)
 
         else:
-            goal_per_trial = 1
+            goal_per_simulation = 1
             
-        self.trial = np.zeros(self.num_trials*goal_per_trial)
-        self.traj_length = np.zeros(self.num_trials*goal_per_trial)
-        self.tr_duration = np.zeros(self.num_trials*goal_per_trial)
-        self.goal_x = np.zeros(self.num_trials*goal_per_trial)
-        self.goal_y = np.zeros(self.num_trials*goal_per_trial)
-        self.reward_rad1 = np.zeros(self.num_trials*goal_per_trial)
-        self.reward_rad2 = np.zeros(self.num_trials*goal_per_trial)
-        self.prox_min = np.zeros(self.num_trials*goal_per_trial)
-        self.prox_mean = np.zeros(self.num_trials*goal_per_trial)
+        self.trial = np.zeros(self.num_trials*goal_per_simulation)
+        self.traj_length = np.zeros(self.num_trials*goal_per_simulation)
+        self.tr_duration = np.zeros(self.num_trials*goal_per_simulation)
+        self.goal_x = np.zeros(self.num_trials*goal_per_simulation)
+        self.goal_y = np.zeros(self.num_trials*goal_per_simulation)
+        self.reward_rad1 = np.zeros(self.num_trials*goal_per_simulation)
+        self.reward_rad2 = np.zeros(self.num_trials*goal_per_simulation)
+        self.prox_min = np.zeros(self.num_trials*goal_per_simulation)
+        self.prox_mean = np.zeros(self.num_trials*goal_per_simulation)
         i = 0
         for tr in self.tr_ids:
             tmp = self.grp_data.get_group(tr).to_numpy()[:, 1:]
@@ -144,7 +149,8 @@ class BehavioralPerformance():
             'DTW_opt' : self.DTW_opt,
             'goal_size1' : self.reward_rad1,
             'goal_x' : self.goal_x,
-            'goal_y' : self.goal_y
+            'goal_y' : self.goal_y,
+            'num_goal': goal_per_simulation
         }
         
     def calc_prox(self, tr_group_dat, tr_reward_dict):
@@ -188,6 +194,7 @@ class BehavioralPerformance():
     @staticmethod
     def _ccw(A, B, C):
         return (C[1]-A[1])*(B[0]-A[0]) > (B[1]-A[1])*(C[0]-A[0])
+    
     @staticmethod
     def _intersect(A, B, C, D):
         return (BehavioralPerformance._ccw(A, C, D) != BehavioralPerformance._ccw(B, C, D) and
@@ -204,7 +211,7 @@ class BehavioralPerformance():
     def get_performance(self):
         """ Computing the performance of the agent as trial duration and
         trajectory length as a function of trials.
-        """        
+        """
         for i, tr in enumerate(self.trial):
             if hasattr(self, 'log_file'):
                 self.write_data(tr, i)
@@ -285,6 +292,7 @@ class BehavioralPerformance():
                 self.log_file.write('{}\t'.format(self.param_dict[param]))
             
         self.log_file.write('\n')
+    
     def write_header(self):
         """ Writing the header of the performance data file.
         """
