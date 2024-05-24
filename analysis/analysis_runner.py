@@ -95,7 +95,7 @@ def create_beh_obj(sim_config, fig_p, config):
             },
             fig_path=fig_p, 
             reset_summary_file=True, 
-            perf_params=config['perf_params']
+            perf_params=config['beh_obj']['perf_params']
         )
         beh_obj.get_performance()
         return beh_obj

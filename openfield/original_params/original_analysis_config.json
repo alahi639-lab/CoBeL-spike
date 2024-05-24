@@ -163,6 +163,8 @@
     "active": false,
     "perf_plots": [
       "tr_duration",
-      "traj_length"] 
+      "traj_length",
+      "DTW_opt"
+    ] 
   }
 }
