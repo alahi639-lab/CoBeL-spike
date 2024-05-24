@@ -63,6 +63,7 @@ class Weight():
         spike_time /= 1000  # Convert from ms to s
         trial = 0
         for time in self.tr_start_times.time:
+            time +=0.01
             if time < spike_time:
                 trial += 1
             else:
@@ -294,6 +295,17 @@ class Weight():
             self.times = [0]
         else:
             raise ValueError('cell_type must be provided to plot_vector_field_stack')
+        
+    
+    def copy_failed_trial(self, fig, ax, current_tr, next_tr, failed_trial_path, frm):
+        if next_tr - current_tr < 2:
+            return
+        
+        for tr in range(current_tr+1, next_tr):
+            ax.set_title(f"Trial: {tr}")
+
+            fig.tight_layout()    
+            fig.savefig(failed_trial_path(tr), format=frm, dpi=300)
 
 
     def plot_vector_field_stack(self, fl_suffix='', frm='pdf', plot_ind=True, cell_type=None, title=True):
@@ -319,7 +331,11 @@ class Weight():
         self.set_cell_type(cell_type)
         self.calc_temp_vec_field()
 
-        for time in self.times:
+        next_trs = [self.get_trial_from_t(time) for time in self.times]
+        next_trs.append(-1)
+        next_trs.pop(0)
+
+        for time, next_tr in zip(self.times, next_trs):
             tr = self.get_trial_from_t(time)
             self.stack_vec_field = np.zeros([2, self.x_vect_pos.shape[0] * self.y_vect_pos.shape[0]])
             vector_field = self.vector_field(time)
@@ -327,19 +343,20 @@ class Weight():
             path = os.path.join(self.fig_path, f"VectorField_{tr}_{time}_ms")
             if not os.path.exists(path) and plot_ind:
                 os.system("mkdir " + path)
-                
+            
+            fig, ax = plt.subplots()
             for i in range(len(vector_field[0, :])):
-                flname = f'{cell_type}_vectorfield-weight-{tr}-{time}ms-{fl_suffix}{str(i)}.{frm}'
+                flname = f'stack-{cell_type}_vectorfield-tr{tr}-{time}ms-{fl_suffix}{str(i)}.{frm}'
                 self.vector_grid(vector_field, i, self.place_locs[i, 4])
 
                 if self.place_locs[i, 4] != 2:
                     self.stack_vec_field = self.stack_vec_field + self.temp_vec_field[2:4, :]
 
                 if plot_ind:
-                    print(f'\tWeight: Plotting vector field for trial {tr} and saving it as {flname}\n')
+                    print(f'\tWeight: Plotting vector field for trial {tr}  and saving it as {flname}\n')
                     clr = ['b', 'orange', 'g']
                     scl = 30
-                    fig, ax = plt.subplots()
+                    #fig, ax = plt.subplots()
                     ax.quiver(
                         self.temp_vec_field[0, :],
                         self.temp_vec_field[1, :],
@@ -351,16 +368,24 @@ class Weight():
                         scale=scl
                     )
 
-                    self.format_plot(ax, tr, f"Trial: {tr}")
+                    self.format_plot(ax, f"Trial: {tr}", tr)
                     fig.tight_layout()
                     fig.savefig(os.path.join(path, flname), format=frm)
-                    plt.close(fig)
+                    
+                    failed_trial_path = lambda current_tr: self._create_name(current_tr, cell_type, time, fl_suffix, i, frm)
+
+                    self.copy_failed_trial(fig, ax, tr, next_tr, failed_trial_path, frm)
+
+                    #plt.close(fig)
+                    ax.cla()
+            
+            plt.close(fig)
 
             if cell_type == 'border':
                 return  # average border plot will always be empty, so there's not much point in making it 
             
-            flname = f'average-{cell_type}-vectorfield-weight-{tr}-{time}ms-{fl_suffix}.{frm}'
-            print(f'\tWeight: Plotting {cell_type} stack-vector field for time {time} and saving it as {flname} ...\n')
+            flname = f'stack-{cell_type}-vectorfield-tr{tr}-{time}ms-{fl_suffix}.{frm}'
+            print(f'\tWeight: Plotting {cell_type} stack-vector field for trial {tr} and saving it as {flname} ...\n')
 
             fig, ax = plt.subplots()
             ax.quiver(
@@ -377,12 +402,25 @@ class Weight():
             self.format_plot(ax, f"Trial: {tr}", tr)
             fig.tight_layout()    
             fig.savefig(os.path.join(self.fig_path, flname), format=frm, dpi = 300)
+
+            failed_trial_path = lambda tr: os.path.join(self.fig_path, f'stack-{cell_type}-vectorfield-tr{tr}-{time}ms-{fl_suffix}.{frm}')
+            self.copy_failed_trial(fig, ax, tr, next_tr, failed_trial_path, frm)
+
             plt.close(fig)
+    
+
+
+    def _create_name(self, tr, cell_type, time, fl_suffix, i, frm):
+        path = os.path.join(self.fig_path, f"VectorField_{tr}_{time}_ms")
+        if not os.path.exists(path):
+            os.system("mkdir " + path)
+
+        return os.path.join(path, f'stack-{cell_type}_vectorfield-tr{tr}-{time}ms-{fl_suffix}{str(i)}.{frm}')
 
 
     def format_plot(self, ax, title=None, tr=None):
         if not self.hide_goal:
-            add_goal_zone(ax, self.sim_dict, tr=tr)
+            add_goal_zone(ax, os.path.join(self.sim_dict['data_path'], 'trials_params.dat'), tr=tr)
 
         if title:
             ax.set_title(title)
@@ -489,12 +527,12 @@ class Weight():
             self.dopamine = SpikefileNest(self.data_path, dop_flname)
             dop_spks = self.dopamine.spk_data.get_group(0).time.values
             ids = np.hstack((np.where(np.abs(np.diff(dop_spks) - 0.1) > 1e-2)[0], -1))
-            self.times = np.hstack((0, dop_spks[ids], dop_spks[ids] + 10))
+            max_num_trs = self.sim_dict['max_num_trs']
+            self.times = np.hstack((0, dop_spks[ids] + 10))
+            self.times = self.times[0:min(len(self.times), max_num_trs)]
         except ValueError:
             print("Reward was not found in this session!")
 
-        max_num_trs = self.sim_dict['max_num_trs']
-        self.times = self.times[0:min(len(self.times), max_num_trs)]
         if plot_selective:
             if len(self.times) > max_times:
                 dummy1 = self.times[0:int((max_num_trs - max_times) / 2)]
@@ -551,7 +589,7 @@ class Weight():
             
             if not self.hide_goal:
                 if tr <= self.sim_dict['max_num_trs']: 
-                    add_goal_zone(ax, self.sim_dict, tr=tr)
+                    add_goal_zone(ax, os.path.join(self.sim_dict['data_path'], 'trials_params.dat'), tr=tr)
                 else:
                     print(f'Warning: found dopamine spikes after {self.sim_dict["max_num_trs"]} trials concluded')
             
@@ -761,7 +799,7 @@ class Weight():
         plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
         
         if not self.hide_goal:
-            add_goal_zone(ax, self.sim_dict, tr=plot_tr_goal)
+            add_goal_zone(ax, os.path.join(self.sim_dict['data_path'], 'trials_params.dat'), tr=plot_tr_goal)
         
         if self.env_dict['environment']['obstacles']['flag']:
             add_obstacles(ax, self.env_dict)
@@ -1018,7 +1056,7 @@ class Weight():
             if not self.hide_goal:
                 tr = self.get_trial_from_t(time)
                 if tr <= self.sim_dict['max_num_trs']: 
-                    add_goal_zone(ax, self.sim_dict, tr=tr)
+                    add_goal_zone(ax, os.path.join(self.sim_dict['data_path'], 'trials_params.dat'), tr=tr)
                 else:
                     print(f'Warning: found dopamine spikes after {self.sim_dict["max_num_trs"]} trials concluded')
             
