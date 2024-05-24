@@ -59,7 +59,7 @@ if [ ! -f $CURRENT_DIR/$MUS_PARAM_NAME ]; then
     cp original_params/$ORIG_MUS_PARAM_NAME $CURRENT_DIR/$MUS_PARAM_NAME 
 fi
 
-if [ ! -f $CURRENT_DIR/$ANALYSIS_CONFIG_NAME]; then
+if [ ! -f $CURRENT_DIR/$ANALYSIS_CONFIG_NAME ]; then
     echo -e '\033[0;33mNo analysis config file found. Copying original...\033[0m'
     cp original_params/$ORIG_ANALYSIS_CONFIG_NAME $CURRENT_DIR/$ANALYSIS_CONFIG_NAME
 fi

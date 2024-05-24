@@ -87,7 +87,7 @@ sim_dict: sim parameter dict including reward zone parameters
 '''
 
 
-def add_goal_zone(ax, trial_path, tr=1, c='purple', lw=1, of_flag=False):
+def add_goal_zone(ax, trial_path, tr=1, c='purple', lw=1):
     trials_params = read_trials_params(trial_path)    
     tr_reward_dict,all_reward_dict = tr_reward(tr,trials_params)
     if (tr_reward_dict['goal_shape'] == 'round'):
