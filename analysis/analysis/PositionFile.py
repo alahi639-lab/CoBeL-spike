@@ -5,6 +5,7 @@ import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
 from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
@@ -507,7 +508,7 @@ class PositionFile():
             ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)  
     
     # Note: Must receive a *list* of formats, even if only a single element is contained
-    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True, return_fig=False):
+    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True):
 
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
@@ -518,7 +519,6 @@ class PositionFile():
             self.set_xy_lims()
 
         if subplot_ids == None:
-            figs = []
             for tr in self.tr_ids:
                 traj_title = None
                 if title:
@@ -528,16 +528,10 @@ class PositionFile():
                 self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc)
                 fig.tight_layout()
                 
-                if return_fig:
-                    figs.append(fig)
-                    continue
-                
                 for frm in formats:
                     fig.savefig(os.path.join(self.fig_path, f'trajectory-tr{int(tr)}.{frm}'), format=frm) 
                 plt.close(fig)
-            
-            if return_fig:
-                return fig    
+   
         else:
             if subplot_ids == 'all':
                 row, col = shape[0], shape[1]
@@ -562,9 +556,98 @@ class PositionFile():
                 self._create_trajectory(tr, ax, traj_title, show_obstacle, loc)
             fig.tight_layout()
             
-            if return_fig:
-                return fig
-            
             for frm in formats:
                 fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
+            plt.close(fig)
+
+
+    def animate_rat_pos(self, title=True, reset_time=True, show_obstacle=True, frame_dur = 0.05, last_frame_dur=1.0, fps_multiplier=1.0, dpi=300):
+        """Animates the rat position plot
+
+        Args:
+            title (bool, optional): Specifies if the plot title should be shown or not. The title shows the current trial and the time. Defaults to True.
+            reset_time (bool, optional): Specifies if the time should be set to 0 between the trials for the title.Defaults to True.
+            show_obstacle (bool, optional): Specifies if obstacles in the openfield should be shown or not.. Defaults to True.
+            frame_dur (float, optional): Specifies how long a single frame should be shown in seconds. Making this value smaller corresponds to a smoother animation but more memory usage during generation and vice versa. Defaults to 0.05.
+            last_frame_dur (float, optional): Specifies how long the last frame should be shown additionally in seconds. Defaults to 1.0.
+            fps_multiplier (float, optional): The fps are calculated so that the gif runs approximately in real time. Change this value if you want to make the gif slower (smaller than 1.0) or faster (larger than 1.0). Defaults to 1.0.
+            dpi (int, optional): resolution of plot. Defaults to 300.
+
+        Returns:
+            _type_: _description_
+        """
+        print("\tposfile_json: Animating (line) agent's position ...\n")
+
+        linewidth = 2.5
+        markersize = 6.0
+        titlesize = 12
+        legendsize = 'small'
+
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+        
+        for tr in self.tr_ids:
+            tmp = self.grp_data.get_group(tr)
+
+            pos = tmp[['x', 'y']].to_numpy()
+            time = tmp.to_numpy()[:, 1]
+            last_time = time[-1]
+
+            if last_frame_dur != None:
+                pos = np.vstack((pos, pos[-1, :]))
+                time = np.append(time, last_time+last_frame_dur*fps_multiplier)
+
+            time_bins = np.hstack((np.arange(time[0], time[-1], frame_dur), time[-1]))
+            fps = int(time_bins.shape[0] / (time[-1] - time[0]) * fps_multiplier)
+
+            fig, ax = plt.subplots()
+            
+            # Set limits and aspect
+            ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+            ax.set_xlim(self.horiz_lim)
+            ax.set_ylim(self.vert_lim)
+
+            # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
+            ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+            ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab)
+
+            if show_obstacle:
+                add_obstacles(ax, self.env_dict)
+                
+            if not self.hide_goal:
+                add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=tr)
+                
+            if self.sim_env == 'tmaze':
+                add_tmaze(ax, self.env_dict)
+
+            traj, = ax.plot(0, 0, color='blue', label='traversed path', lw=linewidth, zorder=1)
+            current = ax.scatter(0, 0, marker='o', color='red', label='final position', zorder=2, s=markersize**2)
+            ax.scatter(tmp.to_numpy()[0, 2:], tmp.to_numpy()[1, 2:], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
+
+            ax.legend(bbox_to_anchor=(1, 0.5), loc='center left', fontsize=legendsize)
+
+            def animate(i):
+                t = time_bins[i]
+
+                pos_x = pos[time <= t, 0]
+                pos_y = pos[time <= t, 1]
+
+                traj.set_data(pos_x, pos_y)
+                current.set_offsets(np.c_[pos_x[-1], pos_y[-1]])
+
+                if title == True and t <= last_time:
+                    if reset_time:
+                        ax.set_title(f"Trial: {tr} Time: {t-time[0]:.1f}", fontsize=titlesize) 
+                    else:
+                        ax.set_title(f"Trial: {tr} Time: {t:.1f}", fontsize=titlesize) 
+
+                return traj, current
+
+            plt.subplots_adjust(right=0.75)
+            anim = FuncAnimation(fig, animate, blit=False, repeat=False, interval=frame_dur*1000, frames=time_bins.shape[0])
+            anim.save(os.path.join(self.fig_path, f'animated_trajectory-tr{int(tr)}.gif'), dpi=dpi, writer=PillowWriter(fps=fps)) 
+            ax.cla()
             plt.close(fig)

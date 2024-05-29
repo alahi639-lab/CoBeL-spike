@@ -48,6 +48,7 @@ def create_pos_obj(sim_config, fig_p, config):
     if (
         config["TRAJECTORY"]["active"] or
         config["TRAJECTORY"]["subplot"]["active"] or
+        config["TRAJECTORY_GIF"]["active"] or
         config['AVR_FR']["active"] or
         config['OCCUPANCY']['active'] or
         config['INTERGOAL_OCC']['active'] or
@@ -117,8 +118,6 @@ def main():
     print(f"fig_path is: {fig_p}")
     
     if config["TRAJECTORY"]["active"]:
-        error_block(None, pos_obj.read_pos_file)
-
         error_block(
             "TRAJECTORY", 
             pos_obj.plot_rat_pos,
@@ -131,8 +130,6 @@ def main():
         )
 
     if config["TRAJECTORY"]["subplot"]["active"]:
-        error_block(None, pos_obj.read_pos_file)
-
         error_block(
             "TRAJECTORY", 
             pos_obj.plot_rat_pos,
@@ -142,6 +139,19 @@ def main():
             title = config["TRAJECTORY"]["subplot"]["title"], 
             legend_loc = config["TRAJECTORY"]["subplot"]["legend_loc"],
             show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"]
+        )
+    
+    if config["TRAJECTORY_GIF"]["active"]:
+        error_block(
+            "TRAJECTORY_GIF",
+            pos_obj.animate_rat_pos,
+            title = config["TRAJECTORY_GIF"]["title"], 
+            reset_time = config["TRAJECTORY_GIF"]["reset_time"],
+            show_obstacle = config["TRAJECTORY_GIF"]["show_obstacle"],
+            frame_dur = config["TRAJECTORY_GIF"]["frame_dur"],
+            last_frame_dur = config["TRAJECTORY_GIF"]["last_frame_dur"],
+            fps_multiplier = config["TRAJECTORY_GIF"]["fps_multiplier"],
+            dpi = config["TRAJECTORY_GIF"]["dpi"]
         )
     
     if config['FIRINGMAP']["active"]:

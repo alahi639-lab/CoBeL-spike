@@ -44,6 +44,17 @@
     } 
 },
 
+  "TRAJECTORY_GIF": {
+    "active": false,
+    "title": true, 
+    "reset_time": true,
+    "show_obstacle": true,
+    "frame_dur": 0.05,
+    "last_frame_dur": 1.0,
+    "fps_multiplier": 1.0,
+    "dpi": 300
+  },
+
   "FIRINGMAP":{
     "active": false, 
     "cal_coverage": true,
