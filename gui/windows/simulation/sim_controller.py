@@ -38,24 +38,23 @@ class SimulationController:
         # Fetches trial parameters from the model to display in the view
         return self.model.ui_model
     
-    ### methods that need to be moved to the controller:
     def on_accordion_clicked(self, acc_button):
         button_text = acc_button.text()
-
         # if button_text contains "Trial Config" extract the trial index
         if "Trial Config" in button_text:
             button_index = int(button_text.split()[-1])
             self.model.update_trial_accordion(button_index -1)
         elif "Goal Position" in button_text:
             # find the parent widget of the button
-            button_index = int(button_text.split()[-1])
+            print(button_text)
             button_widget = self.view.sender()
             button_parent_widget = button_widget.parentWidget()
+            print(button_parent_widget)
             trail_config_widget = button_parent_widget.parentWidget()
             trail_config_layout = trail_config_widget.layout()
             name_of_trial_config_layout = trail_config_layout.objectName()
             trial_index = int(name_of_trial_config_layout.split('_')[-1])
-            self.model.update_goal_accordion(trial_index, button_index -1)
+            self.model.update_goal_accordion(trial_index)
         elif "Start Position" in button_text:
             button_widget = self.view.sender()
             button_parent_widget = button_widget.parentWidget()
@@ -105,9 +104,9 @@ class SimulationController:
         self.model.update_start_position(trial_index, param_name, value)
         self.view.update_plot()  # Replot with the updated model data
 
-    def update_goal_position(self, trial_index, goal_index, param_name, value):
+    def update_goal_position(self, trial_index, param_name, value):
         # Update the goal position parameter in the model
-        self.model.update_goal_position(trial_index, goal_index, param_name, value)
+        self.model.update_goal_position(trial_index, param_name, value)
         self.view.update_plot()  # Replot with the updated model data
 
 

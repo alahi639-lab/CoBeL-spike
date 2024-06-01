@@ -108,20 +108,8 @@ class SimulationParameterWidget(QWidget):
 
 
         # add goal position accordion
-        number_of_goals = len(trial_params["Goal Positions"])
-        for i, goal_position in enumerate(trial_params["Goal Positions"]):
-            add_delete_button = False
-            if i > 0:
-                add_delete_button = True
-            goal_pos_accordion = self.get_goal_pos(
-                goal_position, 
-                add_delete_button=add_delete_button, 
-                trial_index=index,
-                goal_index=i+1)
-            trial_config_layout = self.add_layout_to_layout(goal_pos_accordion, trial_config_layout)
-            if i+1 == number_of_goals and i+1 != 2:
-                add_goal_button_layout = self.get_add_goal_button_layout()
-                trial_config_layout = self.add_layout_to_layout(add_goal_button_layout, trial_config_layout)
+        goal_pos_accordion = self.get_goal_pos(trial_params["Goal Positions"], trial_index=index)
+        trial_config_layout = self.add_layout_to_layout(goal_pos_accordion, trial_config_layout)
 
 
         # add deletebutton if nr_of_widgets + 1 > 1
@@ -159,7 +147,7 @@ class SimulationParameterWidget(QWidget):
         return start_pos_accordion
 
 
-    def get_goal_pos(self, goal_position, add_delete_button, trial_index, goal_index):
+    def get_goal_pos(self, goal_position, trial_index):
         goal_pos_layout = QGridLayout()
         goal_pos_layout.setColumnStretch(0, 1)
         acc_closed = goal_position.get('acc_closed', False)
@@ -168,14 +156,12 @@ class SimulationParameterWidget(QWidget):
                 continue
             goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
             line_edit = QLineEdit(str(goal_position[key]))
-            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_goal_position(trial_index, goal_index - 1, k, le.text()))
+            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_goal_position(trial_index, k, le.text()))
             goal_pos_layout.addWidget(line_edit, j, 1, alignment=Qt.AlignLeft)
         goal_pos_accordion = self.create_accordion_layout(
-            f"Goal Position {goal_index}",
+            "Goal Position",
             goal_pos_layout,
-            acc_closed=acc_closed,
-            add_delete_button=add_delete_button,
-            delete_button_name=f'deleteGoalButton_{goal_index - 1}'
+            acc_closed=acc_closed
         )
         return goal_pos_accordion
 
@@ -194,7 +180,6 @@ class SimulationParameterWidget(QWidget):
             acc_button = QPushButton("▼ " + acc_title, objectName='accordionHeaderButton')
 
         acc_button.clicked.connect(lambda: self.controller.on_accordion_clicked(acc_button))
-        # self.controller.on_accordion_clicked(acc_body_widget, acc_button)
 
         # Button layout: Horizontal layout to contain both the accordion and delete buttons
         button_layout = QHBoxLayout()
@@ -228,19 +213,7 @@ class SimulationParameterWidget(QWidget):
         add_button_layout.setAlignment(Qt.AlignTop)
         add_button_layout.addWidget(add_button)
         return add_button_layout
-    
-    def get_add_goal_button_layout(self):
-        # create button itself
-        add_button = QPushButton("+")
-        add_button.clicked.connect(self.controller.on_add_goal_clicked)
-
-        # create layout for the button
-        add_button_layout = QVBoxLayout()
-        add_button_layout.setAlignment(Qt.AlignTop)
-        add_button_layout.addWidget(add_button)
-        add_button_layout.setObjectName('addGoalButtonLayout')
-        return add_button_layout
-    
+        
     def get_detele_trail_button_layout(self):
         # create button itself
         delete_button = QPushButton("-")

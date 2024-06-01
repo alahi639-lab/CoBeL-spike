@@ -1,6 +1,7 @@
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
+import matplotlib.patches as patches
 
 class PlotCanvas(FigureCanvas):
     def __init__(self, parent=None, width=5, height=5, dpi=100):
@@ -33,15 +34,20 @@ class PlotCanvas(FigureCanvas):
             goal_label_added = False
 
             # Plot goal positions
-            for goal in trial_config["Goal Positions"]:
-                if not goal["acc_closed"]:
-                    if goal["Goal Shape"] == "round":
-                        circle = plt.Circle((goal["Goal x"], goal["Goal y"]), goal["Goal Size"], color='r', fill=False, label='Goal' if not goal_label_added else "")
-                        self.axes.add_patch(circle)
-                    elif goal["Goal Shape"] == "square":
-                        square = plt.Rectangle((goal["Goal x"] - goal["Goal Size"]/2, goal["Goal y"] - goal["Goal Size"]/2), goal["Goal Size"], goal["Goal Size"], color='r', fill=False, label='Goal' if not goal_label_added else "")
-                        self.axes.add_patch(square)
-                    goal_label_added = True
+            goal = trial_config["Goal Positions"]
+            if not goal["acc_closed"]:
+                if goal["Goal Shape"] == "round":
+                    ellipse = patches.Ellipse((goal["Goal x"], goal["Goal y"]), 
+                                        width=goal["Goal Size 1"], 
+                                        height=goal["Goal Size 2"], 
+                                        color='r', fill=False, label='Goal' if not goal_label_added else "")
+                    self.axes.add_patch(ellipse)
+                elif goal["Goal Shape"] == "square":
+                    square = plt.Rectangle((goal["Goal x"] - goal["Goal Size 1"]/2, goal["Goal y"] - goal["Goal Size 2"]/2), 
+                                        goal["Goal Size 1"], goal["Goal Size 2"], 
+                                        color='r', fill=False, label='Goal' if not goal_label_added else "")
+                    self.axes.add_patch(square)
+                goal_label_added = True
 
         # Add labels and legend
         self.axes.set_xlabel("X")

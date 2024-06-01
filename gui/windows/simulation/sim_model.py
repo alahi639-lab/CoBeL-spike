@@ -37,10 +37,10 @@ class SimulationParams:
     def create_default_trial_params(self):
         # Returns a default set of trial parameters
         default_trial_params = {
-            "Max trial durtion": self.original_trial_params.get('max_tr_dur', [0])[0],
+            "Max trial duration": self.original_trial_params.get('max_tr_dur', [0])[0],
             "Number of trials": self.original_trial_params.get('num_trials', [1])[0],
             "Start Position": self.create_default_start_params(),
-            "Goal Positions": [self.create_default_goal_params()],
+            "Goal Positions": self.create_default_goal_params(),
             "acc_closed": False,
         }
         return default_trial_params
@@ -58,7 +58,8 @@ class SimulationParams:
         # Returns a default set of goal parameters
         default_goal_params = {
             "Goal Shape": self.original_trial_params.get('goal_shape', ["round"])[0],
-            "Goal Size": self.original_trial_params.get('goal_size1', [0.0])[0],
+            "Goal Size 1": self.original_trial_params.get('goal_size1', [0.0])[0],
+            "Goal Size 2": self.original_trial_params.get('goal_size2', [0.0])[0],
             "Goal x": self.original_trial_params.get('goal_x', [0.0])[0],
             "Goal y": self.original_trial_params.get('goal_y', [0.0])[0],
             "acc_closed": False,
@@ -74,9 +75,13 @@ class SimulationParams:
                 if i != trial_index:
                     trial["acc_closed"] = True
 
-    def update_goal_accordion(self, trial_index, goal_index):
+    def update_goal_accordion(self, trial_index):
         # Update the view when a goal accordion is clicked
-        self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index]["acc_closed"] = not self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index]["acc_closed"]
+        self.ui_model['trial_params'][trial_index]['Goal Positions']["acc_closed"] = not self.ui_model['trial_params'][trial_index]['Goal Positions']["acc_closed"]
+
+    def update_start_position_accordion(self, trial_index):
+        # Update the view when a start position accordion is clicked
+        self.ui_model['trial_params'][trial_index]['Start Position']["acc_closed"] = not self.ui_model['trial_params'][trial_index]['Start Position']["acc_closed"]
 
     def update_start_position(self, trial_index, param_name, value):
         # Update the specific start position parameter
@@ -86,12 +91,8 @@ class SimulationParams:
             except ValueError:
                 self.ui_model['trial_params'][trial_index]['Start Position'][param_name] = value
 
-    def update_goal_position(self, trial_index, goal_index, param_name, value):
+    def update_goal_position(self, trial_index, param_name, value):
         # Update the specific goal position parameter
         if trial_index < len(self.ui_model['trial_params']):
-            if goal_index < len(self.ui_model['trial_params'][trial_index]['Goal Positions']):
-                try:
-                    self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index][param_name] = float(value)
-                except ValueError:
-                    self.ui_model['trial_params'][trial_index]['Goal Positions'][goal_index][param_name] = value
+            self.ui_model['trial_params'][trial_index]['Goal Positions'][param_name] = float(value)
 
