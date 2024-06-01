@@ -94,5 +94,8 @@ class SimulationParams:
     def update_goal_position(self, trial_index, param_name, value):
         # Update the specific goal position parameter
         if trial_index < len(self.ui_model['trial_params']):
-            self.ui_model['trial_params'][trial_index]['Goal Positions'][param_name] = float(value)
+            try:
+                self.ui_model['trial_params'][trial_index]['Goal Positions'][param_name] = float(value)
+            except ValueError:
+                self.ui_model['trial_params'][trial_index]['Goal Positions'][param_name] = value
 

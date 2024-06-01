@@ -46,10 +46,8 @@ class SimulationController:
             self.model.update_trial_accordion(button_index -1)
         elif "Goal Position" in button_text:
             # find the parent widget of the button
-            print(button_text)
             button_widget = self.view.sender()
             button_parent_widget = button_widget.parentWidget()
-            print(button_parent_widget)
             trail_config_widget = button_parent_widget.parentWidget()
             trail_config_layout = trail_config_widget.layout()
             name_of_trial_config_layout = trail_config_layout.objectName()
