@@ -21,11 +21,10 @@ if TYPE_CHECKING:
 class SimulationParameterWidget(QWidget):
     def __init__(self):
         super().__init__()
-        self.controller: SimulationController = None
 
     def set_controller(self, controller):
-        self.controller = controller
-        self.init_ui()  # Reinitialize UI to reflect updated controller
+        self.controller: SimulationController = controller
+        self.init_ui()  
 
     def init_ui(self):
         # Basic layout
@@ -38,7 +37,7 @@ class SimulationParameterWidget(QWidget):
     
     def add_visualization_section(self):
         # Initialize the plot widget once
-        self.plot_widget = PlotCanvas(self, width=10, height=10, dpi=60)
+        self.plot_widget = PlotCanvas(parent=self, width=10, height=10, dpi=60)
         self.layout.addWidget(self.plot_widget)
 
         # Initial plot update
@@ -48,6 +47,9 @@ class SimulationParameterWidget(QWidget):
         # Scroll area for parameters
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
+        # set the width of the scroll area to the 50% of the window
+        self.scroll_area.setMinimumWidth(200)
+        self.scroll_area.setMaximumWidth(500)
         self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         # Create a new sim_params_widget
@@ -98,7 +100,9 @@ class SimulationParameterWidget(QWidget):
             if key == 'Start Position' or key == 'Goal Positions' or key == 'acc_closed':
                 continue
             nr_and_time_grid.addWidget(QLabel(f"{key}: "), i, 0)
-            nr_and_time_grid.addWidget(QLineEdit(str(trial_params[key])), i, 1, alignment=Qt.AlignLeft)
+            line_edit = QLineEdit(str(trial_params[key]))
+            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_trial_param(index, k, le.text()))
+            nr_and_time_grid.addWidget(line_edit, i, 1, alignment=Qt.AlignTop)
         trial_config_layout.addLayout(nr_and_time_grid)
 
 
@@ -138,7 +142,7 @@ class SimulationParameterWidget(QWidget):
             start_pos_layout.addWidget(QLabel(f"{key}: "), i, 0)
             line_edit = QLineEdit(str(start_params[key]))
             line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_start_position(trial_index, k, le.text()))
-            start_pos_layout.addWidget(line_edit, i, 1, alignment=Qt.AlignLeft)
+            start_pos_layout.addWidget(line_edit, i, 1, alignment=Qt.AlignTop)
         start_pos_accordion = self.create_accordion_layout(
             "Start Position",
             start_pos_layout,
@@ -157,7 +161,7 @@ class SimulationParameterWidget(QWidget):
             goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
             line_edit = QLineEdit(str(goal_position[key]))
             line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_goal_position(trial_index, k, le.text()))
-            goal_pos_layout.addWidget(line_edit, j, 1, alignment=Qt.AlignLeft)
+            goal_pos_layout.addWidget(line_edit, j, 1, alignment=Qt.AlignTop)
         goal_pos_accordion = self.create_accordion_layout(
             "Goal Position",
             goal_pos_layout,

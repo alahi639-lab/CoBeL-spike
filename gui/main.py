@@ -12,7 +12,7 @@ import os
 import utils.CobelSpikeOriginalParams as OriginalParameters
 from windows.network import network_view
 from windows.environment import environment_view
-from windows.simulation import sim_view, sim_controller, sim_model
+from windows.simulation import sim_view, sim_controller
 import windows.models.openfield_parameter_model as OpenfieldParametersModel
 
 
@@ -81,9 +81,8 @@ class MainWindow(QMainWindow):
         self.openfield_params_model = OpenfieldParametersModel.OpenfieldParams()
         
         # Create simulation params in the parameter view
-        self.simulation_params_model = sim_model.SimulationParams()
         self.simulation_params_view = sim_view.SimulationParameterWidget()
-        sim_controller.SimulationController(self.simulation_params_model, self.simulation_params_view)
+        self.simulation_controller = sim_controller.SimulationController(self.simulation_params_view)
         self.parameterWindow.addContentToSimulation(self.simulation_params_view)
         
         # Create network params in the parameter view
@@ -91,7 +90,7 @@ class MainWindow(QMainWindow):
         self.parameterWindow.addContentToNetwork(self.network_params_view)
         
         # Create environment params in paramter view
-        self.environment_params_view = environment_view.EnvironmentParameterWidget(self.openfield_params_model)
+        self.environment_params_view = environment_view.EnvironmentParameterWidget(self.openfield_params_model, self.simulation_controller)
         self.parameterWindow.addContentToEnvironment(self.environment_params_view)
         
         # Animation view construction
@@ -137,6 +136,9 @@ class MainWindow(QMainWindow):
         # check the content in the text boxes
         startSeed = self.startSection.readStart()
         endSeed = self.startSection.readEnd()
+
+        sim_params = self.simulation_controller.export_ui_model_to_sim_params()
+        print(sim_params)
         
         
         if not self.startSection.checkSeed(startSeed, "The start seed must be an integer"):

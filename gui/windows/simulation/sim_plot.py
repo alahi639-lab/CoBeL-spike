@@ -14,10 +14,15 @@ class PlotCanvas(FigureCanvas):
         # Clear the previous plot
         self.axes.clear()
 
-        # Set plot boundaries
-        self.axes.set_xlim(-1, 1)
-        self.axes.set_ylim(-1, 1)
+        # Set plot boundaries based on openfield_size 
+        ymax_position = float(ui_model["openfield_size"]["ymax_position"])
+        ymin_position = float(ui_model["openfield_size"]["ymin_position"])
+        xmax_position = float(ui_model["openfield_size"]["xmax_position"])
+        xmin_position = float(ui_model["openfield_size"]["xmin_position"])
 
+        self.axes.set_xlim(xmin_position, xmax_position)
+        self.axes.set_ylim(ymin_position, ymax_position)
+        
         # Enforce equal aspect ratio
         self.axes.set_aspect('equal', adjustable='box')
 
@@ -27,8 +32,10 @@ class PlotCanvas(FigureCanvas):
         if trial_config:
             # Plot start position
             start_pos = trial_config["Start Position"]
+            all_closed = True
             if not start_pos["acc_closed"]:
                 self.axes.plot(start_pos["Start x"], start_pos["Start y"], 'bo', label='Start')
+                all_closed = False
 
             # Track if 'Goal' label has been added to avoid duplicates
             goal_label_added = False
@@ -48,12 +55,17 @@ class PlotCanvas(FigureCanvas):
                                         color='r', fill=False, label='Goal' if not goal_label_added else "")
                     self.axes.add_patch(square)
                 goal_label_added = True
+                all_closed = False
 
             # Add labels and legend
             self.axes.set_xlabel("X")
             self.axes.set_ylabel("Y")
             self.axes.set_title("Start and Goal Positions")
-            self.axes.legend()
+            if not all_closed:
+                self.axes.legend()
 
-        # Draw the canvas
-        self.draw()
+            # Draw the canvas
+            self.draw()
+        else:
+            self.axes.set_title("No trial configurations selected")
+            self.draw()

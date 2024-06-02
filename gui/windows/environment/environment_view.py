@@ -24,10 +24,11 @@ from windows.environment.environment_plot import PlotCanvas
 import utils.CobelSpikeOriginalParams as OriginalParameters
 
 class EnvironmentParameterWidget(QWidget):
-    def __init__(self, openfield_params_model):
+    def __init__(self, openfield_params_model, sim_params_controller):
         super().__init__()
 
         self.openfield_params_model = openfield_params_model
+        self.sim_params_controller = sim_params_controller
         self.init_ui()
     
     def init_ui(self):
@@ -81,6 +82,8 @@ class EnvironmentParameterWidget(QWidget):
         self.update_plot()
 
     def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
+        if property_parent_dict == ",environment,openfield": 
+            self.sim_params_controller.update_env_params(changed_property, new_property_value)
 
         prop = self.openfield_params_model.get_env_params()
 
