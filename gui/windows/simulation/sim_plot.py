@@ -49,11 +49,11 @@ class PlotCanvas(FigureCanvas):
                     self.axes.add_patch(square)
                 goal_label_added = True
 
-        # Add labels and legend
-        self.axes.set_xlabel("X")
-        self.axes.set_ylabel("Y")
-        self.axes.set_title("Start and Goal Positions")
-        self.axes.legend()
+            # Add labels and legend
+            self.axes.set_xlabel("X")
+            self.axes.set_ylabel("Y")
+            self.axes.set_title("Start and Goal Positions")
+            self.axes.legend()
 
         # Draw the canvas
         self.draw()

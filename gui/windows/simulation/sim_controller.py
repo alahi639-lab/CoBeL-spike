@@ -17,6 +17,7 @@ class SimulationController:
         # Logic to remove a trial from the model
         self.model.delete_trial(trial_id)  # Assuming the model has a 'delete_trial' method
         self.view.update_simulation_parameters()  # Update view to reflect changes
+        self.view.update_plot()  # Replot with the updated model data
     
     def delete_goal(self, trial_id, goal_id):
         # Logic to remove a goal from a trial
@@ -67,32 +68,12 @@ class SimulationController:
 
 
     def on_delete_button_clicked(self):
-        # logic to identify which delete button was clicked
         button_widget = self.view.sender()
-        # get button name 
-        button_parent_widget = button_widget.parentWidget()
-        trail_config_widget = button_parent_widget.parentWidget()
-        trail_config_layout = trail_config_widget.layout()
-
         name_of_the_button = button_widget.objectName()
         button_index = int(name_of_the_button.split('_')[-1])
 
         if 'deleteTrialButton' in name_of_the_button:
             self.delete_trial(button_index)
-        elif 'deleteGoalButton' in name_of_the_button:
-            name_of_trial_config_layout = trail_config_layout.objectName()
-            trial_index = int(name_of_trial_config_layout.split('_')[-1])
-            self.delete_goal(trial_index, button_index)
-
-    def on_add_goal_clicked(self):
-        # logic to identify the trial to which the goal is to be added
-        button_widget = self.view.sender()
-        button_parent_widget = button_widget.parentWidget()
-        trail_config_widget = button_parent_widget.parentWidget()
-        trail_config_layout = trail_config_widget.layout()
-        name_of_trial_config_layout = trail_config_layout.objectName()
-        index_of_trial_config = int(name_of_trial_config_layout.split('_')[-1])
-        self.add_goal(index_of_trial_config)
 
     def on_add_trial_clicked(self):
         self.add_trial()
