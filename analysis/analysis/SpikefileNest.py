@@ -29,7 +29,6 @@ class SpikefileNest():
     fr_vec       [calc_avg_fr]
     fr_vec_smth  [smooth_avg_fr]
     """
-
     def __init__(self, data_path, filename, fig_path=None):
 
         print("Starting processing spiking data from {} ...\n".format(filename))
@@ -46,7 +45,8 @@ class SpikefileNest():
         if fig_path is not None:
             self._create_fig_path_if_not_exists()
 
-        self.read_spike_files()
+        self._read_spike_files()
+
 
     def _file_path_does_not_exist_error(self):
         print(
@@ -54,12 +54,13 @@ class SpikefileNest():
                 self.file_path))
         raise FileNotFoundError
 
+
     def _create_fig_path_if_not_exists(self):
         if not os.path.exists(self.fig_path):
             os.makedirs(self.fig_path)
 
-    # TODO: Make privatespk
-    def read_spike_files(self):
+
+    def _read_spike_files(self):
         print('\tspikefile_nest: Reading file: {}'.format(self.file_path))
 
         spk_data = pd.read_csv(self.file_path, sep='\t', names=['id', 'time'], index_col=False)
@@ -71,8 +72,7 @@ class SpikefileNest():
         if len(spk_data.time.values) == 0:
             raise ValueError
         self.max_time = spk_data.time.values.max()
-            
-        
+             
         
     def check_pop_size(self, filename):
         """
@@ -119,10 +119,10 @@ class SpikefileNest():
                 continue
         self.fr_vec = self.fr_vec * 1000 / bin_size
 
-        self.smooth_avg_fr()
+        self._smooth_avg_fr()
 
-    # TODO: Make private
-    def smooth_avg_fr(self, win_size=20):
+
+    def _smooth_avg_fr(self, win_size=20):
         """
         Smooths the average firing rate.
 
@@ -140,30 +140,6 @@ class SpikefileNest():
 
         for k_ in self.neuron_ids:
             self.fr_vec_smth[k_, :] = np.convolve(self.fr_vec[k_, :], window, mode='same')
-
-    def calc_isi(self, stop_isi=100., bin_size=1.):
-        """
-        Calculate the ISI distribution.
-
-        Parameters
-        ----------
-        bin_size: float
-        """
-        print('\tspikefile_nest: Calculating ISI distribution,', ' bin={}  & max(ISI)>={}'.format(bin_size, stop_isi))
-
-        hist_edges = np.arange(start=0., stop=stop_isi, step=bin_size)
-        self.hist_edges_isi = (hist_edges[:-1] + hist_edges[1:]) / 2
-        self.hist_vals_isi = np.zeros(
-            shape=((self.neuron_ids.max() + self.neuron_ids.min() + 1), self.hist_edges_isi.size))
-
-        self.cv = np.zeros(shape=(self.neuron_ids.max() + self.neuron_ids.min() + 1))
-
-        for k_ in self.neuron_ids:
-            tmp_spks = self.spk_data.get_group(k_).time.values
-            print(k_, tmp_spks.sort())
-            diff = np.diff(np.sort(tmp_spks))
-            self.cv[k_] = stats.variation(diff)
-            self.hist_vals_isi[k_, :] = np.histogram(diff, bins=hist_edges, density=True)[0]
 
 
     def plot_avg_fr(self, fig_filename, tr_times, frm='pdf'):
@@ -201,6 +177,33 @@ class SpikefileNest():
         plt.close(fig)
 
 
+    #TODO: not used but seem to work
+    def calc_isi(self, stop_isi=100., bin_size=1.):
+        """
+        Calculate the ISI distribution.
+
+        Parameters
+        ----------
+        bin_size: float
+        """
+        print('\tspikefile_nest: Calculating ISI distribution,', ' bin={}  & max(ISI)>={}'.format(bin_size, stop_isi))
+
+        hist_edges = np.arange(start=0., stop=stop_isi, step=bin_size)
+        self.hist_edges_isi = (hist_edges[:-1] + hist_edges[1:]) / 2
+        self.hist_vals_isi = np.zeros(
+            shape=((self.neuron_ids.max() + self.neuron_ids.min() + 1), self.hist_edges_isi.size))
+
+        self.cv = np.zeros(shape=(self.neuron_ids.max() + self.neuron_ids.min() + 1))
+
+        for k_ in self.neuron_ids:
+            tmp_spks = self.spk_data.get_group(k_).time.values
+            print(k_, tmp_spks.sort())
+            diff = np.diff(np.sort(tmp_spks))
+            self.cv[k_] = stats.variation(diff)
+            self.hist_vals_isi[k_, :] = np.histogram(diff, bins=hist_edges, density=True)[0]
+
+
+    #TODO: not used but seem to work
     def plot_isi(self, fig_filename, frm='pdf'):
         """
         Plot the ISI distribution.
