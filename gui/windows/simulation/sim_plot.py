@@ -19,9 +19,12 @@ class PlotCanvas(FigureCanvas):
         ymin_position = float(ui_model["openfield_size"]["ymin_position"])
         xmax_position = float(ui_model["openfield_size"]["xmax_position"])
         xmin_position = float(ui_model["openfield_size"]["xmin_position"])
-
         self.axes.set_xlim(xmin_position, xmax_position)
         self.axes.set_ylim(ymin_position, ymax_position)
+
+        # set background color
+        self.fig.patch.set_facecolor('#ececec')
+
         
         # Enforce equal aspect ratio
         self.axes.set_aspect('equal', adjustable='box')

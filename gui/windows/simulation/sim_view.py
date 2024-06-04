@@ -51,24 +51,41 @@ class SimulationParameterWidget(QWidget):
     def add_simulation_parameters_section(self):
         # Scroll area for parameters
         self.sim_params_layout = QVBoxLayout(self)
-        reset_button = QPushButton("Reset Simulation Parameters")
-        reset_button.clicked.connect(lambda: self.controller.reset_sim_parameters())
-
-        self.scroll_area = QScrollArea()
-        self.scroll_area.setWidgetResizable(True)
-        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         # Create a new sim_params_widget
         self.trial_params_widget = None
         self.cumulated_trial_params_layout = None
 
+        # Add the scroll area
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.sim_params_layout.addWidget(self.scroll_area)
+
         # Initial trial configuration 
         self.update_simulation_parameters()
 
-        # Add to main layout
-        self.sim_params_layout.addWidget(self.scroll_area)
-        self.sim_params_layout.addWidget(reset_button, alignment=Qt.AlignRight)
+        # Add a horizontal layout for the buttons
+        buttons_layout = QHBoxLayout()
 
+        # Add the add trial button
+        add_button = QPushButton("+")
+        add_button.clicked.connect(self.controller.on_add_trial_clicked)
+        buttons_layout.addWidget(add_button, alignment=Qt.AlignLeft)
+
+        # Add a spacer item to push the buttons to the sides
+        spacer = QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum)
+        buttons_layout.addItem(spacer)
+
+        # Add the reset button
+        reset_button = QPushButton("Reset Simulation Parameters")
+        reset_button.clicked.connect(lambda: self.controller.reset_sim_parameters())
+        buttons_layout.addWidget(reset_button, alignment=Qt.AlignRight)
+
+        # Add the buttons layout to the sim_params_layout
+        self.sim_params_layout.addLayout(buttons_layout)
+
+        # Add the sim_params_layout to the main layout
         self.layout.addLayout(self.sim_params_layout)
 
     def update_simulation_parameters(self):
@@ -90,10 +107,6 @@ class SimulationParameterWidget(QWidget):
         # Populate the new sim_params_layout
         for index, trial_params in enumerate(ui_model["trial_params"]):
             self.trial_params_layout.addLayout(self.create_trial_config_layout(trial_params, index))
-
-        # Add the add trial button
-        add_trial_button_layout = self.get_add_trial_button_layout()
-        self.trial_params_layout.addLayout(add_trial_button_layout)
 
         # Set the new widget in the scroll area again
         self.scroll_area.setWidget(self.trial_params_widget)
@@ -140,6 +153,7 @@ class SimulationParameterWidget(QWidget):
         # add general trial parameters
         nr_and_time_grid = QGridLayout()
         nr_and_time_grid.setColumnStretch(0, 1)
+        nr_and_time_grid.setContentsMargins(0,0,11,0)
         for i, key in enumerate(trial_params.keys()):
             if key == 'Start Position' or key == 'Goal Positions' or key == 'acc_closed':
                 continue
@@ -153,7 +167,6 @@ class SimulationParameterWidget(QWidget):
         # add start position accordion
         start_pos_accordion = self.get_start_pos(trial_params["Start Position"], index)
         trial_config_layout = self.add_layout_to_layout(start_pos_accordion, trial_config_layout)
-
 
         # add goal position accordion
         goal_pos_accordion = self.get_goal_pos(trial_params["Goal Positions"], trial_index=index)
@@ -178,6 +191,7 @@ class SimulationParameterWidget(QWidget):
     def get_start_pos(self, start_params, trial_index):
         start_pos_layout = QGridLayout()
         start_pos_layout.setColumnStretch(0, 1)
+        start_pos_layout.setContentsMargins(0,0,0,0)
         acc_closed = start_params.get('acc_closed', False)
         for i, key in enumerate(start_params.keys()):
             if key == "acc_closed":
@@ -197,6 +211,7 @@ class SimulationParameterWidget(QWidget):
     def get_goal_pos(self, goal_position, trial_index):
         goal_pos_layout = QGridLayout()
         goal_pos_layout.setColumnStretch(0, 1)
+        goal_pos_layout.setContentsMargins(0,0,0,0)
         acc_closed = goal_position.get('acc_closed', False)
         for j, key in enumerate(goal_position.keys()):
             if key == "acc_closed":
@@ -263,17 +278,6 @@ class SimulationParameterWidget(QWidget):
         accordion_layout.addWidget(acc_body_widget)
 
         return accordion_layout
-
-    def get_add_trial_button_layout(self):
-        # create button itself
-        add_button = QPushButton("+")
-        add_button.clicked.connect(self.controller.on_add_trial_clicked)
-
-        # create layout for the button
-        add_button_layout = QVBoxLayout()
-        add_button_layout.setAlignment(Qt.AlignLeft)
-        add_button_layout.addWidget(add_button)
-        return add_button_layout
         
     def get_detele_trail_button_layout(self):
         # create button itself
