@@ -1,7 +1,7 @@
 import sys
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QIcon
-from main import MainWindow, createExampleContent, createSingleExampleContent
+from main import MainWindow, createSingleExampleContent
 from stylesheet import stylesheet
 
 
@@ -11,7 +11,6 @@ def main():
     app.setWindowIcon(QIcon('gui/resources/icons/app_icon.png'))
     window = MainWindow()
     
-    window.parameterWindow.addcontentToAnalysis(createExampleContent("Analysis"))
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation3"), 0, 2)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation4"), 1, 0)
