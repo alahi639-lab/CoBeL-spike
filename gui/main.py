@@ -137,9 +137,7 @@ class MainWindow(QMainWindow):
         startSeed = self.startSection.readStart()
         endSeed = self.startSection.readEnd()
 
-        sim_params = self.simulation_controller.export_ui_model_to_sim_params()
-        print(sim_params)
-        
+        dat_trials = self.simulation_controller.generate_sim_param_files()        
         
         if not self.startSection.checkSeed(startSeed, "The start seed must be an integer"):
             return

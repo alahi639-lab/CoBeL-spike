@@ -156,7 +156,7 @@ class SimulationController:
         self.ui_model['openfield_size'][changed_property] = new_property_value
         self.view.update_plot()  
 
-    def export_ui_model_to_sim_params(self):
+    def generate_sim_param_files(self):
         # Initialize the new trial_params dictionary
         new_trial_params = {
             "goal_shape": [],
@@ -188,11 +188,11 @@ class SimulationController:
         self.original_sim_parameters['max_num_trs'] = int(total_number_of_trials)
 
         # Call function to generate .dat file
-        self.generate_dat_file(self.original_sim_parameters)
-        return self.original_sim_parameters
+        dat_trials = self.generate_files(self.original_sim_parameters)
+        return dat_trials
     
 
-    def generate_dat_file(self, sim_parameters):
+    def generate_files(self, sim_parameters):
         total_trial_num = sim_parameters['max_num_trs']
         trial_param_dict = sim_parameters['trial_params']
 
@@ -226,3 +226,4 @@ class SimulationController:
 
         # Write DataFrame to CSV file
         trials.to_csv('trials_params.dat', sep="\t", index=False)
+        return trials
