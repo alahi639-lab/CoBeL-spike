@@ -1,5 +1,5 @@
 import utils.CobelSpikeOriginalParams as OriginalParameters
-
+import copy
 
 class OpenfieldParams:
     def __init__(self):
@@ -7,10 +7,9 @@ class OpenfieldParams:
         self.reset_to_original_params()
 
     def reset_to_original_params(self):
-        print("reset done")
-
         self.sim_params = OriginalParameters.getAllSimParameters()
         self.network_params = OriginalParameters.getAllNetworkParameters()
+        self.network_param_dicts = []
         self.env_params = OriginalParameters.getAllEnvParameters()
 
     def reset_network_params(self):
@@ -25,6 +24,9 @@ class OpenfieldParams:
     def get_env_params(self):
         return self.env_params
     
+    def get_network_dicts(self):
+        return self.network_param_dicts
+    
     def get_network_params(self):
         return self.network_params
     
@@ -34,5 +36,5 @@ class OpenfieldParams:
     def set_env_params(self, env:dict):
         self.env_params = env
 
-
-   
+    def set_network_dicts(self, network_dicts:list):
+        self.network_param_dicts = network_dicts

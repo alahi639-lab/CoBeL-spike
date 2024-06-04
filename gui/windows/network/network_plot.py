@@ -30,8 +30,15 @@ class PlotCanvas(FigureCanvas):
         # Enforce equal aspect ratio
         self.axes.set_aspect('equal', adjustable='box')
 
-        p_nrows = int(network_params['place']['cells_prop']['p_nrows'])
-        p_ncols = int(network_params['place']['cells_prop']['p_ncols'])
+        p_nrows = network_params['place']['cells_prop']['p_nrows']
+        if isinstance(p_nrows, str) and "," in p_nrows: 
+            p_nrows = p_nrows.split(",")[0]
+        p_nrows = int(p_nrows)
+
+        p_ncols = network_params['place']['cells_prop']['p_ncols']
+        if isinstance(p_ncols, str) and "," in p_ncols: 
+            p_ncols = p_ncols.split(",")[0]
+        p_ncols = int(p_ncols)
 
         for i in range(0,p_nrows):
             for j in range(0,p_ncols):
