@@ -1,0 +1,170 @@
+{
+  "w_obj":{
+    "cell_type": "place"
+  },
+
+  "beh_obj":{
+    "perf_params": [
+      "seed",
+      "trial",
+      "p_ncols",
+      "p_sigma",
+      "A_plus",
+      "A_minus",
+      "p_max_fr",
+      "tr_duration",
+      "traj_length",
+      "goal_size1",
+      "goal_x",
+      "goal_y",
+      "proximity_min",
+      "proximity_mean",
+      "DTW_opt"
+      ]
+  },
+
+  "TRAJECTORY":{
+    "active": true,
+    "format": ["pdf"],
+    "title": true,
+    "legend_loc": "out",
+    "show_obstacle": true,
+    "subplot":{
+        "active": false, 
+        "shape": null,
+        "subplot_ids": [
+          [1, 5, 10],
+          [11, 15, 20],
+          [21, 25, 30]
+        ],
+        "format": ["pdf"],
+        "title": true,
+        "legend_loc": "out",
+        "show_obstacle": true
+    } 
+},
+
+  "FIRINGMAP":{
+    "active": false, 
+    "cal_coverage": true,
+    "firing_rate_quota": 0.75,
+    "resolution": 300,
+    "format":"png",
+    "save": true,
+    "plot_inds": true,
+    "pop_up": false,
+    "show_obstacle": true,
+    "cell_type": ["place"]
+  },
+
+  "AVR_FR":{
+    "active": false,
+    "pop":["NOISE"],
+    "format": "png"
+  },
+
+  "ANIMATION":{
+    "active": false, 
+    "flname": [
+        ["loc", "action", "action_ring", "p_stack"],
+        ["weight", "place", "border", "noise"]
+    ],
+    "frame_dur": 20,
+    "trials": [],
+    "summary": false,
+    "dpi": 200
+  },
+  
+  "VEC_FIELD":{ 
+    "active": false,
+    "fl_suffix": "",
+    "frm": "pdf",
+    "cell_type": ["place"],
+    "border_flag": false,
+    "show_obs": false,
+    "title": true
+  },
+
+  "OCCUPANCY":{
+    "active": false,
+    "start": 1,
+    "end": null,
+    "buckets": 100,
+    "formats": ["png"],
+    "show_obstacle": true
+  },
+
+  "INTERGOAL_OCC":{
+    "active": false,
+    "start": 1,
+    "end": null,
+    "buckets": 100,
+    "formats": ["png"],
+    "show_obstacle": true
+  },
+
+  "VEC_FIELD_STACK":{
+    "active": false,
+    "fl_suffix": "",
+    "frm": "png",
+    "plot_ind": true,
+    "cell_type": ["place"],
+    "title": true
+  },
+
+  "VEC_FIELD_COMPLETE":{
+    "active": false,
+    "fl_suffix": "",
+    "frm": "pdfs"
+  },
+
+  "WEIGHT_CHANGE":{
+    "active": false,
+    "n_t": 1,
+    "tr_list": null,
+    "pop": ["place"],
+    "plot_all": true,
+    "rotate_dir": null,
+    "calc_all_goals": false,
+    "save_all_vecs": true
+  },
+
+  "WEIGHT_CHANGE_ROTATED":{
+    "active": false,
+    "n_t": 1,
+    "tr_list": null,
+    "pop": ["place"],
+    "plot_all": true,
+    "rotate_dir": [0,1],
+    "calc_all_goals": false,
+    "save_all_vecs": true
+  },
+
+  "DTW":{
+    "active": false,
+    "trials": [1,3],
+    "w": null,
+    "formats": ["png"],
+    "show_obstacle": true,
+    "legend_loc": "best"
+  },
+
+  "DTW_OPT":{
+    "active": false,
+    "calc_all_goals": true,
+    "w": null, 
+    "opt_path_size": 300,
+    "space": 25,
+    "legend_loc": "out",
+    "formats": ["png"]
+  },
+
+  "PERFORMANCE": {
+    "active": false,
+    "perf_plots": [
+      "tr_duration",
+      "traj_length",
+      "DTW_opt"
+    ] 
+  }
+}

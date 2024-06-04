@@ -18,6 +18,7 @@ openfield/sim_params.json
 openfield/network_params_spikingnet.json
 openfield/env_params.json
 openfield/nest_openfield.music
+openfield/analysis_config.json
 
 
 # Spyder and Jupyter related files

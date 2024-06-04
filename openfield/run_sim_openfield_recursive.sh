@@ -9,12 +9,14 @@ NET_PARAM_NAME="network_params_spikingnet.json"
 SIM_PARAM_NAME="sim_params.json"
 ENV_PARAM_NAME="env_params.json"
 MUS_PARAM_NAME="nest_openfield.music"
+ANALYSIS_CONFIG_NAME="analysis_config.json"
 
 # names of the static parameter files used as a reference
 ORIG_NET_PARAM_NAME="original_network_params_spikingnet.json"
 ORIG_SIM_PARAM_NAME="original_sim_params.json"
 ORIG_ENV_PARAM_NAME="original_env_params.json"
 ORIG_MUS_PARAM_NAME="original_nest_openfield.music"
+ORIG_ANALYSIS_CONFIG_NAME="original_analysis_config.json"
 
 # activate python env and source nest vars keyword "source" cannot be used when running script with sh
 PATHS_FILE=$CURRENT_DIR"/source_paths.sh"
@@ -57,6 +59,10 @@ if [ ! -f $CURRENT_DIR/$MUS_PARAM_NAME ]; then
     cp original_params/$ORIG_MUS_PARAM_NAME $CURRENT_DIR/$MUS_PARAM_NAME 
 fi
 
+if [ ! -f $CURRENT_DIR/$ANALYSIS_CONFIG_NAME ]; then
+    echo -e '\033[0;33mNo analysis config file found. Copying original...\033[0m'
+    cp original_params/$ORIG_ANALYSIS_CONFIG_NAME $CURRENT_DIR/$ANALYSIS_CONFIG_NAME
+fi
 
 
 
