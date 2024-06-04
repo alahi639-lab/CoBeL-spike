@@ -1,21 +1,28 @@
 from windows.simulation.sim_view import SimulationParameterWidget
 import utils.CobelSpikeOriginalParams as OriginalParameters
+import pandas as pd
+import json
 
 
 class SimulationController:
     def __init__(self, view):
         self.view: SimulationParameterWidget = view
-
-        # initialize ui model
         self.original_sim_parameters = OriginalParameters.getAllSimParameters()
         self.original_env_parameters = OriginalParameters.getAllEnvParameters()
-        openfield_size = self.original_env_parameters.get('environment', {}).get('openfield', {})
         self.original_trial_params = self.original_sim_parameters.get('trial_params', [])
-        self.ui_model = {'trial_params': [],
-                         'openfield_size': openfield_size}
+        self.reset_ui_model()
         self.view.set_controller(self)
         self.add_trial()
 
+    def reset_ui_model(self):
+        openfield_size = self.original_env_parameters.get('environment', {}).get('openfield', {})
+        self.ui_model = {'trial_params': [],
+                         'openfield_size': openfield_size}
+        
+    def reset_sim_parameters(self):
+        self.reset_ui_model()
+        self.add_trial()
+        
     def add_trial(self):
         trial_params = self.create_default_trial_params()
         self.ui_model['trial_params'].append(trial_params)
@@ -143,10 +150,10 @@ class SimulationController:
                 self.ui_model['trial_params'][trial_index][param_name] = float(value)
             except ValueError:
                 self.ui_model['trial_params'][trial_index][param_name] = value
+        self.view.update_cumulated_trial_params(ui_model=self.ui_model)
 
     def update_env_params(self, changed_property, new_property_value):
         self.ui_model['openfield_size'][changed_property] = new_property_value
-        print(self.ui_model['openfield_size'])
         self.view.update_plot()  
 
     def export_ui_model_to_sim_params(self):
@@ -174,10 +181,48 @@ class SimulationController:
             new_trial_params["max_tr_dur"].append(trial["Max trial duration"])
 
         # Set the trial_params in the original_parameters to the new values
-        self.original_parameters['trial_params'] = new_trial_params
+        self.original_sim_parameters['trial_params'] = new_trial_params
 
         # Sum the number of trials across all trials and set it in the original_parameters
         total_number_of_trials = sum(trial["Number of trials"] for trial in self.ui_model['trial_params'])
-        self.original_parameters['max_num_trs'] = int(total_number_of_trials)
+        self.original_sim_parameters['max_num_trs'] = int(total_number_of_trials)
 
-        return self.original_parameters
+        # Call function to generate .dat file
+        self.generate_dat_file(self.original_sim_parameters)
+        return self.original_sim_parameters
+    
+
+    def generate_dat_file(self, sim_parameters):
+        total_trial_num = sim_parameters['max_num_trs']
+        trial_param_dict = sim_parameters['trial_params']
+
+        tmp = {
+            'trial_num': range(1, total_trial_num + 1)
+        }
+
+        for key, param in trial_param_dict.items():
+            n = len(param)
+            if n > total_trial_num:
+                print(f'Too many parameters given! {n} trial parameters found for {total_trial_num} trials.')
+                n = total_trial_num
+            
+            q = total_trial_num // n
+            r = total_trial_num % n
+            indexer = [x for x in range(n) for i in range(q)]
+            tmp[key] = [param[i] for i in indexer]
+
+            if r > 0:
+                print(f'Trial parameters are not evenly distributed among trials! {q} parameter sets were given for {total_trial_num} trials.')
+                tmp[key] += [param[-1] for i in range(r)]
+        
+        total_simtime = sum(tmp['max_tr_dur'], 1000)
+        sim_parameters['simtime'] = total_simtime
+
+        with open('./sim_params.json', 'w+') as fl:
+            json.dump(sim_parameters, fl, indent=2)
+
+        # Create DataFrame of trials
+        trials = pd.DataFrame(tmp)
+
+        # Write DataFrame to CSV file
+        trials.to_csv('trials_params.dat', sep="\t", index=False)

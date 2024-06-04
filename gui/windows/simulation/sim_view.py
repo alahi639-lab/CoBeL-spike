@@ -9,7 +9,8 @@ from PyQt5.QtWidgets import (
     QSpacerItem,
     QSizePolicy,
     QHBoxLayout,
-    QScrollArea
+    QScrollArea,
+    QComboBox
 )
 from windows.simulation.sim_plot import PlotCanvas
 
@@ -34,6 +35,10 @@ class SimulationParameterWidget(QWidget):
         # Add the parameter and visualization sections
         self.add_simulation_parameters_section()
         self.add_visualization_section()
+
+        # Set stretch factors to ensure equal space distribution
+        self.layout.setStretch(0, 1)
+        self.layout.setStretch(1, 1)
     
     def add_visualization_section(self):
         # Initialize the plot widget once
@@ -45,43 +50,82 @@ class SimulationParameterWidget(QWidget):
 
     def add_simulation_parameters_section(self):
         # Scroll area for parameters
+        self.sim_params_layout = QVBoxLayout(self)
+        reset_button = QPushButton("Reset Simulation Parameters")
+        reset_button.clicked.connect(lambda: self.controller.reset_sim_parameters())
+
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
-        # set the width of the scroll area to the 50% of the window
-        self.scroll_area.setMinimumWidth(200)
-        self.scroll_area.setMaximumWidth(500)
         self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         # Create a new sim_params_widget
-        self.sim_params_widget = None
+        self.trial_params_widget = None
+        self.cumulated_trial_params_layout = None
 
-        # Initial trial configuration (modularized to allow dynamic updates)
+        # Initial trial configuration 
         self.update_simulation_parameters()
 
         # Add to main layout
-        self.layout.addWidget(self.scroll_area)
+        self.sim_params_layout.addWidget(self.scroll_area)
+        self.sim_params_layout.addWidget(reset_button, alignment=Qt.AlignRight)
+
+        self.layout.addLayout(self.sim_params_layout)
 
     def update_simulation_parameters(self):
         # Remove the old sim_params_widget and its layout if it exists
-        if self.sim_params_widget:
-            self.sim_params_widget.deleteLater()  # Ensure the old widget is marked for deletion
+        if self.trial_params_widget:
+            self.trial_params_widget.deleteLater()  # Ensure the old widget is marked for deletion
 
         # Create a new sim_params_widget
-        self.sim_params_widget = QWidget()
-        self.sim_params_layout = QVBoxLayout(self.sim_params_widget)
-        self.sim_params_layout.setAlignment(Qt.AlignTop)
+        self.trial_params_widget = QWidget()
+        self.trial_params_layout = QVBoxLayout(self.trial_params_widget)
+        self.trial_params_layout.setAlignment(Qt.AlignTop)
+
+        # Fetch the ui_model from the controller
+        ui_model = self.controller.get_ui_model() 
+
+         # Add the cumulated trial parameters
+        self.update_cumulated_trial_params(ui_model)
 
         # Populate the new sim_params_layout
-        ui_model = self.controller.get_ui_model()  # Controller fetches model data
         for index, trial_params in enumerate(ui_model["trial_params"]):
-            self.sim_params_layout.addLayout(self.create_trial_config_layout(trial_params, index))
+            self.trial_params_layout.addLayout(self.create_trial_config_layout(trial_params, index))
 
         # Add the add trial button
         add_trial_button_layout = self.get_add_trial_button_layout()
-        self.sim_params_layout.addLayout(add_trial_button_layout)
+        self.trial_params_layout.addLayout(add_trial_button_layout)
 
         # Set the new widget in the scroll area again
-        self.scroll_area.setWidget(self.sim_params_widget)
+        self.scroll_area.setWidget(self.trial_params_widget)
+
+    def update_cumulated_trial_params(self, ui_model):
+        # Remove the old cumulated_trial_params_layout if it exists
+        if self.cumulated_trial_params_layout:
+            while self.cumulated_trial_params_layout.count():
+                item = self.cumulated_trial_params_layout.takeAt(0)
+                widget = item.widget()
+                if widget:
+                    widget.deleteLater()
+            self.trial_params_layout.removeItem(self.cumulated_trial_params_layout)
+            self.cumulated_trial_params_layout.deleteLater()
+
+        self.cumulated_trial_params_layout = self.get_cumulated_trial_params(ui_model)
+        self.cumulated_trial_params_layout.setAlignment(Qt.AlignTop)
+        self.sim_params_layout.insertLayout(0, self.cumulated_trial_params_layout)
+
+    def get_cumulated_trial_params(self, ui_model):
+        max_trial_duration = sum(trial.get("Max trial duration", 0) for trial in ui_model["trial_params"])
+        number_of_trials = sum(trial.get("Number of trials", 0) for trial in ui_model["trial_params"])
+
+        cumulated_layout = QVBoxLayout()
+        cumulated_layout.setAlignment(Qt.AlignTop)
+
+        text_widget = QLabel(
+            f"total nr of trials: {int(number_of_trials)}   total trial duration: {int(max_trial_duration)}")
+
+        cumulated_layout.addWidget(text_widget)
+
+        return cumulated_layout
     
     def update_plot(self):
         ui_model = self.controller.get_ui_model()
@@ -114,7 +158,6 @@ class SimulationParameterWidget(QWidget):
         # add goal position accordion
         goal_pos_accordion = self.get_goal_pos(trial_params["Goal Positions"], trial_index=index)
         trial_config_layout = self.add_layout_to_layout(goal_pos_accordion, trial_config_layout)
-
 
         # add deletebutton if nr_of_widgets + 1 > 1
         add_delete_button = False
@@ -158,10 +201,24 @@ class SimulationParameterWidget(QWidget):
         for j, key in enumerate(goal_position.keys()):
             if key == "acc_closed":
                 continue
-            goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
-            line_edit = QLineEdit(str(goal_position[key]))
-            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_goal_position(trial_index, k, le.text()))
-            goal_pos_layout.addWidget(line_edit, j, 1, alignment=Qt.AlignTop)
+            if key == "Goal Shape":
+                # Create a dropdown menu with the possible shapes: "round" and "square"
+                goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
+                combo_box = QComboBox()
+                combo_box.addItems(["round", "square"])
+                combo_box.setCurrentText(goal_position[key])
+                combo_box.currentIndexChanged.connect(
+                    lambda k=key, cb=combo_box: self.controller.update_goal_position(trial_index, "Goal Shape", cb.currentText())
+                )
+                goal_pos_layout.addWidget(combo_box, j, 1, alignment=Qt.AlignTop)
+            else:
+                goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
+                line_edit = QLineEdit(str(goal_position[key]))
+                line_edit.editingFinished.connect(
+                    lambda k=key, le=line_edit: self.controller.update_goal_position(trial_index, k, le.text())
+                )
+                goal_pos_layout.addWidget(line_edit, j, 1, alignment=Qt.AlignTop)
+        
         goal_pos_accordion = self.create_accordion_layout(
             "Goal Position",
             goal_pos_layout,
@@ -214,7 +271,7 @@ class SimulationParameterWidget(QWidget):
 
         # create layout for the button
         add_button_layout = QVBoxLayout()
-        add_button_layout.setAlignment(Qt.AlignTop)
+        add_button_layout.setAlignment(Qt.AlignLeft)
         add_button_layout.addWidget(add_button)
         return add_button_layout
         
