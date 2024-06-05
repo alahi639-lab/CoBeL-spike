@@ -121,12 +121,11 @@ def main():
         error_block(
             "TRAJECTORY", 
             pos_obj.plot_rat_pos,
-            None,
-            None,
-            config["TRAJECTORY"]["format"], 
-            config["TRAJECTORY"]["title"], 
-            config["TRAJECTORY"]["legend_loc"],
-            config["TRAJECTORY"]["show_obstacle"]
+            formats=config["TRAJECTORY"]["format"], 
+            title=config["TRAJECTORY"]["title"], 
+            legend_loc=config["TRAJECTORY"]["legend_loc"],
+            show_obstacle=config["TRAJECTORY"]["show_obstacle"],
+            show_velocity=config["TRAJECTORY"]["show_velocity"]
         )
 
     if config["TRAJECTORY"]["subplot"]["active"]:
@@ -138,7 +137,8 @@ def main():
             formats = config["TRAJECTORY"]["subplot"]["format"], 
             title = config["TRAJECTORY"]["subplot"]["title"], 
             legend_loc = config["TRAJECTORY"]["subplot"]["legend_loc"],
-            show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"]
+            show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"],
+            show_velocity=config["TRAJECTORY"]["subplot"]["show_velocity"]
         )
     
     if config["TRAJECTORY_GIF"]["active"]:

@@ -29,6 +29,7 @@
     "title": true,
     "legend_loc": "out",
     "show_obstacle": true,
+    "show_velocity": true,
     "subplot":{
         "active": false, 
         "shape": null,
