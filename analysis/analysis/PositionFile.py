@@ -476,7 +476,7 @@ class PositionFile():
         tmp = self.grp_data.get_group(tr)
         rat_pos = tmp.to_numpy()[:, 2:]
         
-        ax.plot(rat_pos[:, 0], rat_pos[:, 1], 'o',markersize=0.1, color='blue', label='traversed path', lw=linewidth, zorder=1)
+        ax.plot(rat_pos[:, 0], rat_pos[:, 1], color='blue', label='traversed path', lw=linewidth, zorder=1)
         ax.scatter(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
         ax.scatter(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position', zorder=2, s=markersize**2)
         

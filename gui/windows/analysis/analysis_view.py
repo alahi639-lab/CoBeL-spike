@@ -1,54 +1,56 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QToolButton, QHBoxLayout, QCheckBox, QLineEdit, QSpacerItem, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QToolButton, QHBoxLayout, QCheckBox, QLineEdit, QSpacerItem, QSizePolicy, QMessageBox
 from PyQt5 import QtCore, QtGui, QtWidgets
 import os
 import json
 
 
+
 class CheckBoxWidget(QWidget):
-    def __init__(self, name:str, state:bool, keys:list):
+    def __init__(self, name:str, state:bool, file:dict, keys:list):
         super(CheckBoxWidget, self).__init__()
         
         self.name = name
         self.state = state
+        self.file = file
         self.keys = keys
+        
+        self.correct_type = True
         
         self.label = QLabel(name)
         self.checkbox = QCheckBox()
         self.checkbox.setChecked(state)
+        self.checkbox.stateChanged.connect(self.update)
         
         self.layout = QHBoxLayout()
         self.layout.addWidget(self.label)
         self.layout.addStretch(1)  # Add stretchable space
         self.layout.addWidget(self.checkbox)
         self.setLayout(self.layout)
-        
     
-    def return_keys(self):
-        return self.keys
+    def update(self):
+        self.file[self.keys[0]][self.keys[1]] = self.checkbox.isChecked()
     
-    def return_state(self):
-        return self.state
-    
-    def return_name(self):
-        return self.name
-    
-    def set_state(self, state):
+    def set_value(self, state):
         self.state = state
-        self.layout.setChecked(self.state)
+        self.checkbox.setChecked(self.state)
 
 
 class TextBoxWidget(QWidget):
-    def __init__(self, name:str, content:str, keys:list, type_f:type = str):
+    def __init__(self, name:str, content, file:dict, keys:list, type_f:type = str):
         super(TextBoxWidget, self).__init__()
         
         self.name = name
         self.content = content
+        self.file = file
         self.keys = keys
         self.type_f = type_f
+        
+        self.correct_type = True
         
         self.label = QLabel(name)
         self.line_edit = QLineEdit()
         self.line_edit.setText(str(content))
+        self.line_edit.textChanged.connect(self.update)
         
         self.layout = QHBoxLayout()
         self.layout.addWidget(self.label)
@@ -57,18 +59,60 @@ class TextBoxWidget(QWidget):
         self.setLayout(self.layout)
     
     
-    def return_keys(self):
-        return self.keys
+    def update(self):
+        if self.type_f is list:
+            try:
+                self.correct_type = True
+                self.file[self.keys[0]][self.keys[1]] = json.loads(self.line_edit.text().replace("'", '"'))
+            except:
+                self.correct_type = False
+        elif self.type_f is str:
+            try:
+                self.correct_type = True
+                self.file[self.keys[0]][self.keys[1]] = str(self.line_edit.text())
+            except:
+                self.correct_type = False
+        elif self.type_f is int:
+            try:
+                self.correct_type = True
+                self.file[self.keys[0]][self.keys[1]] = int(self.line_edit.text())
+            except:
+                self.correct_type = False
+        elif self.type_f is float:
+            try:
+                self.correct_type = True
+                self.file[self.keys[0]][self.keys[1]] = float(self.line_edit.text())
+            except:
+                self.correct_type = False
+        else:
+            try:
+                self.file[self.keys[0]][self.keys[1]] = int(self.line_edit.text())
+            except:
+                pass
+            
+            try:
+                self.file[self.keys[0]][self.keys[1]] = float(self.line_edit.text())
+            except:
+                pass
+            
+            try:
+                self.correct_type = True
+                self.file[self.keys[0]][self.keys[1]] = str(self.line_edit.text())
+            except:
+                self.correct_type = False
+    
     
     def return_content(self):
+        if self.type_f is None:
+            return self.content
         return self.type_f(self.content)
     
     def return_name(self):
         return self.name
     
-    def set_text(self, text):
+    def set_value(self, text):
         self.content = text
-        self.layout.setText(str(self.content))
+        self.line_edit.setText(str(self.content))    
 
 
 class CollapsibleWidget(QWidget):
@@ -108,7 +152,7 @@ class AnalysisParameterWidget(QWidget):
         super().__init__()
         
         # Set paths to the analysis configs
-        self.path_analysis_file_orig = "openfield/original_analysis_config.json"
+        self.path_analysis_file_orig = "original_params/original_analysis_config.json"
         self.path_analysis_file = "analysis_config.json"
         
         self.param_widgets = []
@@ -138,7 +182,7 @@ class AnalysisParameterWidget(QWidget):
         
         self.expand_button.clicked.connect(self.expandAll)
         self.collapse_button.clicked.connect(self.collapseAll)
-        self.reset_button.clicked.connect(self.reset)
+        self.reset_button.clicked.connect(self.resetAnalysisConfigs)
 
         # Add buttons to the button_layout
         self.button_layout.addWidget(self.expand_button)
@@ -149,6 +193,7 @@ class AnalysisParameterWidget(QWidget):
     
     
     def expandAll(self):
+        print(self.file)
         for widget in self.collapsible_widgets:
             widget.expand()
     
@@ -156,11 +201,6 @@ class AnalysisParameterWidget(QWidget):
     def collapseAll(self):
         for widget in self.collapsible_widgets:
             widget.collapse()
-    
-    
-    def reset(self):
-        print("Still needs to be implemented")
-        pass
         
     
     def setAnalysisFile(self):
@@ -172,8 +212,32 @@ class AnalysisParameterWidget(QWidget):
 
 
     def readFile(self):
+        print(self.file_path)
         with open(self.file_path, 'r') as f:
             self.file = json.load(f)
+    
+    
+    def checkFile(self):
+        false_widgets = []
+        
+        for widget in self.param_widgets:
+            if not widget.correct_type:
+                false_widgets.append(widget.keys)
+                
+        if false_widgets:
+            warning = "Following analysis configurations is/are wrong:\n"
+            for widget in false_widgets:
+                warning += widget[0] + "->" + widget[1] + "\n"
+                
+            QMessageBox.warning(self, "Warning", warning)
+            return True
+        
+        return False
+    
+    
+    def saveFile(self):
+        with open("analysis_config.json", "w") as f: 
+            json.dump(self.file, f, indent=2)
     
     
     def resetAnalysisConfigs(self):
@@ -181,6 +245,13 @@ class AnalysisParameterWidget(QWidget):
             os.remove(self.path_analysis_file)
             self.setAnalysisFile()
             self.readFile()
+        
+        for widget in self.param_widgets:
+            value = self.file
+            for key in widget.keys:
+                value = value[key]
+            
+            widget.set_value(value)
     
     
     def createParamsViewFromFile(self):
@@ -188,19 +259,18 @@ class AnalysisParameterWidget(QWidget):
             layout = QVBoxLayout()
             
             for param_name, param in value.items():
-                if type(param) in [str, float, int]:
-                    widget = TextBoxWidget(param_name, param, [key, param_name], type(param))
+                if type(param) in [str, float, int, list] or param is None:
+                    widget = TextBoxWidget(param_name, param, self.file, [key, param_name], type(param))
                     self.param_widgets.append(widget)
                     layout.addWidget(widget)
                 elif type(param) == bool:
-                    widget = CheckBoxWidget(param_name, param, [key, param_name])
+                    widget = CheckBoxWidget(param_name, param, self.file, [key, param_name])
                     self.param_widgets.append(widget)
                     layout.addWidget(widget)
                 else:
-                    print(type(param))
+                    print(type(param), param is None)
             
             widget = CollapsibleWidget(title=key, content_layout=layout)
             self.collapsible_widgets.append(widget)
             self.layout.addWidget(widget)
-            
-        
+  

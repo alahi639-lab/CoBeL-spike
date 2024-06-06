@@ -117,6 +117,9 @@ class MainWindow(QMainWindow):
 
 
     def setAnimationWindow(self):
+        if self.analyis_params_view.checkFile():
+            return
+        
         # check the content in the text boxes
         startSeed = self.startSection.readStart()
         endSeed = self.startSection.readEnd()
@@ -133,6 +136,8 @@ class MainWindow(QMainWindow):
         
         if not self.startSection.checkSeedRatio(startSeed, endSeed, "The start seed must be smaller than the end seed"):
             return
+        
+        self.analyis_params_view.saveFile()
         
         self.startSection.clearStart()
         self.startSection.clearEnd()
