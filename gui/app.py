@@ -222,6 +222,7 @@ class MainWindow(QMainWindow):
             else:
                 self.breakSection.nameButton('Return')
                 self.breakSection.addInfo()
+                self.trajectory_animation.stop_listening()
                 self.simulation_finished = True
                 break
     
