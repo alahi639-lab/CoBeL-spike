@@ -50,7 +50,7 @@ class SimulationParameterWidget(QWidget):
 
     def add_simulation_parameters_section(self):
         # Scroll area for parameters
-        self.sim_params_layout = QVBoxLayout(self)
+        self.sim_params_layout = QVBoxLayout()
 
         # Create a new sim_params_widget
         self.trial_params_widget = None
@@ -133,13 +133,20 @@ class SimulationParameterWidget(QWidget):
         cumulated_layout = QVBoxLayout()
         cumulated_layout.setAlignment(Qt.AlignTop)
 
-        text_widget = QLabel(
-            f"total nr of trials: {int(number_of_trials)}   total trial duration: {int(max_trial_duration)}")
+        # Create a container widget for the text
+        container_widget = QWidget()
+        container_layout = QHBoxLayout()
+        container_layout.setAlignment(Qt.AlignCenter)
 
-        cumulated_layout.addWidget(text_widget)
+        text_widget = QLabel(
+            f"Total Nr. of Trials: {int(number_of_trials)} | Total Trial Duration: {int(max_trial_duration)}", objectName='cumulatedTrialParams' )
+        container_layout.addWidget(text_widget)
+
+        container_widget.setLayout(container_layout)
+        cumulated_layout.addWidget(container_widget)
 
         return cumulated_layout
-    
+
     def update_plot(self):
         ui_model = self.controller.get_ui_model()
         if self.plot_widget:

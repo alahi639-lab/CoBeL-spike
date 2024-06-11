@@ -58,6 +58,7 @@ class MainWindow(QMainWindow):
         #Create Openfield Params Model
         self.openfield_params_model = OpenfieldParametersModel.OpenfieldParams()
         
+        
         # Create simulation params in the parameter view
         self.simulation_params_view = sim_view.SimulationParameterWidget()
         self.simulation_controller = sim_controller.SimulationController(self.simulation_params_view)
@@ -74,6 +75,7 @@ class MainWindow(QMainWindow):
         # Create analysis params in parameter view
         self.analyis_params_view = analysis_view.AnalysisParameterWidget()
         self.parameterWindow.addcontentToAnalysis(self.analyis_params_view)
+
         
         
         # Animation view construction

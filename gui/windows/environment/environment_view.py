@@ -41,7 +41,7 @@ class EnvironmentParameterWidget(QWidget):
 
     def add_environment_parameters(self):
         
-        env_parameter_layout = QVBoxLayout(self)
+        env_parameter_layout = QVBoxLayout()
         reset_button = QPushButton("Reset Environment Parameters")
         reset_button.clicked.connect(lambda: self.reset_env_parameters())
         self.scroll_area = QScrollArea()

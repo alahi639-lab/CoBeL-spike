@@ -48,7 +48,7 @@ class NetworkParameterWidget(QWidget):
 
     def add_network_parameters(self):
         
-        network_parameter_layout = QVBoxLayout(self)
+        network_parameter_layout = QVBoxLayout()
         reset_button = QPushButton("Reset Network Parameters")
         reset_button.clicked.connect(lambda: self.reset_network_parameters())
         self.multi_run_label = QLabel()
