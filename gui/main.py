@@ -10,9 +10,10 @@ import signal
 import os
 
 import utils.CobelSpikeOriginalParams as OriginalParameters
+from windows.analysis import analysis_view
 from windows.network import network_view
 from windows.environment import environment_view
-from windows.simulation import sim_view, sim_controller, sim_model
+from windows.simulation import sim_view, sim_controller
 import windows.models.openfield_parameter_model as OpenfieldParametersModel
 
 
@@ -22,29 +23,6 @@ def createSingleExampleContent(content):
     label = QLabel(content)
     label.setAlignment(Qt.AlignCenter)
     simulation_layout.addWidget(label)
-    
-    widget = QWidget()
-    widget.setLayout(simulation_layout)
-    return widget
-
-#Obsolet
-def createExampleContent(content):
-    simulation_layout = QVBoxLayout()
-
-    if content == "Environment":
-        original_env_params = OriginalParameters.getAllEnvParameters()
-
-        for key,value in recursive_items(original_env_params):
-            label = QLabel(f"{key}: {value}")
-            simulation_layout.addWidget(label) 
-
-    elif content == "Network":
-        original_network_params = OriginalParameters.getAllNetworkParameters()
-
-        for key,value in recursive_items(original_network_params):
-            label = QLabel(f"{key}: {value}")
-            simulation_layout.addWidget(label) 
-    
     
     widget = QWidget()
     widget.setLayout(simulation_layout)
@@ -81,9 +59,8 @@ class MainWindow(QMainWindow):
         self.openfield_params_model = OpenfieldParametersModel.OpenfieldParams()
         
         # Create simulation params in the parameter view
-        self.simulation_params_model = sim_model.SimulationParams()
         self.simulation_params_view = sim_view.SimulationParameterWidget()
-        sim_controller.SimulationController(self.simulation_params_model, self.simulation_params_view)
+        self.simulation_controller = sim_controller.SimulationController(self.simulation_params_view)
         self.parameterWindow.addContentToSimulation(self.simulation_params_view)
         
         # Create network params in the parameter view
@@ -91,8 +68,13 @@ class MainWindow(QMainWindow):
         self.parameterWindow.addContentToNetwork(self.network_params_view)
         
         # Create environment params in paramter view
-        self.environment_params_view = environment_view.EnvironmentParameterWidget(self.openfield_params_model)
+        self.environment_params_view = environment_view.EnvironmentParameterWidget(self.openfield_params_model, self.simulation_controller)
         self.parameterWindow.addContentToEnvironment(self.environment_params_view)
+        
+        # Create analysis params in parameter view
+        self.analyis_params_view = analysis_view.AnalysisParameterWidget()
+        self.parameterWindow.addcontentToAnalysis(self.analyis_params_view)
+        
         
         # Animation view construction
         self.animationWindow = AnimationWindow()
@@ -137,7 +119,8 @@ class MainWindow(QMainWindow):
         # check the content in the text boxes
         startSeed = self.startSection.readStart()
         endSeed = self.startSection.readEnd()
-        
+
+        dat_trials = self.simulation_controller.generate_sim_param_files()        
         
         if not self.startSection.checkSeed(startSeed, "The start seed must be an integer"):
             return

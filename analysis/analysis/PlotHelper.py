@@ -12,24 +12,15 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-def read_trials_params(sim_dict, of_flag=False):
-    data_dir = sim_dict['data_path']
-#    master_rng_seed = str(sim_dict['master_rng_seed'])
-#    main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
-#    fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
-    fl_name = 'trials_params.dat'
-    if of_flag:
-        of_dir = '.'
-        trials_params = pd.read_csv(os.path.join(of_dir,fl_name),sep = "\t")
-    else:
-        trials_params = pd.read_csv(os.path.join(data_dir,fl_name),sep = "\t")
-    return trials_params
+
+def read_trials_params(trial_path):
+    return pd.read_csv(trial_path,sep = "\t")
     
     
 def tr_reward(tr,trials_params):
     try:
         if tr:
-            trial_dummy = trials_params.loc[trials_params['trial_num']==tr]    
+            trial_dummy = trials_params.loc[trials_params['trial_num']==tr]
             start_x = trial_dummy['start_x'].values[0]
             start_y = trial_dummy['start_y'].values[0]
             
@@ -39,6 +30,16 @@ def tr_reward(tr,trials_params):
             goal_shape = trial_dummy['goal_shape'].values[0]   
             goal_size1 = trial_dummy['goal_size1'].values[0]
             goal_size2 = trial_dummy['goal_size2'].values[0]
+        else:
+            start_x = 0
+            start_y = 0
+
+            goal_x = 0
+            goal_y = 0
+
+            goal_shape = None
+            goal_size1 = 0
+            goal_size2 = 0
     except IndexError:
         print(f'Trial reward data not found for trial {tr}!')
         raise IndexError
@@ -51,6 +52,7 @@ def tr_reward(tr,trials_params):
                       'goal_size2': goal_size2,
                       }
 
+    trials_params = trials_params.loc[trials_params['trial_num']<=tr]    
     trials_params = trials_params.drop(['trial_num'],axis=1).drop_duplicates()
     
     start_x = trials_params['start_x'].to_numpy()
@@ -83,16 +85,18 @@ tr: the trial of the associated plot; some simulations will have multiple
     goal locations, which are active at different trial numbers.read_trials_params
 sim_dict: sim parameter dict including reward zone parameters
 '''
-def add_goal_zone(ax, sim_dict, tr=1, c='crimson', lw=1, of_flag=False):
-    trials_params = read_trials_params(sim_dict, of_flag)
+
+
+def add_goal_zone(ax, trial_path, tr=1, c='purple', lw=1):
+    trials_params = read_trials_params(trial_path)    
     tr_reward_dict,all_reward_dict = tr_reward(tr,trials_params)
-    
     if (tr_reward_dict['goal_shape'] == 'round'):
         goal_zone = plt.Circle((tr_reward_dict['goal_x'], 
                                 tr_reward_dict['goal_y']),
                                 tr_reward_dict['goal_size1'], 
-                                color=c, alpha=0.1, fill=True,
-                                 label='Goal zone')
+                                color=c, alpha=1, fill=False,
+                                linewidth=4,
+                                 label='current goal zone')
         ax.add_patch(goal_zone)
     elif (tr_reward_dict['goal_shape'] == 'rect'):
         goal_x = tr_reward_dict['goal_x']
@@ -107,13 +111,16 @@ def add_goal_zone(ax, sim_dict, tr=1, c='crimson', lw=1, of_flag=False):
             
         goal_zone = plt.Polygon([ll, lr, ur, ul], closed=True, color=c, alpha=0.1, label='Goal zone')
         ax.add_patch(goal_zone)
-        
     for i in range(len(all_reward_dict['goal_x'])):
         if all_reward_dict['goal_shape'][i] == 'round':
             goal_zone = plt.Circle((all_reward_dict['goal_x'][i], 
                                     all_reward_dict['goal_y'][i]),
                                     all_reward_dict['goal_size1'][i], 
-                                    color=c, alpha=0.1, fill=False, label=None)
+                                    color=c, alpha=1, fill=False, 
+                                    linewidth = 2,
+                                    linestyle='--',
+                                    label='previous goal zone' if i == 0 else None
+                                    )
         elif all_reward_dict['goal_shape'][i] == 'rect':
             goal_x = all_reward_dict['goal_x'][i]
             goal_y = all_reward_dict['goal_y'][i]
@@ -134,7 +141,8 @@ a list of goal zones to be highlighted, which is analagous to calling
 add_goal_zone() for each desired trial.
 '''
 def add_all_goal_zones(ax, sim_dict, highlight=[], c='crimson'):
-    trials_params = read_trials_params(sim_dict)
+
+    trials_params = read_trials_params(os.path.join(sim_dict['data_path'], 'trials_params.dat'))
     trials_params.drop_duplicates(subset=['goal_rad', 'goal_x', 'goal_y'], inplace=True)
     
     for tr in trials_params.values:
