@@ -246,27 +246,12 @@ class Network:
                 for i, n in enumerate(inp_id):
                     nest.SetStatus([n], {'music_channel': i})
 
-    def update_placecells_fr(self):
-
-        spatial_sig = 0.4
-        avg_fr = self.net_dict['place']['spatial_prop']['max_fr']
-
-        ids = self.pop_dict['place']['input_id']
-        pos = self.pop_dict['place']['prop_dic']['positions']
-
-        fr_vec = np.array(pos) - np.array(self.curr_pos).reshape(1, 2).repeat(len(ids), axis=0)
-        fr_vec = avg_fr * np.exp(-(fr_vec ** 2).sum(axis=1) / (spatial_sig ** 2))
-
-        for idx, val in enumerate(fr_vec):
-            nest.SetStatus([ids[idx]], {'rate': val})
 
     def connect_inputs(self, pop):
-
         if self.net_dict[pop]['ext_inputs']:
             nest.Connect(self.pop_dict[pop]['input_id'], self.pop_dict[pop]['ids'], **self.net_dict[pop]['inp_conn'])
 
     def assign_action(self):
-
         a0 = self.net_dict['action']['orientation_sel_dic']['mov_step']
         N = len(self.pop_dict['action']['ids'])
         dir_angle = np.linspace(0, np.pi * 2 * (1 - 1 / N), N)

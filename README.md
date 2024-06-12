@@ -6,7 +6,7 @@ CoBel-Spike is a closed-loop simulator of complex behavior and learning based on
 
 
 <div align="center">
-  <img src="images/cobel-spike.png.webp" alt="Relationship between the components of the CoBeL-spike framework">
+  <img src="images/cobel-spike.webp" alt="Relationship between the components of the CoBeL-spike framework">
   <p><em>Relationship between the components of the CoBeL-spike framework.</em></p>
 </div>
 
