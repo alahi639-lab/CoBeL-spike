@@ -56,6 +56,13 @@
     "dpi": 300
   },
 
+  "TRAJECTORY_3D": {
+    "active": false,
+    "formats": ["pdf"],
+    "title": true,
+    "legend_loc": "out"
+  },
+
   "FIRINGMAP":{
     "active": false, 
     "cal_coverage": true,

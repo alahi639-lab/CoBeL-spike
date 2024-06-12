@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
@@ -510,7 +511,7 @@ class PositionFile():
     
 
     def _create_velocity_trajectory(self, tr, ax, fig, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small"):
-        colors = plt.cm.get_cmap('Blues')(np.linspace(0.2, 1.0, 1024))
+        colors = plt.cm.get_cmap('Blues')(np.linspace(0.5, 1.0, 1024))
         cmap = LinearSegmentedColormap.from_list('truncated_blues', colors)
 
         points = self.velocity_file[self.velocity_file['trial'] == tr][['x', 'y']].values.reshape(-1, 1, 2)
@@ -521,7 +522,18 @@ class PositionFile():
         lc.set_linewidth(linewidth)
         ax.add_collection(lc)
 
-        fig.colorbar(lc, ax=ax, label='Velocity (m/s)')
+        cbar = fig.colorbar(lc, ax=ax, label='Velocity (m/s)')
+
+        ticks = cbar.get_ticks()
+        ticks = ticks[ticks <= self.max_velocity]
+
+        ticklabels = ticks.copy()
+
+        ticks = np.append(ticks, round(self.max_velocity, 2))
+        ticklabels = np.append(ticklabels, r"$\geq $" + str(round(self.max_velocity, 2)))
+
+        cbar.set_ticks(ticks)
+        cbar.set_ticklabels(ticklabels)
 
         ax.plot([], [], markersize=0.1, color='blue', label='traversed path', lw=linewidth, zorder=1)
         ax.scatter(points[0, 0, 0], points[0, 0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
@@ -553,7 +565,7 @@ class PositionFile():
             ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)
     
 
-    def create_velocity(self, quantile=0.99, smoothing=10):
+    def create_velocity(self, quantile=0.95, smoothing=10):
         self.velocity_file = self.pos_file.copy(deep=True)
 
         self.velocity_file = self.velocity_file.groupby(['trial', 'time'], as_index=False).mean()
@@ -570,7 +582,8 @@ class PositionFile():
         self.velocity_file['velocity'] = self.velocity_file['velocity'] * (self.velocity_file['trial'] == self.velocity_file['trial'].shift())
 
         self.velocity_file = self.velocity_file.drop(columns=['dx', 'dy', 'dt', 'displacement'])
-        self.velocity_file.to_csv('velocity.csv', index=False)
+
+        self.max_velocity = self.velocity_file['velocity'].quantile(quantile)
 
         self.norm = plt.Normalize(self.velocity_file['velocity'].min(), self.velocity_file['velocity'].quantile(quantile))
     
@@ -634,6 +647,55 @@ class PositionFile():
             
             for frm in formats:
                 fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
+            plt.close(fig)
+
+
+    def plot_rat_pos_3d(self, formats=["pdf"], title=True, legend_loc="out"):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+        
+        for tr in self.tr_ids:
+            tmp = self.grp_data.get_group(tr)
+            
+            x = tmp["x"].to_numpy()
+            y = tmp["y"].to_numpy()
+            z = tmp["time"].to_numpy()
+
+            # Normalize z values for color mapping
+            norm = plt.Normalize(z.min(), z.max())
+            cmap = plt.get_cmap('viridis')
+
+            # Create segments for the line
+            points = np.array([x, y, z]).T.reshape(-1, 1, 3)
+            segments = np.concatenate([points[:-1], points[1:]], axis=1)
+
+            # Create a Line3DCollection
+            lc = Line3DCollection(segments, cmap=cmap, norm=norm) #color="k"
+            lc.set_array(z)
+
+            # Create a 3D plot
+            fig = plt.figure()
+            ax = fig.add_subplot(111, projection='3d')
+
+            # Add the collection to the plot
+            ax.add_collection3d(lc)
+
+            # Set plot limits
+            ax.set_xlim(self.horiz_lim)
+            ax.set_ylim(self.vert_lim)
+            ax.set_zlim(z.min(), z.max())
+
+            ax.set_box_aspect([1, 1, 0.75])
+
+            # Show color bar
+            cbar = plt.colorbar(lc, ax=ax)
+            cbar.set_label('Time (z)')
+
+            for frm in formats:
+                fig.savefig(os.path.join(self.fig_path, f'trajectory-3d-tr{int(tr)}.{frm}'), format=frm) 
             plt.close(fig)
 
 

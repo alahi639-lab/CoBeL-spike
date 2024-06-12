@@ -49,6 +49,7 @@ def create_pos_obj(sim_config, fig_p, config):
         config["TRAJECTORY"]["active"] or
         config["TRAJECTORY"]["subplot"]["active"] or
         config["TRAJECTORY_GIF"]["active"] or
+        config["TRAJECTORY_3D"]["active"] or
         config['AVR_FR']["active"] or
         config['OCCUPANCY']['active'] or
         config['INTERGOAL_OCC']['active'] or
@@ -152,6 +153,15 @@ def main():
             last_frame_dur = config["TRAJECTORY_GIF"]["last_frame_dur"],
             fps_multiplier = config["TRAJECTORY_GIF"]["fps_multiplier"],
             dpi = config["TRAJECTORY_GIF"]["dpi"]
+        )
+
+    if config["TRAJECTORY_3D"]["active"]:
+        error_block(
+            "TRAJECTORY_3D",
+            pos_obj.plot_rat_pos_3d,
+            formats = config["TRAJECTORY_3D"]["formats"], 
+            title = config["TRAJECTORY_3D"]["title"],
+            legend_loc = config["TRAJECTORY_3D"]["legend_loc"] 
         )
     
     if config['FIRINGMAP']["active"]:
