@@ -246,7 +246,7 @@ class MainWindow(QMainWindow):
 def main():
     app = QApplication(sys.argv)
     app.setStyleSheet(stylesheet)
-    app.setWindowIcon(QIcon('gui/resources/icons/app_icon.png'))
+    app.setWindowIcon(QIcon('../gui/resources/icons/app_icon.png'))
     window = MainWindow()
     
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)

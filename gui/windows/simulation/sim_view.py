@@ -109,36 +109,7 @@ class SimulationParameterWidget(QWidget):
             self.trial_params_layout.addLayout(self.create_trial_config_layout(trial_params, index))
 
         # Set the new widget in the scroll area again
-        self.scroll_area.setWidget(self.trial_params_widget)
-
-    def update_cumulated_trial_params(self, ui_model):
-        # Remove the old cumulated_trial_params_layout if it exists
-        if self.cumulated_trial_params_layout:
-            while self.cumulated_trial_params_layout.count():
-                item = self.cumulated_trial_params_layout.takeAt(0)
-                widget = item.widget()
-                if widget:
-                    widget.deleteLater()
-            self.trial_params_layout.removeItem(self.cumulated_trial_params_layout)
-            self.cumulated_trial_params_layout.deleteLater()
-
-        self.cumulated_trial_params_layout = self.get_cumulated_trial_params(ui_model)
-        self.cumulated_trial_params_layout.setAlignment(Qt.AlignTop)
-        self.sim_params_layout.insertLayout(0, self.cumulated_trial_params_layout)
-
-    def get_cumulated_trial_params(self, ui_model):
-        max_trial_duration = sum(trial.get("Max trial duration", 0) for trial in ui_model["trial_params"])
-        number_of_trials = sum(trial.get("Number of trials", 0) for trial in ui_model["trial_params"])
-
-        cumulated_layout = QVBoxLayout()
-        cumulated_layout.setAlignment(Qt.AlignTop)
-
-        text_widget = QLabel(
-            f"total nr of trials: {int(number_of_trials)}   total trial duration: {int(max_trial_duration)}")
-
-        cumulated_layout.addWidget(text_widget)
-
-        return cumulated_layout
+        self.scroll_area.setWidget(self.sim_params_widget)
     
     def update_plot(self):
         ui_model = self.controller.get_ui_model()

@@ -1,4 +1,5 @@
 from PyQt5.QtCore import Qt
+import copy
 from PyQt5.QtGui import QPixmap, QPalette, QColor
 from PyQt5.QtWidgets import (
     QApplication,
@@ -47,17 +48,31 @@ class NetworkParameterWidget(QWidget):
 
     def add_network_parameters(self):
         
-        network_parameter_layout = QVBoxLayout(self)
+        network_parameter_layout = QVBoxLayout()
         reset_button = QPushButton("Reset Network Parameters")
         reset_button.clicked.connect(lambda: self.reset_network_parameters())
+        self.multi_run_label = QLabel()
+        self.multi_run_label.setWordWrap(True)
+        self.multi_run_label.setVisible(False)
+        self.multi_run_label.setStyleSheet("background-color: lightgrey")
+        self.multi_run_label.setMargin(10)
+
+
+        multi_run_layout = QHBoxLayout()
+        multi_run_layout.addWidget(self.multi_run_label)
+        multi_run_layout.addWidget(reset_button, alignment=Qt.AlignRight | Qt.AlignBottom)
+
+
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
         #self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         self.update_network_parameters()
 
-        network_parameter_layout.addWidget(self.scroll_area)     
-        network_parameter_layout.addWidget(reset_button, alignment=Qt.AlignRight)
+        network_parameter_layout.addWidget(self.scroll_area)    
+        network_parameter_layout.addLayout(multi_run_layout) 
+        #network_parameter_layout.addWidget(self.multi_run_label)
+        #network_parameter_layout.addWidget(reset_button, alignment=Qt.AlignRight)
         self.layout.addLayout(network_parameter_layout)
 
     def add_visualization(self):
@@ -98,95 +113,7 @@ class NetworkParameterWidget(QWidget):
         self.openfield_params_model.reset_network_params()
         self.update_network_parameters()
         self.update_plot()
-
-    #obsolet
-    def create_place_accordion(self):
-        place_hidden_container = QVBoxLayout()
-
-        #get all nessecary params/dicts of params
-        original_network_params = OriginalParameters.getAllNetworkParameters()
-        self.ui_model = original_network_params
-        place_model = original_network_params['place']['model']
-        num_neurons = original_network_params['place']['num_neurons']
-        cell_props = original_network_params['place']['cells_prop']
-        syn_params = original_network_params['place']['syn_params']
-
-        #create cell properties tab
-        cell_properties_grid = QGridLayout()
-        cell_properties_grid.setColumnStretch(0,1)
-        for i, prop in enumerate(cell_props.keys()):
-            cell_properties_grid.addWidget(QLabel(prop + ":  "), i, 0)
-            prop_line_edit = QLineEdit(str(cell_props[prop]))
-            prop_line_edit.editingFinished.connect(lambda le=prop_line_edit, p=prop: self.update_place_cells_properties(p, le.text()))
-            cell_properties_grid.addWidget(prop_line_edit, i, 1, alignment=Qt.AlignRight)
-
-
-        cell_properties_widget = QWidget()
-        cell_properties_widget.setLayout(cell_properties_grid)
-        cell_properties_container = self.create_accordion_widget("Cell Properties", cell_properties_widget, True)
-        #--------
-
-        #create inputs tab
-        inputs_container = self.create_accordion_widget("Inputs", QWidget())
-        #--------
-
-        #create targets tab
-        targets_container = self.create_accordion_widget("Targets", QWidget())
-        #--------
-
-        #create synapsis tab
-        synapsis_params_grid = QGridLayout()
-        synapsis_params_grid.setColumnStretch(0,1)
-        synapsis_params_grid.setAlignment(Qt.AlignRight)
-        for i, param in enumerate(syn_params.keys()):
-            synapsis_params_grid.addWidget(QLabel(param + ":  "), i, 0)
-            synapsis_params_grid.addWidget(QLineEdit(str(syn_params[param])), i, 1, alignment=Qt.AlignRight)
-
-        synapsis_params_widget = QWidget()
-        synapsis_params_widget.setStyleSheet("")
-        synapsis_params_widget.setLayout(synapsis_params_grid)
-        synapsis_params_container = self.create_accordion_widget("Synapsis", synapsis_params_widget)
-        #--------
-
-        #create dopamin tab
-        dopamin_container = self.create_accordion_widget("Dopamin", QWidget())
-        #--------
-        
-        place_grid = QGridLayout()
-        place_grid.setColumnStretch(0,1)
-        place_grid.addWidget(QLabel("Model:  "), 0,0)
-        model_combo_box = QComboBox()
-        model_combo_box.addItem(place_model)
-        model_combo_box.setEditable(False)
-        place_grid.addWidget(model_combo_box, 0,1)
-        place_grid.addWidget(QLabel("Nr. of Neurons:  "), 1,0)
-        self.num_neurons_line_edit = QLineEdit(str(num_neurons), readOnly = True)
-        place_grid.addWidget(self.num_neurons_line_edit, 1,1, alignment=Qt.AlignRight)
-        place_grid.setContentsMargins(0,0,10,0)
-
-        #create accordion-body for place tab
-        place_hidden_container.addLayout(place_grid)
-        place_hidden_container.addLayout(cell_properties_container)
-        place_hidden_container.addLayout(inputs_container)
-        place_hidden_container.addLayout(targets_container)
-        place_hidden_container.addLayout(synapsis_params_container)
-        place_hidden_container.addLayout(dopamin_container)
-
-        place_widget = QWidget()
-        place_widget.setLayout(place_hidden_container)
-        place_container = self.create_accordion_widget("Place", place_widget, True) #True: is already open at start
-        #----------
-
-        return place_container
-    
-    #obsolet
-    def update_place_cells_properties(self, changed_property, new_property_value):
-
-        self.ui_model['place']['cells_prop'][changed_property] = new_property_value       
-        self.ui_model['place']['num_neurons'] = str(int(self.ui_model['place']['cells_prop']['p_nrows']) * int(self.ui_model['place']['cells_prop']['p_ncols']))
-        self.num_neurons_line_edit.setText(self.ui_model['place']['num_neurons'])
-        
-        self.update_plot()
+        self.multi_run_label.setVisible(False)
 
     def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
 
@@ -200,6 +127,7 @@ class NetworkParameterWidget(QWidget):
         prop[changed_property] = new_property_value
 
         self.update_plot()
+        self.create_network_dicts()
 
     def create_full_layout_from_dict(self, dictionary : dict, parent_layout, parent_dict):
 
@@ -278,6 +206,62 @@ class NetworkParameterWidget(QWidget):
         vContainer.addWidget(vContainer.acc_body)
 
         return vContainer
+    
+    def create_network_dicts(self):
+        multiple_entries = []
+        longest_entry_length = 1
+        current_network_params = self.openfield_params_model.get_network_params()
+        network_params_list = []
+        multi_run_text = "Multiple Runs selected:"
+        
+        for key, value, parent_path in self.recursive_items(current_network_params, ""):
+            if "," in str(value):
+               multiple_entries.append((key,value, parent_path))
+               length = len(value.split(","))
+               if length > longest_entry_length:
+                   longest_entry_length = length
+
+        if len(multiple_entries) == 0:
+            self.multi_run_label.setVisible(False)
+            return
+        
+        for i in range(0, longest_entry_length):
+            
+            split_network_dict = copy.deepcopy(current_network_params)
+            multi_run_text += "\n\nRun " + str(i+1) + ":\n"
+            
+            for entry in multiple_entries:
+                key_entries = entry[1].split(",")
+                if len(key_entries) >= i+1:
+                    self.change_value(split_network_dict, entry[0], key_entries[i], entry[2])
+                    multi_run_text += str(entry[0]) + ": " + str(key_entries[i] + " ; ")
+                else:
+                    self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2])
+                    multi_run_text += str(entry[0]) + ": " + str(key_entries[-1] + " ; ")
+
+            network_params_list.append(split_network_dict)
+
+        self.multi_run_label.setText(multi_run_text)
+        self.multi_run_label.setVisible(True)
+
+        self.openfield_params_model.set_network_dicts(network_params_list)
+
+
+    def change_value(self, curr_dict, key, new_value, parent_path):
+        
+        for d in parent_path.split(";"):
+            if d == "":
+                continue
+            curr_dict = curr_dict[d]
+
+        curr_dict[key] = new_value
+
+    def recursive_items(self, dictionary, parent_dict_path):
+        for key, value in dictionary.items():
+            if type(value) is dict:
+                yield from self.recursive_items(value, parent_dict_path + ";" + key)
+            else:
+                yield (key, value, parent_dict_path)
         
 
 def create_network_parameter_widget():
