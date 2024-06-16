@@ -29,6 +29,7 @@ class TrajectoryAnimation(QWidget):
         self.x_data = []
         self.y_data = []
         self.trajectory, = self.ax.plot([], [], lw=2)
+        self.start_position = self.ax.plot([], [], )
         self.animation = None
         self.frame = 0
         
@@ -101,7 +102,6 @@ class TrajectoryAnimation(QWidget):
         client_socket.shutdown(socket.SHUT_RDWR)
     
     
-    
     def close_connections(self):
         print("[INFO] Connection closed")
         if self.ports_opened:
@@ -148,6 +148,8 @@ class TrajectoryAnimation(QWidget):
    
     
     def update_plot(self, frame):
+        start_position = [0, 0]
+        
         new_x = self.x_container
         self.x_container = []
         self.x_data.extend(new_x)
