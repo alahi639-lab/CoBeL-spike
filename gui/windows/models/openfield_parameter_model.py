@@ -9,11 +9,12 @@ class OpenfieldParams:
     def reset_to_original_params(self):
         self.sim_params = OriginalParameters.getAllSimParameters()
         self.network_params = OriginalParameters.getAllNetworkParameters()
-        self.network_param_dicts = []
+        self.network_param_dicts = [self.network_params]
         self.env_params = OriginalParameters.getAllEnvParameters()
 
     def reset_network_params(self):
         self.network_params = OriginalParameters.getAllNetworkParameters()
+        self.network_param_dicts[self.network_params]
 
     def reset_env_params(self):
         self.env_params = OriginalParameters.getAllEnvParameters()

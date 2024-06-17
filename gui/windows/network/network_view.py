@@ -215,14 +215,18 @@ class NetworkParameterWidget(QWidget):
         multi_run_text = "Multiple Runs selected:"
         
         for key, value, parent_path in self.recursive_items(current_network_params, ""):
-            if "," in str(value):
-               multiple_entries.append((key,value, parent_path))
-               length = len(value.split(","))
-               if length > longest_entry_length:
+            if "," in str(value) or ":" in str(value):
+                multiple_entries.append((key, value, parent_path))
+                if "," in str(value):
+                    length = len(value.split(","))
+                elif ":" in str(value) :
+                    length = int(value.split(":")[1]) - int(value.split(":")[0])
+                if length > longest_entry_length:
                    longest_entry_length = length
 
         if len(multiple_entries) == 0:
             self.multi_run_label.setVisible(False)
+            self.openfield_params_model.set_network_dicts([current_network_params])
             return
         
         for i in range(0, longest_entry_length):
@@ -231,13 +235,22 @@ class NetworkParameterWidget(QWidget):
             multi_run_text += "\n\nRun " + str(i+1) + ":\n"
             
             for entry in multiple_entries:
-                key_entries = entry[1].split(",")
-                if len(key_entries) >= i+1:
-                    self.change_value(split_network_dict, entry[0], key_entries[i], entry[2])
-                    multi_run_text += str(entry[0]) + ": " + str(key_entries[i] + " ; ")
-                else:
-                    self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2])
-                    multi_run_text += str(entry[0]) + ": " + str(key_entries[-1] + " ; ")
+                if "," in str(entry[1]):
+                    key_entries = entry[1].split(",")
+                    if len(key_entries) >= i+1:
+                        self.change_value(split_network_dict, entry[0], key_entries[i], entry[2])
+                        multi_run_text += str(entry[0]) + ": " + str(key_entries[i] + " ; ")
+                    else:
+                        self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2])
+                        multi_run_text += str(entry[0]) + ": " + str(key_entries[-1] + " ; ")
+                elif ":" in str(entry[1]):
+                    key_entries = [*range(int(entry[1].split(":")[0]), int(entry[1].split(":")[1]))]
+                    if len(key_entries) >= i+1:
+                        self.change_value(split_network_dict, entry[0], key_entries[i], entry[2])
+                        multi_run_text += str(entry[0]) + ": " + str(key_entries[i]) + " ; "
+                    else:
+                        self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2])
+                        multi_run_text += str(entry[0]) + ": " + str(key_entries[-1]) + " ; "
 
             network_params_list.append(split_network_dict)
 
@@ -255,6 +268,8 @@ class NetworkParameterWidget(QWidget):
             curr_dict = curr_dict[d]
 
         curr_dict[key] = new_value
+
+
 
     def recursive_items(self, dictionary, parent_dict_path):
         for key, value in dictionary.items():
