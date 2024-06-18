@@ -127,7 +127,7 @@ class SimulationParameterWidget(QWidget):
         self.sim_params_layout.insertLayout(0, self.cumulated_trial_params_layout)
 
     def get_cumulated_trial_params(self, ui_model):
-        max_trial_duration = sum(trial.get("Max trial duration", 0) for trial in ui_model["trial_params"])
+        max_trial_duration = sum(trial.get("Number of trials", 0) * trial.get("Max trial duration", 0) for trial in ui_model["trial_params"])
         number_of_trials = sum(trial.get("Number of trials", 0) for trial in ui_model["trial_params"])
 
         cumulated_layout = QVBoxLayout()
