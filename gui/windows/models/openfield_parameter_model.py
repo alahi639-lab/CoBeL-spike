@@ -9,11 +9,12 @@ class OpenfieldParams:
     def reset_to_original_params(self):
         self.sim_params = OriginalParameters.getAllSimParameters()
         self.network_params = OriginalParameters.getAllNetworkParameters()
-        self.network_param_dicts = []
+        self.network_param_dicts = [self.network_params]
         self.env_params = OriginalParameters.getAllEnvParameters()
 
     def reset_network_params(self):
         self.network_params = OriginalParameters.getAllNetworkParameters()
+        self.network_param_dicts = [self.network_params]
 
     def reset_env_params(self):
         self.env_params = OriginalParameters.getAllEnvParameters()
@@ -38,3 +39,26 @@ class OpenfieldParams:
 
     def set_network_dicts(self, network_dicts:list):
         self.network_param_dicts = network_dicts
+
+    def getAllNetworkParameterTypes(self):
+
+        network_params_dict = OriginalParameters.getAllNetworkParameters()
+        network_param_types_dict = copy.deepcopy(network_params_dict)
+
+        self.recursive_items(network_param_types_dict)
+        return network_param_types_dict
+    
+    def getAllEnvParameterTypes(self):
+
+        env_params_dict = OriginalParameters.getAllEnvParameters()
+        env_param_types_dict = copy.deepcopy(env_params_dict)
+
+        self.recursive_items(env_param_types_dict)
+        return env_param_types_dict
+    
+    def recursive_items(self, dictionary):
+        for key, value in dictionary.items():
+            if type(value) is dict:
+                self.recursive_items(value)
+            else:
+                dictionary[key] = type(value)

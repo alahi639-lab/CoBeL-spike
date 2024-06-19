@@ -8,6 +8,7 @@ class SimulationController:
     def __init__(self, view):
         self.view: SimulationParameterWidget = view
         self.original_sim_parameters = OriginalParameters.getAllSimParameters()
+        self.configured_sim_parameters = self.original_sim_parameters
         self.original_env_parameters = OriginalParameters.getAllEnvParameters()
         self.original_trial_params = self.original_sim_parameters.get('trial_params', [])
         self.reset_ui_model()
@@ -181,40 +182,32 @@ class SimulationController:
             new_trial_params["max_tr_dur"].append(trial["Max trial duration"])
 
         # Set the trial_params in the original_parameters to the new values
-        self.original_sim_parameters['trial_params'] = new_trial_params
+        self.configured_sim_parameters['trial_params'] = new_trial_params
 
         # Sum the number of trials across all trials and set it in the original_parameters
         total_number_of_trials = sum(trial["Number of trials"] for trial in self.ui_model['trial_params'])
-        self.original_sim_parameters['max_num_trs'] = int(total_number_of_trials)
+        self.configured_sim_parameters['max_num_trs'] = int(total_number_of_trials)
+
+        # extract the number of trials per config
+        nr_of_trials = [trial["Number of trials"] for trial in self.ui_model['trial_params']]
 
         # Call function to generate .dat file
-        dat_trials = self.generate_files(self.original_sim_parameters, save_files)
+        dat_trials = self.generate_files(self.original_sim_parameters, nr_of_trials, save_files)
         return dat_trials
     
-
-    def generate_files(self, sim_parameters, save_files):
+    
+    def generate_files(self, sim_parameters, nr_of_trials, save_files):
         total_trial_num = sim_parameters['max_num_trs']
         trial_param_dict = sim_parameters['trial_params']
 
-        tmp = {
-            'trial_num': range(1, total_trial_num + 1)
-        }
+        tmp = {'trial_num': range(1, total_trial_num + 1)}
 
-        for key, param in trial_param_dict.items():
-            n = len(param)
-            if n > total_trial_num:
-                print(f'Too many parameters given! {n} trial parameters found for {total_trial_num} trials.')
-                n = total_trial_num
-            
-            q = total_trial_num // n
-            r = total_trial_num % n
-            indexer = [x for x in range(n) for i in range(q)]
-            tmp[key] = [param[i] for i in indexer]
-
-            if r > 0:
-                print(f'Trial parameters are not evenly distributed among trials! {q} parameter sets were given for {total_trial_num} trials.')
-                tmp[key] += [param[-1] for i in range(r)]
-        
+        for param_key, param in trial_param_dict.items():
+            if param_key not in tmp:
+                tmp[param_key] = []
+            for i in range(len(param)):
+                tmp[param_key].extend([param[i]] * int(nr_of_trials[i]))
+     
         total_simtime = sum(tmp['max_tr_dur'], 1000)
         sim_parameters['simtime'] = total_simtime
 

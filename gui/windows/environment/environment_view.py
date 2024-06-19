@@ -17,7 +17,8 @@ from PyQt5.QtWidgets import (
     QGridLayout,
     QPushButton,
     QStyle,
-    QScrollArea
+    QScrollArea,
+    QMessageBox
 )
 
 from windows.environment.environment_plot import PlotCanvas
@@ -81,20 +82,45 @@ class EnvironmentParameterWidget(QWidget):
         self.update_environment_parameters()
         self.update_plot()
 
-    def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
+    def update_param_dict(self, changed_property, new_property_value, property_parent_dict, lineEdit):
         if property_parent_dict == ",environment,openfield": 
             self.sim_params_controller.update_env_params(changed_property, new_property_value)
 
+        env_param_types = self.openfield_params_model.getAllEnvParameterTypes()
         prop = self.openfield_params_model.get_env_params()
 
         for d in property_parent_dict.split(","):
             if d == "":
                 continue
             prop = prop[d]
+            env_param_types = env_param_types[d]
 
-        prop[changed_property] = new_property_value
+        safe, value = self.check_type_safety(new_property_value, env_param_types[changed_property])
+        if safe:
+            if type(value) is bool and value == True: lineEdit.setText("True")
+            if type(value) is bool and value == False: lineEdit.setText("False")
+            prop[changed_property] = value
+        else:
+            lineEdit.setText(str(prop[changed_property]))
+            QMessageBox.warning(self, "Warning", "Wrong Parameter Type!\nThe Value musst be of type " + str(env_param_types[changed_property]))
 
         self.update_plot()
+
+    def check_type_safety(self, new_value, type):
+        try:
+            if type is bool:
+                if new_value.lower() == "true":
+                    new_value = True
+                elif new_value.lower() == "false":
+                    new_value = False
+                else:
+                    return False, ""
+            else:
+                new_value = type(new_value)
+
+            return True, new_value
+        except:
+            return False, ""
 
 
     def create_full_layout_from_dict(self, dictionary : dict, parent_layout, parent_dict):
@@ -126,7 +152,7 @@ class EnvironmentParameterWidget(QWidget):
                 param_grid.setAlignment(Qt.AlignRight)
                 param_grid.addWidget(QLabel(key + ":  "), 0,0)
                 line_edit = QLineEdit(str(dictionary[key]))
-                line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary))
+                line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary, le))
                 param_grid.addWidget(line_edit, 0,1, alignment=Qt.AlignRight)
 
                 param_layout.addLayout(param_grid)

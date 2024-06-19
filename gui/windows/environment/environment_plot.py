@@ -24,6 +24,9 @@ class PlotCanvas(FigureCanvas):
         openfield_env_ymin = float(env_params['environment']['openfield']['ymin_position'])
         openfield_env_xmin = float(env_params['environment']['openfield']['xmin_position'])
 
+        # set background color
+        self.fig.patch.set_facecolor('#ececec')
+
         # Set plot boundaries
         self.axes.set_xlim(openfield_env_xmin, openfield_env_xmax)
         self.axes.set_ylim(openfield_env_ymin, openfield_env_ymax)
