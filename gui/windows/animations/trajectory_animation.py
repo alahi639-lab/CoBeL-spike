@@ -1,3 +1,4 @@
+from PyQt5.QtCore import Qt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from matplotlib.animation import FuncAnimation
@@ -8,7 +9,9 @@ import pickle
 import os
 import time
 import select
-
+import numpy as np
+import pandas as pd
+import math
 
 
 class TrajectoryAnimation(QWidget):
@@ -162,4 +165,185 @@ class TrajectoryAnimation(QWidget):
         self.ax.set_title(f"Time: {format(self.current_time, '.2f')}\nTrial: {self.current_trial}")
         
         return self.trajectory
+
+
+    def get_current_time(self) -> object:
+        if hasattr(self, "current_time"):
+            return self.current_time
+        else:
+            return 0
+
+
+class FiringRateAnimation(QWidget):
+    def __init__(self, data_path: str, data_file: str, pop_file: str, seed: int, max_sim_time: float, bin_size: float, plot_update_interval_in_ms: int, x_axis_interval_in_ms: int) -> None:
+        super().__init__()
         
+        self.data_folder_path = os.path.join(data_path, f"agent{seed}")
+        self.data_filepath = os.path.join(self.data_folder_path, data_file)
+        self.pop_filepath = os.path.join(self.data_folder_path, pop_file)
+        self.plot_update_interval_in_ms = plot_update_interval_in_ms
+        
+        # delete files if they still exist, because they are from old simulation
+        delete_file(self.pop_filepath)
+        delete_file(self.data_filepath)
+        
+        self.max_sim_time = max_sim_time
+        self.bin_size = bin_size
+        self.x_axis_interval_in_ms = x_axis_interval_in_ms
+        
+        # Create the figure
+        self.figure = Figure()
+        self.canvas = FigureCanvas(self.figure)
+        self.ax = self.figure.add_subplot(111)
+        self.ax.set_ylabel('Neuron IDs')
+        self.ax.set_xlabel('Time (ms)')
+        
+        # Create the Widget where the figure lays
+        layout = QVBoxLayout()
+        layout.addWidget(self.canvas)
+        self.setLayout(layout)
+        
+        self.wait_for_file_time = 0.1 # time that process sleeps until it tries again if a file does not exist
+        self.listening = False
+        self.initialized_data_structure = False
+        
+        self.current_sim_time_generator = lambda: 0
+        
+        
+    
+    
+    
+    def initialize_data_structure(self):
+        while True:
+            try:
+                pop_data = pd.read_csv(self.pop_filepath, sep='\t', index_col=False, header=0)
+                break
+            except FileNotFoundError:
+                print(f"[WARNING] file \"{self.pop_filepath}\" does not exist (yet). Trying again in {self.wait_for_file_time} seconds.")
+                time.sleep(self.wait_for_file_time)
+                continue
+                    
+        self.neuron_id_offset = pop_data.id.min()
+        self.neuron_ids = np.array(pop_data.id)
+        
+        time_vector = np.arange(start=0., stop=self.max_sim_time, step=self.bin_size)
+        self.firing_rate_bins = np.zeros(shape=(pop_data.id.max() - pop_data.id.min() + 1, time_vector.size - 1), dtype=np.uint16)
+        self.hist_edges = (time_vector[:-1] + time_vector[1:]) / 2
+
+    
+    
+    def update_plot(self, frame):
+        current_sim_time = self.current_sim_time_generator()
+        # convert to ms
+        current_sim_time_in_ms = current_sim_time * 1000
+        
+        # clear ax
+        if hasattr(self, "colorbar"):
+            self.colorbar.remove()
+
+        if hasattr(self, "colorplot"):
+            self.colorplot.remove()
+        
+        # calculate indices of bins to be plotted [a; b]
+        b = current_sim_time_in_ms
+        a = max(0, current_sim_time_in_ms - self.x_axis_interval_in_ms)
+        b_idx = int(math.ceil(b / self.bin_size))
+        a_idx = int(math.ceil(a / self.bin_size))
+        
+        self.ax.set_title(f"current time: {format(current_sim_time, '.2f')}")
+        
+        if a_idx == b_idx:
+            return self.ax
+        
+        # print(f"hist: {self.hist_edges[a_idx:b_idx].shape}")
+        # print(f"neuron_ids: {self.neuron_ids.shape}")
+        # print(f"fr: {self.firing_rate_bins[:, a_idx:b_idx].shape}")
+        
+        self.colorplot = self.ax.pcolor(self.hist_edges[a_idx:b_idx], self.neuron_ids, self.firing_rate_bins[:, a_idx:b_idx] * 1000 / self.bin_size, edgecolors='none', vmin=0, vmax=700)
+        
+        self.colorbar = self.figure.colorbar(self.colorplot)
+        self.ax.set_xlim([a_idx * self.bin_size, b_idx * self.bin_size])
+        
+        return self.ax
+        
+        
+        
+        
+    def start_animation(self, current_sim_time_generator):
+        self.current_sim_time_generator = current_sim_time_generator
+        self.animation = FuncAnimation(self.figure, self.update_plot, interval=self.plot_update_interval_in_ms)
+
+
+    def stop_animation(self):
+        self.animation.event_source.stop()
+        self.initialized_data_structure = False
+        
+    
+    def start_listening(self):
+        self.listening = True
+        
+        # create new thread that reads spikes from file in background
+        self.file_observe_thread = threading.Thread(target=self.observe_file)
+        self.file_observe_thread.daemon = True
+        self.file_observe_thread.start()
+        print(f"[INFO] observing file {self.data_filepath}")
+        
+
+    
+    def stop_listening(self):
+        self.listening = False
+        self.file_observe_thread.join()
+        self.file.close()
+        print(f"[INFO] stopped observing file {self.data_filepath}")
+        
+        
+    def observe_file(self):
+        if not self.initialized_data_structure:
+            self.initialize_data_structure()
+        # open file
+        while True:
+            try:
+                self.file = open(self.data_filepath, "r")
+                break
+            except(FileNotFoundError):
+                print(f"[WARNING] file \"{self.data_filepath}\" does not exist (yet). Trying again in {self.wait_for_file_time} seconds.")
+                time.sleep(self.wait_for_file_time)
+                continue
+        
+        # read file
+        self.observations = 0
+        while True:
+            if not self.listening:
+                break
+            
+            # read next line in file
+            line = self.file.readline() # example line: '266\t179.200\t'
+            
+            # split string into list
+            entries = line.split("\t") # example entry: ['266', '179.200', '']
+            
+            if len(entries) >= 2:   # is not always two because there is an empty string element at index 2 sometimes
+                # save data
+                try:
+                    neuron_id = int(entries[0])
+                    neuron_id = neuron_id - self.neuron_id_offset
+                    
+                    t_spike = float(entries[1])
+                    bin = int(math.floor(t_spike / self.bin_size))
+                    
+                    self.firing_rate_bins[neuron_id, bin] += 1
+                    self.observations += 1
+                except ValueError:
+                    time.sleep(0.1)
+            else:
+                # reached EOF: wait until nest writes new data
+                time.sleep(self.plot_update_interval_in_ms / 1000 / 2)
+                continue
+        
+
+def delete_file(filepath):
+    """Deletes file if it exists but does not throw an exception if it doesnt exist"""
+    try:
+        os.remove(filepath)
+    except FileNotFoundError:
+        pass
