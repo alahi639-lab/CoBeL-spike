@@ -236,7 +236,7 @@ class NetworkParameterWidget(QWidget):
                 if "," in str(value):
                     length = len(value.split(","))
                 elif ":" in str(value) :
-                    length = int(value.split(":")[1]) - int(value.split(":")[0])
+                    length = int(value.split(":")[1]) - int(value.split(":")[0]) + 1
                 if length > longest_entry_length:
                    longest_entry_length = length
 
@@ -253,6 +253,7 @@ class NetworkParameterWidget(QWidget):
             for entry in multiple_entries:
                 if "," in str(entry[1]):
                     key_entries = entry[1].split(",")
+                    key_entries = [s.strip() for s in key_entries]
                     if len(key_entries) >= i+1:
                         if not self.change_value(split_network_dict, entry[0], key_entries[i], entry[2]):
                             return
@@ -262,7 +263,8 @@ class NetworkParameterWidget(QWidget):
                             return
                         multi_run_text += str(entry[0]) + ": " + str(key_entries[-1] + " ; ")
                 elif ":" in str(entry[1]):
-                    key_entries = [*range(int(entry[1].split(":")[0]), int(entry[1].split(":")[1]))]
+                    key_entries = [*range(int(entry[1].split(":")[0]), int(entry[1].split(":")[1]) +1 )]
+                    key_entries = [s.strip() for s in key_entries]
                     if len(key_entries) >= i+1:
                         if not self.change_value(split_network_dict, entry[0], key_entries[i], entry[2]):
                             return
@@ -292,7 +294,6 @@ class NetworkParameterWidget(QWidget):
 
         safe, value = self.check_type_safety(new_value, network_param_types[key])
 
-        print(safe,value)
         if safe:
             curr_dict[key] = value
             return True
