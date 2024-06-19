@@ -117,8 +117,8 @@ class NetworkParameterWidget(QWidget):
         if "," not in new_property_value and ":" not in new_property_value:
             safe, value = self.check_type_safety(new_property_value, network_param_types[changed_property])
             if safe:
-                if value == True: lineEdit.setText("True")
-                if value == False: lineEdit.setText("False")
+                if type(value) is bool and value == True: lineEdit.setText("True")
+                if type(value) is bool and value == False: lineEdit.setText("False")
                 prop[changed_property] = value
             else:
                 lineEdit.setText(str(prop[changed_property]))
@@ -132,7 +132,6 @@ class NetworkParameterWidget(QWidget):
     def check_type_safety(self, new_value, type):
         try:
             if type == bool:
-                print(new_value, type)
                 if new_value.lower() == "true":
                     new_value = True
                 elif new_value.lower() == "false":

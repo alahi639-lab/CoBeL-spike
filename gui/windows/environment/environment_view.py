@@ -96,22 +96,19 @@ class EnvironmentParameterWidget(QWidget):
             env_param_types = env_param_types[d]
 
         safe, value = self.check_type_safety(new_property_value, env_param_types[changed_property])
-        print(value, type(value))
         if safe:
-            if value == True: lineEdit.setText("True")
-            if value == False: lineEdit.setText("False")
+            if type(value) is bool and value == True: lineEdit.setText("True")
+            if type(value) is bool and value == False: lineEdit.setText("False")
             prop[changed_property] = value
         else:
             lineEdit.setText(str(prop[changed_property]))
             QMessageBox.warning(self, "Warning", "Wrong Parameter Type!\nThe Value musst be of type " + str(env_param_types[changed_property]))
 
         self.update_plot()
-        print(self.openfield_params_model.get_env_params())
 
     def check_type_safety(self, new_value, type):
         try:
-            if type == bool:
-                print(new_value, type)
+            if type is bool:
                 if new_value.lower() == "true":
                     new_value = True
                 elif new_value.lower() == "false":
