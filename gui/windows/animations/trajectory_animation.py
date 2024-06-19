@@ -259,7 +259,7 @@ class FiringRateAnimation(QWidget):
         # print(f"neuron_ids: {self.neuron_ids.shape}")
         # print(f"fr: {self.firing_rate_bins[:, a_idx:b_idx].shape}")
         
-        self.colorplot = self.ax.pcolor(self.hist_edges[a_idx:b_idx], self.neuron_ids, self.firing_rate_bins[:, a_idx:b_idx] * 1000, edgecolors='none', vmin=0)
+        self.colorplot = self.ax.pcolor(self.hist_edges[a_idx:b_idx], self.neuron_ids, self.firing_rate_bins[:, a_idx:b_idx] * 1000 / self.bin_size, edgecolors='none', vmin=0, vmax=700)
         
         self.colorbar = self.figure.colorbar(self.colorplot)
         self.ax.set_xlim([a_idx * self.bin_size, b_idx * self.bin_size])
@@ -337,8 +337,7 @@ class FiringRateAnimation(QWidget):
                     time.sleep(0.1)
             else:
                 # reached EOF: wait until nest writes new data
-                print("no new data")
-                time.sleep(0.1)
+                time.sleep(self.plot_update_interval_in_ms / 1000 / 2)
                 continue
         
 

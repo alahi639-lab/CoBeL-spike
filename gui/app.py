@@ -168,7 +168,7 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.start_animation()
         
         # Set the Firing Rate Animation for the place cells
-        self.place_cells_fr_anim = FiringRateAnimation("/cobel-spike/data/test", "place-0.gdf", "placeID_pos.dat", 0, 10000, 10, 500, 1000)
+        self.place_cells_fr_anim = FiringRateAnimation("/cobel-spike/data/test", "place-0.gdf", "placeID_pos.dat", startSeed, 10000, 10, 500, 1000)
         self.animationWindow.addContentToAnimation(self.place_cells_fr_anim, 0, 1)
         self.place_cells_fr_anim.start_listening()
         self.place_cells_fr_anim.start_animation(self.trajectory_animation.get_current_time)
