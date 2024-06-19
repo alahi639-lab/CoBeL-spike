@@ -17,7 +17,7 @@ from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
-from windows.animations.trajectory_animation import TrajectoryAnimation
+from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation
 from stylesheet import stylesheet
 
 
@@ -119,6 +119,10 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.stop_listening()
         del self.trajectory_animation
         
+        self.place_cells_fr_anim.stop_animation()
+        self.place_cells_fr_anim.stop_listening()
+        del self.place_cells_fr_anim
+        
         if not self.simulation_finished:
             self.stopListening()
             os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
@@ -162,6 +166,12 @@ class MainWindow(QMainWindow):
         self.animationWindow.addContentToAnimation(self.trajectory_animation, 0, 0)
         self.trajectory_animation.start_listening_to_port()
         self.trajectory_animation.start_animation()
+        
+        # Set the Firing Rate Animation for the place cells
+        self.place_cells_fr_anim = FiringRateAnimation("/cobel-spike/data/test", "place-0.gdf", "placeID_pos.dat", 0, 10000, 10, 500, 1000)
+        self.animationWindow.addContentToAnimation(self.place_cells_fr_anim, 0, 1)
+        self.place_cells_fr_anim.start_listening()
+        self.place_cells_fr_anim.start_animation(self.trajectory_animation.get_current_time)
         
         # Start the simulation
         self.simulation_finished = False
@@ -226,6 +236,7 @@ class MainWindow(QMainWindow):
                 self.breakSection.nameButton('Return')
                 self.breakSection.addInfo()
                 self.trajectory_animation.stop_listening()
+                self.place_cells_fr_anim.stop_listening()
                 self.simulation_finished = True
                 break
     
@@ -249,7 +260,7 @@ def main():
     app.setWindowIcon(QIcon('../gui/resources/icons/app_icon.png'))
     window = MainWindow()
     
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)
+
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation3"), 0, 2)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation4"), 1, 0)
     window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation5"), 1, 1)
