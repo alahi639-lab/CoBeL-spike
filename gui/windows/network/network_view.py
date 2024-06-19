@@ -1,5 +1,6 @@
 from PyQt5.QtCore import Qt
 import copy
+import json
 from PyQt5.QtGui import QPixmap, QPalette, QColor
 from PyQt5.QtWidgets import (
     QApplication,
@@ -18,7 +19,8 @@ from PyQt5.QtWidgets import (
     QGridLayout,
     QPushButton,
     QStyle,
-    QScrollArea
+    QScrollArea,
+    QMessageBox
 )
 
 from windows.network.network_plot import PlotCanvas
@@ -91,22 +93,8 @@ class NetworkParameterWidget(QWidget):
         self.network_params_widget = QWidget()
         self.network_params_layout = QVBoxLayout(self.network_params_widget)
         self.network_params_layout.setAlignment(Qt.AlignTop)
-        
-        # place_container = self.create_place_accordion()
-        # action_container = self.create_accordion_widget("Action", QWidget())
-        # grid_container = self.create_accordion_widget("Grid", QWidget())
-        # noise_container = self.create_accordion_widget("Noise", QWidget())
-        # border_container = self.create_accordion_widget("Border", QWidget())
-
-        # self.network_params_layout.addLayout(place_container)
-        # self.network_params_layout.addLayout(action_container)
-        # self.network_params_layout.addLayout(grid_container)
-        # self.network_params_layout.addLayout(noise_container)
-        # self.network_params_layout.addLayout(border_container)
-        
 
         self.create_full_layout_from_dict(original_network_params, self.network_params_layout, "")
-
         self.scroll_area.setWidget(self.network_params_widget)
 
     def reset_network_parameters(self):
@@ -115,19 +103,48 @@ class NetworkParameterWidget(QWidget):
         self.update_plot()
         self.multi_run_label.setVisible(False)
 
-    def update_param_dict(self, changed_property, new_property_value, property_parent_dict):
+    def update_param_dict(self, changed_property, new_property_value, property_parent_dict, lineEdit):
 
+        network_param_types = self.openfield_params_model.getAllNetworkParameterTypes()
         prop = self.openfield_params_model.get_network_params()
 
         for d in property_parent_dict.split(","):
             if d == "":
                 continue
             prop = prop[d]
-
-        prop[changed_property] = new_property_value
+            network_param_types = network_param_types[d]
+        
+        if "," not in new_property_value and ":" not in new_property_value:
+            safe, value = self.check_type_safety(new_property_value, network_param_types[changed_property])
+            if safe:
+                if value == True: lineEdit.setText("True")
+                if value == False: lineEdit.setText("False")
+                prop[changed_property] = value
+            else:
+                lineEdit.setText(str(prop[changed_property]))
+                QMessageBox.warning(self, "Warning", "Wrong Parameter Type!\nThe Value musst be of type " + str(network_param_types[changed_property]))
+        else:
+            prop[changed_property] = new_property_value
 
         self.update_plot()
         self.create_network_dicts()
+
+    def check_type_safety(self, new_value, type):
+        try:
+            if type == bool:
+                print(new_value, type)
+                if new_value.lower() == "true":
+                    new_value = True
+                elif new_value.lower() == "false":
+                    new_value = False
+                else:
+                    return False, ""
+            else:
+                new_value = type(new_value)
+
+            return True, new_value
+        except:
+            return False, ""
 
     def create_full_layout_from_dict(self, dictionary : dict, parent_layout, parent_dict):
 
@@ -158,7 +175,7 @@ class NetworkParameterWidget(QWidget):
                 param_grid.setAlignment(Qt.AlignRight)
                 param_grid.addWidget(QLabel(key + ":  "), 0,0)
                 line_edit = QLineEdit(str(dictionary[key]))
-                line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary))
+                line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary, le))
                 param_grid.addWidget(line_edit, 0,1, alignment=Qt.AlignRight)
 
                 param_layout.addLayout(param_grid)
@@ -238,18 +255,22 @@ class NetworkParameterWidget(QWidget):
                 if "," in str(entry[1]):
                     key_entries = entry[1].split(",")
                     if len(key_entries) >= i+1:
-                        self.change_value(split_network_dict, entry[0], key_entries[i], entry[2])
+                        if not self.change_value(split_network_dict, entry[0], key_entries[i], entry[2]):
+                            return
                         multi_run_text += str(entry[0]) + ": " + str(key_entries[i] + " ; ")
                     else:
-                        self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2])
+                        if not self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2]):
+                            return
                         multi_run_text += str(entry[0]) + ": " + str(key_entries[-1] + " ; ")
                 elif ":" in str(entry[1]):
                     key_entries = [*range(int(entry[1].split(":")[0]), int(entry[1].split(":")[1]))]
                     if len(key_entries) >= i+1:
-                        self.change_value(split_network_dict, entry[0], key_entries[i], entry[2])
+                        if not self.change_value(split_network_dict, entry[0], key_entries[i], entry[2]):
+                            return
                         multi_run_text += str(entry[0]) + ": " + str(key_entries[i]) + " ; "
                     else:
-                        self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2])
+                        if not self.change_value(split_network_dict, entry[0], key_entries[-1], entry[2]):
+                            return
                         multi_run_text += str(entry[0]) + ": " + str(key_entries[-1]) + " ; "
 
             network_params_list.append(split_network_dict)
@@ -262,12 +283,23 @@ class NetworkParameterWidget(QWidget):
 
     def change_value(self, curr_dict, key, new_value, parent_path):
         
+        network_param_types = self.openfield_params_model.getAllNetworkParameterTypes()
+
         for d in parent_path.split(";"):
             if d == "":
                 continue
             curr_dict = curr_dict[d]
+            network_param_types = network_param_types[d]
 
-        curr_dict[key] = new_value
+        safe, value = self.check_type_safety(new_value, network_param_types[key])
+
+        print(safe,value)
+        if safe:
+            curr_dict[key] = value
+            return True
+        else:
+            QMessageBox.warning(self, "Warning", "At least one Parameter Type is not compatible!\nAll values musst be of type " + str(network_param_types[key]) + "\nPlease change \"" +new_value+"\" to be of that type.")
+            return False
 
 
 

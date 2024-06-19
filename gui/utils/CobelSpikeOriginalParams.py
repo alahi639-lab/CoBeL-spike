@@ -1,4 +1,5 @@
 import json
+import copy
 
 def getAllEnvParameters():
 
@@ -20,6 +21,7 @@ def getAllNetworkParameters():
         env_params_dict = json.load(json_file)
 
     return env_params_dict
+
 
 def getNetworkParameter(param):
     for key, value in recursive_items(getAllNetworkParameters()):
