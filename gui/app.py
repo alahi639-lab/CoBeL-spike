@@ -1,5 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QMainWindow, QAction, QLabel, QStackedLayout, QApplication
-from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QWidget, QHBoxLayout, QMainWindow, QAction, QStackedLayout, QApplication
 from PyQt5.QtGui import QIcon
 import subprocess
 import threading
@@ -7,6 +6,7 @@ import time
 import signal
 import os
 import sys
+import json
 
 
 
@@ -21,29 +21,13 @@ from windows.animations.trajectory_animation import TrajectoryAnimation
 from stylesheet import stylesheet
 
 
-#Obsolet?
-def createSingleExampleContent(content):
-    simulation_layout = QVBoxLayout()
-    label = QLabel(content)
-    label.setAlignment(Qt.AlignCenter)
-    simulation_layout.addWidget(label)
-    
-    widget = QWidget()
-    widget.setLayout(simulation_layout)
-    return widget
-
-#Obsolet
-def recursive_items(dictionary):
-    for key, value in dictionary.items():
-        if type(value) is dict:
-            yield from recursive_items(value)
-        else:
-            yield (key, value)
-
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        
+        self.data_path = "../data/"
+        self.folder_name = "run_"
         
         self.menuBarMenus = []
         
@@ -65,11 +49,6 @@ class MainWindow(QMainWindow):
         # Create simulation params in the parameter view
         self.simulation_params_view = sim_view.SimulationParameterWidget()
         self.simulation_controller = sim_controller.SimulationController(self.simulation_params_view)
-        self.parameterWindow.addContentToSimulation(self.simulation_params_view)
-        
-        # Create simulation params in the parameter view
-        self.simulation_params_view = sim_view.SimulationParameterWidget()
-        sim_controller.SimulationController(self.simulation_params_view)
         self.parameterWindow.addContentToSimulation(self.simulation_params_view)
         
         # Create network params in the parameter view
@@ -119,43 +98,57 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.stop_listening()
         del self.trajectory_animation
         
-        if not self.simulation_finished:
-            self.stopListening()
+        self.stopListening()
+        if self.simulation_thread_run:       
+            self.simulation_thread_run = False
             os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
-
-
+            
+        
+        
     def setAnimationWindow(self):
+        # Check the analysis file for type safety
         if self.analyis_params_view.checkFile():
             return
-        
+
+        trial_params, self.sim_params = self.simulation_controller.generate_sim_param_files(False)
+        self.network_dicts = self.openfield_params_model.get_network_dicts().copy()
+
+        # Save environment params and analysis config since they won't change across simulations
+        saveFile(self.openfield_params_model.get_env_params(), "env_params.json")
+        saveFile(self.analyis_params_view.file, "analysis_config.json")
+        trial_params.to_csv('trials_params.dat', sep="\t", index=False)
+
         # check the content in the text boxes
-        startSeed = self.startSection.readStart()
-        endSeed = self.startSection.readEnd()
-        
-        
-        if not self.startSection.checkSeed(startSeed, "The start seed must be an integer"):
+        self.startSeed = self.startSection.readStart()
+        self.endSeed = self.startSection.readEnd()
+
+        # Check the seeds for type safety and convert them
+        if not self.startSection.checkSeed(self.startSeed, "The start seed must be an integer"):
+            return
+        if not self.startSection.checkSeed(self.endSeed, "The end seed must be an integer"):
             return
         
-        if not self.startSection.checkSeed(endSeed, "The end seed must be an integer"):
+        self.startSeed, self.endSeed = int(self.startSeed), int(self.endSeed)
+        
+        if not self.startSection.checkSeedRatio(self.startSeed, self.endSeed, "The start seed must be smaller than the end seed"):
             return
-        
-        startSeed = int(startSeed)
-        endSeed = int(endSeed)
-        
-        if not self.startSection.checkSeedRatio(startSeed, endSeed, "The start seed must be smaller than the end seed"):
-            return
-        
-        self.analyis_params_view.saveFile()
-        
+
+        # Clear the parameter window
         self.startSection.clearStart()
         self.startSection.clearEnd()
-        
+
+        # Prepare animation window
         self.breakSection.nameButton('Break')
         self.breakSection.clearInfo()
 
+        # Change to the animation window
         self.main_layout.setCurrentIndex(1)
+
+        # Set the menu bar for animation
         self.removeMenuBar()
         self.setAnimationMenuBar()
+
+        self.folder_num = self.returnFolderNum()
         
         # Set the trajectory animation
         self.trajectory_animation = TrajectoryAnimation()
@@ -163,16 +156,51 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.start_listening_to_port()
         self.trajectory_animation.start_animation()
         
-        # Start the simulation
-        self.simulation_finished = False
-        self.process = subprocess.Popen(
-            f"./run_sim_openfield_recursive.sh {startSeed} {endSeed}",
-            shell=True,
-            text=True,
-            preexec_fn=os.setsid
-        )
-        self.startListenToAnimation()
-                
+        self.simulationThread()
+    
+
+    def simulation(self):
+        while self.network_dicts != [] and self.simulation_thread_run:
+            
+            # Get the current folder path and increment for future runs
+            folder_name_i = self.folder_name + str(self.folder_num)
+            folder_path = os.path.join(self.data_path, folder_name_i, "agent1")
+            self.folder_num += 1
+            
+            # Update the path to the folder path
+            self.sim_params["data_path"] = folder_path
+
+            # Get the first network_dic
+            network_dict = self.network_dicts.pop(0)
+
+            # Save sim_params and network_params in openfield folder
+            saveFile(self.sim_params, "sim_params.json")
+            saveFile(network_dict, "network_params_spikingnet.json")
+            
+            # Start the simulation
+            self.process = subprocess.Popen(
+                f"./run_sim_openfield_recursive.sh {self.startSeed} {self.endSeed} --skip-trial-gen",
+                shell=True,
+                text=True,
+                preexec_fn=os.setsid
+            )
+            self.startListenToSimulation()
+            
+            # Wait with further execution until the process is finished
+            while True:
+                status = self.process.poll()
+                if status is not None:
+                    break
+        
+        self.simulation_thread_run = False
+    
+    
+    def simulationThread(self):
+        self.simulation_thread_run = True
+        self.simulation_thread = threading.Thread(target=self.simulation)
+        self.simulation_thread.daemon = True
+        self.simulation_thread.start()
+    
         
     def setParameterMenuBar(self):
         # Create File menu
@@ -216,7 +244,7 @@ class MainWindow(QMainWindow):
         menu.addAction(action)
     
     
-    def listenAnimation(self):
+    def listenSimulation(self):
         self.listening = True
         
         while self.listening:
@@ -226,13 +254,12 @@ class MainWindow(QMainWindow):
                 self.breakSection.nameButton('Return')
                 self.breakSection.addInfo()
                 self.trajectory_animation.stop_listening()
-                self.simulation_finished = True
                 break
     
     
-    def startListenToAnimation(self):
+    def startListenToSimulation(self):
         # Start listening to port for data
-        self.animation_thread = threading.Thread(target=self.listenAnimation)
+        self.animation_thread = threading.Thread(target=self.listenSimulation)
         self.animation_thread.daemon = True
         self.animation_thread.start()
     
@@ -241,6 +268,26 @@ class MainWindow(QMainWindow):
         self.listening = False
         self.animation_thread.join()
 
+    
+    def returnFolderNum(self):
+        i = 0
+        
+        while True:
+            
+            folder_name_i = self.folder_name + str(i)
+            folder_path = os.path.join(self.data_path, folder_name_i)
+            print(folder_path)
+            if os.path.isdir(folder_path):
+                i += 1
+                continue
+            
+            return i
+    
+    
+
+def saveFile(file, path):
+    with open(path, "w") as f: 
+        json.dump(file, f, indent=2)
 
 
 def main():
@@ -248,13 +295,6 @@ def main():
     app.setStyleSheet(stylesheet)
     app.setWindowIcon(QIcon('../gui/resources/icons/app_icon.png'))
     window = MainWindow()
-    
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation2"), 0, 1)
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation3"), 0, 2)
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation4"), 1, 0)
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation5"), 1, 1)
-    window.animationWindow.addContentToAnimation(createSingleExampleContent("Animation6"), 1, 2)
-    
     sys.exit(app.exec_())
 
 

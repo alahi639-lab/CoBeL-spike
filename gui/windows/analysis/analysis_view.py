@@ -1,5 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QToolButton, QHBoxLayout, QCheckBox, QLineEdit, QSpacerItem, QSizePolicy, QMessageBox
-from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QHBoxLayout, QCheckBox, QLineEdit, QSpacerItem, QSizePolicy, QMessageBox
 import os
 import json
 
@@ -233,11 +232,6 @@ class AnalysisParameterWidget(QWidget):
             return True
         
         return False
-    
-    
-    def saveFile(self):
-        with open("analysis_config.json", "w") as f: 
-            json.dump(self.file, f, indent=2)
     
     
     def resetAnalysisConfigs(self):

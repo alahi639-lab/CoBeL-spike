@@ -156,7 +156,7 @@ class SimulationController:
         self.ui_model['openfield_size'][changed_property] = new_property_value
         self.view.update_plot()  
 
-    def generate_sim_param_files(self):
+    def generate_sim_param_files(self, save_files):
         # Initialize the new trial_params dictionary
         new_trial_params = {
             "goal_shape": [],
@@ -188,11 +188,11 @@ class SimulationController:
         self.original_sim_parameters['max_num_trs'] = int(total_number_of_trials)
 
         # Call function to generate .dat file
-        dat_trials = self.generate_files(self.original_sim_parameters)
+        dat_trials = self.generate_files(self.original_sim_parameters, save_files)
         return dat_trials
     
 
-    def generate_files(self, sim_parameters):
+    def generate_files(self, sim_parameters, save_files):
         total_trial_num = sim_parameters['max_num_trs']
         trial_param_dict = sim_parameters['trial_params']
 
@@ -218,12 +218,15 @@ class SimulationController:
         total_simtime = sum(tmp['max_tr_dur'], 1000)
         sim_parameters['simtime'] = total_simtime
 
-        with open('./sim_params.json', 'w+') as fl:
-            json.dump(sim_parameters, fl, indent=2)
-
         # Create DataFrame of trials
         trials = pd.DataFrame(tmp)
+        
+        if save_files:
+            # Write sim params to json file in openfield
+            with open('./sim_params.json', 'w+') as fl:
+                json.dump(sim_parameters, fl, indent=2)
 
-        # Write DataFrame to CSV file
-        trials.to_csv('trials_params.dat', sep="\t", index=False)
-        return trials
+            # Write DataFrame to CSV file
+            trials.to_csv('trials_params.dat', sep="\t", index=False)
+            
+        return trials, sim_parameters

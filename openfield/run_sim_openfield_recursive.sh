@@ -3,6 +3,22 @@
 CURRENT_DIR=$(dirname "$0")
 
 RESET_PARAMS=false
+SKIP_TRIAL_GEN=false
+
+# Parse the two integers
+SEED1=$1
+SEED2=$2
+shift 2
+
+# Parse optional flags
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        --skip-trial-gen) SKIP_TRIAL_GEN=true ;;
+        --reset-params) RESET_PARAMS=true ;;
+        *) echo "Unknown parameter passed: $1"; exit 1 ;;
+    esac
+    shift
+done
 
 # names of the dynamic parameter files to be used during the simulation
 NET_PARAM_NAME="network_params_spikingnet.json"
@@ -66,20 +82,23 @@ fi
 
 
 
-if [ $1 -le $2 ]; then
+if [ $SEED1 -le $SEED2 ]; then
 
-    python trial_generator.py          
+    if [ "$SKIP_TRIAL_GEN" = false ]; then
+        python trial_generator.py
+    fi
+
     python update_music_file.py     # Make sure whether the updated parameters
                                     # are also updated in the music conf. file
                                     
     ports="$(grep -Eo '[0-9]{1,}' hostfile)" # There is only one number in the hostfile, so this 
                                              # regex should always retrieve the correct number of ports
-    echo "running simulation for trial $1 out of $2"
+    echo "running simulation for trial $SEED1 out of $SEED2"
     rm -f grid_pos.json
     rm -rf ./of
     rm -f report_det.dat
 
-    python update_random_seed.py $1 # Changing random seed for each trial
+    python update_random_seed.py $SEED1 # Changing random seed for each trial
     python create_dirs.py           # Create the data directory    
     python create_grid_positions.py # Create place cells selectivity map
     python copy_par_files.py        # Copy parameter files to the simulation
@@ -93,7 +112,7 @@ if [ $1 -le $2 ]; then
     kill $gym_pid
     python ../analysis/analysis_runner.py
     
-    ./run_sim_openfield_recursive.sh $(($1+1)) $2
+    ./run_sim_openfield_recursive.sh $(($SEED1+1)) $SEED2
 fi
 
 if [ $RESET_PARAMS = "true" ]; then
