@@ -192,7 +192,7 @@ class SimulationController:
         nr_of_trials = [trial["Number of trials"] for trial in self.ui_model['trial_params']]
 
         # Call function to generate .dat file
-        dat_trials = self.generate_files(self.configured_sim_parameters, nr_of_trials)
+        dat_trials = self.generate_files(self.configured_sim_parameters, nr_of_trials, save_files)
         return dat_trials
     
     
