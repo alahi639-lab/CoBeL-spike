@@ -1,14 +1,13 @@
-from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QVBoxLayout, QWidget
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from matplotlib.animation import FuncAnimation
-from PyQt5.QtWidgets import QVBoxLayout, QWidget
+import matplotlib.pyplot as plt
 import socket
 import threading
 import pickle
 import os
 import time
-import select
 import numpy as np
 import pandas as pd
 import math
@@ -31,8 +30,9 @@ class TrajectoryAnimation(QWidget):
         # Initialize variables for the animation
         self.x_data = []
         self.y_data = []
-        self.trajectory, = self.ax.plot([], [], lw=2)
-        self.start_position = self.ax.plot([], [], )
+        self.trajectory, = self.ax.plot([], [], lw=2, color="blue")
+        self.start_position, = self.ax.plot([], [], color="green", marker='o')
+        self.current_position, = self.ax.plot([], [], color="red", marker='o')
         self.animation = None
         self.frame = 0
         
@@ -45,7 +45,8 @@ class TrajectoryAnimation(QWidget):
         self.x_container = []
         self.y_container = []
         self.current_trial = 1
-        self.prev_trial = 1
+        self.prev_trial = 0
+        self.trial_change = False
         self.current_time = 0.0
         
         # Create socket object
@@ -118,6 +119,11 @@ class TrajectoryAnimation(QWidget):
         self.connect()
         
         while self.listening: 
+            if self.prev_trial != self.current_trial:
+                self.x_data = []
+                self.y_data = []
+                self.trial_change = True
+                    
             try:
                 # If the socket is ready for reading, receive data
                 data = self.c.recv(4096)
@@ -127,10 +133,6 @@ class TrajectoryAnimation(QWidget):
                 self.current_trial, self.current_time, x_pos, y_pos = list(pickle.loads(data))
                 self.x_container.append(x_pos)
                 self.y_container.append(y_pos)
-
-                if self.prev_trial != self.current_trial:
-                    self.x_data = []
-                    self.y_data = []
             except Exception as e:
                 # Handle other exceptions
                 print(f"[ERROR] {e}")
@@ -150,22 +152,148 @@ class TrajectoryAnimation(QWidget):
         self.animation = None
    
     
-    def update_plot(self, frame):
-        start_position = [0, 0]
-        
-        new_x = self.x_container
+    def update_plot(self, _):
+
+        self.x_data.extend(self.x_container.copy())
         self.x_container = []
-        self.x_data.extend(new_x)
-        
-        new_y = self.y_container
+
+        self.y_data.extend(self.y_container.copy())
         self.y_container = []
-        self.y_data.extend(new_y)
         
-        self.trajectory.set_data(self.x_data, self.y_data)
+        if self.current_trial <= self.max_num_trial:
+            self.trajectory.set_data(self.x_data, self.y_data)
+            if self.x_data != []:
+                self.start_position.set_data(self.x_data[0], self.y_data[0])
+                self.current_position.set_data(self.x_data[-1], self.y_data[-1])
+        else:
+            self.trajectory.set_data([], [])
+            self.start_position.set_data([], [])
+            self.current_position.set_data([], [])
+            
+        if self.trial_change:
+            self.add_goal_zone(self.ax, self.current_trial)
+            self.trial_change = False
+            
         self.ax.set_title(f"Time: {format(self.current_time, '.2f')}\nTrial: {self.current_trial}")
         
-        return self.trajectory
+        return self.trajectory, self.start_position, self.current_position
 
+
+    def set_trial_data(self, trial_data):
+        self.trial_data = trial_data
+        self.max_num_trial = self.trial_data["trial_num"].to_numpy()[-1]
+        self.goal_zones = []
+
+    
+    def add_goal_zone(self, ax, tr, c='purple'):   
+        while self.goal_zones != []:
+            goal_zone = self.goal_zones.pop()
+            goal_zone.remove()
+        
+        tr_reward_dict,all_reward_dict = self.tr_reward(tr,self.trial_data)
+        
+        if tr_reward_dict == 0:
+            return 
+        
+        if (tr_reward_dict['goal_shape'] == 'round'):
+            goal_zone = plt.Circle((tr_reward_dict['goal_x'], 
+                                    tr_reward_dict['goal_y']),
+                                    tr_reward_dict['goal_size1'], 
+                                    color=c, alpha=1, fill=False,
+                                    linewidth=4,
+                                    label='current goal zone')
+            self.goal_zones.append(ax.add_patch(goal_zone))
+            
+        elif (tr_reward_dict['goal_shape'] == 'rect'):
+            goal_x = tr_reward_dict['goal_x']
+            goal_y = tr_reward_dict['goal_y']
+            delta_x = tr_reward_dict['goal_size1']
+            delta_y = tr_reward_dict['goal_size2']
+            
+            ll = (goal_x - delta_x, goal_y - delta_y) # lower left
+            lr = (goal_x + delta_x, goal_y - delta_y) # lower right
+            ur = (goal_x + delta_x, goal_y + delta_y) # upper right
+            ul = (goal_x - delta_x, goal_y + delta_y) # upper left
+                
+            goal_zone = plt.Polygon([ll, lr, ur, ul], closed=True, color=c, alpha=0.1, label='Goal zone')
+            self.goal_zones.append(ax.add_patch(goal_zone))
+            
+        for i in range(len(all_reward_dict['goal_x'])):
+            if all_reward_dict['goal_shape'][i] == 'round':
+                goal_zone = plt.Circle((all_reward_dict['goal_x'][i], 
+                                        all_reward_dict['goal_y'][i]),
+                                        all_reward_dict['goal_size1'][i], 
+                                        color=c, alpha=1, fill=False, 
+                                        linewidth = 2,
+                                        linestyle='--',
+                                        label='previous goal zone' if i == 0 else None
+                                        )
+            elif all_reward_dict['goal_shape'][i] == 'rect':
+                goal_x = all_reward_dict['goal_x'][i]
+                goal_y = all_reward_dict['goal_y'][i]
+                delta_x = all_reward_dict['goal_size1'][i]
+                delta_y = all_reward_dict['goal_size2'][i]
+                
+                ll = (goal_x - delta_x, goal_y - delta_y) # lower left
+                lr = (goal_x + delta_x, goal_y - delta_y) # lower right
+                ur = (goal_x + delta_x, goal_y + delta_y) # upper right
+                ul = (goal_x - delta_x, goal_y + delta_y) # upper left
+                                
+                goal_zone = plt.Polygon([ll, lr, ur, ul], closed=True, fill=False, color=c, alpha=0.1, label=None)
+            self.goal_zones.append(ax.add_patch(goal_zone))
+
+    
+    def tr_reward(self, tr,trials_params):
+        if tr > self.max_num_trial:
+            return 0, 0
+        
+        trial_dummy = trials_params.loc[trials_params['trial_num']==tr]
+        
+        start_x = trial_dummy['start_x'].values[0]
+        start_y = trial_dummy['start_y'].values[0]
+        
+        goal_x = trial_dummy['goal_x'].values[0]
+        goal_y = trial_dummy['goal_y'].values[0]    
+
+        goal_shape = trial_dummy['goal_shape'].values[0]   
+        goal_size1 = trial_dummy['goal_size1'].values[0]
+        goal_size2 = trial_dummy['goal_size2'].values[0]
+        
+        tr_reward_dict = {
+            'start_x' : start_x,
+            'start_y' : start_y,
+            'goal_x': goal_x,
+            'goal_y': goal_y,
+            'goal_shape': goal_shape,
+            'goal_size1': goal_size1,
+            'goal_size2': goal_size2,
+        }
+
+        trials_params = trials_params.loc[trials_params['trial_num']<=tr]    
+        trials_params = trials_params.drop(['trial_num'],axis=1).drop_duplicates()
+        
+        start_x = trials_params['start_x'].to_numpy()
+        start_y = trials_params['start_y'].to_numpy()
+
+        
+        goal_x = trials_params['goal_x'].to_numpy()
+        goal_y = trials_params['goal_y'].to_numpy()
+        goal_shape = trials_params['goal_shape'].to_numpy()
+        goal_size1 = trials_params['goal_size1'].to_numpy()
+        goal_size2 = trials_params['goal_size2'].to_numpy()
+        
+        all_reward_dict = {'start_x' : start_x,
+                        'start_y' : start_y,
+                        'goal_x': goal_x,
+                        'goal_y': goal_y,
+                        'goal_shape': goal_shape,
+                        'goal_size1': goal_size1,
+                        'goal_size2': goal_size2,
+                        }    
+
+
+        return tr_reward_dict,all_reward_dict
+    
 
     def get_current_time(self) -> object:
         if hasattr(self, "current_time"):
