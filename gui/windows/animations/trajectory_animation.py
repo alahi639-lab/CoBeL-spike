@@ -45,8 +45,8 @@ class TrajectoryAnimation(QWidget):
         self.x_container = []
         self.y_container = []
         self.current_trial = 1
-        self.prev_trial = 0
-        self.trial_change = False
+        self.prev_trial = 1
+        self.trial_change = True
         self.current_time = 0.0
         
         # Create socket object
@@ -119,11 +119,6 @@ class TrajectoryAnimation(QWidget):
         self.connect()
         
         while self.listening: 
-            if self.prev_trial != self.current_trial:
-                self.x_data = []
-                self.y_data = []
-                self.trial_change = True
-                    
             try:
                 # If the socket is ready for reading, receive data
                 data = self.c.recv(4096)
@@ -133,6 +128,12 @@ class TrajectoryAnimation(QWidget):
                 self.current_trial, self.current_time, x_pos, y_pos = list(pickle.loads(data))
                 self.x_container.append(x_pos)
                 self.y_container.append(y_pos)
+                
+                if self.prev_trial != self.current_trial:
+                    self.x_data = []
+                    self.y_data = []
+                    self.trial_change = True
+                    
             except Exception as e:
                 # Handle other exceptions
                 print(f"[ERROR] {e}")
