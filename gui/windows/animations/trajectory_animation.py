@@ -54,6 +54,7 @@ class TrajectoryAnimation(QWidget):
         self.port = 42069
         
         self.ports_opened = False
+        self.animation_running = False
     
     
     def start_listening_to_port(self):
@@ -146,12 +147,22 @@ class TrajectoryAnimation(QWidget):
         
     def start_animation(self):
         self.animation = FuncAnimation(self.figure, self.update_plot, interval=100)
+        self.animation_running = True
 
 
     def stop_animation(self):
         self.animation.event_source.stop()
-        self.animation = None
-   
+        #self.animation = None
+    
+    
+    def toggle_animation(self):
+        if self.animation_running:
+            self.animation.event_source.stop()
+            self.animation_running = False
+        else:
+            self.animation.event_source.start()
+            self.animation_running = True
+    
     
     def update_plot(self, _):
 

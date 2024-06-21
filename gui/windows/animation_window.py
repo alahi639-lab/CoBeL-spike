@@ -1,21 +1,50 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QPushButton, QSizePolicy, QGridLayout, QLabel
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QPushButton, QLabel, QSizePolicy
 from PyQt5.QtCore import Qt
-
-
 
 class AnimationWindow(QWidget):
     def __init__(self):
         super().__init__()
+        
+        self.main_layout = QVBoxLayout(self)
 
         self.layout = QGridLayout()
-        self.setLayout(self.layout)
+        self.layout.setContentsMargins(0, 0, 0, 0)
 
-    
-    def addContentToAnimation(self, widget:QWidget, row:int, column:int, rowSpan:int=None, columnSpan:int=None):
-        if rowSpan == columnSpan == None:
+        self.layout_widget = QWidget()
+        self.layout_widget.setLayout(self.layout)
+        self.main_layout.addWidget(self.layout_widget)
+        
+        self.button = QPushButton('Deactivate animation')
+        self.button.setFixedSize(225, 75)
+        
+        self.button_layout = QHBoxLayout()
+        self.button_layout.setContentsMargins(0, 0, 0, 0)
+        self.button_layout.addStretch()
+        self.button_layout.addWidget(self.button)
+        
+        self.button_widget = QWidget()
+        self.button_widget.setLayout(self.button_layout)
+        
+        self.main_layout.addStretch()
+        self.main_layout.addWidget(self.button_widget)
+
+        self.setLayout(self.main_layout)
+
+
+    def addContentToAnimation(self, widget: QWidget, row: int, column: int, rowSpan: int = None, columnSpan: int = None):
+        if rowSpan is None and columnSpan is None:
             self.layout.addWidget(widget, row, column)
         else:
             self.layout.addWidget(widget, row, column, rowSpan, columnSpan)
+
+    
+    def addEventToButton(self, event):
+        self.button.clicked.connect(event)
+    
+        
+    def nameButton(self, name):
+        self.button.setText(name)
+
 
 
 class BreakSection(QWidget):

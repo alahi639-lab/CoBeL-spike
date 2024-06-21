@@ -28,6 +28,7 @@ class MainWindow(QMainWindow):
         
         self.data_path = "../data/"
         self.folder_name = "run_"
+        self.show_animation = True
         
         self.menuBarMenus = []
         
@@ -66,6 +67,7 @@ class MainWindow(QMainWindow):
         
         # Animation view construction
         self.animationWindow = AnimationWindow()
+        self.animationWindow.addEventToButton(self.toggleAnimation)
         self.breakSection = BreakSection()
         self.breakSection.addEventToButton(self.setParameterWindow)
         self.animationView = QHBoxLayout()
@@ -107,7 +109,6 @@ class MainWindow(QMainWindow):
             self.simulation_thread_run = False
             os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
             
-        
         
     def setAnimationWindow(self):
         # Check the analysis file for type safety
@@ -295,6 +296,19 @@ class MainWindow(QMainWindow):
                 continue
             
             return i
+    
+    
+    def toggleAnimation(self):
+        if self.show_animation:
+            # Deactivate animation
+            self.show_animation = False
+            self.animationWindow.nameButton("Activate animation")
+        else:
+            # Activate animation
+            self.show_animation = True
+            self.animationWindow.nameButton("Deactivate animation")
+            
+        self.trajectory_animation.toggle_animation()
     
     
 
