@@ -177,9 +177,12 @@ class Network:
 
         '''
         self.cell_center_list('../openfield/grid_pos.json', pop)
-                
+
+        width = self.net_dict[pop]["spatial_prop"]["width"]
+        height = self.net_dict[pop]["spatial_prop"]["height"]
+
         layer_dict = {"positions": self.cell_centers,
-                      "extent" : [2.4 + self.epsilon / 2, 2.4 + self.epsilon / 2],
+                      "extent" : [width + self.epsilon / 2, height + self.epsilon / 2],
 #                      "center" : [0.0,0.0],
                       "elements" : self.net_dict[pop]['model']}
                     
