@@ -484,7 +484,8 @@ class PositionFile():
         ax.scatter(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
         ax.scatter(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position', zorder=2, s=markersize**2)
         
-        ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        #ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        ax.set_aspect("equal")
         ax.set_xlim(self.horiz_lim)
         ax.set_ylim(self.vert_lim)
 
@@ -508,6 +509,8 @@ class PositionFile():
             ax.legend(fontsize=legendsize)
         elif legend_loc == 'out':
             ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)
+        elif legend_loc == 'outside':
+            ax.legend(loc='center right', bbox_to_anchor=(-0.1, 0.5), fontsize=legendsize)
     
 
     def _create_velocity_trajectory(self, tr, ax, fig, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small"):
@@ -539,7 +542,8 @@ class PositionFile():
         ax.scatter(points[0, 0, 0], points[0, 0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
         ax.scatter(points[-1, 0, 0], points[-1, 0, 1], marker='o', color='red', label='final position', zorder=2, s=markersize**2)
         
-        ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        #ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        ax.set_aspect("equal")
         ax.set_xlim(self.horiz_lim)
         ax.set_ylim(self.vert_lim)
 
@@ -563,6 +567,8 @@ class PositionFile():
             ax.legend(fontsize=legendsize)
         elif legend_loc == 'out':
             ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)
+        elif legend_loc == 'outside':
+            ax.legend(loc='center right', bbox_to_anchor=(-0.1, 0.5), fontsize=legendsize)
     
 
     def create_velocity(self, quantile=0.95, smoothing=10):
@@ -688,7 +694,8 @@ class PositionFile():
             ax.set_ylim(self.vert_lim)
             ax.set_zlim(z.min(), z.max())
 
-            ax.set_box_aspect([1, 1, 0.75])
+            y_ratio = (abs(self.vert_lim[0]) + np.abs(self.vert_lim[1])) / (abs(self.horiz_lim[0]) + np.abs(self.horiz_lim[1]))
+            ax.set_box_aspect([1, y_ratio, 1.0])
 
             # Show color bar
             cbar = plt.colorbar(lc, ax=ax)
@@ -699,7 +706,7 @@ class PositionFile():
             plt.close(fig)
 
 
-    def animate_rat_pos(self, title=True, reset_time=True, show_obstacle=True, frame_dur = 0.05, last_frame_dur=1.0, fps_multiplier=1.0, dpi=300):
+    def animate_rat_pos(self, title=True, reset_time=True, show_obstacle=True, add_legend=True, frame_dur = 0.05, last_frame_dur=1.0, fps_multiplier=1.0, dpi=300):
         """Animates the rat position plot
 
         Args:
@@ -744,7 +751,8 @@ class PositionFile():
             fig, ax = plt.subplots()
             
             # Set limits and aspect
-            ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+            #ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+            ax.set_aspect("equal")
             ax.set_xlim(self.horiz_lim)
             ax.set_ylim(self.vert_lim)
 
@@ -763,9 +771,10 @@ class PositionFile():
 
             traj, = ax.plot(0, 0, color='blue', label='traversed path', lw=linewidth, zorder=1)
             current = ax.scatter(0, 0, marker='o', color='red', label='final position', zorder=2, s=markersize**2)
-            ax.scatter(tmp.to_numpy()[0, 2:], tmp.to_numpy()[1, 2:], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
+            ax.scatter(pos[0, 0], pos[0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
 
-            ax.legend(bbox_to_anchor=(1, 0.5), loc='center left', fontsize=legendsize)
+            if add_legend:
+                ax.legend(bbox_to_anchor=(1, 0.5), loc='center left', fontsize=legendsize)
 
             def animate(i):
                 t = time_bins[i]

@@ -149,6 +149,7 @@ def main():
             title = config["TRAJECTORY_GIF"]["title"], 
             reset_time = config["TRAJECTORY_GIF"]["reset_time"],
             show_obstacle = config["TRAJECTORY_GIF"]["show_obstacle"],
+            add_legend = config["TRAJECTORY_GIF"]["add_legend"],
             frame_dur = config["TRAJECTORY_GIF"]["frame_dur"],
             last_frame_dur = config["TRAJECTORY_GIF"]["last_frame_dur"],
             fps_multiplier = config["TRAJECTORY_GIF"]["fps_multiplier"],
@@ -174,12 +175,12 @@ def main():
             sim_config['data_path'],
             flname='grid_pos.json',
             fig_path=fig_p,
-            cal_covarage=config['FIRINGMAP']["active"]['cal_coverage'],
-            firing_rate_quota=config['FIRINGMAP']["active"]['firing_rate_quota'],
+            cal_covarage=config['FIRINGMAP']['cal_coverage'],
+            firing_rate_quota=config['FIRINGMAP']['firing_rate_quota'],
             param_file={'sim': 'sim_params.json',
                         'net': 'network_params_spikingnet.json',
                         'env': 'env_params.json'}, 
-            resolution=config['FIRINGMAP']["active"]['resolution']
+            resolution=config['FIRINGMAP']['resolution']
         )
 
         for pop in config['FIRINGMAP']['cell_type']:
