@@ -161,6 +161,7 @@ def main():
             "TRAJECTORY_3D",
             pos_obj.plot_rat_pos_3d,
             formats = config["TRAJECTORY_3D"]["formats"], 
+            colorbar_axis = config["TRAJECTORY_3D"]["colorbar_axis"],
             title = config["TRAJECTORY_3D"]["title"],
             legend_loc = config["TRAJECTORY_3D"]["legend_loc"] 
         )

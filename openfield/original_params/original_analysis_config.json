@@ -60,6 +60,7 @@
   "TRAJECTORY_3D": {
     "active": false,
     "formats": ["pdf"],
+    "colorbar_axis": "z",
     "title": true,
     "legend_loc": "out"
   },

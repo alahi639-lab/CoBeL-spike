@@ -656,7 +656,7 @@ class PositionFile():
             plt.close(fig)
 
 
-    def plot_rat_pos_3d(self, formats=["pdf"], title=True, legend_loc="out"):
+    def plot_rat_pos_3d(self, formats=["pdf"], colorbar_axis="z", title=True, legend_loc="out"):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
 
@@ -671,16 +671,28 @@ class PositionFile():
             z = tmp["time"].to_numpy()
 
             # Normalize z values for color mapping
-            norm = plt.Normalize(z.min(), z.max())
+            if colorbar_axis == "z":
+                norm = plt.Normalize(z.min(), z.max())
+            elif colorbar_axis == "x":
+                norm = plt.Normalize(x.min(), x.max())
+            elif colorbar_axis == "y":
+                norm = plt.Normalize(y.min(), y.max())
             cmap = plt.get_cmap('viridis')
+
 
             # Create segments for the line
             points = np.array([x, y, z]).T.reshape(-1, 1, 3)
             segments = np.concatenate([points[:-1], points[1:]], axis=1)
 
             # Create a Line3DCollection
-            lc = Line3DCollection(segments, cmap=cmap, norm=norm) #color="k"
-            lc.set_array(z)
+            lc = Line3DCollection(segments, cmap=cmap, norm=norm)
+
+            if colorbar_axis == "z":
+                lc.set_array(z)
+            elif colorbar_axis == "x":
+                lc.set_array(x)
+            elif colorbar_axis == "y":
+                lc.set_array(y)
 
             # Create a 3D plot
             fig = plt.figure()
@@ -699,7 +711,14 @@ class PositionFile():
 
             # Show color bar
             cbar = plt.colorbar(lc, ax=ax)
-            cbar.set_label('Time (z)')
+
+            if colorbar_axis == "z":
+                cbar.set_label('Time (z)')
+            elif colorbar_axis == "x":
+                cbar.set_label('Position (x)')
+            elif colorbar_axis == "y":
+                cbar.set_label('Position (y)')
+            
 
             for frm in formats:
                 fig.savefig(os.path.join(self.fig_path, f'trajectory-3d-tr{int(tr)}.{frm}'), format=frm) 
