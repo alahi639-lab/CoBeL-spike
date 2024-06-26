@@ -39,8 +39,21 @@ def createTitle(net_config, base_net_config):
     omega_nc_string = f'$\\mathbf{{ \Omega_{{NC}}={omega_nc}}}$' if omega_nc != base_omega_nc else f'$\Omega_{{NC}}={omega_nc}$'
 
     return a_minus_string + '\n' + sigma_pc_string + ', ' + N_pc_string + ', ' + omega_nc_string
-    
 
+
+def addABA(ax, j):
+    """Currently only works with plots of the size [3, 3]
+    """
+    if j==0:
+        ax.set_ylabel('A', rotation=0, color="red", fontsize=25)
+    elif j==3:
+        ax.set_ylabel('B', rotation=0, color="blue", fontsize=25)
+    elif j==6:
+        ax.set_ylabel('A', rotation=0, color="green", fontsize=25)
+
+
+add_simulation_letter = True
+add_ABA = True # Currently only works with plots of the size [3, 3]
 shape = [2, 2]
 plots = [
     {
@@ -112,7 +125,10 @@ for i in range(np.prod(shape)):
         if j == len(subplot_ids.flatten()) - 1:
             loc = "best"
         
-        if j == 0:
+        if add_ABA:
+            addABA(ax, j)
+        
+        if j == 0 and add_simulation_letter:
             ax.text(-0.09, 1.6, chr(i + 65), horizontalalignment='left', verticalalignment='top', fontsize=label_fontsize, transform=ax.transAxes, weight='bold')
         
         pos_obj._create_trajectory(

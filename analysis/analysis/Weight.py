@@ -376,7 +376,6 @@ class Weight():
 
                     self.copy_failed_trial(fig, ax, tr, next_tr, failed_trial_path, frm)
 
-                    #plt.close(fig)
                     ax.cla()
             
             plt.close(fig)
@@ -407,7 +406,6 @@ class Weight():
             self.copy_failed_trial(fig, ax, tr, next_tr, failed_trial_path, frm)
 
             plt.close(fig)
-    
 
 
     def _create_name(self, tr, cell_type, time, fl_suffix, i, frm):
@@ -551,12 +549,12 @@ class Weight():
         cmap = ListedColormap(['black', 'red'])
         norm = BoundaryNorm([0, 2, 4], 2) # Boundary values are arbitrary since each value is set explicitly
 
+        fig, ax = plt.subplots()
+
         for i, field in enumerate(split_fields):
             tr = self.get_trial_from_t(self.times[i])
             flname = f'vectorfield-weight_{cell_type[0]}-{tr}-{self.times[i]}ms-{fl_suffix}.{frm}'
             print(f'\tWeight: Plotting vector field for time {tr} and saving it as {flname}\n')
-            
-            fig, ax = plt.subplots()
             
             q = ax.quiver(
                 self.place_locs[:, 0],
@@ -597,7 +595,9 @@ class Weight():
                 self.vector_border(ax, ls='dotted')
 
             fig.savefig(os.path.join(self.fig_path, flname), format=frm)
-            plt.close(fig)
+            ax.cla()
+        
+        plt.close(fig)
        
                 
     def delta_w_helper(self, n_t=None, tr_list=None, pop='place', frm='pdf', plot_all=True, rotate_dir=None, calc_all_goals=False, save_all_vecs=True):

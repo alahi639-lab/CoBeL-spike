@@ -87,8 +87,13 @@ if place["num_neurons"]:
 
     # create an evenly spaced amount of place cells over the entire enviornment
     for x in np.linspace(- p_width / 2, p_width / 2, p_neurons_x):
+        if p_neurons_y == 1:
+            shift = p_height/2
+        else:
+            shift = 0.0
+
         for y in np.linspace(p_height / 2, - p_height / 2, p_neurons_y):
-            dummy = [float(x), float(y), float(p_sig_x), float(p_sig_y), p_rep_index, p_fr]
+            dummy = [float(x), float(y-shift), float(p_sig_x), float(p_sig_y), p_rep_index, p_fr]
             #pos.append(dummy)       # add to list of all cells
             place_pos.append(dummy) # add to list of place cells
 

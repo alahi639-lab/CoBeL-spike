@@ -310,6 +310,7 @@ class RepresentationVisualization():
                     shading='auto'
                 )
 
+                ax.set_aspect(1)
                 ax.set_ylabel('y')
                 ax.set_xlabel('x')
                 ax.set_title(ind_tl)
