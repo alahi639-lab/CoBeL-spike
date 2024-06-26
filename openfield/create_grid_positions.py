@@ -146,13 +146,13 @@ if border["num_neurons"] and border['cells_prop']['flag']:
         # create bordercells at the corners and the centers of the edges of 
         # the environment and add them to the list of border cells. By convention, 
         # border cells should be added in a !clock-wise! order starting from the top
-        border_pos.append([xmid_pos, ymax_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmid_pos, ymax_pos, xmax_pos - b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmax_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr]) 
+        border_pos.append([xmax_pos, ymid_pos, b_width, ymax_pos - b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmid_pos, ymin_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmid_pos, ymin_pos, xmax_pos - b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmin_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmin_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr])
+        border_pos.append([xmin_pos, ymid_pos, b_width, ymax_pos - b_width, b_rep_index, b_fr])
         border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
     elif env_type == 'tmaze':
         gaw = env_params['goal_arm_width']
