@@ -173,8 +173,20 @@ class Weight():
         self.pre_ids = self.pre_fields.id.values
         self.place_locs = self.pre_fields.to_numpy()[:, 1:]
 
-        self.x_range = np.array([0, np.diff(np.unique(self.place_locs[:, 0]))[0]])
-        self.y_range = np.array([0, np.diff(np.unique(self.place_locs[:, 1]))[0]])
+        self.x_range = np.diff(np.unique(self.place_locs[:, 0]))
+        if self.x_range.size == 0:
+            self.x_range = 0
+        else:
+            self.x_range = self.x_range[0]
+
+        self.y_range = np.diff(np.unique(self.place_locs[:, 1]))
+        if self.y_range.size == 0:
+            self.y_range = 0
+        else:
+            self.y_range = self.y_range[0]
+
+        self.x_range = np.array([0, self.x_range])
+        self.y_range = np.array([0, self.y_range])
 
 
     def vector_border(self, ax, cl = "k", lw_ = 2, ls = 'solid'):
