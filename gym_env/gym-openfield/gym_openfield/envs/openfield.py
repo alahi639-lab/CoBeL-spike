@@ -184,7 +184,10 @@ class OpenFieldEnv(gym.Env):
         
         if self.connected:
             serialized_data = pickle.dumps((self.crnt_trial_num, runtime, position[0], position[1]))
-            self.socket.send(serialized_data)
+            try:
+                self.socket.send(serialized_data)
+            except BrokenPipeError:
+                self.connected = False
 
         crnt_trial_time = runtime - self.prev_tr_end
         
