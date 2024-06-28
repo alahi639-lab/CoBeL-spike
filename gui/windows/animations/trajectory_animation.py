@@ -368,10 +368,24 @@ class FiringRateAnimation(QWidget):
         self.data_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", filename_dict[self.neuron_type][1])
     
     
-    def start(self):
+    def start(self, seed=None, trial=None):
+        if trial:
+            self.current_trial_number = trial
+            
+        if seed:
+            self.current_seed = seed
+            self.update_file_paths()
+        
+        if trial is None and seed is None:
+            self.first_launch = True
+            
         # create Animation object
-        self.animation = FuncAnimation(self.figure, self.update_plot, interval=self.plot_update_interval_in_ms)
+        if self.first_launch:
+            self.animation = FuncAnimation(self.figure, self.update_plot, interval=self.plot_update_interval_in_ms)
+        else:
+            self.animation.event_source.start()
         self.animating = True
+        
         
         # create new thread that reads spikes from file in background
         self.listening = True
@@ -409,6 +423,7 @@ class FiringRateAnimation(QWidget):
         self.neuron_id_offset = pop_data.id.min()
         self.neuron_ids = np.array(pop_data.id)
         
+        
         time_vector = np.arange(start=0., stop=self.max_sim_time, step=self.bin_size_in_ms)
         self.firing_rate_bins = np.zeros(shape=(pop_data.id.max() - pop_data.id.min() + 1, time_vector.size - 1), dtype=np.uint16)
         self.hist_edges = (time_vector[:-1] + time_vector[1:]) / 2
@@ -417,9 +432,11 @@ class FiringRateAnimation(QWidget):
     
                 
     def observe_file(self):
-        # wait until the main process passes the folder name to this object
-        while self.new_simulation_directory is False:
-            pass
+        if self.first_launch:
+            # wait until the main process passes the folder name to this object
+            while self.new_simulation_directory is False:
+                pass
+        self.first_launch = False
         self.new_simulation_directory = False
         while True:
             # initialize bins
@@ -514,7 +531,12 @@ class FiringRateAnimation(QWidget):
             
         
         if new_trial_number < self.current_trial_number:
+            # the trial number was reseted, therefore a new simulation was launched 
+            # therefore the seed needs to be incremented
+            # if seed > endseed a new network configuration was used and the seeds start from the beginning
             self.current_seed += 1
+            if self.current_seed > self.end_seed:
+                self.current_seed = self.start_seed
             self.update_file_paths()
             self.new_seed = True
             self.current_trial_number = new_trial_number
@@ -546,10 +568,8 @@ class FiringRateAnimation(QWidget):
         
         self.colorbar = self.figure.colorbar(self.colorplot)
         self.ax.set_xlim([a_idx * self.bin_size_in_ms, b_idx * self.bin_size_in_ms])
-        
-        # if frame > 10:
-        #     self.stop_animation()
-        
+        self.ax.set_ylim(self.neuron_ids.min() - 0.5, self.neuron_ids.max() + 0.5)
+                
         return self.ax
 
 

@@ -321,10 +321,12 @@ class MainWindow(QMainWindow):
         if self.show_animation:
             # Deactivate animation
             self.show_animation = False
+            self.place_cells_fr_anim.stop()
             self.animationWindow.nameButton("Activate animation")
         else:
             # Activate animation
             self.show_animation = True
+            self.place_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
             self.animationWindow.nameButton("Deactivate animation")
             
         self.trajectory_animation.toggle_animation()
