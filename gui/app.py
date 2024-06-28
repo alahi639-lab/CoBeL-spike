@@ -172,13 +172,14 @@ class MainWindow(QMainWindow):
 
     def simulation(self):
         while self.network_dicts != [] and self.simulation_thread_run:
-            
             # Get the current folder path and increment for future runs
             folder_name_i = self.folder_name + str(self.folder_num)
             folder_path = os.path.join(self.data_path, folder_name_i, "agent1")
             self.folder_num += 1
             
-            self.place_cells_fr_anim.set_data_folder(os.path.join(self.data_path, folder_name_i))
+            self.run_directory = os.path.join(self.data_path, folder_name_i)
+            
+            self.place_cells_fr_anim.set_data_folder(self.run_directory)
             
             # Update the path to the folder path
             self.sim_params["data_path"] = folder_path
@@ -284,18 +285,31 @@ class MainWindow(QMainWindow):
         self.animation_thread.join()
 
     
+    def retreiveCurrentSeed(self):
+        if not hasattr(self, "run_directory"):
+            return 0
+        
+        directory_names = [x[0] for x in os.walk(self.run_directory)]
+        seeds = []
+        for dir_name in directory_names:
+            # check if folder os of correct structure
+            if re.search(self.run_directory + "/agent\d+$", dir_name) is not None:
+                seed = re.search("\d+$", dir_name).group()
+                seeds.append(int(seed))
+        return max(seeds)
+        
+    
+    
     def returnFolderNum(self):
         directory_names = [x[0] for x in os.walk(self.data_path)]
-        
-        print(directory_names)
         
         run_ids = []
         for dir_name in directory_names:
             # check if folder is of correct structure
             if re.search("../data/run_\d+$", dir_name) is not None:
                 # extract run id
-                run_id = re.search("\d+", dir_name)
-                run_ids.append(int(run_id.group()))
+                run_id = re.search("\d+", dir_name).group()
+                run_ids.append(int(run_id))
 
         if len(run_ids) > 0:
             return max(run_ids) + 1
@@ -303,7 +317,7 @@ class MainWindow(QMainWindow):
             return 0
             
     
-    def toggleAnimation(self):
+    def toggleAnimation(self):        
         if self.show_animation:
             # Deactivate animation
             self.show_animation = False
