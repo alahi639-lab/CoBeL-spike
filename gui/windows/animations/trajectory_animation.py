@@ -304,7 +304,7 @@ class TrajectoryAnimation(QWidget):
 
 
 class FiringRateAnimation(QWidget):
-    def __init__(self, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter) -> None:
+    def __init__(self, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int) -> None:
         super().__init__()
         
         # default values
@@ -331,11 +331,12 @@ class FiringRateAnimation(QWidget):
         self.end_seed = end_seed
         self.current_seed = start_seed
         self.current_sim_time_getter = current_sim_time_getter
+        self.max_trial_num = max_trial_num
         
         self.current_trial_number = 1
         self.wait_for_file_time = 0.1 # time that process sleeps until it tries again if a file does not exist
         self.current_data_folder = None
-        self.new_simulation = False
+        self.new_simulation_directory = False
         self.new_seed = False
         
         self.listening = False
@@ -347,7 +348,7 @@ class FiringRateAnimation(QWidget):
         # new simulation was launched
         self.current_data_folder = path
         self.update_file_paths()
-        self.new_simulation = True        
+        self.new_simulation_directory = True        
     
     
     def update_file_paths(self):
@@ -372,7 +373,7 @@ class FiringRateAnimation(QWidget):
         self.animation.event_source.stop()
         self.animating = False
         
-        # 
+        # notice listening thread to terminate by setting variable
         self.listening = False
         self.file_observe_thread.join()
         self.file.close()
@@ -386,6 +387,7 @@ class FiringRateAnimation(QWidget):
         while True:
             try:
                 pop_data = pd.read_csv(self.pop_filepath, sep='\t', index_col=False, header=0)
+                print(f"[INFO] read population file {self.pop_filepath}")
                 break
             except FileNotFoundError:
                 print(f"[WARNING] file \"{self.pop_filepath}\" does not exist (yet). Trying again in {self.wait_for_file_time} seconds.")
@@ -404,9 +406,9 @@ class FiringRateAnimation(QWidget):
                 
     def observe_file(self):
         # wait until the main process passes the folder name to this object
-        while self.new_simulation is False:
+        while self.new_simulation_directory is False:
             pass
-        self.new_simulation = False
+        self.new_simulation_directory = False
         while True:
             # initialize bins
             self.initialize_data_structure()
@@ -432,13 +434,11 @@ class FiringRateAnimation(QWidget):
                     return
                 
                 # check if a new simulation instance started
-                if self.new_simulation or self.new_seed:
+                if self.new_simulation_directory or self.new_seed:
                     self.file.close()
-                    self.new_simulation = False
+                    self.new_simulation_directory = False
                     self.new_seed = False
                     break
-                
-                
                 
                 # read next line in file
                 line = self.file.readline() # example line: '266\t179.200\t'
@@ -459,6 +459,9 @@ class FiringRateAnimation(QWidget):
                         self.observations += 1
                     except ValueError:
                         pass
+                    except IndexError:
+                        # sometimes the simulation exceeds the maximum simulation time. Those data points should be dropped
+                        pass
                 else:
                     # reached EOF: wait until nest writes new data
                     time.sleep(self.plot_update_interval_in_ms / 1000 / 2)
@@ -467,32 +470,50 @@ class FiringRateAnimation(QWidget):
         
         
     def update_plot(self, frame):
+        
+        # clear ax
+        if hasattr(self, "colorbar"):
+            try:
+                self.colorbar.remove()
+            except ValueError:
+                pass
+
+        if hasattr(self, "colorplot"):
+            try:
+                self.colorplot.remove()
+            except ValueError:
+                pass
+        
+        
         # check if Initialized
         if not self.initialized:
             return self.ax
         
         
-        current_sim_time, current_trial_number = self.current_sim_time_getter()
-        #TODO: check if trial number is larger than max_trial_num and disable the plotting during this time
-        if current_trial_number < self.current_trial_number:
+        current_sim_time, new_trial_number = self.current_sim_time_getter()
+        
+        
+        
+        if new_trial_number > self.max_trial_num:
+            self.current_trial_number = new_trial_number
+            # simulation is in buffer state
+            return self.ax
+            
+            
+        
+        if new_trial_number < self.current_trial_number:
             self.current_seed += 1
             self.update_file_paths()
             self.new_seed = True
+            self.current_trial_number = new_trial_number
             return self.ax
-        self.current_trial_number = current_trial_number
-            
+        
+        self.current_trial_number = new_trial_number
+        
         
         # convert to ms
         current_sim_time_in_ms = current_sim_time * 1000
         self.ax.set_title(f"current time: {format(current_sim_time, '.2f')}")
-        
-        
-        # clear ax
-        if hasattr(self, "colorbar"):
-            self.colorbar.remove()
-
-        if hasattr(self, "colorplot"):
-            self.colorplot.remove()
         
         # calculate indices of bins to be plotted [a; b]
         b = current_sim_time_in_ms
@@ -509,6 +530,7 @@ class FiringRateAnimation(QWidget):
         # print(f"fr: {self.firing_rate_bins[:, a_idx:b_idx].shape}")
         
         self.colorplot = self.ax.pcolor(self.hist_edges[a_idx:b_idx], self.neuron_ids, self.firing_rate_bins[:, a_idx:b_idx] * 1000 / self.bin_size_in_ms, edgecolors='none', vmin=0, vmax=700)
+        # max_fr = np.max(self.firing_rate_bins[:, a_idx:b_idx] * 1000 / self.bin_size_in_ms)
         
         self.colorbar = self.figure.colorbar(self.colorplot)
         self.ax.set_xlim([a_idx * self.bin_size_in_ms, b_idx * self.bin_size_in_ms])
@@ -523,5 +545,5 @@ class Neurons(Enum):
     PLACE = 1
 
 filename_dict = {
-    Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf"]
+    Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf"] #TODO: check maximum firing rate
 }

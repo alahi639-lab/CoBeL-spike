@@ -161,7 +161,7 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.start_animation()
         
         # Set the Firing Rate Animation for the place cells
-        self.place_cells_fr_anim = FiringRateAnimation(self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time)
+        self.place_cells_fr_anim = FiringRateAnimation(self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
         self.animationWindow.addContentToAnimation(self.place_cells_fr_anim, 0, 1)
         self.place_cells_fr_anim.start()
         
