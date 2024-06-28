@@ -287,13 +287,15 @@ class MainWindow(QMainWindow):
     def returnFolderNum(self):
         directory_names = [x[0] for x in os.walk(self.data_path)]
         
+        print(directory_names)
+        
         run_ids = []
         for dir_name in directory_names:
-            # check if foldername is correct
-            if re.search("run\d+", dir_name) is not None:
+            # check if folder is of correct structure
+            if re.search("../data/run_\d+$", dir_name) is not None:
                 # extract run id
                 run_id = re.search("\d+", dir_name)
-                run_ids.append(run_id)
+                run_ids.append(int(run_id.group()))
 
         if len(run_ids) > 0:
             return max(run_ids) + 1
