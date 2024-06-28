@@ -7,6 +7,7 @@ import signal
 import os
 import sys
 import json
+import re
 
 
 
@@ -284,19 +285,21 @@ class MainWindow(QMainWindow):
 
     
     def returnFolderNum(self):
-        i = 0
+        directory_names = [x[0] for x in os.walk(self.data_path)]
         
-        while True:
-            
-            folder_name_i = self.folder_name + str(i)
-            folder_path = os.path.join(self.data_path, folder_name_i)
+        run_ids = []
+        for dir_name in directory_names:
+            # check if foldername is correct
+            if re.search("run\d+", dir_name) is not None:
+                # extract run id
+                run_id = re.search("\d+", dir_name)
+                run_ids.append(run_id)
 
-            if os.path.isdir(folder_path):
-                i += 1
-                continue
+        if len(run_ids) > 0:
+            return max(run_ids) + 1
+        else:
+            return 0
             
-            return i
-    
     
     def toggleAnimation(self):
         if self.show_animation:
