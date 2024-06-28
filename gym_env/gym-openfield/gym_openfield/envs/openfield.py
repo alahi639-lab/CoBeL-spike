@@ -187,6 +187,7 @@ class OpenFieldEnv(gym.Env):
             try:
                 self.socket.send(serialized_data)
             except BrokenPipeError:
+                self.socket.close()
                 self.connected = False
 
         crnt_trial_time = runtime - self.prev_tr_end
