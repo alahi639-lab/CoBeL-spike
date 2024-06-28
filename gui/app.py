@@ -98,9 +98,8 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.stop_listening()
         del self.trajectory_animation
         
-        #self.place_cells_fr_anim.stop_animation()
-        #self.place_cells_fr_anim.stop_listening()
-        #del self.place_cells_fr_anim
+        self.place_cells_fr_anim.stop()
+        del self.place_cells_fr_anim
         
         self.stopListening()
         if self.simulation_thread_run:       
@@ -162,10 +161,9 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.start_animation()
         
         # Set the Firing Rate Animation for the place cells
-        #self.place_cells_fr_anim = FiringRateAnimation("/cobel-spike/data/run_6", "place-0.gdf", "placeID_pos.dat", self.startSeed, 10000, 10, 500, 1000)
-        #self.animationWindow.addContentToAnimation(self.place_cells_fr_anim, 0, 1)
-        #self.place_cells_fr_anim.start_listening()
-        #self.place_cells_fr_anim.start_animation(self.trajectory_animation.get_current_time)
+        self.place_cells_fr_anim = FiringRateAnimation(self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time)
+        self.animationWindow.addContentToAnimation(self.place_cells_fr_anim, 0, 1)
+        self.place_cells_fr_anim.start()
         
         self.simulationThread()
     
@@ -177,6 +175,8 @@ class MainWindow(QMainWindow):
             folder_name_i = self.folder_name + str(self.folder_num)
             folder_path = os.path.join(self.data_path, folder_name_i, "agent1")
             self.folder_num += 1
+            
+            self.place_cells_fr_anim.set_data_folder(os.path.join(self.data_path, folder_name_i))
             
             # Update the path to the folder path
             self.sim_params["data_path"] = folder_path
@@ -265,7 +265,7 @@ class MainWindow(QMainWindow):
                 self.breakSection.nameButton('Return')
                 self.breakSection.addInfo()
                 self.trajectory_animation.stop_listening()
-                #self.place_cells_fr_anim.stop_listening()
+                self.place_cells_fr_anim.stop()
                 self.simulation_finished = True
                 break
     
