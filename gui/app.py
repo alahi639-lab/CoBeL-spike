@@ -104,6 +104,10 @@ class MainWindow(QMainWindow):
         self.place_cells_fr_anim.stop()
         del self.place_cells_fr_anim
         
+        # reset animation pause button
+        self.show_animation = True
+        self.animationWindow.nameButton("Deactivate animation")
+        
         self.stopListening()
         if self.simulation_thread_run:       
             self.simulation_thread_run = False
