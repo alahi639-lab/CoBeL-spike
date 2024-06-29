@@ -2,6 +2,7 @@ from windows.simulation.sim_view import SimulationParameterWidget
 import utils.CobelSpikeOriginalParams as OriginalParameters
 import pandas as pd
 import json
+from PyQt5.QtWidgets import QMessageBox
 
 
 class SimulationController:
@@ -11,6 +12,8 @@ class SimulationController:
         self.configured_sim_parameters = self.original_sim_parameters
         self.original_env_parameters = OriginalParameters.getAllEnvParameters()
         self.original_trial_params = self.original_sim_parameters.get('trial_params', [])
+        self.last_valid_values = {}
+        self.is_updating = {}  # New flag to prevent double updates
         self.reset_ui_model()
         self.view.set_controller(self)
         self.add_trial()
@@ -40,7 +43,7 @@ class SimulationController:
         # Returns a default set of trial parameters
         default_trial_params = {
             "Max trial duration": self.original_trial_params.get('max_tr_dur', [0])[0],
-            "Number of trials": self.original_trial_params.get('num_trials', [1])[0],
+            "Number of trials": self.original_sim_parameters.get('max_num_trs', 1),
             "Start Position": self.create_default_start_params(),
             "Goal Positions": self.create_default_goal_params(),
             "acc_closed": False,
@@ -129,33 +132,71 @@ class SimulationController:
     def on_add_trial_clicked(self):
         self.add_trial()
     
+    def check_type_safety(self, value, expected_type):
+        try:
+            if expected_type is bool:
+                if value.lower() == "true":
+                    return True, True
+                elif value.lower() == "false":
+                    return True, False
+                else:
+                    return False, None
+            elif expected_type is int:
+                if value.isdigit():
+                    return True, int(value)
+                else:
+                    return False, None
+            elif expected_type is float:
+                converted = float(value)
+                return True, converted
+            else:
+                return True, expected_type(value)
+        except ValueError:
+            return False, None
+
+    def update_value(self, trial_index, param_name, value, expected_type, update_function, line_edit):
+        key = (trial_index, param_name)
+        
+        # Check if we're already updating this field
+        if self.is_updating.get(key, False):
+            return
+        
+        self.is_updating[key] = True
+        
+        is_safe, converted_value = self.check_type_safety(value, expected_type)
+
+        if is_safe:
+            self.last_valid_values[key] = converted_value
+            update_function(trial_index, param_name, converted_value)
+            if isinstance(converted_value, bool):
+                line_edit.setText(str(converted_value))
+        else:
+            if key in self.last_valid_values:
+                line_edit.setText(str(self.last_valid_values[key]))
+            else:
+                line_edit.setText("")
+            QMessageBox.warning(None, "Warning", f"Invalid input for {param_name}. Expected type: {expected_type.__name__}")
+        
+        self.is_updating[key] = False
+
     def update_start_position(self, trial_index, param_name, value):
         if trial_index < len(self.ui_model['trial_params']):
-            try:
-                self.ui_model['trial_params'][trial_index]['Start Position'][param_name] = float(value)
-            except ValueError:
-                self.ui_model['trial_params'][trial_index]['Start Position'][param_name] = value
-        self.view.update_plot()  
+            self.ui_model['trial_params'][trial_index]['Start Position'][param_name] = value
+            self.view.update_plot()
 
     def update_goal_position(self, trial_index, param_name, value):
         if trial_index < len(self.ui_model['trial_params']):
-            try:
-                self.ui_model['trial_params'][trial_index]['Goal Positions'][param_name] = float(value)
-            except ValueError:
-                self.ui_model['trial_params'][trial_index]['Goal Positions'][param_name] = value
-        self.view.update_plot() 
+            self.ui_model['trial_params'][trial_index]['Goal Positions'][param_name] = value
+            self.view.update_plot()
 
     def update_trial_param(self, trial_index, param_name, value):
         if trial_index < len(self.ui_model['trial_params']):
-            try:
-                self.ui_model['trial_params'][trial_index][param_name] = float(value)
-            except ValueError:
-                self.ui_model['trial_params'][trial_index][param_name] = value
-        self.view.update_cumulated_trial_params(ui_model=self.ui_model)
-
+            self.ui_model['trial_params'][trial_index][param_name] = value
+            self.view.update_cumulated_trial_params(ui_model=self.ui_model)
+    
     def update_env_params(self, changed_property, new_property_value):
         self.ui_model['openfield_size'][changed_property] = new_property_value
-        self.view.update_plot()  
+        self.view.update_plot()
 
     def generate_sim_param_files(self, save_files):
         # Initialize the new trial_params dictionary
@@ -223,3 +264,4 @@ class SimulationController:
             trials.to_csv('trials_params.dat', sep="\t", index=False)
             
         return trials, sim_parameters
+    

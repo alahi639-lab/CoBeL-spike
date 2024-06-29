@@ -10,8 +10,9 @@ from PyQt5.QtWidgets import (
     QSizePolicy,
     QHBoxLayout,
     QScrollArea,
-    QComboBox
+    QComboBox,
 )
+
 from windows.simulation.sim_plot import PlotCanvas
 
 # to get rid of circular imports and still be able to jump to the definition of SimulationController
@@ -166,7 +167,14 @@ class SimulationParameterWidget(QWidget):
                 continue
             nr_and_time_grid.addWidget(QLabel(f"{key}: "), i, 0)
             line_edit = QLineEdit(str(trial_params[key]))
-            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_trial_param(index, k, le.text()))
+            
+            # Use int for "Max trial duration" and "Number of trials", float for others
+            if key in ["Max trial duration", "Number of trials"]:
+                expected_type = int
+            else:
+                expected_type = float
+            
+            self.setup_line_edit_connection(line_edit, index, key, expected_type, self.controller.update_trial_param)
             nr_and_time_grid.addWidget(line_edit, i, 1, alignment=Qt.AlignTop)
         trial_config_layout.addLayout(nr_and_time_grid)
 
@@ -205,7 +213,7 @@ class SimulationParameterWidget(QWidget):
                 continue
             start_pos_layout.addWidget(QLabel(f"{key}: "), i, 0)
             line_edit = QLineEdit(str(start_params[key]))
-            line_edit.editingFinished.connect(lambda k=key, le=line_edit: self.controller.update_start_position(trial_index, k, le.text()))
+            self.setup_line_edit_connection(line_edit, trial_index, key, float, self.controller.update_start_position)
             start_pos_layout.addWidget(line_edit, i, 1, alignment=Qt.AlignTop)
         start_pos_accordion = self.create_accordion_layout(
             "Start Position",
@@ -224,7 +232,6 @@ class SimulationParameterWidget(QWidget):
             if key == "acc_closed":
                 continue
             if key == "Goal Shape":
-                # Create a dropdown menu with the possible shapes: "round" and "square"
                 goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
                 combo_box = QComboBox()
                 combo_box.addItems(["round", "square"])
@@ -236,9 +243,7 @@ class SimulationParameterWidget(QWidget):
             else:
                 goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
                 line_edit = QLineEdit(str(goal_position[key]))
-                line_edit.editingFinished.connect(
-                    lambda k=key, le=line_edit: self.controller.update_goal_position(trial_index, k, le.text())
-                )
+                self.setup_line_edit_connection(line_edit, trial_index, key, float, self.controller.update_goal_position)
                 goal_pos_layout.addWidget(line_edit, j, 1, alignment=Qt.AlignTop)
         
         goal_pos_accordion = self.create_accordion_layout(
@@ -298,6 +303,12 @@ class SimulationParameterWidget(QWidget):
         delete_trial_button_layout.addWidget(delete_button)
         delete_trial_button_layout.setObjectName('deleteTrialButtonLayout')
         return delete_trial_button_layout
+    
+    def setup_line_edit_connection(self, line_edit, trial_index, param_name, expected_type, update_function):
+        line_edit.editingFinished.connect(
+            lambda le=line_edit, ti=trial_index, pn=param_name: 
+            self.controller.update_value(ti, pn, le.text(), expected_type, update_function, le)
+        )
     
     def add_layout_to_layout(self, layout_1, layout_2):
         """Converts layout_1 to a widget and adds it to layout_2."""
