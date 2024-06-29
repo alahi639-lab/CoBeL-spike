@@ -41,6 +41,9 @@ class NetworkParameterWidget(QWidget):
         self.add_network_parameters()
         self.add_visualization()
 
+        self.layout.setStretch(0, 1)
+        self.layout.setStretch(1, 1)
+
         # network_tab_container = QHBoxLayout()
         # network_tab_container.addLayout(network_container)
         # network_tab_container.addWidget(img)

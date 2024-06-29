@@ -60,7 +60,7 @@ class SimulationParameterWidget(QWidget):
         # Add the scroll area
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
-        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        # self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.sim_params_layout.addWidget(self.scroll_area)
 
         # Initial trial configuration 

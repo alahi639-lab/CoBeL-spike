@@ -40,6 +40,9 @@ class EnvironmentParameterWidget(QWidget):
         self.add_environment_parameters()
         self.add_visualization()
 
+        self.layout.setStretch(0, 1)
+        self.layout.setStretch(1, 1)
+
     def add_environment_parameters(self):
         
         env_parameter_layout = QVBoxLayout()
