@@ -532,7 +532,65 @@ If you can not import nest in your python, you might need the openmpi:
 then execute `nest_vars.sh` again.
 </details>
 
+<details>
+  <summary>GUI Usage</summary>
 
+  ## GUI Usage
+
+  This repository contains a PyQt App which can be used to configure the network, environment and simulation parameters. It also displays a real-time animation of the agent in the environment.
+
+  ### Prerequisites
+  - Working installation of CoBeL-spike with a windowing system attached
+  - Tested with Docker installation on Mac using XQuartz as the windowing system
+
+  ### Setup and Running
+
+  1. Build the Docker container:
+     ```bash
+     docker build -t cobel-spike -f install/Dockerfile .
+     ```
+
+  2. Start XQuartz (for Mac users)
+
+  3. Get your Mac's IP address:
+     ```bash
+     ipconfig getifaddr en0
+     ```
+
+  4. Allow connections from the local machine to the X server:
+     ```bash
+     xhost + <your-mac-ip>
+     ```
+
+  5. Run the Docker container:
+     ```bash
+     docker run -it -e DISPLAY=<your-mac-ip>:0 -v /tmp/.X11-unix:/tmp/.X11-unix --name=csc cobel-spike /bin/bash
+     ```
+
+  6. Inside the container, navigate to the openfield directory:
+     ```bash
+     cd cobel-spike/openfield
+     ```
+
+  7. Start the GUI:
+     ```bash
+     ../gui/app.py
+     ```
+
+You should now see the GUI interface:
+  <div align="center">
+    <img src="images/cobel-spike-gui.png" alt="CoBeL-spike GUI Interface">
+    <p><em>CoBeL-spike GUI Interface</em></p>
+  </div>
+
+  ### GUI Dependencies and Interactions
+  - The GUI initializes by reading JSON files from the `openfield/original_params/` directory, displaying their contents in the interface.
+  - When the "Start" button is pressed, the GUI writes the current configuration to JSON or DAT files in the `openfield/` directory, preparing for simulation.
+  - Files written to the `openfield/` directory are used by the simulation scripts and may be re-loaded as the default values once the GUI is re-opened.
+  - To maintain compatibility with existing workflows, the GUI's dependencies on the main project are minimized.
+  - Note that significant changes to the JSON files in `openfield/original_params/` may affect GUI functionality.
+
+</details>
 
 ## Contributors    
 
