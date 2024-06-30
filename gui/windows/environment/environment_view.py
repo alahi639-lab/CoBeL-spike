@@ -40,6 +40,7 @@ class EnvironmentParameterWidget(QWidget):
         self.add_environment_parameters()
         self.add_visualization()
 
+        # Set stretch factors to ensure equal space distribution
         self.layout.setStretch(0, 1)
         self.layout.setStretch(1, 1)
 

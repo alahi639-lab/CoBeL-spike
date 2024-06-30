@@ -1,5 +1,6 @@
 import json
-import copy
+import os
+import pandas as pd
 
 def getAllEnvParameters():
 
@@ -31,11 +32,65 @@ def getNetworkParameter(param):
     return "not_found"
 
 def getAllSimParameters():
+    dat_path = "trials_params.dat"
+    json_path = "sim_params.json"
+    original_json_path = "original_params/original_sim_params.json"
+    
+    if os.path.exists(dat_path):
+        # Load the original JSON file
+        with open(original_json_path) as json_file:
+            sim_params_dict = json.load(json_file)
+        
+        # Load the DAT file
+        df = pd.read_csv(dat_path, sep="\t")
+        
+        # Group the dataframe by unique configurations
+        grouped = df.groupby(list(df.columns.drop('trial_num')))
+        
+        # Create the trial_params dictionary
+        trial_params = {
+            'goal_shape': [],
+            'goal_size1': [],
+            'goal_size2': [],
+            'goal_x': [],
+            'goal_y': [],
+            'start_x': [],
+            'start_y': [],
+            'max_tr_dur': []
+        }
+        
+        nr_of_trials = []
+        
+        for _, group in grouped:
+            for key in trial_params.keys():
+                trial_params[key].append(group[key].iloc[0])
+            nr_of_trials.append(len(group))
+        
+        # Update the sim_params_dict
+        sim_params_dict['trial_params'] = trial_params
+        sim_params_dict['max_num_trs'] = nr_of_trials 
+        sim_params_dict['simtime'] = int(sum(x * y for x, y in zip(trial_params['max_tr_dur'], nr_of_trials)) + 1000)
+        
+    elif os.path.exists(json_path):
+        with open(json_path) as json_file:
+            sim_params_dict = json.load(json_file)
+            # turn max_num_trs into a list
+            sim_params_dict['max_num_trs'] = [sim_params_dict['max_num_trs']]
+    else:
+        with open(original_json_path) as json_file:
+            sim_params_dict = json.load(json_file)
+            sim_params_dict['max_num_trs'] = [sim_params_dict['max_num_trs']]
 
-    with open("original_params/original_sim_params.json") as json_file:
-        env_params_dict = json.load(json_file)
+    return sim_params_dict
 
-    return env_params_dict
+def deleteSimParameters():
+    json_file = "sim_params.json"
+    dat_file = "trials_params.dat"
+    
+    if os.path.exists(json_file):
+        os.remove(json_file)   
+    if os.path.exists(dat_file):
+        os.remove(dat_file)
 
 def getSimParameter(param):
     for key, value in recursive_items(getAllSimParameters()):

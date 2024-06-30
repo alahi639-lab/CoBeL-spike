@@ -15,7 +15,6 @@ from PyQt5.QtWidgets import (
 
 from windows.simulation.sim_plot import PlotCanvas
 
-# to get rid of circular imports and still be able to jump to the definition of SimulationController
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from windows.simulation.sim_controller import SimulationController

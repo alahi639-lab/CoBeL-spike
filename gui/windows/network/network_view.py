@@ -1,30 +1,18 @@
 from PyQt5.QtCore import Qt
 import copy
-import json
-from PyQt5.QtGui import QPixmap, QPalette, QColor
 from PyQt5.QtWidgets import (
-    QApplication,
-    QCheckBox,
-    QComboBox,
-    QDoubleSpinBox,
     QLabel,
     QLineEdit,
-    QListWidget,
-    QMainWindow,
-    QSlider,
-    QSpinBox,
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
     QGridLayout,
     QPushButton,
-    QStyle,
     QScrollArea,
     QMessageBox
 )
 
 from windows.network.network_plot import PlotCanvas
-import utils.CobelSpikeOriginalParams as OriginalParameters
 
 class NetworkParameterWidget(QWidget):
     def __init__(self, openfield_params_model):
@@ -41,6 +29,7 @@ class NetworkParameterWidget(QWidget):
         self.add_network_parameters()
         self.add_visualization()
 
+        # Set stretch factors to ensure equal space distribution
         self.layout.setStretch(0, 1)
         self.layout.setStretch(1, 1)
 
@@ -295,7 +284,7 @@ class NetworkParameterWidget(QWidget):
 
         safe, value = self.check_type_safety(new_value, network_param_types[key])
 
-        print(safe,value)
+        # print(safe,value)
         if safe:
             curr_dict[key] = value
             return True

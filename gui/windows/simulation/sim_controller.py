@@ -3,6 +3,7 @@ import utils.CobelSpikeOriginalParams as OriginalParameters
 import pandas as pd
 import json
 from PyQt5.QtWidgets import QMessageBox
+import copy
 
 
 class SimulationController:
@@ -13,7 +14,7 @@ class SimulationController:
         self.original_env_parameters = OriginalParameters.getAllEnvParameters()
         self.original_trial_params = self.original_sim_parameters.get('trial_params', [])
         self.last_valid_values = {}
-        self.is_updating = {}  # New flag to prevent double updates
+        self.is_updating = {} 
         self.reset_ui_model()
         self.view.set_controller(self)
         self.add_trial()
@@ -24,64 +25,83 @@ class SimulationController:
                          'openfield_size': openfield_size}
         
     def reset_sim_parameters(self):
+        OriginalParameters.deleteSimParameters()
+        self.original_sim_parameters = OriginalParameters.getAllSimParameters()
+        self.original_env_parameters = OriginalParameters.getAllEnvParameters()
         self.reset_ui_model()
         self.add_trial()
         
     def add_trial(self):
-        trial_params = self.create_default_trial_params()
-        self.ui_model['trial_params'].append(trial_params)
-
-        # set all other trials to closed
-        for i, trial in enumerate(self.ui_model['trial_params']):
-            if i != len(self.ui_model['trial_params']) -1:
+        if not self.ui_model['trial_params'] or len(self.ui_model['trial_params']) == 0:
+            new_trial = self.create_default_trial_params() 
+            self.ui_model['trial_params'].extend(new_trial)
+        else:
+            last_trial = self.ui_model['trial_params'][-1]
+            new_trial = copy.deepcopy(last_trial)
+            new_trial["acc_closed"] = False
+            for trial in self.ui_model['trial_params']:
                 trial["acc_closed"] = True
+            self.ui_model['trial_params'].append(new_trial)
+
 
         self.view.update_simulation_parameters()
-        self.view.update_plot() 
+        self.view.update_plot()
 
     def create_default_trial_params(self):
-        # Returns a default set of trial parameters
-        default_trial_params = {
-            "Max trial duration": self.original_trial_params.get('max_tr_dur', [0])[0],
-            "Number of trials": self.original_sim_parameters.get('max_num_trs', 1),
-            "Start Position": self.create_default_start_params(),
-            "Goal Positions": self.create_default_goal_params(),
-            "acc_closed": False,
-        }
-        return default_trial_params
+        trial_params_list = []
+        num_trials = len(self.original_sim_parameters['trial_params']['max_tr_dur'])
+
+        for i in range(num_trials):
+            trial_params = {
+                "Max trial duration": int(self.original_sim_parameters['trial_params']['max_tr_dur'][i]),
+                "Number of trials": int(self.original_sim_parameters['max_num_trs'] // num_trials),
+                "Start Position": self.create_default_start_params(i),
+                "Goal Positions": self.create_default_goal_params(i),
+                "acc_closed": i != 0,  # Only the first trial is open by default
+            }
+            trial_params_list.append(trial_params)
+
+        return trial_params_list
     
-    def create_default_start_params(self):
-        default_start_params = {
-            "Start x": self.original_trial_params.get('start_x', [0.0])[0],
-            "Start y": self.original_trial_params.get('start_y', [0.0])[0],
+    def create_default_trial_params(self):
+        trial_params_list = []
+        num_configs = len(self.original_sim_parameters['trial_params']['max_tr_dur'])
+
+        for i in range(num_configs):
+            trial_params = {
+                "Max trial duration": int(self.original_sim_parameters['trial_params']['max_tr_dur'][i]),
+                "Number of trials": int(self.original_sim_parameters['max_num_trs'][i]),  # Now using the list
+                "Start Position": self.create_default_start_params(i),
+                "Goal Positions": self.create_default_goal_params(i),
+                "acc_closed": i != 0,  # Only the first trial is open by default
+            }
+            trial_params_list.append(trial_params)
+
+        return trial_params_list
+    
+    def create_default_start_params(self, index):
+        return {
+            "Start x": self.original_sim_parameters['trial_params']['start_x'][index],
+            "Start y": self.original_sim_parameters['trial_params']['start_y'][index],
             "acc_closed": False,
         }
-        return default_start_params
 
-    def create_default_goal_params(self):
-        default_goal_params = {
-            "Goal Shape": self.original_trial_params.get('goal_shape', ["round"])[0],
-            "Goal Size 1": self.original_trial_params.get('goal_size1', [0.0])[0],
-            "Goal Size 2": self.original_trial_params.get('goal_size2', [0.0])[0],
-            "Goal x": self.original_trial_params.get('goal_x', [0.0])[0],
-            "Goal y": self.original_trial_params.get('goal_y', [0.0])[0],
+    def create_default_goal_params(self, index):
+        return {
+            "Goal Shape": self.original_sim_parameters['trial_params']['goal_shape'][index],
+            "Goal Size 1": self.original_sim_parameters['trial_params']['goal_size1'][index],
+            "Goal Size 2": self.original_sim_parameters['trial_params']['goal_size2'][index],
+            "Goal x": self.original_sim_parameters['trial_params']['goal_x'][index],
+            "Goal y": self.original_sim_parameters['trial_params']['goal_y'][index],
             "acc_closed": False,
         }
-
-        return default_goal_params
-
+    
     def delete_trial(self, trial_id):
         # Logic to remove a trial from the model
         if trial_id < len(self.ui_model.get('trial_params', [])):
             del self.ui_model['trial_params'][trial_id]
         self.view.update_simulation_parameters() 
         self.view.update_plot() 
-
-    def add_goal(self, trial_id):
-        if trial_id < len(self.ui_model.get('trial_params', [])):
-            self.ui_model['trial_params'][trial_id]['Goal Positions'].append(self.create_default_goal_params())
-        self.view.update_simulation_parameters()  # Update the view
-        self.view.update_plot()
 
     def load_initial_data(self):
         self.view.update_simulation_parameters() 
@@ -175,7 +195,7 @@ class SimulationController:
                 line_edit.setText(str(self.last_valid_values[key]))
             else:
                 line_edit.setText("")
-            QMessageBox.warning(None, "Warning", f"Invalid input for {param_name}. Expected type: {expected_type.__name__}")
+            QMessageBox.warning(None, "Warning", f"Invalid input for {param_name}.  Expected type: {expected_type.__name__}")
         
         self.is_updating[key] = False
 
@@ -199,6 +219,7 @@ class SimulationController:
         self.view.update_plot()
 
     def generate_sim_param_files(self, save_files):
+
         # Initialize the new trial_params dictionary
         new_trial_params = {
             "goal_shape": [],
@@ -250,9 +271,8 @@ class SimulationController:
                 tmp[param_key].extend([param[i]] * int(nr_of_trials[i]))
      
         total_simtime = sum(tmp['max_tr_dur'], 1000)
-        sim_parameters['simtime'] = total_simtime
+        sim_parameters['simtime'] = int(total_simtime)
 
-        # Create DataFrame of trials
         trials = pd.DataFrame(tmp)
         
         if save_files:
@@ -260,7 +280,6 @@ class SimulationController:
             with open('./sim_params.json', 'w+') as fl:
                 json.dump(sim_parameters, fl, indent=2)
 
-            # Write DataFrame to CSV file
             trials.to_csv('trials_params.dat', sep="\t", index=False)
             
         return trials, sim_parameters
