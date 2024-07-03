@@ -55,7 +55,7 @@ class NetworkParameterWidget(QWidget):
         reset_button.clicked.connect(lambda: self.reset_network_parameters())
         self.multi_run_label = QLabel()
         self.multi_run_label.setWordWrap(True)
-        self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.")
+        self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.\n \":\" can only be used with positive, natural numbers.")
         self.multi_run_label.setStyleSheet("background-color: lightgrey")
         self.multi_run_label.setMargin(10)
 
