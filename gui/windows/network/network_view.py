@@ -120,6 +120,9 @@ class NetworkParameterWidget(QWidget):
                 if type(value) is bool and value == True: lineEdit.setText("True")
                 if type(value) is bool and value == False: lineEdit.setText("False")
                 prop[changed_property] = value
+                if (changed_property == "p_nrows" or changed_property == "p_ncols") and "place" in property_parent_dict: 
+                    full_network_params = self.openfield_params_model.get_network_params()
+                    #full_network_params['place']['num_neurons'] = full_network_params['place']['cells_prop']['p_nrows'] * full_network_params['place']['cells_prop']['p_ncols']
             else:
                 lineEdit.setText(str(prop[changed_property]))
                 QMessageBox.warning(self, "Warning", "Wrong Parameter Type!\nThe Value musst be of type " + str(network_param_types[changed_property]))
@@ -175,6 +178,8 @@ class NetworkParameterWidget(QWidget):
                 param_grid.addWidget(QLabel(key + ":  "), 0,0)
                 line_edit = QLineEdit(str(dictionary[key]))
                 line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary, le))
+                if key == "num_neurons" and (parent_dict == ",place" or parent_dict == ",grid"): 
+                    line_edit.setEnabled(False)
                 param_grid.addWidget(line_edit, 0,1, alignment=Qt.AlignRight)
 
                 param_layout.addLayout(param_grid)
