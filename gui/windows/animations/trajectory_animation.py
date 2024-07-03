@@ -316,14 +316,17 @@ class TrajectoryAnimation(QWidget):
 
 
 class FiringRateAnimation(QWidget):
-    def __init__(self, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int) -> None:
+    def __init__(self, neuron_type, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int) -> None:
         super().__init__()
         
         # default values
         self.plot_update_interval_in_ms = 500
         self.bin_size_in_ms = 10
         self.x_axis_interval_in_ms = 500
-        self.neuron_type = Neurons.PLACE
+        self.neuron_type = neuron_type
+        
+        if not isinstance(neuron_type, Neurons):
+            raise ValueError("Please specify the neuron type by passing the according enumeration object")
                 
         # Create the figure
         self.figure = Figure()
@@ -344,6 +347,7 @@ class FiringRateAnimation(QWidget):
         self.current_seed = start_seed
         self.current_sim_time_getter = current_sim_time_getter
         self.max_trial_num = max_trial_num
+        self.max_fire_rate = neuron_information_dict[self.neuron_type][2]
         
         self.current_trial_number = 1
         self.wait_for_file_time = 0.1 # time that process sleeps until it tries again if a file does not exist
@@ -364,8 +368,8 @@ class FiringRateAnimation(QWidget):
     
     
     def update_file_paths(self):
-        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", filename_dict[self.neuron_type][0])
-        self.data_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", filename_dict[self.neuron_type][1])
+        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", neuron_information_dict[self.neuron_type][0])
+        self.data_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", neuron_information_dict[self.neuron_type][1])
     
     
     def start(self, seed=None, trial=None):
@@ -563,7 +567,7 @@ class FiringRateAnimation(QWidget):
         # print(f"neuron_ids: {self.neuron_ids.shape}")
         # print(f"fr: {self.firing_rate_bins[:, a_idx:b_idx].shape}")
         
-        self.colorplot = self.ax.pcolor(self.hist_edges[a_idx:b_idx], self.neuron_ids, self.firing_rate_bins[:, a_idx:b_idx] * 1000 / self.bin_size_in_ms, edgecolors='none', vmin=0, vmax=700)
+        self.colorplot = self.ax.pcolor(self.hist_edges[a_idx:b_idx], self.neuron_ids, self.firing_rate_bins[:, a_idx:b_idx] * 1000 / self.bin_size_in_ms, edgecolors='none', vmin=0, vmax=self.max_fire_rate)
         # max_fr = np.max(self.firing_rate_bins[:, a_idx:b_idx] * 1000 / self.bin_size_in_ms)
         
         self.colorbar = self.figure.colorbar(self.colorplot)
@@ -574,8 +578,10 @@ class FiringRateAnimation(QWidget):
 
 
 class Neurons(Enum):
-    PLACE = 1
+    PLACE = 1,
+    BORDER = 2,
 
-filename_dict = {
-    Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf"] #TODO: check maximum firing rate
+neuron_information_dict = {
+    Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf", 700], #TODO: dynamically change maximum fire rate
+    Neurons.BORDER: ["borderID_pos.dat", "border-0.gdf", 3500],
 }

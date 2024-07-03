@@ -18,7 +18,7 @@ from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
-from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation
+from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation, Neurons
 from stylesheet import stylesheet
 
 
@@ -104,6 +104,9 @@ class MainWindow(QMainWindow):
         self.place_cells_fr_anim.stop()
         del self.place_cells_fr_anim
         
+        self.border_cells_fr_anim.stop()
+        del  self.border_cells_fr_anim
+        
         # reset animation pause button
         self.show_animation = True
         self.animationWindow.nameButton("Deactivate animation")
@@ -167,9 +170,14 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.start_animation()
         
         # Set the Firing Rate Animation for the place cells
-        self.place_cells_fr_anim = FiringRateAnimation(self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
+        self.place_cells_fr_anim = FiringRateAnimation(Neurons.PLACE, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
         self.animationWindow.addContentToAnimation(self.place_cells_fr_anim, 0, 1)
         self.place_cells_fr_anim.start()
+        
+        # Set the Firing Rate Animation for the border cells
+        self.border_cells_fr_anim = FiringRateAnimation(Neurons.BORDER, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
+        self.animationWindow.addContentToAnimation(self.border_cells_fr_anim, 0, 2)
+        self.border_cells_fr_anim.start()
         
         self.simulationThread()
     
@@ -184,6 +192,7 @@ class MainWindow(QMainWindow):
             self.run_directory = os.path.join(self.data_path, folder_name_i)
             
             self.place_cells_fr_anim.set_data_folder(self.run_directory)
+            self.border_cells_fr_anim.set_data_folder(self.run_directory)
             
             # Update the path to the folder path
             self.sim_params["data_path"] = folder_path
@@ -273,6 +282,7 @@ class MainWindow(QMainWindow):
                 self.breakSection.addInfo()
                 self.trajectory_animation.stop_listening()
                 self.place_cells_fr_anim.stop()
+                self.border_cells_fr_anim.stop()
                 self.simulation_finished = True
                 break
     
@@ -326,11 +336,13 @@ class MainWindow(QMainWindow):
             # Deactivate animation
             self.show_animation = False
             self.place_cells_fr_anim.stop()
+            self.border_cells_fr_anim.stop()
             self.animationWindow.nameButton("Activate animation")
         else:
             # Activate animation
             self.show_animation = True
             self.place_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
+            self.border_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
             self.animationWindow.nameButton("Deactivate animation")
             
         self.trajectory_animation.toggle_animation()
