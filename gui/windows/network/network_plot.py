@@ -34,13 +34,15 @@ class PlotCanvas(FigureCanvas):
         self.axes.set_aspect('equal', adjustable='box')
 
         p_nrows = network_params['place']['cells_prop']['p_nrows']
-        if isinstance(p_nrows, str) and "," in p_nrows: 
-            p_nrows = p_nrows.split(",")[0]
+        if isinstance(p_nrows, str): 
+            if ":" in p_nrows: p_nrows = p_nrows.split(":")[0]
+            elif "," in p_nrows: p_nrows = p_nrows.split(",")[0]
         p_nrows = int(p_nrows)
 
         p_ncols = network_params['place']['cells_prop']['p_ncols']
-        if isinstance(p_ncols, str) and "," in p_ncols: 
-            p_ncols = p_ncols.split(",")[0]
+        if isinstance(p_ncols, str): 
+            if ":" in p_ncols: p_ncols = p_ncols.split(":")[0]
+            elif "," in p_ncols: p_ncols = p_ncols.split(",")[0]
         p_ncols = int(p_ncols)
 
         for i in range(0,p_nrows):
