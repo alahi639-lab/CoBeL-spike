@@ -233,7 +233,7 @@ class SimulationParameterWidget(QWidget):
             if key == "Goal Shape":
                 goal_pos_layout.addWidget(QLabel(f"{key}: "), j, 0)
                 combo_box = QComboBox()
-                combo_box.addItems(["round", "square"])
+                combo_box.addItems(["round", "rect"])
                 combo_box.setCurrentText(goal_position[key])
                 combo_box.currentIndexChanged.connect(
                     lambda k=key, cb=combo_box: self.controller.update_goal_position(trial_index, "Goal Shape", cb.currentText())

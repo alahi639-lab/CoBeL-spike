@@ -52,11 +52,11 @@ class PlotCanvas(FigureCanvas):
                                         height=goal["Goal Size 2"], 
                                         color='r', fill=False, label='Goal' if not goal_label_added else "")
                     self.axes.add_patch(ellipse)
-                elif goal["Goal Shape"] == "square":
-                    square = plt.Rectangle((goal["Goal x"] - goal["Goal Size 1"]/2, goal["Goal y"] - goal["Goal Size 2"]/2), 
+                elif goal["Goal Shape"] == "rect":
+                    rect = plt.Rectangle((goal["Goal x"] - goal["Goal Size 1"]/2, goal["Goal y"] - goal["Goal Size 2"]/2), 
                                         goal["Goal Size 1"], goal["Goal Size 2"], 
                                         color='r', fill=False, label='Goal' if not goal_label_added else "")
-                    self.axes.add_patch(square)
+                    self.axes.add_patch(rect)
                 goal_label_added = True
                 all_closed = False
 
