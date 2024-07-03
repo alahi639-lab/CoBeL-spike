@@ -105,7 +105,10 @@ class MainWindow(QMainWindow):
         del self.place_cells_fr_anim
         
         self.border_cells_fr_anim.stop()
-        del  self.border_cells_fr_anim
+        del self.border_cells_fr_anim
+        
+        self.action_cells_fr_anim.stop()
+        del self.action_cells_fr_anim
         
         # reset animation pause button
         self.show_animation = True
@@ -179,6 +182,11 @@ class MainWindow(QMainWindow):
         self.animationWindow.addContentToAnimation(self.border_cells_fr_anim, 0, 2)
         self.border_cells_fr_anim.start()
         
+        # Set the Firing Rate Animation for the action cells
+        self.action_cells_fr_anim = FiringRateAnimation(Neurons.ACTION, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
+        self.animationWindow.addContentToAnimation(self.action_cells_fr_anim, 1, 1)
+        self.action_cells_fr_anim.start()
+        
         self.simulationThread()
     
 
@@ -193,6 +201,7 @@ class MainWindow(QMainWindow):
             
             self.place_cells_fr_anim.set_data_folder(self.run_directory)
             self.border_cells_fr_anim.set_data_folder(self.run_directory)
+            self.action_cells_fr_anim.set_data_folder(self.run_directory)
             
             # Update the path to the folder path
             self.sim_params["data_path"] = folder_path
@@ -283,6 +292,7 @@ class MainWindow(QMainWindow):
                 self.trajectory_animation.stop_listening()
                 self.place_cells_fr_anim.stop()
                 self.border_cells_fr_anim.stop()
+                self.action_cells_fr_anim.stop()
                 self.simulation_finished = True
                 break
     
@@ -337,12 +347,14 @@ class MainWindow(QMainWindow):
             self.show_animation = False
             self.place_cells_fr_anim.stop()
             self.border_cells_fr_anim.stop()
+            self.action_cells_fr_anim.stop()
             self.animationWindow.nameButton("Activate animation")
         else:
             # Activate animation
             self.show_animation = True
             self.place_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
             self.border_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
+            self.action_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
             self.animationWindow.nameButton("Deactivate animation")
             
         self.trajectory_animation.toggle_animation()

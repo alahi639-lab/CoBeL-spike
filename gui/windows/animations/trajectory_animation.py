@@ -529,6 +529,8 @@ class FiringRateAnimation(QWidget):
         
         if new_trial_number > self.max_trial_num:
             self.current_trial_number = new_trial_number
+            self.ax.set_title(f"simulation is in buffer state")
+            
             # simulation is in buffer state
             return self.ax
             
@@ -580,8 +582,10 @@ class FiringRateAnimation(QWidget):
 class Neurons(Enum):
     PLACE = 1,
     BORDER = 2,
+    ACTION = 3
 
 neuron_information_dict = {
     Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf", 700], #TODO: dynamically change maximum fire rate
     Neurons.BORDER: ["borderID_pos.dat", "border-0.gdf", 3500],
+    Neurons.ACTION: ["actionID_dir.dat", "action-0.gdf", 400]
 }
