@@ -34,14 +34,6 @@ class PlotCanvas(FigureCanvas):
         # Enforce equal aspect ratio
         self.axes.set_aspect('equal', adjustable='box')
 
-        # p_nrows = int(network_params['place']['cells_prop']['p_nrows'])
-        # p_ncols = int(network_params['place']['cells_prop']['p_ncols'])
-
-        # for i in range(0,p_nrows):
-        #     for j in range(0,p_ncols):
-        #         self.axes.plot(openfield_env_xmin + (abs(openfield_env_xmin) + abs(openfield_env_xmax))/p_nrows*i + (abs(openfield_env_xmin) + abs(openfield_env_xmax))/p_nrows/2, openfield_env_ymin + (abs(openfield_env_ymin) + abs(openfield_env_ymax))/p_ncols*j + (abs(openfield_env_ymin) + abs(openfield_env_ymax))/p_ncols/2,'o', color = 'r', label=str(p_nrows*p_ncols) + " Place Cells" if i == 0 and j==0 else "")
-
-
         self.axes.plot(0,0,'o', color = 'g', markersize=10, label='Starting Position')
 
         # Add labels and legend

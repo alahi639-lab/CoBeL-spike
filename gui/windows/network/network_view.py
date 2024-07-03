@@ -55,14 +55,30 @@ class NetworkParameterWidget(QWidget):
         reset_button.clicked.connect(lambda: self.reset_network_parameters())
         self.multi_run_label = QLabel()
         self.multi_run_label.setWordWrap(True)
-        self.multi_run_label.setVisible(False)
+        self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.")
         self.multi_run_label.setStyleSheet("background-color: lightgrey")
         self.multi_run_label.setMargin(10)
 
 
-        multi_run_layout = QHBoxLayout()
+        setting_widget = QWidget()
+        multi_run_layout = QHBoxLayout(setting_widget)
         multi_run_layout.addWidget(self.multi_run_label)
-        multi_run_layout.addWidget(reset_button, alignment=Qt.AlignRight | Qt.AlignBottom)
+
+
+        #multi_run_layout.addWidget(reset_button, alignment=Qt.AlignRight | Qt.AlignBottom)
+
+        multi_run_label_scroll_area = QScrollArea()
+        multi_run_label_scroll_area.setWidgetResizable(True)
+        multi_run_label_scroll_area.setMaximumHeight(200)
+        multi_run_label_scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+        
+
+        multi_run_label_scroll_area.setWidget(setting_widget)
+
+        settings_layout = QHBoxLayout()
+        settings_layout.addWidget(multi_run_label_scroll_area)
+        settings_layout.addWidget(reset_button, alignment=Qt.AlignRight | Qt.AlignBottom)
 
 
         self.scroll_area = QScrollArea()
@@ -71,8 +87,12 @@ class NetworkParameterWidget(QWidget):
 
         self.update_network_parameters()
 
-        network_parameter_layout.addWidget(self.scroll_area)    
-        network_parameter_layout.addLayout(multi_run_layout) 
+
+
+        
+        network_parameter_layout.addWidget(self.scroll_area) 
+        network_parameter_layout.addLayout(settings_layout)   
+        #network_parameter_layout.addWidget(multi_run_label_scroll_area) 
         #network_parameter_layout.addWidget(self.multi_run_label)
         #network_parameter_layout.addWidget(reset_button, alignment=Qt.AlignRight)
         self.layout.addLayout(network_parameter_layout)
@@ -101,7 +121,8 @@ class NetworkParameterWidget(QWidget):
         self.openfield_params_model.reset_network_params()
         self.update_network_parameters()
         self.update_plot()
-        self.multi_run_label.setVisible(False)
+        self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.")
+        #self.multi_run_label.setVisible(False)
 
     def update_param_dict(self, changed_property, new_property_value, property_parent_dict, lineEdit):
 
@@ -246,7 +267,8 @@ class NetworkParameterWidget(QWidget):
                    longest_entry_length = length
 
         if len(multiple_entries) == 0:
-            self.multi_run_label.setVisible(False)
+            #self.multi_run_label.setVisible(False)
+            self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.")
             self.openfield_params_model.set_network_dicts([current_network_params])
             return
         
@@ -258,7 +280,7 @@ class NetworkParameterWidget(QWidget):
             for entry in multiple_entries:
                 if "," in str(entry[1]):
                     key_entries = entry[1].split(",")
-                    key_entries = [s.strip() for s in key_entries]
+                    key_entries = [str(s).strip() for s in key_entries]
                     if len(key_entries) >= i+1:
                         if not self.change_value(split_network_dict, entry[0], key_entries[i], entry[2]):
                             return
@@ -269,7 +291,7 @@ class NetworkParameterWidget(QWidget):
                         multi_run_text += str(entry[0]) + ": " + str(key_entries[-1] + " ; ")
                 elif ":" in str(entry[1]):
                     key_entries = [*range(int(entry[1].split(":")[0]), int(entry[1].split(":")[1]) +1 )]
-                    key_entries = [s.strip() for s in key_entries]
+                    key_entries = [str(s).strip() for s in key_entries]
                     if len(key_entries) >= i+1:
                         if not self.change_value(split_network_dict, entry[0], key_entries[i], entry[2]):
                             return
