@@ -101,8 +101,8 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.stop_listening()
         del self.trajectory_animation
         
-        self.place_cells_fr_anim.stop()
-        del self.place_cells_fr_anim
+        self.place_or_grid_cells_fr_anim.stop()
+        del self.place_or_grid_cells_fr_anim
         
         self.border_cells_fr_anim.stop()
         del self.border_cells_fr_anim
@@ -172,10 +172,11 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.start_listening_to_port()
         self.trajectory_animation.start_animation()
         
-        # Set the Firing Rate Animation for the place cells
-        self.place_cells_fr_anim = FiringRateAnimation(Neurons.PLACE, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
-        self.animationWindow.addContentToAnimation(self.place_cells_fr_anim, 0, 1)
-        self.place_cells_fr_anim.start()
+        # Set the Firing Rate Animation for the place or grid cells
+        neuron = self.place_or_grid(self.network_dicts[0])
+        self.place_or_grid_cells_fr_anim = FiringRateAnimation(neuron, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
+        self.animationWindow.addContentToAnimation(self.place_or_grid_cells_fr_anim, 0, 1)
+        self.place_or_grid_cells_fr_anim.start()
         
         # Set the Firing Rate Animation for the border cells
         self.border_cells_fr_anim = FiringRateAnimation(Neurons.BORDER, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
@@ -199,15 +200,20 @@ class MainWindow(QMainWindow):
             
             self.run_directory = os.path.join(self.data_path, folder_name_i)
             
-            self.place_cells_fr_anim.set_data_folder(self.run_directory)
-            self.border_cells_fr_anim.set_data_folder(self.run_directory)
-            self.action_cells_fr_anim.set_data_folder(self.run_directory)
-            
             # Update the path to the folder path
             self.sim_params["data_path"] = folder_path
 
             # Get the first network_dic
             network_dict = self.network_dicts.pop(0)
+            
+            # check if new network config uses grid or place cells and update the animation if neccessary
+            neuron_type = self.place_or_grid(network_dict)
+            if self.place_or_grid_cells_fr_anim.neuron_type != neuron_type:
+                self.place_or_grid_cells_fr_anim.set_neuron_type(neuron_type)
+            
+            self.place_or_grid_cells_fr_anim.set_data_folder(self.run_directory)
+            self.border_cells_fr_anim.set_data_folder(self.run_directory)
+            self.action_cells_fr_anim.set_data_folder(self.run_directory)
 
             # Save sim_params and network_params in openfield folder
             saveFile(self.sim_params, "sim_params.json")
@@ -290,7 +296,7 @@ class MainWindow(QMainWindow):
                 self.breakSection.nameButton('Return')
                 self.breakSection.addInfo()
                 self.trajectory_animation.stop_listening()
-                self.place_cells_fr_anim.stop()
+                self.place_or_grid_cells_fr_anim.stop()
                 self.border_cells_fr_anim.stop()
                 self.action_cells_fr_anim.stop()
                 self.simulation_finished = True
@@ -323,6 +329,11 @@ class MainWindow(QMainWindow):
         return max(seeds)
         
     
+    def place_or_grid(self, network_dict):
+        #TODO: implement grid cells
+        return Neurons.PLACE
+        
+    
     
     def returnFolderNum(self):
         directory_names = [x[0] for x in os.walk(self.data_path)]
@@ -345,14 +356,14 @@ class MainWindow(QMainWindow):
         if self.show_animation:
             # Deactivate animation
             self.show_animation = False
-            self.place_cells_fr_anim.stop()
+            self.place_or_grid_cells_fr_anim.stop()
             self.border_cells_fr_anim.stop()
             self.action_cells_fr_anim.stop()
             self.animationWindow.nameButton("Activate animation")
         else:
             # Activate animation
             self.show_animation = True
-            self.place_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
+            self.place_or_grid_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
             self.border_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
             self.action_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
             self.animationWindow.nameButton("Deactivate animation")

@@ -332,8 +332,8 @@ class FiringRateAnimation(QWidget):
         self.figure = Figure()
         self.canvas = FigureCanvas(self.figure)
         self.ax = self.figure.add_subplot(111)
-        self.ax.set_ylabel('Neuron IDs')
-        self.ax.set_xlabel('Time (ms)')
+        self.ax.set_ylabel('neuron IDs')
+        self.ax.set_xlabel('sim time in ms')
         
         # Create the Widget where the figure lays
         layout = QVBoxLayout()
@@ -348,6 +348,7 @@ class FiringRateAnimation(QWidget):
         self.current_sim_time_getter = current_sim_time_getter
         self.max_trial_num = max_trial_num
         self.max_fire_rate = neuron_information_dict[self.neuron_type][2]
+        self.plot_title = neuron_information_dict[self.neuron_type][3]
         
         self.current_trial_number = 1
         self.wait_for_file_time = 0.1 # time that process sleeps until it tries again if a file does not exist
@@ -366,6 +367,15 @@ class FiringRateAnimation(QWidget):
         self.update_file_paths()
         self.new_simulation_directory = True        
     
+    
+    def set_neuron_type(self, neuron_type):
+        if not isinstance(neuron_type, Neurons):
+            raise ValueError("Please specify the neuron type by passing the according enumeration object")
+        self.neuron_type = neuron_type
+        self.max_fire_rate = neuron_information_dict[self.neuron_type][2]
+        self.plot_title = neuron_information_dict[self.neuron_type][3]
+        self.update_file_paths()
+        
     
     def update_file_paths(self):
         self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", neuron_information_dict[self.neuron_type][0])
@@ -400,13 +410,15 @@ class FiringRateAnimation(QWidget):
     
     def stop(self):
         # stop animation
-        self.animation.event_source.stop()
-        self.animating = False
+        if self.animating:
+            self.animation.event_source.stop()
+            self.animating = False
         
         # notice listening thread to terminate by setting variable
-        self.listening = False
-        self.file_observe_thread.join()
-        self.file.close()
+        if self.listening:
+            self.listening = False
+            self.file_observe_thread.join()
+            self.file.close()
         
         
         
@@ -553,7 +565,6 @@ class FiringRateAnimation(QWidget):
         
         # convert to ms
         current_sim_time_in_ms = current_sim_time * 1000
-        self.ax.set_title(f"current time: {format(current_sim_time, '.2f')}")
         
         # calculate indices of bins to be plotted [a; b]
         b = current_sim_time_in_ms
@@ -575,6 +586,7 @@ class FiringRateAnimation(QWidget):
         self.colorbar = self.figure.colorbar(self.colorplot)
         self.ax.set_xlim([a_idx * self.bin_size_in_ms, b_idx * self.bin_size_in_ms])
         self.ax.set_ylim(self.neuron_ids.min() - 0.5, self.neuron_ids.max() + 0.5)
+        self.ax.set_title(self.plot_title)
                 
         return self.ax
 
@@ -582,10 +594,12 @@ class FiringRateAnimation(QWidget):
 class Neurons(Enum):
     PLACE = 1,
     BORDER = 2,
-    ACTION = 3
+    ACTION = 3,
+    GRID = 4
 
+# one entry constis of [str: population file path, str: spike data file path, int: maximum fire rate, str: plot title]
 neuron_information_dict = {
-    Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf", 700], #TODO: dynamically change maximum fire rate
-    Neurons.BORDER: ["borderID_pos.dat", "border-0.gdf", 3500],
-    Neurons.ACTION: ["actionID_dir.dat", "action-0.gdf", 400]
+    Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf", 700, "place cells firing rate"], #TODO: dynamically change maximum fire rate
+    Neurons.BORDER: ["borderID_pos.dat", "border-0.gdf", 3500, "border cells firing rate"],
+    Neurons.ACTION: ["actionID_dir.dat", "action-0.gdf", 400, "action cells firing rate"],
 }
