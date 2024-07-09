@@ -113,7 +113,7 @@ class NetworkParameterWidget(QWidget):
         self.openfield_params_model.reset_network_params()
         self.update_network_parameters()
         self.update_plot()
-        self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.")
+        self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.\n \":\" can only be used with positive, natural numbers.")
         #self.multi_run_label.setVisible(False)
 
     def update_param_dict(self, changed_property, new_property_value, property_parent_dict, lineEdit):
@@ -139,15 +139,15 @@ class NetworkParameterWidget(QWidget):
             else:
                 lineEdit.setText(str(prop[changed_property]))
                 QMessageBox.warning(self, "Warning", "Wrong Parameter Type!\nThe Value musst be of type " + str(network_param_types[changed_property]))
-        else:
+        else:          
             prop[changed_property] = new_property_value
 
         self.update_plot()
         self.create_network_dicts()
 
-    def check_type_safety(self, new_value, type):
+    def check_type_safety(self, new_value, value_type):
         try:
-            if type == bool:
+            if value_type == bool:
                 if new_value.lower() == "true":
                     new_value = True
                 elif new_value.lower() == "false":
@@ -155,7 +155,13 @@ class NetworkParameterWidget(QWidget):
                 else:
                     return False, ""
             else:
-                new_value = type(new_value)
+                if value_type != list:
+                    new_value = value_type(new_value)
+                else:
+                    new_value = list(map(int, new_value.replace("[","").replace("]","")))
+
+            print(new_value)
+
 
             return True, new_value
         except:
@@ -167,8 +173,8 @@ class NetworkParameterWidget(QWidget):
 
             if type(dictionary[key]) is dict:
                 open = False
-                if key == "place":
-                    open = True
+                #if key == "place":
+                #    open = True
                 acc_layout = self.create_accordion_widget(key, QWidget(), open)
                 self.create_full_layout_from_dict(dictionary[key], acc_layout.acc_body, parent_dict + "," + key)
 
@@ -252,15 +258,15 @@ class NetworkParameterWidget(QWidget):
             if "," in str(value) or ":" in str(value):
                 multiple_entries.append((key, value, parent_path))
                 if "," in str(value):
-                    length = len(value.split(","))
+                    length = len(str(value).split(","))
                 elif ":" in str(value) :
-                    length = int(value.split(":")[1]) - int(value.split(":")[0]) + 1
+                    length = int(str(value).split(":")[1]) - int(str(value).split(":")[0]) + 1
                 if length > longest_entry_length:
                    longest_entry_length = length
 
         if len(multiple_entries) == 0:
             #self.multi_run_label.setVisible(False)
-            self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.")
+            self.multi_run_label.setText("Use \",\" or \":\" to trigger multiple runs with different parameters.\n \":\" can only be used with positive, natural numbers.")
             self.openfield_params_model.set_network_dicts([current_network_params])
             return
         
@@ -271,7 +277,7 @@ class NetworkParameterWidget(QWidget):
             
             for entry in multiple_entries:
                 if "," in str(entry[1]):
-                    key_entries = entry[1].split(",")
+                    key_entries = str(entry[1]).split(",")
                     key_entries = [str(s).strip() for s in key_entries]
                     if len(key_entries) >= i+1:
                         if not self.change_value(split_network_dict, entry[0], key_entries[i], entry[2]):
