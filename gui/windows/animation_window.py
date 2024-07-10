@@ -74,6 +74,7 @@ class BreakSection(QWidget):
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         
         self.seed = ""
+        self.trial = ""
         self.data_dir = ""
         self.sim_time = 0
 
@@ -94,13 +95,16 @@ class BreakSection(QWidget):
         self.info.setText("")
     
         
-    def setInfo(self, seed=None, data_dir=None, current_sim_time=None):
+    def setInfo(self, seed=None, trial=None, data_dir=None, current_sim_time=None):
         if seed:
             self.seed = seed
+        if trial:
+            self.trial=trial
         if data_dir:
             self.data_dir = data_dir
         if current_sim_time:
             self.sim_time = current_sim_time
-        self.info.setText(f"sim time: {format(self.sim_time, '.2f')} ms\n" + 
+        self.info.setText(f"sim time: {format(self.sim_time, '.2f')} s\n" + 
                           f"seed: {self.seed}\n" + 
+                          f"trial: {self.trial}\n" +
                           f"data dir: {self.data_dir}\n")
