@@ -1,10 +1,22 @@
 import utils.CobelSpikeOriginalParams as OriginalParameters
 import copy
+import os
+import json
 
 class OpenfieldParams:
     def __init__(self):
         # Initialize the simulation parameters from an external source or with defaults
         self.reset_to_original_params()
+
+        if os.path.exists("network_params_spikingnet.json"):
+            with open("network_params_spikingnet.json") as json_file:
+                self.network_params = json.load(json_file)
+                self.network_param_dicts = [self.network_params]
+
+        if os.path.exists("env_params.json"):
+            with open("env_params.json") as json_file:
+                self.env_params = json.load(json_file)
+
 
     def reset_to_original_params(self):
         self.sim_params = OriginalParameters.getAllSimParameters()
@@ -16,8 +28,14 @@ class OpenfieldParams:
         self.network_params = OriginalParameters.getAllNetworkParameters()
         self.network_param_dicts = [self.network_params]
 
+        if os.path.exists("network_params_spikingnet.json"):
+            os.remove("network_params_spikingnet.json")
+
     def reset_env_params(self):
         self.env_params = OriginalParameters.getAllEnvParameters()
+
+        if os.path.exists("env_params.json"):
+            os.remove("env_params.json")
 
     def reset_sim_params(self):
         self.sim_params = OriginalParameters.getAllSimParameters()
