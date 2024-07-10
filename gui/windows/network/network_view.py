@@ -158,10 +158,7 @@ class NetworkParameterWidget(QWidget):
                 if value_type != list:
                     new_value = value_type(new_value)
                 else:
-                    new_value = list(map(int, new_value.replace("[","").replace("]","")))
-
-            print(new_value)
-
+                    new_value = [int(new_value.replace("[","").replace("]",""))]
 
             return True, new_value
         except:

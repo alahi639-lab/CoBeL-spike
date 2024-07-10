@@ -49,6 +49,22 @@ class PlotCanvas(FigureCanvas):
             for j in range(0,p_ncols):
                 self.axes.plot(openfield_env_xmin + (abs(openfield_env_xmin) + abs(openfield_env_xmax))/p_nrows*i + (abs(openfield_env_xmin) + abs(openfield_env_xmax))/p_nrows/2, openfield_env_ymin + (abs(openfield_env_ymin) + abs(openfield_env_ymax))/p_ncols*j + (abs(openfield_env_ymin) + abs(openfield_env_ymax))/p_ncols/2,'o', color = 'r', label=str(p_nrows*p_ncols) + " Place Cells" if i == 0 and j==0 else "")
 
+        g_nrows = network_params['grid']['cells_prop']['g_nrows']
+        if isinstance(g_nrows, str): 
+            if ":" in g_nrows: g_nrows = g_nrows.replace("[","").replace("]","").split(":")[0]
+            elif "," in g_nrows: g_nrows = g_nrows.replace("[","").replace("]","").split(",")[0]
+        else: g_nrows = g_nrows[0]
+        g_nrows = int(g_nrows)
+
+        g_ncols = network_params['grid']['cells_prop']['g_ncols'][0]
+        if isinstance(g_ncols, str): 
+            if ":" in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(":")[0]
+            elif "," in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(",")[0]
+        g_ncols = int(g_ncols)
+
+        for i in range(0, g_nrows):
+            for j in range(0, g_ncols):
+                self.axes.plot(openfield_env_xmin/2 + i*0.05 + j*0.05, openfield_env_ymin/2 + j*0.05, '*', color = 'y', markersize = 15, label=str(g_nrows*g_ncols) + " Grid Cells" if i == 0 and j==0 else "")
 
         self.axes.plot(0,0,'o', color = 'g', markersize=10, label='Starting Position')
 
