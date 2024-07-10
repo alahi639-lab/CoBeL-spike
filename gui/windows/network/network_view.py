@@ -137,7 +137,10 @@ class NetworkParameterWidget(QWidget):
                 prop[changed_property] = value
                 if (changed_property == "p_nrows" or changed_property == "p_ncols") and "place" in property_parent_dict: 
                     full_network_params = self.openfield_params_model.get_network_params()
-                    #full_network_params['place']['num_neurons'] = full_network_params['place']['cells_prop']['p_nrows'] * full_network_params['place']['cells_prop']['p_ncols']
+                    full_network_params['place']['num_neurons'] = full_network_params['place']['cells_prop']['p_nrows'] * full_network_params['place']['cells_prop']['p_ncols']
+                elif (changed_property == "g_nrows" or changed_property == "g_ncols") and "grid" in property_parent_dict: 
+                    full_network_params = self.openfield_params_model.get_network_params()
+                    full_network_params['grid']['num_neurons'] = full_network_params['grid']['cells_prop']['g_nrows'][0] * full_network_params['grid']['cells_prop']['g_ncols'][0]
             else:
                 lineEdit.setText(str(prop[changed_property]))
                 QMessageBox.warning(self, "Warning", "Wrong Parameter Type!\nThe Value musst be of type " + str(network_param_types[changed_property]))
@@ -347,6 +350,8 @@ class NetworkParameterWidget(QWidget):
     def change_value(self, curr_dict, key, new_value, parent_path):
         
         network_param_types = self.openfield_params_model.getAllNetworkParameterTypes()
+        grid_dict = curr_dict['grid']
+        place_dict = curr_dict['place']
 
         for d in parent_path.split(";"):
             if d == "":
@@ -359,6 +364,10 @@ class NetworkParameterWidget(QWidget):
         # print(safe,value)
         if safe:
             curr_dict[key] = value
+            if key == "p_ncols" or key == "p_nrows":
+                place_dict['num_neurons'] = place_dict['cells_prop']['p_nrows'] * place_dict['cells_prop']['p_ncols']
+            if key == "g_ncols" or key == "g_nrows":
+                grid_dict['num_neurons'] = grid_dict['cells_prop']['g_nrows'][0] * grid_dict['cells_prop']['g_ncols'][0]
             return True
         else:
             QMessageBox.warning(self, "Warning", "At least one Parameter Type is not compatible!\nAll values musst be of type " + str(network_param_types[key]) + "\nPlease change \"" +new_value+"\" to be of that type.")
