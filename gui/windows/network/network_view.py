@@ -106,6 +106,8 @@ class NetworkParameterWidget(QWidget):
         self.network_params_layout = QVBoxLayout(self.network_params_widget)
         self.network_params_layout.setAlignment(Qt.AlignTop)
 
+        self.place_num_neurons_le = None
+        self.grid_num_neurons_le = None
         self.create_full_layout_from_dict(original_network_params, self.network_params_layout, "")
         self.scroll_area.setWidget(self.network_params_widget)
 
@@ -141,6 +143,40 @@ class NetworkParameterWidget(QWidget):
                 QMessageBox.warning(self, "Warning", "Wrong Parameter Type!\nThe Value musst be of type " + str(network_param_types[changed_property]))
         else:          
             prop[changed_property] = new_property_value
+
+
+        if self.place_num_neurons_le != None:
+
+            p_nrows = self.openfield_params_model.get_network_params()['place']['cells_prop']['p_nrows']
+            if isinstance(p_nrows, str): 
+                if ":" in p_nrows: p_nrows = p_nrows.split(":")[0]
+                elif "," in p_nrows: p_nrows = p_nrows.split(",")[0]
+            p_nrows = int(p_nrows)
+
+            p_ncols = self.openfield_params_model.get_network_params()['place']['cells_prop']['p_ncols']
+            if isinstance(p_ncols, str): 
+                if ":" in p_ncols: p_ncols = p_ncols.split(":")[0]
+                elif "," in p_ncols: p_ncols = p_ncols.split(",")[0]
+            p_ncols = int(p_ncols)
+
+            self.place_num_neurons_le.setText(str(p_nrows * p_ncols))
+
+        if self.grid_num_neurons_le != None:
+
+            g_nrows = self.openfield_params_model.get_network_params()['grid']['cells_prop']['g_nrows']
+            if isinstance(g_nrows, str): 
+                if ":" in g_nrows: g_nrows = g_nrows.replace("[","").replace("]","").split(":")[0]
+                elif "," in g_nrows: g_nrows = g_nrows.replace("[","").replace("]","").split(",")[0]
+            else: g_nrows = g_nrows[0]
+            g_nrows = int(g_nrows)
+
+            g_ncols = self.openfield_params_model.get_network_params()['grid']['cells_prop']['g_ncols'][0]
+            if isinstance(g_ncols, str): 
+                if ":" in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(":")[0]
+                elif "," in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(",")[0]
+            g_ncols = int(g_ncols)
+
+            self.grid_num_neurons_le.setText(str(g_nrows * g_ncols))
 
         self.update_plot()
         self.create_network_dicts()
@@ -194,10 +230,14 @@ class NetworkParameterWidget(QWidget):
                 param_grid.addWidget(QLabel(key + ":  "), 0,0)
                 line_edit = QLineEdit(str(dictionary[key]))
                 line_edit.editingFinished.connect(lambda le = line_edit, prop = key, dictionary = parent_dict: self.update_param_dict(prop, le.text(), dictionary, le))
-                if key == "num_neurons" and (parent_dict == ",place" or parent_dict == ",grid"): 
+                if key == "num_neurons" and parent_dict == ",place":
                     line_edit.setEnabled(False)
-                param_grid.addWidget(line_edit, 0,1, alignment=Qt.AlignRight)
+                    self.place_num_neurons_le = line_edit
+                elif key == "num_neurons" and parent_dict == ",grid":
+                    line_edit.setEnabled(False)
+                    self.grid_num_neurons_le = line_edit
 
+                param_grid.addWidget(line_edit, 0,1, alignment=Qt.AlignRight)
                 param_layout.addLayout(param_grid)
                 
                 if type(parent_layout) is QWidget:
