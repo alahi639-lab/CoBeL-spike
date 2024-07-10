@@ -30,6 +30,7 @@ class MainWindow(QMainWindow):
         self.data_path = "../data/"
         self.folder_name = "run_"
         self.show_animation = True
+        self.update_sim_information_interval = 1.0 / 3
         
         self.menuBarMenus = []
         
@@ -110,6 +111,8 @@ class MainWindow(QMainWindow):
         self.action_cells_fr_anim.stop()
         del self.action_cells_fr_anim
         
+        self.stop_update_sim_info_thread()
+        
         # reset animation pause button
         self.show_animation = True
         self.animationWindow.nameButton("Deactivate animation")
@@ -172,6 +175,9 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.start_listening_to_port()
         self.trajectory_animation.start_animation()
         
+        # set callback for current sim time and seed
+        self.current_sim_time_getter = self.trajectory_animation.get_current_time
+        
         # Set the Firing Rate Animation for the place or grid cells
         neuron = self.place_or_grid(self.network_dicts[0])
         self.place_or_grid_cells_fr_anim = FiringRateAnimation(neuron, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
@@ -189,6 +195,7 @@ class MainWindow(QMainWindow):
         self.action_cells_fr_anim.start()
         
         self.simulationThread()
+        self.start_update_sim_info_thread()
     
 
     def simulation(self):
@@ -315,6 +322,33 @@ class MainWindow(QMainWindow):
         self.animation_thread.join()
 
     
+    def start_update_sim_info_thread(self):
+        self.update_sim_information = True
+        self.update_sim_thread = threading.Thread(target=self.update_sim_information_thread_callback)
+        self.update_sim_thread.daemon = True
+        self.update_sim_thread.start()
+        
+    
+    def stop_update_sim_info_thread(self):
+        self.update_sim_information = False
+        # joining not neccessary
+    
+    
+    def update_sim_information_thread_callback(self):
+        self.trial_num = 0
+        self.breakSection.setInfo(seed=self.startSeed)
+        
+        while self.update_sim_information:
+            sim_time, trial_num = self.current_sim_time_getter()
+            if trial_num != self.trial_num:
+                self.breakSection.setInfo(seed=self.retreiveCurrentSeed(), data_dir=self.run_directory, current_sim_time=sim_time)
+            else:
+                self.breakSection.setInfo(current_sim_time=sim_time)
+            self.trial_num = trial_num
+            time.sleep(self.update_sim_information_interval)
+            
+    
+    
     def retreiveCurrentSeed(self):
         if not hasattr(self, "run_directory"):
             return 0
@@ -322,16 +356,29 @@ class MainWindow(QMainWindow):
         directory_names = [x[0] for x in os.walk(self.run_directory)]
         seeds = []
         for dir_name in directory_names:
-            # check if folder os of correct structure
+            # check if folder is of correct structure
             if re.search(self.run_directory + "/agent\d+$", dir_name) is not None:
                 seed = re.search("\d+$", dir_name).group()
                 seeds.append(int(seed))
+        
+        if len(seeds) == 0:
+            return 0
         return max(seeds)
         
     
     def place_or_grid(self, network_dict):
-        #TODO: implement grid cells
-        return Neurons.PLACE
+        n_cols_place = network_dict["place"]["cells_prop"]["p_nrows"]
+        n_rows_place = network_dict["place"]["cells_prop"]["p_ncols"]
+        n_place_cells = n_cols_place * n_rows_place
+        
+        if n_place_cells > 0:
+            return Neurons.PLACE
+        else:
+            return Neurons.GRID
+        
+        n_cols_grid = network_dict["grid"]["cells_prop"]["g_nrows"]
+        n_rows_grid = network_dict["grid"]["cells_prop"]["g_ncols"]
+        
         
     
     

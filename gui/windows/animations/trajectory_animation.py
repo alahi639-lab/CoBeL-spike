@@ -351,7 +351,7 @@ class FiringRateAnimation(QWidget):
         self.plot_title = neuron_information_dict[self.neuron_type][3]
         
         self.current_trial_number = 1
-        self.wait_for_file_time = 0.1 # time that process sleeps until it tries again if a file does not exist
+        self.wait_for_file_time = 0.5 # time that process sleeps until it tries again if a file does not exist
         self.current_data_folder = None
         self.new_simulation_directory = False
         self.new_seed = False
@@ -418,7 +418,8 @@ class FiringRateAnimation(QWidget):
         if self.listening:
             self.listening = False
             self.file_observe_thread.join()
-            self.file.close()
+            if hasattr(self, "file"):
+                self.file.close()
         
         
         
@@ -427,6 +428,8 @@ class FiringRateAnimation(QWidget):
     def initialize_data_structure(self):
         self.initialized = False
         while True:
+            if not self.listening:
+                return
             try:
                 pop_data = pd.read_csv(self.pop_filepath, sep='\t', index_col=False, header=0)
                 print(f"[INFO] read population file {self.pop_filepath}")
@@ -437,7 +440,7 @@ class FiringRateAnimation(QWidget):
                 continue
                     
         self.neuron_id_offset = pop_data.id.min()
-        self.neuron_ids = np.array(pop_data.id)
+        self.neuron_ids = np.array(pop_data.id) - self.neuron_id_offset
         
         
         time_vector = np.arange(start=0., stop=self.max_sim_time, step=self.bin_size_in_ms)
@@ -460,6 +463,8 @@ class FiringRateAnimation(QWidget):
             
             # open file
             while True:
+                if not self.listening:
+                    return
                 try:
                     self.file = open(self.data_filepath, "r")
                     print(f"[INFO] observing file {self.data_filepath}")
@@ -602,4 +607,5 @@ neuron_information_dict = {
     Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf", 700, "place cells firing rate"], #TODO: dynamically change maximum fire rate
     Neurons.BORDER: ["borderID_pos.dat", "border-0.gdf", 3500, "border cells firing rate"],
     Neurons.ACTION: ["actionID_dir.dat", "action-0.gdf", 400, "action cells firing rate"],
+    Neurons.GRID: ["gridID_pos.dat", "grid-0.gdf", 700, "grid cells firing rate"]
 }

@@ -29,6 +29,8 @@ class AnimationWindow(QWidget):
         self.main_layout.addWidget(self.button_widget)
 
         self.setLayout(self.main_layout)
+        
+        
 
 
     def addContentToAnimation(self, widget: QWidget, row: int, column: int, rowSpan: int = None, columnSpan: int = None):
@@ -70,6 +72,10 @@ class BreakSection(QWidget):
         self.setLayout(self.layout)
         
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        
+        self.seed = ""
+        self.data_dir = ""
+        self.sim_time = 0
 
 
     def addEventToButton(self, event):
@@ -85,4 +91,16 @@ class BreakSection(QWidget):
     
     
     def clearInfo(self):
-        self.info.setText("")    
+        self.info.setText("")
+    
+        
+    def setInfo(self, seed=None, data_dir=None, current_sim_time=None):
+        if seed:
+            self.seed = seed
+        if data_dir:
+            self.data_dir = data_dir
+        if current_sim_time:
+            self.sim_time = current_sim_time
+        self.info.setText(f"sim time: {format(self.sim_time, '.2f')} ms\n" + 
+                          f"seed: {self.seed}\n" + 
+                          f"data dir: {self.data_dir}\n")
