@@ -53,7 +53,7 @@ class TextBoxWidget(QWidget):
         
         self.layout = QHBoxLayout()
         self.layout.addWidget(self.label)
-        self.layout.addStretch(1)  # Add stretchable space
+        #self.layout.addStretch(1)
         self.layout.addWidget(self.line_edit)
         self.setLayout(self.layout)
     
@@ -192,7 +192,6 @@ class AnalysisParameterWidget(QWidget):
     
     
     def expandAll(self):
-        print(self.file)
         for widget in self.collapsible_widgets:
             widget.expand()
     
@@ -211,7 +210,6 @@ class AnalysisParameterWidget(QWidget):
 
 
     def readFile(self):
-        print(self.file_path)
         with open(self.file_path, 'r') as f:
             self.file = json.load(f)
     
@@ -253,7 +251,7 @@ class AnalysisParameterWidget(QWidget):
             layout = QVBoxLayout()
             
             for param_name, param in value.items():
-                if type(param) in [str, float, int, list] or param is None:
+                if type(param) in [str, float, int, list, dict] or param is None:
                     widget = TextBoxWidget(param_name, param, self.file, [key, param_name], type(param))
                     self.param_widgets.append(widget)
                     layout.addWidget(widget)
@@ -261,8 +259,6 @@ class AnalysisParameterWidget(QWidget):
                     widget = CheckBoxWidget(param_name, param, self.file, [key, param_name])
                     self.param_widgets.append(widget)
                     layout.addWidget(widget)
-                else:
-                    print(type(param), param is None)
             
             widget = CollapsibleWidget(title=key, content_layout=layout)
             self.collapsible_widgets.append(widget)
