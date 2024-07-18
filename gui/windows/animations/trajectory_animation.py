@@ -22,6 +22,7 @@ class TrajectoryAnimation(QWidget):
         self.figure = Figure()
         self.canvas = FigureCanvas(self.figure)
         self.ax = self.figure.add_subplot(111)
+        self.ax.set_title("Trajectory")
         
         # Create the Widget where the figure lays
         layout = QVBoxLayout()
@@ -186,8 +187,6 @@ class TrajectoryAnimation(QWidget):
         if self.trial_change:
             self.add_goal_zone(self.ax, self.current_trial)
             self.trial_change = False
-            
-        self.ax.set_title(f"Time: {format(self.current_time, '.2f')}\nTrial: {self.current_trial}")
         
         return self.trajectory, self.start_position, self.current_position
 

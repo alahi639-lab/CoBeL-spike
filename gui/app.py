@@ -322,7 +322,7 @@ class MainWindow(QMainWindow):
         while self.update_sim_information:
             sim_time, trial_num = self.current_sim_time_getter()
             if trial_num != self.trial_num:
-                self.breakSection.setInfo(seed=self.retreiveCurrentSeed(), data_dir=self.run_directory, current_sim_time=sim_time)
+                self.breakSection.setInfo(seed=self.retreiveCurrentSeed(), trial=trial_num, data_dir=self.run_directory, current_sim_time=sim_time)
             else:
                 self.breakSection.setInfo(current_sim_time=sim_time)
             self.trial_num = trial_num
