@@ -8,6 +8,7 @@ import os
 import sys
 import json
 import re
+import numpy as np
 
 
 
@@ -18,7 +19,7 @@ from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
-from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation, Neurons
+from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation, Neurons, neuron_information_dict
 from stylesheet import stylesheet
 
 
@@ -31,6 +32,8 @@ class MainWindow(QMainWindow):
         self.folder_name = "run_"
         self.show_animation = True
         self.update_sim_information_interval = 1.0 / 3
+        self.fire_rate_animations_arrangement = [["placeholder trajectory anim",    Neurons.ACTION,     Neurons.PLACE],
+                                                 [Neurons.BORDER,                   Neurons.NOISE,               Neurons.GRID]]
         
         self.menuBarMenus = []
         
@@ -102,14 +105,7 @@ class MainWindow(QMainWindow):
         self.trajectory_animation.stop_listening()
         del self.trajectory_animation
         
-        self.place_or_grid_cells_fr_anim.stop()
-        del self.place_or_grid_cells_fr_anim
-        
-        self.border_cells_fr_anim.stop()
-        del self.border_cells_fr_anim
-        
-        self.action_cells_fr_anim.stop()
-        del self.action_cells_fr_anim
+        self.stop_all_fr_animations(delete=True)
         
         self.stop_update_sim_info_thread()
         
@@ -178,21 +174,10 @@ class MainWindow(QMainWindow):
         # set callback for current sim time and seed
         self.current_sim_time_getter = self.trajectory_animation.get_current_time
         
-        # Set the Firing Rate Animation for the place or grid cells
-        neuron = self.place_or_grid(self.network_dicts[0])
-        self.place_or_grid_cells_fr_anim = FiringRateAnimation(neuron, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
-        self.animationWindow.addContentToAnimation(self.place_or_grid_cells_fr_anim, 0, 1)
-        self.place_or_grid_cells_fr_anim.start()
+        # initialize the firing rate animations
+        self.initialize_firing_rate_animations(trial_params)
         
-        # Set the Firing Rate Animation for the border cells
-        self.border_cells_fr_anim = FiringRateAnimation(Neurons.BORDER, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
-        self.animationWindow.addContentToAnimation(self.border_cells_fr_anim, 0, 2)
-        self.border_cells_fr_anim.start()
         
-        # Set the Firing Rate Animation for the action cells
-        self.action_cells_fr_anim = FiringRateAnimation(Neurons.ACTION, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
-        self.animationWindow.addContentToAnimation(self.action_cells_fr_anim, 1, 1)
-        self.action_cells_fr_anim.start()
         
         self.simulationThread()
         self.start_update_sim_info_thread()
@@ -200,6 +185,7 @@ class MainWindow(QMainWindow):
 
     def simulation(self):
         while self.network_dicts != [] and self.simulation_thread_run:
+            
             # Get the current folder path and increment for future runs
             folder_name_i = self.folder_name + str(self.folder_num)
             folder_path = os.path.join(self.data_path, folder_name_i, "agent1")
@@ -213,14 +199,11 @@ class MainWindow(QMainWindow):
             # Get the first network_dic
             network_dict = self.network_dicts.pop(0)
             
-            # check if new network config uses grid or place cells and update the animation if neccessary
-            neuron_type = self.place_or_grid(network_dict)
-            if self.place_or_grid_cells_fr_anim.neuron_type != neuron_type:
-                self.place_or_grid_cells_fr_anim.set_neuron_type(neuron_type)
+            self.stop_all_fr_animations()
+            self.update_active_fr_animations(network_dict)
+            print(self.active_fr_animations_mask)
+            self.start_fr_animations()
             
-            self.place_or_grid_cells_fr_anim.set_data_folder(self.run_directory)
-            self.border_cells_fr_anim.set_data_folder(self.run_directory)
-            self.action_cells_fr_anim.set_data_folder(self.run_directory)
 
             # Save sim_params and network_params in openfield folder
             saveFile(self.sim_params, "sim_params.json")
@@ -303,9 +286,7 @@ class MainWindow(QMainWindow):
                 self.breakSection.nameButton('Return')
                 self.breakSection.addInfo()
                 self.trajectory_animation.stop_listening()
-                self.place_or_grid_cells_fr_anim.stop()
-                self.border_cells_fr_anim.stop()
-                self.action_cells_fr_anim.stop()
+                self.stop_all_fr_animations()
                 self.simulation_finished = True
                 break
     
@@ -363,23 +344,7 @@ class MainWindow(QMainWindow):
         
         if len(seeds) == 0:
             return 0
-        return max(seeds)
-        
-    
-    def place_or_grid(self, network_dict):
-        n_cols_place = network_dict["place"]["cells_prop"]["p_nrows"]
-        n_rows_place = network_dict["place"]["cells_prop"]["p_ncols"]
-        n_place_cells = n_cols_place * n_rows_place
-        
-        if n_place_cells > 0:
-            return Neurons.PLACE
-        else:
-            return Neurons.GRID
-        
-        n_cols_grid = network_dict["grid"]["cells_prop"]["g_nrows"]
-        n_rows_grid = network_dict["grid"]["cells_prop"]["g_ncols"]
-        
-        
+        return max(seeds)        
     
     
     def returnFolderNum(self):
@@ -403,19 +368,63 @@ class MainWindow(QMainWindow):
         if self.show_animation:
             # Deactivate animation
             self.show_animation = False
-            self.place_or_grid_cells_fr_anim.stop()
-            self.border_cells_fr_anim.stop()
-            self.action_cells_fr_anim.stop()
+            self.stop_all_fr_animations()
             self.animationWindow.nameButton("Activate animation")
         else:
             # Activate animation
             self.show_animation = True
-            self.place_or_grid_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
-            self.border_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
-            self.action_cells_fr_anim.start(seed=self.retreiveCurrentSeed(), trial=self.trajectory_animation.get_current_time()[1])
+            self.start_fr_animations()
             self.animationWindow.nameButton("Deactivate animation")
             
         self.trajectory_animation.toggle_animation()
+    
+    
+    def initialize_firing_rate_animations(self, trial_params):
+        # initializes all firing rate animation objects and places them according to self.fire_rate_animations_arrangement
+        self.fr_animation_objects = np.zeros_like(self.fire_rate_animations_arrangement).tolist()
+        self.active_fr_animations_mask = np.zeros_like(self.fire_rate_animations_arrangement).tolist()
+        for i_column, column in enumerate(self.fire_rate_animations_arrangement):
+            for i_row, neuron_type in enumerate(column):
+                if not isinstance(neuron_type, Neurons):
+                    continue
+                self.fr_animation_objects[i_column][i_row] = FiringRateAnimation(neuron_type, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
+                self.animationWindow.addContentToAnimation(self.fr_animation_objects[i_column][i_row], i_column, i_row)
+    
+    
+    def update_active_fr_animations(self, network_dict):
+        # checks the network dict which neurons are present in the simulation and updates the mask accordingly
+        for i_column, column in enumerate(self.fire_rate_animations_arrangement):
+            for i_row, neuron_type in enumerate(column):
+                if not isinstance(neuron_type, Neurons):
+                    continue
+                key = neuron_information_dict[neuron_type][4]
+                self.active_fr_animations_mask[i_column][i_row] = network_dict[key]["num_neurons"] > 0
+    
+    
+    def stop_all_fr_animations(self, delete=False):
+        # stops all animations. only set the delete argument, when returning to the main gui view. do not set it when pausing the animations!
+        for i_column, column in enumerate(self.fr_animation_objects):
+                for i_row, anim in enumerate(column):
+                    if not isinstance(anim, FiringRateAnimation):
+                        continue
+                    
+                    anim.stop()
+
+        if delete:
+            del self.fr_animation_objects
+    
+    
+    def start_fr_animations(self):
+        # starts all activations that should be active according to the mask.
+        current_seed = self.retreiveCurrentSeed()
+        current_trial = self.current_sim_time_getter()[1]
+        for i_column, column in enumerate(self.fr_animation_objects):
+                for i_row, anim in enumerate(column):
+                    if not isinstance(anim, FiringRateAnimation):
+                        continue
+                    if self.active_fr_animations_mask[i_column][i_row]:
+                        anim.start(data_folder_path=self.run_directory,seed=current_seed, trial=current_trial)
+    
     
     
 
@@ -435,4 +444,5 @@ def main():
 
 if __name__ == '__main__':
     main()
-    
+
+
