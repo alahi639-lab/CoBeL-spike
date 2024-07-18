@@ -59,7 +59,7 @@ class BreakSection(QWidget):
         self.info = QLabel("")
         self.info.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.info.setFixedSize(150, 250)
-        self.info.setAlignment(Qt.AlignCenter)
+        self.info.setAlignment(Qt.AlignLeft)
         self.layout.addWidget(self.info)
         
         self.button = QPushButton()
@@ -77,6 +77,7 @@ class BreakSection(QWidget):
         self.trial = ""
         self.data_dir = ""
         self.sim_time = 0
+        
 
 
     def addEventToButton(self, event):
@@ -87,8 +88,11 @@ class BreakSection(QWidget):
         self.button.setText(name)
     
     
-    def addInfo(self):
+    def simulation_finished(self):
         self.info.setText("The simulation is\n finished. Return\n to the main\n screen with the\n button below.")
+        self.sim_time = 0
+        self.trial = 0
+        self.data_dir = ""
     
     
     def clearInfo(self):

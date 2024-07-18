@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import QWidget, QHBoxLayout, QMainWindow, QAction, QStackedLayout, QApplication
 from PyQt5.QtGui import QIcon
+from PyQt5.QtCore import QThread, QObject, pyqtSignal as Signal, pyqtSlot as Slot
 import subprocess
 import threading
 import time
@@ -19,21 +20,42 @@ from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller
 from windows.parameter_window import ParameterWindow, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
-from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation, Neurons, neuron_information_dict
+from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation
 from stylesheet import stylesheet
 
+class Worker(QObject):
+    
+    new_network_dict_signal = Signal()
 
+    def update_animations(self):
+        self.new_network_dict_signal.emit()
 
 class MainWindow(QMainWindow):
+    work_requested = Signal()
     def __init__(self):
         super().__init__()
+        
+        # qthread is needed as a bridge between normal threads and the Qtimers of the animation
+        self.worker = Worker()
+        self.worker_thread = QThread()
+
+        self.worker.new_network_dict_signal.connect(self.update_animations)
+        
+        self.work_requested.connect(self.worker.update_animations)
+
+        # move worker to the worker thread
+        self.worker.moveToThread(self.worker_thread)
+
+        # start the thread
+        self.worker_thread.start()
         
         self.data_path = "../data/"
         self.folder_name = "run_"
         self.show_animation = True
         self.update_sim_information_interval = 1.0 / 3
-        self.fire_rate_animations_arrangement = [["placeholder trajectory anim",    Neurons.ACTION,     Neurons.PLACE],
-                                                 [Neurons.BORDER,                   Neurons.NOISE,               Neurons.GRID]]
+        # the strings need to be the same as the keys in the network dict
+        self.fire_rate_animations_arrangement = [["placeholder trajectory anim",    "place",     "border"],
+                                                 ["placeholder",                         "noise",      "grid"]]
         
         self.menuBarMenus = []
         
@@ -96,6 +118,12 @@ class MainWindow(QMainWindow):
         self.show()
         
     
+    def update_animations(self):
+        self.stop_all_fr_animations()
+        self.update_active_fr_animations(self.current_network_dict)
+        self.start_fr_animations(self.current_network_dict)
+    
+    
     def setParameterWindow(self):
         self.main_layout.setCurrentIndex(0)
         self.removeMenuBar()
@@ -106,9 +134,7 @@ class MainWindow(QMainWindow):
         del self.trajectory_animation
         
         self.stop_all_fr_animations(delete=True)
-        
-        self.stop_update_sim_info_thread()
-        
+                
         # reset animation pause button
         self.show_animation = True
         self.animationWindow.nameButton("Deactivate animation")
@@ -116,7 +142,7 @@ class MainWindow(QMainWindow):
         self.stopListening()
         if self.simulation_thread_run:       
             self.simulation_thread_run = False
-            os.killpg(os.getpgid(self.process.pid), signal.SIGKILL)
+            os.killpg(os.getpgid(self.simulation_process.pid), signal.SIGKILL)
             
         
     def setAnimationWindow(self):
@@ -162,7 +188,7 @@ class MainWindow(QMainWindow):
         self.removeMenuBar()
         self.setAnimationMenuBar()
 
-        self.folder_num = self.returnFolderNum()
+        self.folder_num = self.generateDataFolderNum()
         
         # Set the trajectory animation
         self.trajectory_animation = TrajectoryAnimation()
@@ -179,11 +205,14 @@ class MainWindow(QMainWindow):
         
         
         
-        self.simulationThread()
-        self.start_update_sim_info_thread()
+        self.startSimulationThread()
+        self.startUpdateSimInfoThread()
+        
+        
+
     
 
-    def simulation(self):
+    def simulationThread(self):
         while self.network_dicts != [] and self.simulation_thread_run:
             
             # Get the current folder path and increment for future runs
@@ -198,11 +227,11 @@ class MainWindow(QMainWindow):
 
             # Get the first network_dic
             network_dict = self.network_dicts.pop(0)
+            self.current_network_dict = network_dict
             
-            self.stop_all_fr_animations()
-            self.update_active_fr_animations(network_dict)
-            print(self.active_fr_animations_mask)
-            self.start_fr_animations()
+            self.work_requested.emit()
+            
+            
             
 
             # Save sim_params and network_params in openfield folder
@@ -210,26 +239,26 @@ class MainWindow(QMainWindow):
             saveFile(network_dict, "network_params_spikingnet.json")
             
             # Start the simulation
-            self.process = subprocess.Popen(
+            self.simulation_process = subprocess.Popen(
                 f"./run_sim_openfield_recursive.sh {self.startSeed} {self.endSeed} --skip-trial-gen",
                 shell=True,
                 text=True,
                 preexec_fn=os.setsid
             )
-            self.startListenToSimulation()
+            self.startListeningToSimulation()
             
             # Wait with further execution until the process is finished
             while True:
-                status = self.process.poll()
+                status = self.simulation_process.poll()
                 if status is not None:
                     break
         
         self.simulation_thread_run = False
     
     
-    def simulationThread(self):
+    def startSimulationThread(self):
         self.simulation_thread_run = True
-        self.simulation_thread = threading.Thread(target=self.simulation)
+        self.simulation_thread = threading.Thread(target=self.simulationThread)
         self.simulation_thread.daemon = True
         self.simulation_thread.start()
     
@@ -280,18 +309,19 @@ class MainWindow(QMainWindow):
         self.listening = True
         
         while self.listening:
-            if self.process.poll() is None:
+            if self.simulation_process.poll() is None:
                 time.sleep(0.5)
             else:
                 self.breakSection.nameButton('Return')
-                self.breakSection.addInfo()
+                self.stop_update_sim_info_thread()
+                self.breakSection.simulation_finished()
                 self.trajectory_animation.stop_listening()
                 self.stop_all_fr_animations()
                 self.simulation_finished = True
                 break
     
     
-    def startListenToSimulation(self):
+    def startListeningToSimulation(self):
         # Start listening to port for data
         self.animation_thread = threading.Thread(target=self.listenSimulation)
         self.animation_thread.daemon = True
@@ -303,7 +333,7 @@ class MainWindow(QMainWindow):
         self.animation_thread.join()
 
     
-    def start_update_sim_info_thread(self):
+    def startUpdateSimInfoThread(self):
         self.update_sim_information = True
         self.update_sim_thread = threading.Thread(target=self.update_sim_information_thread_callback)
         self.update_sim_thread.daemon = True
@@ -322,7 +352,7 @@ class MainWindow(QMainWindow):
         while self.update_sim_information:
             sim_time, trial_num = self.current_sim_time_getter()
             if trial_num != self.trial_num:
-                self.breakSection.setInfo(seed=self.retreiveCurrentSeed(), trial=trial_num, data_dir=self.run_directory, current_sim_time=sim_time)
+                self.breakSection.setInfo(seed=self.retreiveCurrentSeed(), trial=trial_num, data_dir=os.path.basename(self.run_directory), current_sim_time=sim_time)
             else:
                 self.breakSection.setInfo(current_sim_time=sim_time)
             self.trial_num = trial_num
@@ -347,7 +377,7 @@ class MainWindow(QMainWindow):
         return max(seeds)        
     
     
-    def returnFolderNum(self):
+    def generateDataFolderNum(self):
         directory_names = [x[0] for x in os.walk(self.data_path)]
         
         run_ids = []
@@ -385,7 +415,7 @@ class MainWindow(QMainWindow):
         self.active_fr_animations_mask = np.zeros_like(self.fire_rate_animations_arrangement).tolist()
         for i_column, column in enumerate(self.fire_rate_animations_arrangement):
             for i_row, neuron_type in enumerate(column):
-                if not isinstance(neuron_type, Neurons):
+                if not neuron_type in self.network_dicts[0].keys():
                     continue
                 self.fr_animation_objects[i_column][i_row] = FiringRateAnimation(neuron_type, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
                 self.animationWindow.addContentToAnimation(self.fr_animation_objects[i_column][i_row], i_column, i_row)
@@ -395,10 +425,9 @@ class MainWindow(QMainWindow):
         # checks the network dict which neurons are present in the simulation and updates the mask accordingly
         for i_column, column in enumerate(self.fire_rate_animations_arrangement):
             for i_row, neuron_type in enumerate(column):
-                if not isinstance(neuron_type, Neurons):
+                if not neuron_type in network_dict.keys():
                     continue
-                key = neuron_information_dict[neuron_type][4]
-                self.active_fr_animations_mask[i_column][i_row] = network_dict[key]["num_neurons"] > 0
+                self.active_fr_animations_mask[i_column][i_row] = network_dict[neuron_type]["num_neurons"] > 0
     
     
     def stop_all_fr_animations(self, delete=False):
@@ -414,7 +443,7 @@ class MainWindow(QMainWindow):
             del self.fr_animation_objects
     
     
-    def start_fr_animations(self):
+    def start_fr_animations(self, new_network_dict=None):
         # starts all activations that should be active according to the mask.
         current_seed = self.retreiveCurrentSeed()
         current_trial = self.current_sim_time_getter()[1]
@@ -423,6 +452,10 @@ class MainWindow(QMainWindow):
                     if not isinstance(anim, FiringRateAnimation):
                         continue
                     if self.active_fr_animations_mask[i_column][i_row]:
+                        if new_network_dict:
+                            anim.set_network_dict(new_network_dict)
+                            current_trial = 1
+                            current_seed = self.startSeed
                         anim.start(data_folder_path=self.run_directory,seed=current_seed, trial=current_trial)
     
     
@@ -444,5 +477,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 
 

@@ -106,7 +106,10 @@ class TrajectoryAnimation(QWidget):
             print(f"[CONNECTION NOT POSSIBLE] {e}")
             self.connected = False
         
-        client_socket.shutdown(socket.SHUT_RDWR)
+        try:
+            client_socket.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
     
     
     def close_connections(self):
@@ -315,7 +318,7 @@ class TrajectoryAnimation(QWidget):
 
 
 class FiringRateAnimation(QWidget):
-    def __init__(self, neuron_type, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int) -> None:
+    def __init__(self, neuron_type: str, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int) -> None:
         super().__init__()
         
         # default values
@@ -324,8 +327,6 @@ class FiringRateAnimation(QWidget):
         self.x_axis_interval_in_ms = 500
         self.neuron_type = neuron_type
         
-        if not isinstance(neuron_type, Neurons):
-            raise ValueError("Please specify the neuron type by passing the according enumeration object")
                 
         # Create the figure
         self.figure = Figure()
@@ -347,8 +348,8 @@ class FiringRateAnimation(QWidget):
         self.current_seed = start_seed
         self.current_sim_time_getter = current_sim_time_getter
         self.max_trial_num = max_trial_num
-        self.max_fire_rate = neuron_information_dict[self.neuron_type][2]
-        self.plot_title = neuron_information_dict[self.neuron_type][3]
+        self.plot_title = f"{neuron_type} cells"
+        
         
         self.current_trial_number = 1
         self.wait_for_file_time = 0.5 # time that process sleeps until it tries again if a file does not exist
@@ -359,7 +360,6 @@ class FiringRateAnimation(QWidget):
         self.initialized = False
         self.new_seed = False
         
-        self.animation = FuncAnimation(self.figure, self.update_plot, interval=self.plot_update_interval_in_ms)
         
         
     
@@ -367,11 +367,22 @@ class FiringRateAnimation(QWidget):
         # new simulation was launched
         self.current_data_folder = path
         self.update_file_paths()
+    
+    
+    def set_network_dict(self, network_dict):
+        try:
+            max_fire_rate = network_dict[self.neuron_type]["cells_prop"]["max_fr"]
+        except KeyError:
+            max_fire_rate = 300
+            print(f"[WARNING] {self.neuron_type} cell does not have a max_fr entry in the network dict. Defaulting to {max_fire_rate}")
+        if isinstance(max_fire_rate, list):
+            max_fire_rate = max_fire_rate[0]
+        self.max_fire_rate = max_fire_rate
         
     
     def update_file_paths(self):
-        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", neuron_information_dict[self.neuron_type][0])
-        self.data_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", neuron_information_dict[self.neuron_type][1])
+        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}ID_pos.dat")
+        self.data_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}-0.gdf")
     
     
     def start(self, data_folder_path, seed=None, trial=None):
@@ -387,7 +398,11 @@ class FiringRateAnimation(QWidget):
         self.animating = True
         self.ax.set_visible(True)
         if hasattr(self, "animation"):
-            self.animation.event_source.start()            
+            self.animation.resume()
+        else:
+            self.animation = FuncAnimation(self.figure, self.update_plot, interval=self.plot_update_interval_in_ms)
+            
+            
         
         
         # create new thread that reads spikes from file in background
@@ -422,7 +437,7 @@ class FiringRateAnimation(QWidget):
                 print(f"[WARNING] file \"{self.pop_filepath}\" does not exist (yet). Trying again in {self.wait_for_file_time} seconds.")
                 time.sleep(self.wait_for_file_time)
                 continue
-                    
+        
         self.neuron_id_offset = pop_data.id.min()
         self.neuron_ids = np.array(pop_data.id) - self.neuron_id_offset
         
@@ -517,7 +532,7 @@ class FiringRateAnimation(QWidget):
             return self.ax
         
         if not self.animating:
-            self.animation.event_source.stop()
+            self.animation.pause()
             self.ax.set_visible(False)
             return self.ax
         
@@ -578,19 +593,3 @@ class FiringRateAnimation(QWidget):
                 
         return self.ax
 
-
-class Neurons(Enum):
-    PLACE = 1,
-    BORDER = 2,
-    ACTION = 3,
-    GRID = 4,
-    NOISE = 5
-
-# one entry constis of [str: population file path, str: spike data file path, int: maximum fire rate, str: plot title, str: network dict key]
-neuron_information_dict = {
-    Neurons.PLACE: ["placeID_pos.dat", "place-0.gdf", 700, "place cells firing rate", "place"], #TODO: dynamically change maximum fire rate
-    Neurons.BORDER: ["borderID_pos.dat", "border-0.gdf", 3500, "border cells firing rate", "border"],
-    Neurons.ACTION: ["actionID_dir.dat", "action-0.gdf", 400, "action cells firing rate", "action"],
-    Neurons.GRID: ["gridID_pos.dat", "grid-0.gdf", 700, "grid cells firing rate", "grid"],
-    Neurons.NOISE: ["noiseID_pos.dat", "noise-0.gdf", 700, "noise cells firing rate", "noise"],
-}
