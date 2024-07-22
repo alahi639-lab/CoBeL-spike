@@ -67,7 +67,7 @@ class StartSection(QWidget):
         self.start_button.clicked.connect(event)
 
 
-class ParameterWindow(QWidget):
+class ParameterSection(QWidget):
     def __init__(self):
         super().__init__()
         
