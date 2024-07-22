@@ -16,7 +16,7 @@ from windows.analysis import analysis_view
 from windows.network import network_view
 from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller
-from windows.parameter_window import ParameterWindow, StartSection
+from windows.parameter_window import ParameterSection, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
 from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation, Neurons
 from stylesheet import stylesheet
@@ -37,11 +37,11 @@ class MainWindow(QMainWindow):
         self.setWindowTitle('CoBeL-spike')
         
         # Parameter view construction
-        self.parameterWindow = ParameterWindow()
+        self.ParameterSection = ParameterSection()
         self.startSection = StartSection()
         self.startSection.addEventToButton(self.setAnimationWindow)
         self.parameterView = QHBoxLayout()
-        self.parameterView.addWidget(self.parameterWindow)
+        self.parameterView.addWidget(self.ParameterSection)
         self.parameterView.addWidget(self.startSection)
         self.parameterWidget = QWidget()
         self.parameterWidget.setLayout(self.parameterView)
@@ -52,26 +52,26 @@ class MainWindow(QMainWindow):
         # Create simulation params in the parameter view
         self.simulation_params_view = sim_view.SimulationParameterWidget()
         self.simulation_controller = sim_controller.SimulationController(self.simulation_params_view)
-        self.parameterWindow.addContentToSimulation(self.simulation_params_view)
+        self.ParameterSection.addContentToSimulation(self.simulation_params_view)
         
         # Create network params in the parameter view
         self.network_params_view = network_view.NetworkParameterWidget(self.openfield_params_model)
-        self.parameterWindow.addContentToNetwork(self.network_params_view)
+        self.ParameterSection.addContentToNetwork(self.network_params_view)
         
         # Create environment params in paramter view
         self.environment_params_view = environment_view.EnvironmentParameterWidget(self.openfield_params_model, self.simulation_controller)
-        self.parameterWindow.addContentToEnvironment(self.environment_params_view)
+        self.ParameterSection.addContentToEnvironment(self.environment_params_view)
         
         # Create analysis params in parameter view
         self.analyis_params_view = analysis_view.AnalysisParameterWidget()
-        self.parameterWindow.addcontentToAnalysis(self.analyis_params_view)
+        self.ParameterSection.addcontentToAnalysis(self.analyis_params_view)
         
         
         # Animation view construction
         self.animationWindow = AnimationWindow()
         self.animationWindow.addEventToButton(self.toggleAnimation)
         self.breakSection = BreakSection()
-        self.breakSection.addEventToButton(self.setParameterWindow)
+        self.breakSection.addEventToButton(self.setParameterSection)
         self.animationView = QHBoxLayout()
         self.animationView.addWidget(self.animationWindow)
         self.animationView.addWidget(self.breakSection)
@@ -93,7 +93,7 @@ class MainWindow(QMainWindow):
         self.show()
         
     
-    def setParameterWindow(self):
+    def setParameterSection(self):
         self.main_layout.setCurrentIndex(0)
         self.removeMenuBar()
         self.setParameterMenuBar()
@@ -258,8 +258,8 @@ class MainWindow(QMainWindow):
 
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
         self.addAction(file_menu, "&Start simulation", "Ctrl+shift+Enter", "Start simulation", self.startSection.start_button.click)
-        self.addAction(parameter_selection_menu, "&Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.parameterWindow.nextTab)
-        self.addAction(parameter_selection_menu, "&Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.parameterWindow.prevTab)
+        self.addAction(parameter_selection_menu, "&Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.ParameterSection.nextTab)
+        self.addAction(parameter_selection_menu, "&Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.ParameterSection.prevTab)
         
         self.menuBarMenus.append(file_menu)
         self.menuBarMenus.append(parameter_selection_menu)
