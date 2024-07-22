@@ -55,7 +55,7 @@ class MainWindow(QMainWindow):
         self.update_sim_information_interval = 1.0 / 3
         # the strings need to be the same as the keys in the network dict
         self.fire_rate_animations_arrangement = [["placeholder trajectory anim",    "place",     "border"],
-                                                 ["placeholder",                         "noise",      "grid"]]
+                                                 ["action",                         "noise",      "grid"]]
         
         self.menuBarMenus = []
         

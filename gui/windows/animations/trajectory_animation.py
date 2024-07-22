@@ -381,7 +381,12 @@ class FiringRateAnimation(QWidget):
         
     
     def update_file_paths(self):
-        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}ID_pos.dat")
+        # the action cells population file has a different name than the others 
+        if self.neuron_type == "action":
+            pop_file_suffix = "ID_dir.dat"
+        else:
+            pop_file_suffix = "ID_pos.dat"
+        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}{pop_file_suffix}")
         self.data_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}-0.gdf")
     
     
