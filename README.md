@@ -574,7 +574,7 @@ then execute `nest_vars.sh` again.
 
   7. Start the GUI:
      ```bash
-     ../gui/app.py
+     python ../gui/app.py
      ```
 
 You should now see the GUI interface:
