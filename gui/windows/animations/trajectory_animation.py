@@ -318,13 +318,13 @@ class TrajectoryAnimation(QWidget):
 
 
 class FiringRateAnimation(QWidget):
-    def __init__(self, neuron_type: str, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int) -> None:
+    def __init__(self, neuron_type: str, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int, update_rate, x_axis_interval, bin_size) -> None:
         super().__init__()
         
         # default values
-        self.plot_update_interval_in_ms = 500
-        self.bin_size_in_ms = 10
-        self.x_axis_interval_in_ms = 500
+        self.plot_update_interval_in_ms = update_rate
+        self.bin_size_in_ms = bin_size
+        self.x_axis_interval_in_ms = x_axis_interval
         self.neuron_type = neuron_type
         
                 
