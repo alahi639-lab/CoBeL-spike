@@ -28,6 +28,7 @@
     "format": ["pdf"],
     "title": true,
     "legend_loc": "out",
+    "ticksize": 10.0,
     "show_obstacle": true,
     "show_velocity": true,
     "subplot":{
@@ -41,6 +42,7 @@
         "format": ["pdf"],
         "title": true,
         "legend_loc": "out",
+        "ticksize": 10.0,
         "show_obstacle": true
     } 
 },

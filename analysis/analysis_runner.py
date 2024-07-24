@@ -125,6 +125,7 @@ def main():
             formats=config["TRAJECTORY"]["format"], 
             title=config["TRAJECTORY"]["title"], 
             legend_loc=config["TRAJECTORY"]["legend_loc"],
+            ticksize = config["TRAJECTORY"]["ticksize"],
             show_obstacle=config["TRAJECTORY"]["show_obstacle"],
             show_velocity=config["TRAJECTORY"]["show_velocity"]
         )
@@ -138,6 +139,7 @@ def main():
             formats = config["TRAJECTORY"]["subplot"]["format"], 
             title = config["TRAJECTORY"]["subplot"]["title"], 
             legend_loc = config["TRAJECTORY"]["subplot"]["legend_loc"],
+            ticksize = config["TRAJECTORY"]["subplot"]["ticksize"],
             show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"],
             show_velocity=config["TRAJECTORY"]["subplot"]["show_velocity"]
         )

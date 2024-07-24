@@ -476,7 +476,7 @@ class PositionFile():
             self.ig_traj[tr]['eg2'] = self.pos_xy[ig_end:tmp.index[-1]] #Extragoal path 2 (after reaching second goal)   
 
     
-    def _create_trajectory(self, tr, ax, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small"):
+    def _create_trajectory(self, tr, ax, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small", ticksize=10.0):
         tmp = self.grp_data.get_group(tr)
         rat_pos = tmp.to_numpy()[:, 2:]
         
@@ -490,8 +490,8 @@ class PositionFile():
         ax.set_ylim(self.vert_lim)
 
         # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
-        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
-        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab, fontsize=ticksize)
+        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab, fontsize=ticksize)
         
         if title is not None:
             ax.set_title(title, fontsize=titlesize)
@@ -513,7 +513,7 @@ class PositionFile():
             ax.legend(loc='center right', bbox_to_anchor=(-0.1, 0.5), fontsize=legendsize)
     
 
-    def _create_velocity_trajectory(self, tr, ax, fig, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small"):
+    def _create_velocity_trajectory(self, tr, ax, fig, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small", ticksize=10.0):
         colors = plt.cm.get_cmap('Blues')(np.linspace(0.5, 1.0, 1024))
         cmap = LinearSegmentedColormap.from_list('truncated_blues', colors)
 
@@ -548,8 +548,8 @@ class PositionFile():
         ax.set_ylim(self.vert_lim)
 
         # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
-        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
-        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab, fontsize=ticksize)
+        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab, fontsize=ticksize)
         
         if title is not None:
             ax.set_title(title, fontsize=titlesize)
@@ -594,7 +594,7 @@ class PositionFile():
         self.norm = plt.Normalize(self.velocity_file['velocity'].min(), self.velocity_file['velocity'].quantile(quantile))
     
     # Note: Must receive a *list* of formats, even if only a single element is contained
-    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True, show_velocity=True):
+    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', ticksize=10.0, show_obstacle=True, show_velocity=True):
 
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
@@ -615,9 +615,9 @@ class PositionFile():
 
                 fig, ax = plt.subplots()
                 if show_velocity:
-                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc)
+                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
                 else:
-                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc)
+                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
                 fig.tight_layout()
                 
                 for frm in formats:
@@ -646,9 +646,9 @@ class PositionFile():
                     traj_title = f"Trial:{tr}"
                 
                 if show_velocity:
-                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc)
+                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
                 else:
-                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc)
+                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
             fig.tight_layout()
             
             for frm in formats:
