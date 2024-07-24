@@ -15,6 +15,7 @@ RUN	TZ=Europe/Berlin &&\
 	git clone https://github.com/INCF/MUSIC.git &&\
 	git clone https://github.com/bghazinouri/python-gymz.git &&\
 	git clone https://github.com/bghazinouri/music-adapters.git &&\
+	git clone https://github.com/bghazinouri/gym_env &&\
 	wget https://github.com/nest/nest-simulator/archive/v2.20.0.tar.gz &&\
 	tar -xzvf v2.20.0.tar.gz nest-simulator-2.20.0 &&\
 #Install MUSIC
@@ -41,9 +42,9 @@ RUN	TZ=Europe/Berlin &&\
 	make -j4 &&\ 
 	make install &&\
 #Install gym-open field and gymz
-	cd ../../gym_env/gym-openfield &&\
+	cd ../gym_env/gym-openfield &&\
 	pip install -e . &&\
-	cd ../../packages &&\
+	cd ../.. &&\
 	cd python-gymz &&\
 	pip install -e . &&\
 	cd .. &&\

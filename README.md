@@ -29,37 +29,13 @@ Step-by-step instructions on how to install CoBel-spike.
 <details>
   <summary>Manual Installation </summary>
 
-0- Make sure that you have already installed the follow dependencies:
-
+0- Make sure that all the dependencies are installed. Run
 ```bash
-$ sudo apt install -y \
-cython \
-libgsl-dev \
-libltdl-dev \
-libncurses-dev \
-libreadline-dev \
-openmpi-bin \
-libopenmpi-dev
-
-$ sudo apt-get install ffmpeg
-$ sudo apt install pkg-config libjsoncpp-dev libzmq3-dev libblas-dev
+./install/check_packages.sh
 ```
+to see if you have any missing dependencies. The currently supported versions of ubuntu are: 20.04, 22.04 and 24.04    
 
-Make also sure you have Python3.8 installed if you are not using a conda environment.     
-
-1- Creation of virtual environments: You can create either a conda environment or a python environment.
-
-Create a conda environment using the `environment.yml`:
-
-```bash
-$ conda env create --file <path_to_repo>/install/environment.yml python=3.8
-```
-
-and `activate` to this environment before continuing with step 2:
-
-```bash
-$ conda activate cobel-spike
-```
+1- Creation of python environment:
 
 Create a python environment using the `environment.txt`:
 
@@ -109,11 +85,11 @@ The installation instruction is in README.rst. Make sure that you have all depen
 required installed (you will find them on top of the installation instruction page).
 
 
-5- Install the "openfield" environemnt. To do this, you should execute the
+5- Install the "openfield" environment. Download the environment [here](https://github.com/bghazinouri/gym_env). After that you should execute the
 following commands in your terminal:
 
 ```bash
-$ cd <path_to_repo>/gym_env/gym-openfield
+$ cd <path_to_gym_env>/gym-openfield
 $ pip install -e .
 ```
 
@@ -209,13 +185,17 @@ If required, provide the Git username and password.
 
 <details>
   <summary>Installation with Shell Script</summary>
-1- Get Python3.8
+1- Clone this repository
 
-2- Clone this repository
+2- Navigate to the install directory of this repository
 
-3- Navigate to the install directory of this repository
+3- Make sure that all needed dependencies are installed. Run
+```bash
+./check_packages
+```
+Install missing dependencies.
 
-3- Run following script
+4- Run following script to install CoBeL-spike:
 
 ```bash
 $ ./install.sh
@@ -537,8 +517,9 @@ then execute `nest_vars.sh` again.
 Current members:       
 - Amany Omar ([amany.omar@rub.de](mailto:amany.omar@rub.de))
 - Behnam Ghazinouri ([behnam.ghazinouri@rub.de](mailto:behnam.ghazinouri@rub.de))
+- Julia Pronoza ([julia.pronoza@ini.rub.de](mailto:julia.pronoza@ini.rub.de))
 - Masud Ehsani ([masud.ehsani@rub.de](mailto:masud.ehsani@rub.de))
-- Paul Adler ([paul.adler@rub.de](mailto:paul.adler@rub.de))
+- Paul Adler ([paul.adler@ini.rub.de](mailto:paul.adler@ini.rub.de))
 
 Former members:
 - Amit Pal
