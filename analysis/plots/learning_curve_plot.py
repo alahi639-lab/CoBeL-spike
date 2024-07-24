@@ -7,13 +7,12 @@ import string
 
 
 
-def load_filtered_data(data_path, a_plus, a_minus, p_sigma, p_ncols, fr_noise):
+def load_filtered_data(data_path, df_spec):
     df = pd.read_csv(data_path, sep="\t")
-    df = df.loc[df["A_plus"]==a_plus]
-    df = df.loc[df['A_minus']==a_minus]
-    df = df.loc[df['p_sigma']==p_sigma]
-    df = df.loc[df['p_ncols']==p_ncols]
-    df = df.loc[df['fr_noise']==fr_noise]
+
+    for key, value in df_spec.items():
+        df = df.loc[df[key]==value]
+
     return df
 
 
@@ -21,11 +20,11 @@ def createTitle(df, base):
     a_minus = df['A_minus'].unique()[0]
     sigma_pc = df['p_sigma'].unique()[0]
     N_pc = df['p_ncols'].unique()[0]
-    omega_nc = df['fr_noise'].unique()[0]
+    omega_ng = df['fr_noise'].unique()[0]
 
     first_line = f"Symmetric STDP" if a_minus < 0 else f"$\\bf{{Asymmetric}}$" + " " + f"$\\bf{{STDP}}$"
     second_line = f"$\\mathbf{{\sigma_{{PC}} = {sigma_pc} m, N_{{PC}} = {N_pc}^2}}$" if sigma_pc != base['p_sigma'] else f"$\sigma_{{PC}} = {sigma_pc} m, N_{{PC}} = {N_pc}^2$"
-    third_line = f"$\\mathbf{{\\Omega_{{NC}}={omega_nc}}}$" if omega_nc != base['fr_noise'] else f"$\Omega_{{NC}}=${omega_nc}"
+    third_line = f"$\\mathbf{{\\Omega_{{NG}}={omega_ng}}}$" if omega_ng != base['fr_noise'] else f"$\Omega_{{NG}}=${omega_ng}"
     
     return first_line + '\n' + second_line + '\n' + third_line
 
@@ -74,10 +73,10 @@ def add_legend(ax):
     ax.legend(loc='upper right', fancybox=True, shadow=True, ncol=1)
 
 df_specs = [
-    {'a_plus': 0.1, 'a_minus': -0.1, 'p_sigma': 0.2, 'p_ncols': 21, 'fr_noise': 0},
-    {'a_plus': 0.1, 'a_minus': 0.1, 'p_sigma': 0.2, 'p_ncols': 21, 'fr_noise': 0},
-    {'a_plus': 0.1, 'a_minus': -0.1, 'p_sigma': 0.04, 'p_ncols': 101, 'fr_noise': 0},
-    {'a_plus': 0.1, 'a_minus': -0.1, 'p_sigma': 0.2, 'p_ncols': 21, 'fr_noise': 2000},
+    {'A_plus': 0.1, 'A_minus': -0.1, 'p_sigma': 0.2, 'p_ncols': 21, 'fr_noise': 0},
+    {'A_plus': 0.1, 'A_minus': 0.1, 'p_sigma': 0.2, 'p_ncols': 21, 'fr_noise': 0},
+    {'A_plus': 0.1, 'A_minus': -0.1, 'p_sigma': 0.04, 'p_ncols': 101, 'fr_noise': 0},
+    {'A_plus': 0.1, 'A_minus': -0.1, 'p_sigma': 0.2, 'p_ncols': 21, 'fr_noise': 2000},
 ]
 
 ylims = {
@@ -93,7 +92,7 @@ yticks = {
 }
 
 
-data_path = "summary_beh_dataframe.csv"
+data_path = "summary_beh_dataframe_final_0.3.csv"
 merging_columns = ['trial', 'p_ncols', 'p_sigma', 'A_plus', 'p_max_fr', 'goal_size1', 'goal_x', 'goal_y', 'trial_switch', 'with_trial_switch']
 rows = [r'$\tau$[s]', 'minimum distance [m]','DTW']
 label_letters = ['A', 'B', 'C', 'D']
@@ -110,7 +109,11 @@ for i, row in enumerate(rows):
     axes[i, 0].set_ylabel(row)
 
 for i, df_spec in enumerate(df_specs):
-    df = load_filtered_data(data_path, df_spec['a_plus'], df_spec['a_minus'], df_spec['p_sigma'], df_spec['p_ncols'], df_spec['fr_noise'])
+    df = load_filtered_data(data_path, df_spec)
+
+    if df.empty:
+        print(f"There is no data in {data_path} for {df_spec}")
+        continue
     
     title = createTitle(df, df_specs[0])
 
