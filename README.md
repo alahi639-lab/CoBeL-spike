@@ -40,9 +40,10 @@ to see if you have any missing dependencies. The currently supported versions of
 Create a python environment using the `environment.txt`:
 
 ```bash
-$ python3.8 -m venv <path_to_dependencies>/cobel
-$ source <path_to_dependencies>/cobel/bin/activate
-$ pip install -r <path_to_repo>/install/environment.txt
+python3.8 -m venv <path_to_dependencies>/cobel
+source <path_to_dependencies>/cobel/bin/activate
+pip install pip==20.0.2 wheel==0.37.1 setuptools==44.0.0 
+pip install -r <path_to_repo>/install/environment.txt
 ```
 2- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
 the instructions provided in the README file there.
@@ -196,10 +197,15 @@ If required, provide the Git username and password.
 Install missing dependencies.
 
 4- Run following script to install CoBeL-spike:
-
 ```bash
-$ ./install.sh
+./install.sh
 ```
+5- Activate the virtual enviorenment and source the path variables in the *openfield* directory of this repository:
+```bash
+source source_paths.sh
+```
+You have to run this command in every new terminal session or add this command in the bashrc.
+
 </details>
 
 

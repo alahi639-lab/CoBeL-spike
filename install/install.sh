@@ -20,15 +20,10 @@ ESCAPED=$(pwd | sed 's/\//\\\//g')
 
 echo "installing the cobel toolchain in $BASEDIR"
 
-# wheel has to be installed beforhand so all the dependencies can install without error
 mkdir cobel
 python3.8 -m venv ./cobel/
 . $BASEDIR/cobel/bin/activate
-pip install wheel==0.37.1
-
-## clone the cobel spike repository
-#git clone git@gitlab.ruhr-uni-bochum.de:cns/1-frameworks/cobel-spike.git 
-# install the repository's dependencies
+pip install pip==20.0.2 wheel==0.37.1 setuptools==44.0.0 # installed beforhand so all the dependencies can install without error
 pip install --no-cache-dir -r $REPOSDIR/install/environment.txt
 
 

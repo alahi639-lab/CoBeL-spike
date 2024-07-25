@@ -14,7 +14,7 @@ check_package() {
     fi
 
     if "$print_output"; then
-        echo -e "\e[31mPackage '$package_name' is NOT installed.\e[0m"
+        echo -e "\e[31mPackage '$package_name' is NOT installed with apt. Either install '$package_name' with apt or make sure that you have installed '$package_name' with other installation methods.\e[0m"
     fi
     return 0
 }
