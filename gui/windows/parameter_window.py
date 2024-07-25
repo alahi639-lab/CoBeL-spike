@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QMainWindow, QLineEdit, QLabel, QScrollArea, QTabWidget, QSizePolicy, QAction, QMessageBox
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QPushButton, QLineEdit, QScrollArea, QTabWidget, QSizePolicy, QMessageBox
 from PyQt5.QtCore import Qt
      
 
@@ -110,6 +110,7 @@ class ParameterSection(QWidget):
             self.env_widget.update_plot()
         elif i == 2:
             self.content_widget.update_plot()
+    
     
     def addContentToSimulation(self, widget:QWidget):
         self.simulation_parameter_area.setWidget(widget)

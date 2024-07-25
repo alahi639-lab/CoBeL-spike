@@ -64,7 +64,7 @@ class OpenFieldEnv(gym.Env):
         self.f_tr_time_rew.write('trial\ttime\treward\n')
         
         self.host = socket.gethostname()
-        self.port = 42069
+        self.port = 41111
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.socket.settimeout(5)

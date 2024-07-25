@@ -11,7 +11,6 @@ import time
 import numpy as np
 import pandas as pd
 import math
-from enum import Enum
 
 
 class TrajectoryAnimation(QWidget):
@@ -53,7 +52,7 @@ class TrajectoryAnimation(QWidget):
         
         # Create socket object
         self.host = socket.gethostname()
-        self.port = 42069
+        self.port = 41111
         
         self.ports_opened = False
         self.animation_running = False
@@ -170,7 +169,6 @@ class TrajectoryAnimation(QWidget):
     
     
     def update_plot(self, _):
-
         self.x_data.extend(self.x_container.copy())
         self.x_container = []
 
