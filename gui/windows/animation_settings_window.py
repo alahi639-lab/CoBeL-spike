@@ -18,6 +18,8 @@ class GUISettingsPopUpWindow(QWidget):
         self.update_rate_key = "update_rate"
         self.sim_time_interval_key = "sim_time_interval"
         
+        self.setWindowTitle("animation settings")
+        
         title_label = QLabel("Set which neuron types you would like to be included at which position. Your input has to match the neuron type's key in the network dict. If you want to leave some animations empty, just input anything that is not a key", self)
         title_label.setWordWrap(True)
         main_layout.addWidget(title_label)
