@@ -1,9 +1,0 @@
-[from]
-binary=./send.py
-np=1
-
-[to]
-binary=./receive.py
-np=1
-
-from.p_out -> to.p_in[2]

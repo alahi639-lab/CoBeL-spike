@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import QWidget, QHBoxLayout, QMainWindow, QAction, QStackedLayout, QApplication
 from PyQt5.QtGui import QIcon
-from PyQt5.QtCore import QThread, QObject, pyqtSignal as Signal, pyqtSlot as Slot
+from PyQt5.QtCore import QThread, QObject, pyqtSignal as Signal
 import subprocess
 import threading
 import time
@@ -209,15 +209,10 @@ class MainWindow(QMainWindow):
         # initialize the firing rate animations
         self.initialize_firing_rate_animations(trial_params)
         
-        
-        
         self.startSimulationThread()
         self.startUpdateSimInfoThread()
         
-        
-
-    
-
+            
     def simulationThread(self):
         while self.network_dicts != [] and self.simulation_thread_run:
             
@@ -237,9 +232,6 @@ class MainWindow(QMainWindow):
             
             self.work_requested.emit()
             
-            
-            
-
             # Save sim_params and network_params in openfield folder
             saveFile(self.sim_params, "sim_params.json")
             saveFile(network_dict, "network_params_spikingnet.json")
@@ -327,24 +319,23 @@ class MainWindow(QMainWindow):
                 time.sleep(0.5)
             else:
                 self.breakSection.nameButton('Return')
-                self.stop_update_sim_info_thread()
                 self.breakSection.simulation_finished()
+                self.stop_update_sim_info_thread()
                 self.trajectory_animation.stop_listening()
                 self.stop_all_fr_animations()
-                self.simulation_finished = True
                 break
     
     
     def startListeningToSimulation(self):
         # Start listening to port for data
-        self.animation_thread = threading.Thread(target=self.listenSimulation)
-        self.animation_thread.daemon = True
-        self.animation_thread.start()
+        self.listening_thread = threading.Thread(target=self.listenSimulation)
+        self.listening_thread.daemon = True
+        self.listening_thread.start()
     
     
     def stopListening(self):
         self.listening = False
-        self.animation_thread.join()
+        self.listening_thread.join()
 
     
     def startUpdateSimInfoThread(self):
@@ -372,7 +363,6 @@ class MainWindow(QMainWindow):
             self.trial_num = trial_num
             time.sleep(self.update_sim_information_interval)
             
-    
     
     def retreiveCurrentSeed(self):
         if not hasattr(self, "run_directory"):

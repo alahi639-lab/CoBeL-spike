@@ -31,8 +31,6 @@ class AnimationWindow(QWidget):
         self.setLayout(self.main_layout)
         
         
-
-
     def addContentToAnimation(self, widget: QWidget, row: int, column: int, rowSpan: int = None, columnSpan: int = None):
         if rowSpan is None and columnSpan is None:
             self.layout.addWidget(widget, row, column)
@@ -78,7 +76,6 @@ class BreakSection(QWidget):
         self.data_dir = ""
         self.sim_time = 0
         
-
 
     def addEventToButton(self, event):
         self.button.clicked.connect(event)

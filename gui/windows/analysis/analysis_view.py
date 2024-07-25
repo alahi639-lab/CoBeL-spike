@@ -26,8 +26,10 @@ class CheckBoxWidget(QWidget):
         self.layout.addWidget(self.checkbox)
         self.setLayout(self.layout)
     
+    
     def update(self):
         self.file[self.keys[0]][self.keys[1]] = self.checkbox.isChecked()
+    
     
     def set_value(self, state):
         self.state = state
@@ -99,15 +101,7 @@ class TextBoxWidget(QWidget):
                 self.file[self.keys[0]][self.keys[1]] = str(self.line_edit.text())
             except:
                 self.correct_type = False
-    
-    
-    def return_content(self):
-        if self.type_f is None:
-            return self.content
-        return self.type_f(self.content)
-    
-    def return_name(self):
-        return self.name
+
     
     def set_value(self, text):
         self.content = text
@@ -204,9 +198,8 @@ class AnalysisParameterWidget(QWidget):
     def setAnalysisFile(self):
         if os.path.exists(self.path_analysis_file):
             self.file_path = self.path_analysis_file
-            return
-
-        self.file_path = self.path_analysis_file_orig
+        else:
+            self.file_path = self.path_analysis_file_orig
 
 
     def readFile(self):
