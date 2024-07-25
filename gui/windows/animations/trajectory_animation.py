@@ -316,13 +316,13 @@ class TrajectoryAnimation(QWidget):
 
 
 class FiringRateAnimation(QWidget):
-    def __init__(self, neuron_type: str, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int) -> None:
+    def __init__(self, neuron_type: str, start_seed: int, end_seed: int, max_sim_time: float, current_sim_time_getter, max_trial_num: int, update_rate, x_axis_interval, bin_size) -> None:
         super().__init__()
         
         # default values
-        self.plot_update_interval_in_ms = 500
-        self.bin_size_in_ms = 10
-        self.x_axis_interval_in_ms = 500
+        self.plot_update_interval_in_ms = update_rate
+        self.bin_size_in_ms = bin_size
+        self.x_axis_interval_in_ms = x_axis_interval
         self.neuron_type = neuron_type
         
                 
@@ -379,7 +379,12 @@ class FiringRateAnimation(QWidget):
         
     
     def update_file_paths(self):
-        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}ID_pos.dat")
+        # the action cells population file has a different name than the others 
+        if self.neuron_type == "action":
+            pop_file_suffix = "ID_dir.dat"
+        else:
+            pop_file_suffix = "ID_pos.dat"
+        self.pop_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}{pop_file_suffix}")
         self.data_filepath = os.path.join(self.current_data_folder, f"agent{self.current_seed}", f"{self.neuron_type}-0.gdf")
     
     

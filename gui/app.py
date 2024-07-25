@@ -20,6 +20,7 @@ from windows.environment import environment_view
 from windows.simulation import sim_view, sim_controller
 from windows.parameter_window import ParameterSection, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
+from windows.animation_settings_window import GUISettingsPopUpWindow
 from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation
 from stylesheet import stylesheet
 
@@ -51,11 +52,10 @@ class MainWindow(QMainWindow):
         
         self.data_path = "../data/"
         self.folder_name = "run_"
+        self.gui_settings_json_path = "gui_animation_settings.json"
         self.show_animation = True
         self.update_sim_information_interval = 1.0 / 3
-        # the strings need to be the same as the keys in the network dict
-        self.fire_rate_animations_arrangement = [["placeholder trajectory anim",    "place",     "border"],
-                                                 ["placeholder",                         "noise",      "grid"]]
+        
         
         self.menuBarMenus = []
         
@@ -265,15 +265,23 @@ class MainWindow(QMainWindow):
         # Create File menu
         file_menu = self.menuBar().addMenu('&File')
         parameter_selection_menu = self.menuBar().addMenu('&Parameter selection')
+        animation_menu = self.menuBar().addMenu("&Animation")
 
         self.addAction(file_menu, "&Quit", "Ctrl+Q", "Exit application", self.close)
         self.addAction(file_menu, "&Start simulation", "Ctrl+shift+Enter", "Start simulation", self.startSection.start_button.click)
         self.addAction(parameter_selection_menu, "&Switch to next parameter section", "CTRL+shift+right", "Next parameter selection", self.ParameterSection.nextTab)
         self.addAction(parameter_selection_menu, "&Switch to previous parameter section", "CTRL+shift+left", "Previous parameter selection", self.ParameterSection.prevTab)
         
+        self.addAction(animation_menu, "&Settings", "Ctrl+A", "Open animation settings", self.show_new_window)
+        
         self.menuBarMenus.append(file_menu)
         self.menuBarMenus.append(parameter_selection_menu)
+        self.menuBarMenus.append(animation_menu)
     
+    
+    def show_new_window(self):
+        self.w = GUISettingsPopUpWindow(self.gui_settings_json_path)
+        self.w.show()
     
     def setAnimationMenuBar(self):
         file_menu = self.menuBar().addMenu('&File')
@@ -407,13 +415,26 @@ class MainWindow(QMainWindow):
     
     def initialize_firing_rate_animations(self, trial_params):
         # initializes all firing rate animation objects and places them according to self.fire_rate_animations_arrangement
+        
+        # read settings file
+        self.original_json_path = os.path.join("original_params/", f"original_{self.gui_settings_json_path}")
+        if os.path.exists(self.gui_settings_json_path):
+            with open(self.gui_settings_json_path) as json_file:
+                GUI_settings_json = json.load(json_file)
+        elif os.path.exists(self.original_json_path):
+            with open(self.original_json_path) as json_file:
+                GUI_settings_json = json.load(json_file)
+        
+        self.fire_rate_animations_arrangement = GUI_settings_json["animations"]
+        
+        
         self.fr_animation_objects = np.zeros_like(self.fire_rate_animations_arrangement).tolist()
         self.active_fr_animations_mask = np.zeros_like(self.fire_rate_animations_arrangement).tolist()
         for i_column, column in enumerate(self.fire_rate_animations_arrangement):
             for i_row, neuron_type in enumerate(column):
                 if not neuron_type in self.network_dicts[0].keys():
                     continue
-                self.fr_animation_objects[i_column][i_row] = FiringRateAnimation(neuron_type, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1])
+                self.fr_animation_objects[i_column][i_row] = FiringRateAnimation(neuron_type, self.startSeed, self.endSeed, self.sim_params["simtime"], self.trajectory_animation.get_current_time, trial_params["trial_num"].to_numpy()[-1], GUI_settings_json["update_rate"], GUI_settings_json["sim_time_interval"], GUI_settings_json["bin_size"])
                 self.animationWindow.addContentToAnimation(self.fr_animation_objects[i_column][i_row], i_column, i_row)
     
     
