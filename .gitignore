@@ -19,7 +19,7 @@ openfield/network_params_spikingnet.json
 openfield/env_params.json
 openfield/nest_openfield.music
 openfield/analysis_config.json
-openfield/gui_animation_settings.json
+gui/gui_animation_settings.json
 
 
 # Spyder and Jupyter related files

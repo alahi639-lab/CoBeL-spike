@@ -9,11 +9,11 @@ class GUISettingsPopUpWindow(QWidget):
     This "window" is a QWidget. If it has no parent, it
     will appear as a free-floating window as we want.
     """
-    def __init__(self, json_path):
+    def __init__(self, json_path, orig_json_path):
         super().__init__()
         main_layout = QVBoxLayout()
         self.json_path = json_path
-        self.original_json_path = os.path.join("original_params/", f"original_{self.json_path}")
+        self.original_json_path = orig_json_path
         self.animation_arrangement_key = "animations"
         self.update_rate_key = "update_rate"
         self.sim_time_interval_key = "sim_time_interval"

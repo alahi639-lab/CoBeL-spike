@@ -21,7 +21,7 @@ from windows.simulation import sim_view, sim_controller
 from windows.parameter_window import ParameterSection, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
 from windows.animation_settings_window import GUISettingsPopUpWindow
-from gui.windows.animations.Animations import TrajectoryAnimation, FiringRateAnimation
+from windows.animations.Animations import TrajectoryAnimation, FiringRateAnimation
 from stylesheet import stylesheet
 
 class Worker(QObject):
@@ -52,7 +52,8 @@ class MainWindow(QMainWindow):
         
         self.data_path = "../data/"
         self.folder_name = "run_"
-        self.gui_settings_json_path = "gui_animation_settings.json"
+        self.gui_settings_json_path = "../gui/gui_animation_settings.json"
+        self.original_gui_settings_json_path = "../gui/original_gui_animation_settings.json"
         self.show_animation = True
         self.update_sim_information_interval = 1.0 / 3
         
@@ -305,7 +306,7 @@ class MainWindow(QMainWindow):
     
     
     def show_new_window(self):
-        self.w = GUISettingsPopUpWindow(self.gui_settings_json_path)
+        self.w = GUISettingsPopUpWindow(self.gui_settings_json_path, self.original_gui_settings_json_path)
         self.w.show()
     
     def setAnimationMenuBar(self):

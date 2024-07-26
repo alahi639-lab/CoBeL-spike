@@ -1,0 +1,17 @@
+{
+  "animations": [
+    [
+      "agent trajectory",
+      "place",
+      "nothing"
+    ],
+    [
+      "placeholder",
+      "action",
+      "grid"
+    ]
+  ],
+  "update_rate": 600,
+  "sim_time_interval": 500,
+  "bin_size": 50
+}
