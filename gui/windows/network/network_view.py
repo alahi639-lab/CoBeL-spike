@@ -173,7 +173,7 @@ class NetworkParameterWidget(QWidget):
             else: g_nrows = g_nrows[0]
             g_nrows = int(g_nrows)
 
-            g_ncols = self.openfield_params_model.get_network_params()['grid']['cells_prop']['g_ncols'][0]
+            g_ncols = self.openfield_params_model.get_network_params()['grid']['cells_prop']['g_ncols']
             if isinstance(g_ncols, str): 
                 if ":" in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(":")[0]
                 elif "," in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(",")[0]

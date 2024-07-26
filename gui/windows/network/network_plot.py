@@ -56,10 +56,11 @@ class PlotCanvas(FigureCanvas):
         else: g_nrows = g_nrows[0]
         g_nrows = int(g_nrows)
 
-        g_ncols = network_params['grid']['cells_prop']['g_ncols'][0]
+        g_ncols = network_params['grid']['cells_prop']['g_ncols']
         if isinstance(g_ncols, str): 
             if ":" in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(":")[0]
             elif "," in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(",")[0]
+        else: g_ncols = g_ncols[0]
         g_ncols = int(g_ncols)
 
         for i in range(0, g_nrows):
