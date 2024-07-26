@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QHBoxLayout, QMainWindow, QAction, QStackedLayout, QApplication
+from PyQt5.QtWidgets import QWidget, QHBoxLayout, QMainWindow, QAction, QStackedLayout, QApplication, QMessageBox
 from PyQt5.QtGui import QIcon
 from PyQt5.QtCore import QThread, QObject, pyqtSignal as Signal
 import subprocess
@@ -21,7 +21,7 @@ from windows.simulation import sim_view, sim_controller
 from windows.parameter_window import ParameterSection, StartSection
 from windows.animation_window import AnimationWindow, BreakSection
 from windows.animation_settings_window import GUISettingsPopUpWindow
-from windows.animations.trajectory_animation import TrajectoryAnimation, FiringRateAnimation
+from gui.windows.animations.Animations import TrajectoryAnimation, FiringRateAnimation
 from stylesheet import stylesheet
 
 class Worker(QObject):
@@ -117,6 +117,31 @@ class MainWindow(QMainWindow):
         self.resize(1400, 800)
         self.show()
         
+    
+    
+    def closeEvent(self, event):
+        # check if simulation is running
+        if hasattr(self, "simulation_process"):
+            if self.simulation_process.poll() is None:
+                # experiment is still running
+                reply = QMessageBox.question(
+                    self,
+                    "Confirmation",
+                    "Closing the window will stop the running simulation. Are you sure you want to continue?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No
+                )
+                
+                if reply == QMessageBox.StandardButton.Yes:
+                    os.killpg(os.getpgid(self.simulation_process.pid), signal.SIGKILL)
+                    event.accept()  # Accept the close event
+                else:
+                    event.ignore()  # Ignore the close event
+        
+        else:
+            event.accept()
+            
+    
     
     def update_animations(self):
         self.stop_all_fr_animations()
@@ -347,7 +372,7 @@ class MainWindow(QMainWindow):
     
     def stop_update_sim_info_thread(self):
         self.update_sim_information = False
-        # joining not neccessary
+        self.update_sim_thread.join()
     
     
     def update_sim_information_thread_callback(self):
