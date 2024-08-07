@@ -176,7 +176,7 @@ class Network:
             ID of all place, grid and border cells
 
         '''
-        self.cell_center_list('../openfield/grid_pos.json', pop)
+        self.cell_center_list('../environment/grid_pos.json', pop)
 
         width = self.net_dict[pop]["spatial_prop"]["width"]
         height = self.net_dict[pop]["spatial_prop"]["height"]

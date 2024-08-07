@@ -71,14 +71,14 @@ class Weight():
         return trial
 
 
-    def read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='env_params.json'):
+    def read_sim_data(self, data_path='../environment', sim_file='sim_params.json', env_file='env_params.json'):
         """
         reads the simulation parameters from the json file
 
         Parameters
         ----------
         data_path : string, optional
-            The directory which contains the sim_params file. The default is '../openfield'.
+            The directory which contains the sim_params file. The default is '../environment'.
         sim_file : string, optional
             Filename of the sim_param file. The default is 'sim_params.json'.
         env_file: string, optional

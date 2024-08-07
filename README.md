@@ -86,7 +86,7 @@ The installation instruction is in README.rst. Make sure that you have all depen
 required installed (you will find them on top of the installation instruction page).
 
 
-5- Install the "openfield" environment. Download the environment [here](https://github.com/bghazinouri/gym_env). After that you should execute the
+5- Install the environment. Download the environment [here](https://github.com/bghazinouri/gym_env). After that you should execute the
 following commands in your terminal:
 
 ```bash
@@ -160,7 +160,7 @@ $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 9- To run the simulation:
 
 ```bash
-$ cd <path_to_repo>/openfield
+$ cd <path_to_repo>/environment
 $ ./run_sim_openfield_recursive.sh <first_rng_seed_number> <last_rng_seed_number>
 ```
 
@@ -200,7 +200,7 @@ Install missing dependencies.
 ```bash
 ./install.sh
 ```
-5- Activate the virtual enviorenment and source the path variables in the *openfield* directory of this repository:
+5- Activate the virtual enviorenment and source the path variables in the *environment* directory of this repository:
 ```bash
 source source_paths.sh
 ```
@@ -262,7 +262,7 @@ Check https://docs.docker.com/engine/reference/run for more options. In COMMAND 
 In the following is an example how to run the script run_sim_openfield_recursive.sh.
 
 ```bash
-$ docker run --workdir=/cobel-spike/openfield --name=cobel-spike_job_1_1 cobel-spike ./run_sim_openfield_recursive.sh 1 1
+$ docker run --workdir=/cobel-spike/environment --name=cobel-spike_job_1_1 cobel-spike ./run_sim_openfield_recursive.sh 1 1
 ```
 
 4- Get data from the container  
@@ -428,7 +428,7 @@ For the installation use cmake comand as follow:
 
 `cmake -DCMAKE_INSTALL_PREFIX:PATH=</install/path> -DMUSIC_ROOT_DIR=</path/to/MUSIC_install_dir> -DZMQ_INCLUDE_DIR=</path/to/where/cppzmq/in/step/7/was/extracted>/cppzmq-4.7.1/ </path/to/music-adapters/src>`
 
-8- Install the "openfield" environemnt. To do this, you should execute the
+8- Install the environemnt. To do this, you should execute the
 following commands in your terminal:
 
 ```bash
