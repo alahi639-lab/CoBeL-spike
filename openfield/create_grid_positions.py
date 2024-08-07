@@ -87,8 +87,13 @@ if place["num_neurons"]:
 
     # create an evenly spaced amount of place cells over the entire enviornment
     for x in np.linspace(- p_width / 2, p_width / 2, p_neurons_x):
+        if p_neurons_y == 1:
+            shift = p_height/2
+        else:
+            shift = 0.0
+
         for y in np.linspace(p_height / 2, - p_height / 2, p_neurons_y):
-            dummy = [float(x), float(y), float(p_sig_x), float(p_sig_y), p_rep_index, p_fr]
+            dummy = [float(x), float(y-shift), float(p_sig_x), float(p_sig_y), p_rep_index, p_fr]
             #pos.append(dummy)       # add to list of all cells
             place_pos.append(dummy) # add to list of place cells
 
@@ -141,13 +146,13 @@ if border["num_neurons"] and border['cells_prop']['flag']:
         # create bordercells at the corners and the centers of the edges of 
         # the environment and add them to the list of border cells. By convention, 
         # border cells should be added in a !clock-wise! order starting from the top
-        border_pos.append([xmid_pos, ymax_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmid_pos, ymax_pos, xmax_pos - b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmax_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr]) 
+        border_pos.append([xmax_pos, ymid_pos, b_width, ymax_pos - b_width, b_rep_index, b_fr])
         border_pos.append([xmax_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmid_pos, ymin_pos, ymax_pos - b_width, b_width, b_rep_index, b_fr])
+        border_pos.append([xmid_pos, ymin_pos, xmax_pos - b_width, b_width, b_rep_index, b_fr])
         border_pos.append([xmin_pos, ymin_pos, b_width, b_width, b_rep_index, b_fr])
-        border_pos.append([xmin_pos, ymid_pos, b_width, xmax_pos - b_width, b_rep_index, b_fr])
+        border_pos.append([xmin_pos, ymid_pos, b_width, ymax_pos - b_width, b_rep_index, b_fr])
         border_pos.append([xmin_pos, ymax_pos, b_width, b_width, b_rep_index, b_fr])
     elif env_type == 'tmaze':
         gaw = env_params['goal_arm_width']

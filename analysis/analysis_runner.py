@@ -48,6 +48,8 @@ def create_pos_obj(sim_config, fig_p, config):
     if (
         config["TRAJECTORY"]["active"] or
         config["TRAJECTORY"]["subplot"]["active"] or
+        config["TRAJECTORY_GIF"]["active"] or
+        config["TRAJECTORY_3D"]["active"] or
         config['AVR_FR']["active"] or
         config['OCCUPANCY']['active'] or
         config['INTERGOAL_OCC']['active'] or
@@ -117,22 +119,18 @@ def main():
     print(f"fig_path is: {fig_p}")
     
     if config["TRAJECTORY"]["active"]:
-        error_block(None, pos_obj.read_pos_file)
-
         error_block(
             "TRAJECTORY", 
             pos_obj.plot_rat_pos,
-            None,
-            None,
-            config["TRAJECTORY"]["format"], 
-            config["TRAJECTORY"]["title"], 
-            config["TRAJECTORY"]["legend_loc"],
-            config["TRAJECTORY"]["show_obstacle"]
+            formats=config["TRAJECTORY"]["format"], 
+            title=config["TRAJECTORY"]["title"], 
+            legend_loc=config["TRAJECTORY"]["legend_loc"],
+            ticksize = config["TRAJECTORY"]["ticksize"],
+            show_obstacle=config["TRAJECTORY"]["show_obstacle"],
+            show_velocity=config["TRAJECTORY"]["show_velocity"]
         )
 
     if config["TRAJECTORY"]["subplot"]["active"]:
-        error_block(None, pos_obj.read_pos_file)
-
         error_block(
             "TRAJECTORY", 
             pos_obj.plot_rat_pos,
@@ -141,7 +139,33 @@ def main():
             formats = config["TRAJECTORY"]["subplot"]["format"], 
             title = config["TRAJECTORY"]["subplot"]["title"], 
             legend_loc = config["TRAJECTORY"]["subplot"]["legend_loc"],
-            show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"]
+            ticksize = config["TRAJECTORY"]["subplot"]["ticksize"],
+            show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"],
+            show_velocity=config["TRAJECTORY"]["subplot"]["show_velocity"]
+        )
+    
+    if config["TRAJECTORY_GIF"]["active"]:
+        error_block(
+            "TRAJECTORY_GIF",
+            pos_obj.animate_rat_pos,
+            title = config["TRAJECTORY_GIF"]["title"], 
+            reset_time = config["TRAJECTORY_GIF"]["reset_time"],
+            show_obstacle = config["TRAJECTORY_GIF"]["show_obstacle"],
+            add_legend = config["TRAJECTORY_GIF"]["add_legend"],
+            frame_dur = config["TRAJECTORY_GIF"]["frame_dur"],
+            last_frame_dur = config["TRAJECTORY_GIF"]["last_frame_dur"],
+            fps_multiplier = config["TRAJECTORY_GIF"]["fps_multiplier"],
+            dpi = config["TRAJECTORY_GIF"]["dpi"]
+        )
+
+    if config["TRAJECTORY_3D"]["active"]:
+        error_block(
+            "TRAJECTORY_3D",
+            pos_obj.plot_rat_pos_3d,
+            formats = config["TRAJECTORY_3D"]["formats"], 
+            colorbar_axis = config["TRAJECTORY_3D"]["colorbar_axis"],
+            title = config["TRAJECTORY_3D"]["title"],
+            legend_loc = config["TRAJECTORY_3D"]["legend_loc"] 
         )
     
     if config['FIRINGMAP']["active"]:
@@ -154,12 +178,12 @@ def main():
             sim_config['data_path'],
             flname='grid_pos.json',
             fig_path=fig_p,
-            cal_covarage=config['FIRINGMAP']["active"]['cal_coverage'],
-            firing_rate_quota=config['FIRINGMAP']["active"]['firing_rate_quota'],
+            cal_covarage=config['FIRINGMAP']['cal_coverage'],
+            firing_rate_quota=config['FIRINGMAP']['firing_rate_quota'],
             param_file={'sim': 'sim_params.json',
                         'net': 'network_params_spikingnet.json',
                         'env': 'env_params.json'}, 
-            resolution=config['FIRINGMAP']["active"]['resolution']
+            resolution=config['FIRINGMAP']['resolution']
         )
 
         for pop in config['FIRINGMAP']['cell_type']:

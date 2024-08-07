@@ -5,6 +5,10 @@ import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
+from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
 
 
@@ -86,12 +90,11 @@ class PositionFile():
         """
         print('\tposfile_json: Reading real-time-position file: {} ...\n'.format(self.file_path))
 
-        self.pos_data = []
-        tmp = pd.read_csv(self.file_path, sep='\t')
-        self.pos_time = tmp.time.values * 1000
-        self.pos_xy = tmp.values[:, 2:]
-        self.occupancy = tmp.drop_duplicates(subset=['time']).where(tmp['trial'] <= self.sim_dict['max_num_trs'])
-        self.grp_data = tmp.groupby(by='trial')
+        self.pos_file = pd.read_csv(self.file_path, sep='\t')
+        self.pos_time = self.pos_file.time.values * 1000
+        self.pos_xy = self.pos_file.values[:, 2:]
+        self.occupancy = self.pos_file.drop_duplicates(subset=['time']).where(self.pos_file['trial'] <= self.sim_dict['max_num_trs'])
+        self.grp_data = self.pos_file.groupby(by='trial')
         self.num_trials = self.grp_data.ngroups
         self.tr_ids = list(self.grp_data.groups.keys())
     
@@ -102,6 +105,7 @@ class PositionFile():
         elif self.sim_dict['max_num_trs'] < self.num_trials:
             self.num_trials = self.sim_dict['max_num_trs']
             self.tr_ids = np.arange(1, self.num_trials + 1)
+            self.pos_file = self.pos_file[self.pos_file["trial"] <= self.num_trials]
   
               
     def get_times_from_pos_file(self):
@@ -472,25 +476,25 @@ class PositionFile():
             self.ig_traj[tr]['eg2'] = self.pos_xy[ig_end:tmp.index[-1]] #Extragoal path 2 (after reaching second goal)   
 
     
-    def _create_trajectory(self, tr, ax, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small"):
+    def _create_trajectory(self, tr, ax, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small", ticksize=10.0):
         tmp = self.grp_data.get_group(tr)
         rat_pos = tmp.to_numpy()[:, 2:]
         
-        ax.plot(rat_pos[:, 0], rat_pos[:, 1], 'o',markersize=0.1, color='blue', label='traversed path', lw=linewidth, zorder=1)
+        ax.plot(rat_pos[:, 0], rat_pos[:, 1], markersize=0.1, color='blue', label='traversed path', lw=linewidth, zorder=1)
         ax.scatter(rat_pos[0, 0], rat_pos[0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
         ax.scatter(rat_pos[-1, 0], rat_pos[-1, 1], marker='o', color='red', label='final position', zorder=2, s=markersize**2)
         
-        ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        #ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        ax.set_aspect("equal")
         ax.set_xlim(self.horiz_lim)
         ax.set_ylim(self.vert_lim)
-        #plt.sca(ax)  # Set the current axes to ax for further plotting
 
         # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
-        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
-        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab)
+        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab, fontsize=ticksize)
+        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab, fontsize=ticksize)
         
         if title is not None:
-            ax.set_title(title, fontsize=titlesize) 
+            ax.set_title(title, fontsize=titlesize)
                 
         if show_obstacle:
             add_obstacles(ax, self.env_dict)
@@ -504,10 +508,93 @@ class PositionFile():
         if legend_loc == 'best':
             ax.legend(fontsize=legendsize)
         elif legend_loc == 'out':
-            ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)  
+            ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)
+        elif legend_loc == 'outside':
+            ax.legend(loc='center right', bbox_to_anchor=(-0.1, 0.5), fontsize=legendsize)
+    
+
+    def _create_velocity_trajectory(self, tr, ax, fig, title, show_obstacle, legend_loc, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small", ticksize=10.0):
+        colors = plt.cm.get_cmap('Blues')(np.linspace(0.5, 1.0, 1024))
+        cmap = LinearSegmentedColormap.from_list('truncated_blues', colors)
+
+        points = self.velocity_file[self.velocity_file['trial'] == tr][['x', 'y']].values.reshape(-1, 1, 2)
+        segments = np.concatenate([points[:-1], points[1:]], axis=1)
+
+        lc = LineCollection(segments, cmap=cmap, norm=self.norm)
+        lc.set_array(self.velocity_file['velocity'])
+        lc.set_linewidth(linewidth)
+        ax.add_collection(lc)
+
+        cbar = fig.colorbar(lc, ax=ax, label='Velocity (m/s)')
+
+        ticks = cbar.get_ticks()
+        ticks = ticks[ticks <= self.max_velocity]
+
+        ticklabels = ticks.copy()
+
+        ticks = np.append(ticks, round(self.max_velocity, 2))
+        ticklabels = np.append(ticklabels, r"$\geq $" + str(round(self.max_velocity, 2)))
+
+        cbar.set_ticks(ticks)
+        cbar.set_ticklabels(ticklabels)
+
+        ax.plot([], [], markersize=0.1, color='blue', label='traversed path', lw=linewidth, zorder=1)
+        ax.scatter(points[0, 0, 0], points[0, 0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
+        ax.scatter(points[-1, 0, 0], points[-1, 0, 1], marker='o', color='red', label='final position', zorder=2, s=markersize**2)
+        
+        #ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+        ax.set_aspect("equal")
+        ax.set_xlim(self.horiz_lim)
+        ax.set_ylim(self.vert_lim)
+
+        # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
+        ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab, fontsize=ticksize)
+        ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab, fontsize=ticksize)
+        
+        if title is not None:
+            ax.set_title(title, fontsize=titlesize)
+                
+        if show_obstacle:
+            add_obstacles(ax, self.env_dict)
+        
+        if not self.hide_goal:
+            add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=tr)
+            
+        if self.sim_env == 'tmaze':
+            add_tmaze(ax, self.env_dict)
+
+        if legend_loc == 'best':
+            ax.legend(fontsize=legendsize)
+        elif legend_loc == 'out':
+            ax.legend(bbox_to_anchor=(0, 0), loc="lower left", fontsize=legendsize)
+        elif legend_loc == 'outside':
+            ax.legend(loc='center right', bbox_to_anchor=(-0.1, 0.5), fontsize=legendsize)
+    
+
+    def create_velocity(self, quantile=0.95, smoothing=10):
+        self.velocity_file = self.pos_file.copy(deep=True)
+
+        self.velocity_file = self.velocity_file.groupby(['trial', 'time'], as_index=False).mean()
+
+        self.velocity_file['dx'] = self.velocity_file['x'].diff()
+        self.velocity_file['dy'] = self.velocity_file['y'].diff()
+        self.velocity_file['dt'] = self.velocity_file['time'].diff()
+
+        self.velocity_file['displacement'] = np.sqrt(self.velocity_file['dx']**2 + self.velocity_file['dy']**2)
+
+        self.velocity_file['velocity'] = self.velocity_file['displacement'] / self.velocity_file['dt']
+        self.velocity_file['velocity'] = self.velocity_file['velocity'].rolling(window=smoothing).mean()
+        self.velocity_file['velocity'] = self.velocity_file['velocity'].fillna(0)
+        self.velocity_file['velocity'] = self.velocity_file['velocity'] * (self.velocity_file['trial'] == self.velocity_file['trial'].shift())
+
+        self.velocity_file = self.velocity_file.drop(columns=['dx', 'dy', 'dt', 'displacement'])
+
+        self.max_velocity = self.velocity_file['velocity'].quantile(quantile)
+
+        self.norm = plt.Normalize(self.velocity_file['velocity'].min(), self.velocity_file['velocity'].quantile(quantile))
     
     # Note: Must receive a *list* of formats, even if only a single element is contained
-    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', show_obstacle=True, return_fig=False):
+    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', ticksize=10.0, show_obstacle=True, show_velocity=True):
 
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
@@ -516,28 +603,27 @@ class PositionFile():
 
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
-
+        
+        if show_velocity:
+            self.create_velocity()
+        
         if subplot_ids == None:
-            figs = []
             for tr in self.tr_ids:
                 traj_title = None
                 if title:
                     traj_title = f"Trial:{tr}"
 
                 fig, ax = plt.subplots()
-                self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc)
+                if show_velocity:
+                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
+                else:
+                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
                 fig.tight_layout()
-                
-                if return_fig:
-                    figs.append(fig)
-                    continue
                 
                 for frm in formats:
                     fig.savefig(os.path.join(self.fig_path, f'trajectory-tr{int(tr)}.{frm}'), format=frm) 
                 plt.close(fig)
-            
-            if return_fig:
-                return fig    
+   
         else:
             if subplot_ids == 'all':
                 row, col = shape[0], shape[1]
@@ -559,12 +645,175 @@ class PositionFile():
                 if title:
                     traj_title = f"Trial:{tr}"
                 
-                self._create_trajectory(tr, ax, traj_title, show_obstacle, loc)
+                if show_velocity:
+                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
+                else:
+                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
             fig.tight_layout()
-            
-            if return_fig:
-                return fig
             
             for frm in formats:
                 fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
+            plt.close(fig)
+
+
+    def plot_rat_pos_3d(self, formats=["pdf"], colorbar_axis="z", title=True, legend_loc="out"):
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+        
+        for tr in self.tr_ids:
+            tmp = self.grp_data.get_group(tr)
+            
+            x = tmp["x"].to_numpy()
+            y = tmp["y"].to_numpy()
+            z = tmp["time"].to_numpy()
+
+            # Normalize z values for color mapping
+            if colorbar_axis == "z":
+                norm = plt.Normalize(z.min(), z.max())
+            elif colorbar_axis == "x":
+                norm = plt.Normalize(x.min(), x.max())
+            elif colorbar_axis == "y":
+                norm = plt.Normalize(y.min(), y.max())
+            cmap = plt.get_cmap('viridis')
+
+
+            # Create segments for the line
+            points = np.array([x, y, z]).T.reshape(-1, 1, 3)
+            segments = np.concatenate([points[:-1], points[1:]], axis=1)
+
+            # Create a Line3DCollection
+            lc = Line3DCollection(segments, cmap=cmap, norm=norm)
+
+            if colorbar_axis == "z":
+                lc.set_array(z)
+            elif colorbar_axis == "x":
+                lc.set_array(x)
+            elif colorbar_axis == "y":
+                lc.set_array(y)
+
+            # Create a 3D plot
+            fig = plt.figure()
+            ax = fig.add_subplot(111, projection='3d')
+
+            # Add the collection to the plot
+            ax.add_collection3d(lc)
+
+            # Set plot limits
+            ax.set_xlim(self.horiz_lim)
+            ax.set_ylim(self.vert_lim)
+            ax.set_zlim(z.min(), z.max())
+
+            y_ratio = (abs(self.vert_lim[0]) + np.abs(self.vert_lim[1])) / (abs(self.horiz_lim[0]) + np.abs(self.horiz_lim[1]))
+            ax.set_box_aspect([1, y_ratio, 1.0])
+
+            # Show color bar
+            cbar = plt.colorbar(lc, ax=ax)
+
+            if colorbar_axis == "z":
+                cbar.set_label('Time (z)')
+            elif colorbar_axis == "x":
+                cbar.set_label('Position (x)')
+            elif colorbar_axis == "y":
+                cbar.set_label('Position (y)')
+            
+
+            for frm in formats:
+                fig.savefig(os.path.join(self.fig_path, f'trajectory-3d-tr{int(tr)}.{frm}'), format=frm) 
+            plt.close(fig)
+
+
+    def animate_rat_pos(self, title=True, reset_time=True, show_obstacle=True, add_legend=True, frame_dur = 0.05, last_frame_dur=1.0, fps_multiplier=1.0, dpi=300):
+        """Animates the rat position plot
+
+        Args:
+            title (bool, optional): Specifies if the plot title should be shown or not. The title shows the current trial and the time. Defaults to True.
+            reset_time (bool, optional): Specifies if the time should be set to 0 between the trials for the title.Defaults to True.
+            show_obstacle (bool, optional): Specifies if obstacles in the openfield should be shown or not.. Defaults to True.
+            frame_dur (float, optional): Specifies how long a single frame should be shown in seconds. Making this value smaller corresponds to a smoother animation but more memory usage during generation and vice versa. Defaults to 0.05.
+            last_frame_dur (float, optional): Specifies how long the last frame should be shown additionally in seconds. Defaults to 1.0.
+            fps_multiplier (float, optional): The fps are calculated so that the gif runs approximately in real time. Change this value if you want to make the gif slower (smaller than 1.0) or faster (larger than 1.0). Defaults to 1.0.
+            dpi (int, optional): resolution of plot. Defaults to 300.
+
+        Returns:
+            _type_: _description_
+        """
+        print("\tposfile_json: Animating (line) agent's position ...\n")
+
+        linewidth = 2.5
+        markersize = 6.0
+        titlesize = 12
+        legendsize = 'small'
+
+        if not hasattr(self, 'grp_data'):
+            self.read_pos_file()
+
+        if not hasattr(self, 'vert_lim'):
+            self.set_xy_lims()
+        
+        for tr in self.tr_ids:
+            tmp = self.grp_data.get_group(tr)
+
+            pos = tmp[['x', 'y']].to_numpy()
+            time = tmp.to_numpy()[:, 1]
+            last_time = time[-1]
+
+            if last_frame_dur != None:
+                pos = np.vstack((pos, pos[-1, :]))
+                time = np.append(time, last_time+last_frame_dur*fps_multiplier)
+
+            time_bins = np.hstack((np.arange(time[0], time[-1], frame_dur), time[-1]))
+            fps = int(time_bins.shape[0] / (time[-1] - time[0]) * fps_multiplier)
+
+            fig, ax = plt.subplots()
+            
+            # Set limits and aspect
+            #ax.set_aspect((self.horiz_lim[1]-self.horiz_lim[0])/(self.vert_lim[1]-self.vert_lim[0]))
+            ax.set_aspect("equal")
+            ax.set_xlim(self.horiz_lim)
+            ax.set_ylim(self.vert_lim)
+
+            # This rewrites the spatial labels to start from 0 instead of a negative number. It's easier than a coordinate transform
+            ax.set_xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
+            ax.set_yticks(ticks=self.vert_lim, labels=self.vert_lab)
+
+            if show_obstacle:
+                add_obstacles(ax, self.env_dict)
+                
+            if not self.hide_goal:
+                add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=tr)
+                
+            if self.sim_env == 'tmaze':
+                add_tmaze(ax, self.env_dict)
+
+            traj, = ax.plot(0, 0, color='blue', label='traversed path', lw=linewidth, zorder=1)
+            current = ax.scatter(0, 0, marker='o', color='red', label='final position', zorder=2, s=markersize**2)
+            ax.scatter(pos[0, 0], pos[0, 1], marker='o', color='green', label='initial position', zorder=3, s=markersize**2)
+
+            if add_legend:
+                ax.legend(bbox_to_anchor=(1, 0.5), loc='center left', fontsize=legendsize)
+
+            def animate(i):
+                t = time_bins[i]
+
+                pos_x = pos[time <= t, 0]
+                pos_y = pos[time <= t, 1]
+
+                traj.set_data(pos_x, pos_y)
+                current.set_offsets(np.c_[pos_x[-1], pos_y[-1]])
+
+                if title == True and t <= last_time:
+                    if reset_time:
+                        ax.set_title(f"Trial: {tr} Time: {t-time[0]:.1f}", fontsize=titlesize) 
+                    else:
+                        ax.set_title(f"Trial: {tr} Time: {t:.1f}", fontsize=titlesize) 
+
+                return traj, current
+
+            plt.subplots_adjust(right=0.75)
+            anim = FuncAnimation(fig, animate, blit=False, repeat=False, interval=frame_dur*1000, frames=time_bins.shape[0])
+            anim.save(os.path.join(self.fig_path, f'animated_trajectory-tr{int(tr)}.gif'), dpi=dpi, writer=PillowWriter(fps=fps)) 
+            ax.cla()
             plt.close(fig)

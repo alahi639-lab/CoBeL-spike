@@ -14,7 +14,7 @@ class RepresentationVisualization():
     """ Plotting a representation of firing maps.
     """
     def __init__(self, data_path, flname, fig_path, cal_covarage, firing_rate_quota, param_file, resolution=20):
-        self.read_sim_data(data_path='../openfield', sim_file=param_file['sim'], env_file=param_file['env'])
+        self.read_sim_data(data_path=data_path, sim_file=param_file['sim'], env_file=param_file['env'])
         
         with open(os.path.join(data_path, param_file['net'])) as fl:
             self.nps = json.load(fl)
@@ -156,7 +156,7 @@ class RepresentationVisualization():
             for yi, y in enumerate(self.y_pos):
                 i = ((x - pars[0]) / pars[2]) ** 2
                 j = ((y - pars[1]) / pars[3]) ** 2
-                field[xi, yi] = np.exp(-(i + j) / 2) * pars[5]
+                field[yi, xi] = np.exp(-(i + j) / 2) * pars[5]
         return field
 
 
@@ -310,6 +310,7 @@ class RepresentationVisualization():
                     shading='auto'
                 )
 
+                ax.set_aspect(1)
                 ax.set_ylabel('y')
                 ax.set_xlabel('x')
                 ax.set_title(ind_tl)

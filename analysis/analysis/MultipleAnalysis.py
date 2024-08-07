@@ -50,7 +50,7 @@ class MultipleAnalysis():
         elif any("place" in subplot for subplot in flname_dict):
             self.population = "place"
 
-        self._read_sim_data(data_path='../openfield', sim_file='sim_params.json')
+        self._read_sim_data()
         self._init_structure()
 
 
@@ -104,11 +104,11 @@ class MultipleAnalysis():
                 self.entries[entry] = [pop]     
 
 
-    def _read_sim_data(self, data_path='../openfield', sim_file='sim_params.json', env_file='env_params.json'):
-        self.sim_file_path = os.path.join(data_path, sim_file)
+    def _read_sim_data(self, sim_file='sim_params.json', env_file='env_params.json'):
+        self.sim_file_path = os.path.join(self.path, sim_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
-        self.env_file_path = os.path.join(data_path, env_file)
+        self.env_file_path = os.path.join(self.path, env_file)
         with open(self.env_file_path, "r") as f:
             self.env_dict = json.load(f)
         self.sim_env = self.env_dict['sim_env']
@@ -118,6 +118,9 @@ class MultipleAnalysis():
             self.xmax_position = float(self.env_limit_dic['xmax_position'])
             self.ymin_position = float(self.env_limit_dic['ymin_position'])
             self.ymax_position = float(self.env_limit_dic['ymax_position'])
+            self.x_buffer = (abs(self.xmin_position) + abs(self.xmax_position)) * 0.1
+            self.y_buffer = (abs(self.ymin_position) + abs(self.ymax_position)) * 0.1
+
             self.opn_fld_xlim = np.array([self.xmin_position, self.xmax_position])
             self.opn_fld_ylim = np.array([self.ymin_position, self.ymax_position])
             self.hide_goal = self.env_dict['environment']['goal']['hide_goal']
@@ -133,10 +136,10 @@ class MultipleAnalysis():
         lw_ = 2
         ls = ':' #ls = 'solid'
 
-        self.ax[key].vlines(y_min, x_min, x_max, color=cl, lw=lw_, linestyle=ls)
-        self.ax[key].vlines(y_max, x_min, x_max, color=cl, lw=lw_, linestyle=ls)
-        self.ax[key].hlines(x_min, y_min, y_max, color=cl, lw=lw_, linestyle=ls)
-        self.ax[key].hlines(x_max, y_min, y_max, color=cl, lw=lw_, linestyle=ls)  
+        self.ax[key].vlines(x_min, y_min, y_max, color=cl, lw=lw_, linestyle=ls)
+        self.ax[key].vlines(x_max, y_min, y_max, color=cl, lw=lw_, linestyle=ls)
+        self.ax[key].hlines(y_min, x_min, x_max, color=cl, lw=lw_, linestyle=ls)
+        self.ax[key].hlines(y_max, x_min, x_max, color=cl, lw=lw_, linestyle=ls)  
 
 
     def _action_ring(self, item, key):
@@ -227,10 +230,10 @@ class MultipleAnalysis():
         for key, item in self.entries.items():
             if key == "loc":
                 self.ax[key].set_title('trajectory')
-                self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
+                self.ax[key].set_aspect("equal")
                 self.ax[key].set_box_aspect(1)
-                self.ax[key].set_xlim(self.xmin_position, self.xmax_position)
-                self.ax[key].set_ylim(self.ymin_position, self.ymax_position)
+                self.ax[key].set_xlim(self.xmin_position-self.x_buffer, self.xmax_position+self.x_buffer)
+                self.ax[key].set_ylim(self.ymin_position-self.y_buffer, self.ymax_position+self.y_buffer)
                 self.ax[key].set_xticks(ticks=self.opn_fld_xlim, labels=self.horiz_lab)
                 self.ax[key].set_yticks(ticks=self.opn_fld_ylim, labels=self.vert_lab)
                 if self.sim_env == 'tmaze':
@@ -239,10 +242,10 @@ class MultipleAnalysis():
                 self.line_pos, = self.ax[key].plot(item[0].pos_xy[0, 0], item[0].pos_xy[0, 1], color='blue', linestyle='-')
             elif key == "weight":
                 self.ax[key].set_title('vector field')
-                self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
+                self.ax[key].set_aspect("equal")
                 self.ax[key].set_box_aspect(1)
-                self.ax[key].set_xlim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
-                self.ax[key].set_ylim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
+                self.ax[key].set_xlim(self.xmin_position-self.x_buffer, self.xmax_position+self.x_buffer)
+                self.ax[key].set_ylim(self.ymin_position-self.y_buffer, self.ymax_position+self.y_buffer)
                 weight_field = self.entries["weight"][0].vector_field(time=trial_start_time)
                 self.vec_field = self.ax["weight"].quiver(
                     self.entries["weight"][0].place_locs[:, 0], 
@@ -256,7 +259,7 @@ class MultipleAnalysis():
                     add_tmaze(self.ax[key], self.env_dict)
             elif key == "p_stack":
                 self.ax[key].set_title(f'{self.population[0].upper() + self.population[1:]} vector stack')
-                self.ax[key].set_aspect((self.opn_fld_ylim[1]-self.opn_fld_ylim[0])/(self.opn_fld_xlim[1]-self.opn_fld_xlim[0]))
+                self.ax[key].set_aspect("equal")
                 self.ax[key].set_box_aspect(1)
                 self.ax[key].set_xlim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
                 self.ax[key].set_ylim((item[0].place_locs[:, 0].min() - .5, item[0].place_locs[:, 0].max() + .5))
@@ -305,7 +308,7 @@ class MultipleAnalysis():
         border_flag = True
         if border_flag:
             if 'weight' in self.entries:
-                self._border(self.entries["weight"][0].place_locs[:, 0].min(), self.entries["weight"][0].place_locs[:, 0].max(), self.entries["weight"][0].place_locs[:, 1].min(), self.entries["weight"][0].place_locs[:, 1].max(), "weight")
+                self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "weight")
             if 'loc' in self.entries:
                 self._border(self.opn_fld_ylim[0], self.opn_fld_ylim[1], self.opn_fld_xlim[0], self.opn_fld_xlim[1], "loc")
 

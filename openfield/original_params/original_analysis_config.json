@@ -28,7 +28,9 @@
     "format": ["pdf"],
     "title": true,
     "legend_loc": "out",
+    "ticksize": 10.0,
     "show_obstacle": true,
+    "show_velocity": true,
     "subplot":{
         "active": false, 
         "shape": null,
@@ -40,9 +42,30 @@
         "format": ["pdf"],
         "title": true,
         "legend_loc": "out",
+        "ticksize": 10.0,
         "show_obstacle": true
     } 
 },
+
+  "TRAJECTORY_GIF": {
+    "active": false,
+    "title": true, 
+    "reset_time": true,
+    "show_obstacle": true,
+    "add_legend": true,
+    "frame_dur": 0.05,
+    "last_frame_dur": 1.0,
+    "fps_multiplier": 1.0,
+    "dpi": 300
+  },
+
+  "TRAJECTORY_3D": {
+    "active": false,
+    "formats": ["pdf"],
+    "colorbar_axis": "z",
+    "title": true,
+    "legend_loc": "out"
+  },
 
   "FIRINGMAP":{
     "active": false, 
