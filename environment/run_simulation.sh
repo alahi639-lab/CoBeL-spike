@@ -66,41 +66,40 @@ fi
 
 
 
-if [ $1 -le $2 ]; then
+for (( i=$1; i<=$2; i++ ))
+do
+    python simulation_files/trial_generator.py
+    python simulation_files/update_music_file.py # Make sure whether the updated parameters
+                                # are also updated in the music conf. file
 
-    python trial_generator.py          
-    python update_music_file.py     # Make sure whether the updated parameters
-                                    # are also updated in the music conf. file
-                                    
-    ports="$(grep -Eo '[0-9]{1,}' hostfile)" # There is only one number in the hostfile, so this 
-                                             # regex should always retrieve the correct number of ports
-    echo "running simulation for trial $1 out of $2"
-    rm -f grid_pos.json
-    rm -rf ./of
-    rm -f report_det.dat
-
-    python update_random_seed.py $1 # Changing random seed for each trial
-    python create_dirs.py           # Create the data directory    
-    python create_grid_positions.py # Create place cells selectivity map
-    python copy_par_files.py        # Copy parameter files to the simulation
-                                    # output directory for later comparisons
+    ports="$(grep -Eo '[0-9]{1,}' hostfile)"    # There is only one number in the hostfile, so this 
+                                                # regex should always retrieve the correct number of ports
     
+    echo "running simulation $i from $1 to $2"
+
+    python simulation_files/update_random_seed.py $i # Changing random seed for each trial
+    python simulation_files/create_dirs.py           # Create the data directory    
+    python simulation_files/create_grid_positions.py # Create place cells selectivity map
+    python simulation_files/copy_par_files.py        # Copy parameter files to the simulation
+                                    # output directory for later comparisons
     
     gymz-controller gym env_params.json &
     gym_pid=$(echo $!)
     mpirun --allow-run-as-root --hostfile hostfile -np $ports music nest_openfield.music
-    # sleep 1m
     kill $gym_pid
+
+    rm -f grid_pos.json
+    rm -f report_det.dat
+    rm -f reward_spikes.dat
+    rm -f reward_value.dat
+    rm -rf ./of
+
+
     python ../analysis/analysis_runner.py
-    
-    ./run_sim_openfield_recursive.sh $(($1+1)) $2
-fi
+done
+
 
 if [ $RESET_PARAMS = "true" ]; then
     echo Reseting to original parameters...
     ./reset_params.sh
 fi
-
-rm -f grid_pos.json
-rm -rf ./of
-rm -f report_det.dat

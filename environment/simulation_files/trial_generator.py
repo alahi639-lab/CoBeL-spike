@@ -6,12 +6,12 @@ Created on Thu May 11 16:19:42 2023
 @author: ghazibhy
 """
 import pandas as pd
-import numpy as np
 import json
 
 # Define parameters
 with open('./sim_params.json', 'r') as fl:
     tmp_dict = json.load(fl)
+
 total_trial_num = tmp_dict['max_num_trs']
 trial_param_dict = tmp_dict['trial_params']
 
@@ -27,7 +27,7 @@ trial_param_dict = tmp_dict['trial_params']
 
 tmp = {
        'trial_num' : range(1, total_trial_num+1)
-       }
+}
 
 '''
 This code translates the desired parameter sets into an explicit list of 
@@ -66,4 +66,4 @@ with open('./sim_params.json', 'w+') as fl:
 trials = pd.DataFrame(tmp)
 
 # Write DataFrame to CSV file
-trials.to_csv('trials_params.dat',sep="\t" ,index=False)
+trials.to_csv('./trials_params.dat',sep="\t" ,index=False)

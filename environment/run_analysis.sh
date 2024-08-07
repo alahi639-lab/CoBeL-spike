@@ -36,7 +36,7 @@ for dir in "$input_path"/fig-[0-9]*; do
     # Update the data_path in sim_params.json
     sim_params="sim_params.json"
 
-    python change_sim_params.py "$new_data_path" "$num"
+    python simulation_files/change_sim_params.py "$new_data_path" "$num"
     python ../analysis/analysis_runner.py
   fi
 done
