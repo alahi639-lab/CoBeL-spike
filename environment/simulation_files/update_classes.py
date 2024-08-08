@@ -259,7 +259,7 @@ class File_operation(Check_content):
     data_music_old = None
 
     # Constructor that loads the files and convert it into python readable format for later use
-    def __init__(self, file_json, file_music, env_file='env_params.json'):
+    def __init__(self, file_json, file_music, env_file='current_parameter/env_params.json'):
         try:
             f = open(file_json)
             print('JSON file loaded...')

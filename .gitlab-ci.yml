@@ -4,4 +4,4 @@ build:
     - docker:dind
   script:
     - docker build -t cobel-spike -f install/Dockerfile .
-    - docker run --rm --workdir=/cobel-spike/environment cobel-spike ./run_sim_openfield_recursive.sh 1 1
+    - docker run --rm --workdir=/cobel-spike/environment cobel-spike ./run_simulation.sh 1 1

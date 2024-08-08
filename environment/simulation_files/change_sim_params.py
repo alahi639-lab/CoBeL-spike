@@ -9,7 +9,7 @@ def main():
 
     args = parser.parse_args()
 
-    with open('sim_params.json', 'r+') as f:
+    with open('current_parameter/sim_params.json', 'r+') as f:
         sim_params = json.load(f)
 
         sim_params["data_path"] = args.data_path

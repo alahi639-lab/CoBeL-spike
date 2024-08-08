@@ -9,10 +9,10 @@ import sys
 sys.path.append('../analysis/analysis/')
 from PlotHelper import add_goal_zone
 
-in_network_params = "network_params_spikingnet.json"
-in_sim_params = "sim_params.json"
+in_network_params = "current_parameter/network_params_spikingnet.json"
+in_sim_params = "current_parameter/sim_params.json"
+env_params = "current_parameter/env_params.json"
 out_all_cells = "grid_pos.json"
-env_params = "env_params.json"
 
 # Read the parameter files
 with open(in_network_params, "r") as f:

@@ -15,7 +15,7 @@ import time
 # cancel in the event that data would be overwritten
 waittime = 0
 
-with open('sim_params.json', 'r') as fl:
+with open('current_parameter/sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
 
 master_rng_seed = str(sim_dict['master_rng_seed'])

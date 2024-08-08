@@ -161,7 +161,7 @@ $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 
 ```bash
 $ cd <path_to_repo>/environment
-$ ./run_sim_openfield_recursive.sh <first_rng_seed_number> <last_rng_seed_number>
+$ ./run_simulation.sh <first_rng_seed_number> <last_rng_seed_number>
 ```
 
 This shell script receives first and last random number generators (rngs) as input
@@ -259,10 +259,10 @@ $ docker run --workdir=path/to/the/working/directory --name=nameOfTheContainer c
 The workdir option specifies the directory of the container and is optional. With the name option you give the container
 a name. This option is as well optional but recommended in order to manage the different containers better.
 Check https://docs.docker.com/engine/reference/run for more options. In COMMAND you can specify any command.  
-In the following is an example how to run the script run_sim_openfield_recursive.sh.
+In the following is an example how to run the simulation.
 
 ```bash
-$ docker run --workdir=/cobel-spike/environment --name=cobel-spike_job_1_1 cobel-spike ./run_sim_openfield_recursive.sh 1 1
+$ docker run --workdir=/cobel-spike/environment --name=cobel-spike_job_1_1 cobel-spike ./run_simulation.sh 1 1
 ```
 
 4- Get data from the container  

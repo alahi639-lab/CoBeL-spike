@@ -90,9 +90,9 @@ def create_beh_obj(sim_config, fig_p, config):
             {
                 'tr_time_pos': 'locs_time.dat',
                 'param_file': {
-                    'sim': 'sim_params.json', 
-                    'net': 'network_params_spikingnet.json',
-                    'env': 'env_params.json'
+                    'sim': 'current_parameter/sim_params.json', 
+                    'net': 'current_parameter/network_params_spikingnet.json',
+                    'env': 'current_parameter/env_params.json'
                 }
             },
             fig_path=fig_p, 
@@ -105,10 +105,10 @@ def create_beh_obj(sim_config, fig_p, config):
         
 
 def main():
-    with open('../environment/sim_params.json', 'r') as fl:
+    with open('../environment/current_parameter/sim_params.json', 'r') as fl:
         sim_config = json.load(fl)
     
-    with open('../environment/analysis_config.json', 'r') as f:
+    with open('../environment/current_parameter/analysis_config.json', 'r') as f:
         config = json.load(f)
 
     fig_p = os.path.join(*sim_config['data_path'].split('/')[0:-1], 'fig-{}/'.format(sim_config['master_rng_seed'] ))

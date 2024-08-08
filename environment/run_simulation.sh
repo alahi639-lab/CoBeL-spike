@@ -5,11 +5,11 @@ CURRENT_DIR=$(dirname "$0")
 RESET_PARAMS=false
 
 # names of the dynamic parameter files to be used during the simulation
-NET_PARAM_NAME="network_params_spikingnet.json"
-SIM_PARAM_NAME="sim_params.json"
-ENV_PARAM_NAME="env_params.json"
+NET_PARAM_NAME="current_parameter/network_params_spikingnet.json"
+SIM_PARAM_NAME="current_parameter/sim_params.json"
+ENV_PARAM_NAME="current_parameter/env_params.json"
+ANALYSIS_CONFIG_NAME="current_parameter/analysis_config.json"
 MUS_PARAM_NAME="nest_openfield.music"
-ANALYSIS_CONFIG_NAME="analysis_config.json"
 
 # names of the static parameter files used as a reference
 ORIG_NET_PARAM_NAME="original_network_params_spikingnet.json"
@@ -69,23 +69,23 @@ fi
 for (( i=$1; i<=$2; i++ ))
 do
     python simulation_files/trial_generator.py
-    python simulation_files/update_music_file.py # Make sure whether the updated parameters
-                                # are also updated in the music conf. file
+    python simulation_files/update_music_file.py    # Make sure whether the updated parameters
+                                                    # are also updated in the music conf. file
 
     ports="$(grep -Eo '[0-9]{1,}' hostfile)"    # There is only one number in the hostfile, so this 
                                                 # regex should always retrieve the correct number of ports
     
     echo "running simulation $i from $1 to $2"
 
-    python simulation_files/update_random_seed.py $i # Changing random seed for each trial
-    python simulation_files/create_dirs.py           # Create the data directory    
-    python simulation_files/create_grid_positions.py # Create place cells selectivity map
-    python simulation_files/copy_par_files.py        # Copy parameter files to the simulation
-                                    # output directory for later comparisons
+    python simulation_files/update_random_seed.py $i    # Changing random seed for each trial
+    python simulation_files/create_dirs.py              # Create the data directory    
+    python simulation_files/create_grid_positions.py    # Create place cells selectivity map
+    python simulation_files/copy_par_files.py           # Copy parameter files to the simulation
+                                                        # output directory for later comparisons
     
-    gymz-controller gym env_params.json &
+    gymz-controller gym $ENV_PARAM_NAME &
     gym_pid=$(echo $!)
-    mpirun --allow-run-as-root --hostfile hostfile -np $ports music nest_openfield.music
+    mpirun --hostfile hostfile -np $ports music $MUS_PARAM_NAME
     kill $gym_pid
 
     rm -f grid_pos.json

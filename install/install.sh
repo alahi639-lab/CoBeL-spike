@@ -77,7 +77,7 @@ echo $BASEDIR
 cd $REPOSDIR
 
 # save paths to enviornment and nest_vars as script
-# running the output script can be added to the run_sim_openfield_recursive.sh script
+# running the output script can be added to the run_simulation.sh script
 echo "#!/bin/sh" > $REPOSDIR/environment/source_paths.sh
 echo ". $BASEDIR/cobel/bin/activate" >> $REPOSDIR/environment/source_paths.sh
 echo ". $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh" >> $REPOSDIR/environment/source_paths.sh

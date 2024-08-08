@@ -9,7 +9,7 @@ import pandas as pd
 import json
 
 # Define parameters
-with open('./sim_params.json', 'r') as fl:
+with open('./current_parameter/sim_params.json', 'r') as fl:
     tmp_dict = json.load(fl)
 
 total_trial_num = tmp_dict['max_num_trs']
@@ -58,7 +58,7 @@ total_simtime = sum(tmp['max_tr_dur'], 1000)
 tmp_dict['simtime'] = total_simtime
 
 # TODO: !parameters are becoming highly distributed!
-with open('./sim_params.json', 'w+') as fl:
+with open('./current_parameter/sim_params.json', 'w+') as fl:
     json.dump(tmp_dict, fl, indent=2)
 
 
