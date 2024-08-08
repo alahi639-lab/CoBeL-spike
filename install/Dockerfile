@@ -52,7 +52,7 @@ RUN	TZ=Europe/Berlin &&\
 	rm -r MUSIC nest-simulator-2.20.0 nest-build music-adapters music-adapters-build &&\
 	rm v2.20.0.tar.gz && \
 #Permissions
-	chmod +x /cobel-spike/environment/run_simulation.sh
+	chmod +x /cobel-spike/simulator/run_simulation.sh
 
 
 FROM ubuntu:20.04 as prod

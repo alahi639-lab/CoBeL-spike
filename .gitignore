@@ -7,18 +7,18 @@
 # Data files
 **.dat
 **.csv
-environment/source_paths.sh
+simulator/source_paths.sh
 
 # Data direcotry
 **/data*
 **/mc
 
 # Parameter files
-environment/current_parameter/sim_params.json
-environment/current_parameter/network_params_spikingnet.json
-environment/current_parameter/env_params.json
-environment/current_parameter/analysis_config.json
-environment/nest_openfield.music
+simulator/current_parameter/sim_params.json
+simulator/current_parameter/network_params_spikingnet.json
+simulator/current_parameter/env_params.json
+simulator/current_parameter/analysis_config.json
+simulator/nest_openfield.music
 
 
 # Spyder and Jupyter related files

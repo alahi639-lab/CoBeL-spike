@@ -160,7 +160,7 @@ $ source <path/to/NEST_install_dir>/bin/nest_vars.sh
 9- To run the simulation:
 
 ```bash
-$ cd <path_to_repo>/environment
+$ cd <path_to_repo>/simulator
 $ ./run_simulation.sh <first_rng_seed_number> <last_rng_seed_number>
 ```
 
@@ -200,7 +200,7 @@ Install missing dependencies.
 ```bash
 ./install.sh
 ```
-5- Activate the virtual enviorenment and source the path variables in the *environment* directory of this repository:
+5- Activate the virtual enviorenment and source the path variables in the *simulator* directory of this repository:
 ```bash
 source source_paths.sh
 ```

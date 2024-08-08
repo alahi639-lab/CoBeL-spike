@@ -78,10 +78,10 @@ cd $REPOSDIR
 
 # save paths to enviornment and nest_vars as script
 # running the output script can be added to the run_simulation.sh script
-echo "#!/bin/sh" > $REPOSDIR/environment/source_paths.sh
-echo ". $BASEDIR/cobel/bin/activate" >> $REPOSDIR/environment/source_paths.sh
-echo ". $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh" >> $REPOSDIR/environment/source_paths.sh
-chmod +x $REPOSDIR/environment/source_paths.sh
+echo "#!/bin/sh" > $REPOSDIR/simulator/source_paths.sh
+echo ". $BASEDIR/cobel/bin/activate" >> $REPOSDIR/simulator/source_paths.sh
+echo ". $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh" >> $REPOSDIR/simulator/source_paths.sh
+chmod +x $REPOSDIR/simulator/source_paths.sh
 
 # remove unnessecary directories
 rm -rf $BASEDIR/music-adapters_build

@@ -36,14 +36,14 @@ class PositionFile():
         self.read_sim_data(data_path=data_path)
 
 
-    def read_sim_data(self, data_path='../environment', sim_file='sim_params.json', tr_file='trials_params.dat'):
+    def read_sim_data(self, data_path='../simulator', sim_file='sim_params.json', tr_file='trials_params.dat'):
         """
         loads the simulation parameters from the json file
 
         Parameters
         ----------
         data_path : TYPE, optional
-            DESCRIPTION. The default is '../environment'.
+            DESCRIPTION. The default is '../simulator'.
         sim_file : TYPE, optional
             DESCRIPTION. The default is 'sim_params.json'.
 

@@ -105,10 +105,10 @@ def create_beh_obj(sim_config, fig_p, config):
         
 
 def main():
-    with open('../environment/current_parameter/sim_params.json', 'r') as fl:
+    with open('../simulator/current_parameter/sim_params.json', 'r') as fl:
         sim_config = json.load(fl)
     
-    with open('../environment/current_parameter/analysis_config.json', 'r') as f:
+    with open('../simulator/current_parameter/analysis_config.json', 'r') as f:
         config = json.load(f)
 
     fig_p = os.path.join(*sim_config['data_path'].split('/')[0:-1], 'fig-{}/'.format(sim_config['master_rng_seed'] ))
