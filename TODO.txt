@@ -1,1 +1,2 @@
 - Change paths in openfield!
+- gym openfield must be renamed!
