@@ -35,9 +35,9 @@ from update_classes import File_operation as f
 
 ###---  Input the file names here.  ---###
 
-file_json_1 = './current_parameter/sim_params.json'
-file_json_2 = './current_parameter/network_params_spikingnet.json'
-env_file = './current_parameter/env_params.json'
+file_json_1 = './parameter_sets/current_parameter/sim_params.json'
+file_json_2 = './parameter_sets/current_parameter/network_params_spikingnet.json'
+env_file = './parameter_sets/current_parameter/env_params.json'
 file_music = './nest_openfield.music'
 new_file_music = './nest_openfield.music'
 ###------------------------------------###

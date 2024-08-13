@@ -4,19 +4,23 @@ CURRENT_DIR=$(dirname "$0")
 
 RESET_PARAMS=false
 
+PARAM_FOLDER="parameter_sets"
+CURRENT_PARAMS="current_parameter"
+ORIG_PARAMS="original_params"
+
 # names of the dynamic parameter files to be used during the simulation
-NET_PARAM_NAME="current_parameter/network_params_spikingnet.json"
-SIM_PARAM_NAME="current_parameter/sim_params.json"
-ENV_PARAM_NAME="current_parameter/env_params.json"
-ANALYSIS_CONFIG_NAME="current_parameter/analysis_config.json"
+NET_PARAM_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/network_params_spikingnet.json"
+SIM_PARAM_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/sim_params.json"
+ENV_PARAM_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/env_params.json"
+ANALYSIS_CONFIG_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/analysis_config.json"
 MUS_PARAM_NAME="nest_openfield.music"
 
 # names of the static parameter files used as a reference
-ORIG_NET_PARAM_NAME="original_network_params_spikingnet.json"
-ORIG_SIM_PARAM_NAME="original_sim_params.json"
-ORIG_ENV_PARAM_NAME="original_env_params.json"
-ORIG_MUS_PARAM_NAME="original_nest_openfield.music"
-ORIG_ANALYSIS_CONFIG_NAME="original_analysis_config.json"
+ORIG_NET_PARAM_NAME="$PARAM_FOLDER/$ORIG_PARAMS/original_network_params_spikingnet.json"
+ORIG_SIM_PARAM_NAME="$PARAM_FOLDER/$ORIG_PARAMS/original_sim_params.json"
+ORIG_ENV_PARAM_NAME="$PARAM_FOLDER/$ORIG_PARAMS/original_env_params.json"
+ORIG_ANALYSIS_CONFIG_NAME="$PARAM_FOLDER/$ORIG_PARAMS/original_analysis_config.json"
+ORIG_MUS_PARAM_NAME="$PARAM_FOLDER/$ORIG_PARAMS/original_nest_openfield.music"
 
 # activate python env and source nest vars keyword "source" cannot be used when running script with sh
 PATHS_FILE=$CURRENT_DIR"/source_paths.sh"
@@ -38,30 +42,35 @@ else
     echo Assuming they are allready activated and continuing...
 fi
 
+
+if [ ! -d "$PARAM_FOLDER/$CURRENT_PARAMS" ]; then
+  mkdir -p "$PARAM_FOLDER/$CURRENT_PARAMS"
+fi
+
 # if the parameter files do not exist then copy to original parameters
 if [ ! -f $CURRENT_DIR/$NET_PARAM_NAME ]; then
     echo -e '\033[0;33mNo network parameter file found. Copying original...\033[0m'
-    cp original_params/$ORIG_NET_PARAM_NAME $CURRENT_DIR/$NET_PARAM_NAME 
+    cp $CURRENT_DIR/$ORIG_NET_PARAM_NAME $CURRENT_DIR/$NET_PARAM_NAME 
 fi
 
 if [ ! -f $CURRENT_DIR/$SIM_PARAM_NAME ]; then
     echo -e '\033[0;33mNo simulation parameter file found. Copying original...\033[0m'
-    cp original_params/$ORIG_SIM_PARAM_NAME $CURRENT_DIR/$SIM_PARAM_NAME 
+    cp $CURRENT_DIR/$ORIG_SIM_PARAM_NAME $CURRENT_DIR/$SIM_PARAM_NAME 
 fi
 
 if [ ! -f $CURRENT_DIR/$ENV_PARAM_NAME ]; then
     echo -e '\033[0;33mNo environment parameter file found. Copying original...\033[0m'
-    cp original_params/$ORIG_ENV_PARAM_NAME $CURRENT_DIR/$ENV_PARAM_NAME 
+    cp $CURRENT_DIR/$ORIG_ENV_PARAM_NAME $CURRENT_DIR/$ENV_PARAM_NAME 
 fi
 
 if [ ! -f $CURRENT_DIR/$MUS_PARAM_NAME ]; then
     echo -e '\033[0;33mNo music config file found. Copying original...\033[0m'
-    cp original_params/$ORIG_MUS_PARAM_NAME $CURRENT_DIR/$MUS_PARAM_NAME 
+    cp $CURRENT_DIR/$ORIG_MUS_PARAM_NAME $CURRENT_DIR/$MUS_PARAM_NAME 
 fi
 
 if [ ! -f $CURRENT_DIR/$ANALYSIS_CONFIG_NAME ]; then
     echo -e '\033[0;33mNo analysis config file found. Copying original...\033[0m'
-    cp original_params/$ORIG_ANALYSIS_CONFIG_NAME $CURRENT_DIR/$ANALYSIS_CONFIG_NAME
+    cp $CURRENT_DIR/$ORIG_ANALYSIS_CONFIG_NAME $CURRENT_DIR/$ANALYSIS_CONFIG_NAME
 fi
 
 
@@ -82,7 +91,6 @@ do
     python simulation_files/create_grid_positions.py    # Create place cells selectivity map
     python simulation_files/copy_par_files.py           # Copy parameter files to the simulation
                                                         # output directory for later comparisons
-    
     gymz-controller gym $ENV_PARAM_NAME &
     gym_pid=$(echo $!)
     mpirun --hostfile hostfile -np $ports music $MUS_PARAM_NAME

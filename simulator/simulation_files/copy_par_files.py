@@ -4,7 +4,7 @@ import os
 from shutil import copyfile
 import json
 
-with open('current_parameter/sim_params.json', 'r') as fl:
+with open('parameter_sets/current_parameter/sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
 master_rng_seed = str(sim_dict['master_rng_seed'])
 data_dir = sim_dict['data_path']
@@ -13,9 +13,9 @@ fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
 agent_dir = os.path.join(main_data_dir, 'agent' + master_rng_seed)
 
 par_fl_names = [
-    'current_parameter/network_params_spikingnet.json',
-    'current_parameter/sim_params.json',
-    'current_parameter/env_params.json',
+    'parameter_sets/current_parameter/network_params_spikingnet.json',
+    'parameter_sets/current_parameter/sim_params.json',
+    'parameter_sets/current_parameter/env_params.json',
     'grid_pos.json',
     'trials_params.dat'
 ]

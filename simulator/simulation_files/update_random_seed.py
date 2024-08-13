@@ -13,7 +13,7 @@ import os
 
 # Updating the parameter file
 
-with open('current_parameter/sim_params.json', 'r') as fl:
+with open('parameter_sets/current_parameter/sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
 des_seed = int(sys.argv[1])
 
@@ -22,7 +22,7 @@ sim_dict['master_rng_seed'] = des_seed
 temp_fl = sim_dict['data_path'].split('agent')
 sim_dict['data_path'] = temp_fl[0] + 'agent' + str(des_seed)
 
-with open('current_parameter/sim_params.json', 'w') as fl:
+with open('parameter_sets/current_parameter/sim_params.json', 'w') as fl:
     json.dump(sim_dict, fl, indent=2)
 
 parent_data_dir = os.path.join(*sim_dict['data_path'].split('/')[0:-1])

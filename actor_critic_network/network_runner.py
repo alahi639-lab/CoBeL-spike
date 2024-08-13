@@ -12,13 +12,13 @@ from network import Network
 from mpi4py import MPI  # needs to be imported after NEST
 
 comm = MPI.COMM_WORLD
-with open('current_parameter/network_params_spikingnet.json', 'r') as fl:
+with open('parameter_sets/current_parameter/network_params_spikingnet.json', 'r') as fl:
     net_dict = json.load(fl)
 
-with open('current_parameter/sim_params.json', 'r') as fl:
+with open('parameter_sets/current_parameter/sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
     
-with open('current_parameter/env_params.json', 'r') as fl:
+with open('parameter_sets/current_parameter/env_params.json', 'r') as fl:
     env_dict = json.load(fl)
 
 net = Network(sim_dict=sim_dict, net_dict=net_dict, env_dict=env_dict)
