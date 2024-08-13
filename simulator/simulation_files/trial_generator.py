@@ -66,4 +66,4 @@ with open('./parameter_sets/current_parameter/sim_params.json', 'w+') as fl:
 trials = pd.DataFrame(tmp)
 
 # Write DataFrame to CSV file
-trials.to_csv('./trials_params.dat',sep="\t" ,index=False)
+trials.to_csv('./parameter_sets/current_parameter/trials_params.dat',sep="\t" ,index=False)

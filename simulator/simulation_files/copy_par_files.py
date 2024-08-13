@@ -17,7 +17,7 @@ par_fl_names = [
     'parameter_sets/current_parameter/sim_params.json',
     'parameter_sets/current_parameter/env_params.json',
     'grid_pos.json',
-    'trials_params.dat'
+    'parameter_sets/current_parameter/trials_params.dat'
 ]
 
 target_directories = [main_data_dir, agent_dir]

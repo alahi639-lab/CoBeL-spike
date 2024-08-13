@@ -13,7 +13,7 @@ NET_PARAM_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/network_params_spikingnet.json"
 SIM_PARAM_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/sim_params.json"
 ENV_PARAM_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/env_params.json"
 ANALYSIS_CONFIG_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/analysis_config.json"
-MUS_PARAM_NAME="nest_openfield.music"
+MUS_PARAM_NAME="$PARAM_FOLDER/$CURRENT_PARAMS/nest_openfield.music"
 
 # names of the static parameter files used as a reference
 ORIG_NET_PARAM_NAME="$PARAM_FOLDER/$ORIG_PARAMS/original_network_params_spikingnet.json"

@@ -38,8 +38,8 @@ from update_classes import File_operation as f
 file_json_1 = './parameter_sets/current_parameter/sim_params.json'
 file_json_2 = './parameter_sets/current_parameter/network_params_spikingnet.json'
 env_file = './parameter_sets/current_parameter/env_params.json'
-file_music = './nest_openfield.music'
-new_file_music = './nest_openfield.music'
+file_music = './parameter_sets/current_parameter/nest_openfield.music'
+new_file_music = './parameter_sets/current_parameter/nest_openfield.music'
 ###------------------------------------###
 
 # Object of the File_operation
