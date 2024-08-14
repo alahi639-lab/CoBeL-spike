@@ -109,5 +109,5 @@ done
 
 if [ $RESET_PARAMS = "true" ]; then
     echo Reseting to original parameters...
-    ./reset_params.sh
+    ./change_params.sh original_parameters
 fi
