@@ -25,27 +25,53 @@
 
   "TRAJECTORY":{
     "active": true,
-    "format": ["pdf"],
+    "format": ["png"],
     "title": true,
     "legend_loc": "out",
     "ticksize": 10.0,
+    "linewidth":2.5,
+    "markersize":6.0,
+    "titlesize": 12.0,
+    "legendsize":"small",
     "show_obstacle": true,
-    "show_velocity": true,
-    "subplot":{
-        "active": false, 
-        "shape": null,
-        "subplot_ids": [
-          [1, 5, 10],
-          [11, 15, 20],
-          [21, 25, 30]
-        ],
-        "format": ["pdf"],
-        "title": true,
-        "legend_loc": "out",
-        "ticksize": 10.0,
-        "show_obstacle": true
-    } 
-},
+    "show_velocity": true
+  },
+
+  "TRAJECTORY_SUBPLOT1":{
+    "active": false, 
+    "subplot_ids": [
+      [
+        [1, 5, 10],
+        [11, 15, 20],
+        [21, 25, 30]
+      ] 
+    ],
+    "format": ["png"],
+    "title": true,
+    "legend_loc": "out",
+    "ticksize": 10.0,
+    "linewidth":2.5,
+    "markersize":6.0,
+    "titlesize": 12.0,
+    "legendsize":"small",
+    "show_obstacle": true,
+    "show_velocity": true
+  },
+
+  "TRAJECTORY_SUBPLOT2":{
+    "active": false, 
+    "shape": [3, 10],
+    "format": ["png"],
+    "title": true,
+    "legend_loc": "out",
+    "ticksize": 10.0,
+    "linewidth":2.5,
+    "markersize":6.0,
+    "titlesize": 12.0,
+    "legendsize":"small",
+    "show_obstacle": true,
+    "show_velocity": true
+  },
 
   "TRAJECTORY_GIF": {
     "active": false,

@@ -594,8 +594,7 @@ class PositionFile():
         self.norm = plt.Normalize(self.velocity_file['velocity'].min(), self.velocity_file['velocity'].quantile(quantile))
     
     # Note: Must receive a *list* of formats, even if only a single element is contained
-    def plot_rat_pos(self, shape=None, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', ticksize=10.0, show_obstacle=True, show_velocity=True):
-
+    def plot_rat_pos(self, formats=["pdf"], title=True, legend_loc='out', ticksize=10.0, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small",  show_obstacle=True, show_velocity=True):
         print("\tposfile_json: Plotting (line) agent's position ...\n")
 
         if not hasattr(self, 'grp_data'):
@@ -607,31 +606,28 @@ class PositionFile():
         if show_velocity:
             self.create_velocity()
         
-        if subplot_ids == None:
-            for tr in self.tr_ids:
-                traj_title = None
-                if title:
-                    traj_title = f"Trial:{tr}"
+        for tr in self.tr_ids:
+            traj_title = None
+            if title:
+                traj_title = f"Trial:{tr}"
 
-                fig, ax = plt.subplots()
-                if show_velocity:
-                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
-                else:
-                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
-                fig.tight_layout()
-                
-                for frm in formats:
-                    fig.savefig(os.path.join(self.fig_path, f'trajectory-tr{int(tr)}.{frm}'), format=frm) 
-                plt.close(fig)
-   
-        else:
-            if subplot_ids == 'all':
-                row, col = shape[0], shape[1]
-                ids = self.tr_ids
+            fig, ax = plt.subplots()
+            if show_velocity:
+                self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc, linewidth=linewidth, markersize=markersize, titlesize=titlesize, legendsize=legendsize, ticksize=ticksize)
             else:
-                subplot_ids = np.array(subplot_ids)
-                ids = subplot_ids.flatten()
-                row, col = subplot_ids.shape
+                self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc, linewidth=linewidth, markersize=markersize, titlesize=titlesize, legendsize=legendsize, ticksize=ticksize)
+            fig.tight_layout()
+            
+            for frm in formats:
+                fig.savefig(os.path.join(self.fig_path, f'trajectory-tr{int(tr)}.{frm}'), format=frm) 
+            plt.close(fig)
+
+
+    def subplot_rat_pos1(self, subplot_ids=None, formats=["pdf"], title=True, legend_loc='out', ticksize=10.0, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small", show_obstacle=True, show_velocity=True):
+        for i, subplot_id in enumerate(subplot_ids):
+            subplot_id = np.array(subplot_id)
+            ids = subplot_id.flatten()
+            row, col = subplot_id.shape
                 
             fig, axes = plt.subplots(row, col, figsize=(col * 5, row * 5))
             print(f'Creating a subplot of {row}x{col} dimensions')
@@ -646,14 +642,41 @@ class PositionFile():
                     traj_title = f"Trial:{tr}"
                 
                 if show_velocity:
-                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
+                    self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, loc, linewidth=linewidth, markersize=markersize, titlesize=titlesize, legendsize=legendsize, ticksize=ticksize)
                 else:
-                    self._create_trajectory(tr, ax, traj_title, show_obstacle, legend_loc, ticksize=ticksize)
+                    self._create_trajectory(tr, ax, traj_title, show_obstacle, loc, linewidth=linewidth, markersize=markersize, titlesize=titlesize, legendsize=legendsize, ticksize=ticksize)
             fig.tight_layout()
             
             for frm in formats:
-                fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
+                fig.savefig(os.path.join(self.fig_path, f'trajectories_{i}.{frm}'), format=frm)
             plt.close(fig)
+
+
+    def subplot_rat_pos2(self, shape=None, formats=["pdf"], title=True, legend_loc='out', ticksize=10.0, linewidth=2.5, markersize=6.0, titlesize=12, legendsize="small", show_obstacle=True, show_velocity=True):
+        row, col = shape[0], shape[1]
+        ids = self.tr_ids
+
+        fig, axes = plt.subplots(row, col, figsize=(col * 5, row * 5))
+        print(f'Creating a subplot of {row}x{col} dimensions')
+
+        for index, (ax, tr) in enumerate(zip(axes.flatten(), ids)):
+            loc = None
+            if index == len(ids) - 1:
+                loc = legend_loc
+            
+            traj_title = None
+            if title:
+                traj_title = f"Trial:{tr}"
+            
+            if show_velocity:
+                self._create_velocity_trajectory(tr, ax, fig, traj_title, show_obstacle, loc, linewidth=linewidth, markersize=markersize, titlesize=titlesize, legendsize=legendsize, ticksize=ticksize)
+            else:
+                self._create_trajectory(tr, ax, traj_title, show_obstacle, loc, linewidth=linewidth, markersize=markersize, titlesize=titlesize, legendsize=legendsize, ticksize=ticksize)
+        fig.tight_layout()
+        
+        for frm in formats:
+            fig.savefig(os.path.join(self.fig_path, 'trajectories.{}'.format(frm)), format=frm)
+        plt.close(fig)
 
 
     def plot_rat_pos_3d(self, formats=["pdf"], colorbar_axis="z", title=True, legend_loc="out"):

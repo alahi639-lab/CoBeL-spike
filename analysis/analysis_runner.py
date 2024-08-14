@@ -126,22 +126,46 @@ def main():
             title=config["TRAJECTORY"]["title"], 
             legend_loc=config["TRAJECTORY"]["legend_loc"],
             ticksize = config["TRAJECTORY"]["ticksize"],
+            linewidth = config["TRAJECTORY"]["linewidth"],
+            markersize = config["TRAJECTORY"]["markersize"],
+            titlesize = config["TRAJECTORY"]["titlesize"],
+            legendsize = config["TRAJECTORY"]["legendsize"],
             show_obstacle=config["TRAJECTORY"]["show_obstacle"],
             show_velocity=config["TRAJECTORY"]["show_velocity"]
         )
 
-    if config["TRAJECTORY"]["subplot"]["active"]:
+    if config["TRAJECTORY_SUBPLOT1"]["active"]:
         error_block(
-            "TRAJECTORY", 
-            pos_obj.plot_rat_pos,
-            subplot_ids = config["TRAJECTORY"]["subplot"]["subplot_ids"],
-            shape = config["TRAJECTORY"]["subplot"]["shape"],
-            formats = config["TRAJECTORY"]["subplot"]["format"], 
-            title = config["TRAJECTORY"]["subplot"]["title"], 
-            legend_loc = config["TRAJECTORY"]["subplot"]["legend_loc"],
-            ticksize = config["TRAJECTORY"]["subplot"]["ticksize"],
-            show_obstacle = config["TRAJECTORY"]["subplot"]["show_obstacle"],
-            show_velocity=config["TRAJECTORY"]["subplot"]["show_velocity"]
+            "TRAJECTORY_SUBPLOT1", 
+            pos_obj.subplot_rat_pos1,
+            subplot_ids = config["TRAJECTORY_SUBPLOT1"]["subplot_ids"],
+            formats = config["TRAJECTORY_SUBPLOT1"]["format"], 
+            title = config["TRAJECTORY_SUBPLOT1"]["title"], 
+            legend_loc = config["TRAJECTORY_SUBPLOT1"]["legend_loc"],
+            ticksize = config["TRAJECTORY_SUBPLOT1"]["ticksize"],
+            linewidth = config["TRAJECTORY_SUBPLOT1"]["linewidth"],
+            markersize = config["TRAJECTORY_SUBPLOT1"]["markersize"],
+            titlesize = config["TRAJECTORY_SUBPLOT1"]["titlesize"],
+            legendsize = config["TRAJECTORY_SUBPLOT1"]["legendsize"],
+            show_obstacle = config["TRAJECTORY_SUBPLOT1"]["show_obstacle"],
+            show_velocity=config["TRAJECTORY_SUBPLOT1"]["show_velocity"]
+        )
+
+    if config["TRAJECTORY_SUBPLOT2"]["active"]:
+        error_block(
+            "TRAJECTORY_SUBPLOT2", 
+            pos_obj.subplot_rat_pos2,
+            shape = config["TRAJECTORY_SUBPLOT2"]["shape"],
+            formats = config["TRAJECTORY_SUBPLOT2"]["format"], 
+            title = config["TRAJECTORY_SUBPLOT2"]["title"], 
+            legend_loc = config["TRAJECTORY_SUBPLOT2"]["legend_loc"],
+            ticksize = config["TRAJECTORY_SUBPLOT2"]["ticksize"],
+            linewidth = config["TRAJECTORY_SUBPLOT2"]["linewidth"],
+            markersize = config["TRAJECTORY_SUBPLOT2"]["markersize"],
+            titlesize = config["TRAJECTORY_SUBPLOT2"]["titlesize"],
+            legendsize = config["TRAJECTORY_SUBPLOT2"]["legendsize"],
+            show_obstacle = config["TRAJECTORY_SUBPLOT2"]["show_obstacle"],
+            show_velocity=config["TRAJECTORY_SUBPLOT2"]["show_velocity"]
         )
     
     if config["TRAJECTORY_GIF"]["active"]:
