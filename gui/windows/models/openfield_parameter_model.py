@@ -8,13 +8,13 @@ class OpenfieldParams:
         # Initialize the simulation parameters from an external source or with defaults
         self.reset_to_original_params()
 
-        if os.path.exists("network_params_spikingnet.json"):
-            with open("network_params_spikingnet.json") as json_file:
+        if os.path.exists("parameter_sets/current_simulation/network_params_spikingnet.json"):
+            with open("parameter_sets/current_simulation/network_params_spikingnet.json") as json_file:
                 self.network_params = json.load(json_file)
                 self.network_param_dicts = [self.network_params]
 
-        if os.path.exists("env_params.json"):
-            with open("env_params.json") as json_file:
+        if os.path.exists("parameter_sets/current_simulation/env_params.json"):
+            with open("parameter_sets/current_simulation/env_params.json") as json_file:
                 self.env_params = json.load(json_file)
 
 
@@ -28,14 +28,14 @@ class OpenfieldParams:
         self.network_params = OriginalParameters.getAllNetworkParameters()
         self.network_param_dicts = [self.network_params]
 
-        if os.path.exists("network_params_spikingnet.json"):
-            os.remove("network_params_spikingnet.json")
+        if os.path.exists("parameter_sets/current_simulation/network_params_spikingnet.json"):
+            os.remove("parameter_sets/current_simulation/network_params_spikingnet.json")
 
     def reset_env_params(self):
         self.env_params = OriginalParameters.getAllEnvParameters()
 
-        if os.path.exists("env_params.json"):
-            os.remove("env_params.json")
+        if os.path.exists("parameter_sets/current_simulation/env_params.json"):
+            os.remove("parameter_sets/current_simulation/env_params.json")
 
     def reset_sim_params(self):
         self.sim_params = OriginalParameters.getAllSimParameters()

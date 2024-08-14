@@ -4,7 +4,7 @@ import pandas as pd
 
 def getAllEnvParameters():
 
-    with open("original_params/original_env_params.json") as json_file:
+    with open("parameter_sets/original_params/original_env_params.json") as json_file:
         env_params_dict = json.load(json_file)
 
     return env_params_dict
@@ -18,7 +18,7 @@ def getEnvParameter(param):
 
 def getAllNetworkParameters():
 
-    with open("original_params/original_network_params_spikingnet.json") as json_file:
+    with open("parameter_sets/original_params/original_network_params_spikingnet.json") as json_file:
         env_params_dict = json.load(json_file)
 
     return env_params_dict
@@ -32,9 +32,9 @@ def getNetworkParameter(param):
     return "not_found"
 
 def getAllSimParameters():
-    dat_path = "trials_params.dat"
-    json_path = "sim_params.json"
-    original_json_path = "original_params/original_sim_params.json"
+    dat_path = "parameter_sets/current_parameter/trials_params.dat"
+    json_path = "parameter_sets/current_parameter/sim_params.json"
+    original_json_path = "parameter_sets/original_params/original_sim_params.json"
     
     if os.path.exists(dat_path):
         # Load the original JSON file
@@ -84,8 +84,8 @@ def getAllSimParameters():
     return sim_params_dict
 
 def deleteSimParameters():
-    json_file = "sim_params.json"
-    dat_file = "trials_params.dat"
+    json_file = "parameter_sets/current_parameter/sim_params.json"
+    dat_file = "parameter_sets/current_parameter/trials_params.dat"
     
     if os.path.exists(json_file):
         os.remove(json_file)   

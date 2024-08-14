@@ -145,8 +145,8 @@ class AnalysisParameterWidget(QWidget):
         super().__init__()
         
         # Set paths to the analysis configs
-        self.path_analysis_file_orig = "original_params/original_analysis_config.json"
-        self.path_analysis_file = "analysis_config.json"
+        self.path_analysis_file_orig = "parameter_sets/original_params/original_analysis_config.json"
+        self.path_analysis_file = "parameter_sets/current_parameter/analysis_config.json"
         
         self.param_widgets = []
         self.collapsible_widgets = []
