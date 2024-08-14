@@ -23,7 +23,7 @@ echo "installing the cobel toolchain in $BASEDIR"
 mkdir cobel
 python3.8 -m venv ./cobel/
 . $BASEDIR/cobel/bin/activate
-pip install pip==20.0.2 wheel==0.37.1 setuptools==44.0.0 # installed beforhand so all the dependencies can install without error
+pip install pip==24.2 wheel==0.44.0 setuptools==72.1.0 # installed beforhand so all the dependencies can install without error
 pip install --no-cache-dir -r $REPOSDIR/install/environment.txt
 
 

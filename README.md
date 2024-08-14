@@ -42,7 +42,7 @@ Create a python environment using the `environment.txt`:
 ```bash
 python3.8 -m venv <path_to_dependencies>/cobel
 source <path_to_dependencies>/cobel/bin/activate
-pip install pip==20.0.2 wheel==0.37.1 setuptools==44.0.0 
+pip install pip==24.2 wheel==0.44.0 setuptools==72.1.0
 pip install -r <path_to_repo>/install/environment.txt
 ```
 2- Download MUSIC API from https://github.com/INCF/MUSIC and install is by following
