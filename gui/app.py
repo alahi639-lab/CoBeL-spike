@@ -186,9 +186,9 @@ class MainWindow(QMainWindow):
         self.network_dicts = self.openfield_params_model.get_network_dicts().copy()
 
         # Save environment params and analysis config since they won't change across simulations
-        saveFile(self.openfield_params_model.get_env_params(), "parameter_sets/current_simulation/env_params.json")
-        saveFile(self.analyis_params_view.file, "parameter_sets/current_simulation/analysis_config.json")
-        trial_params.to_csv('parameter_sets/current_simulation/trials_params.dat', sep="\t", index=False)
+        saveFile(self.openfield_params_model.get_env_params(), "parameter_sets/current_parameter/env_params.json")
+        saveFile(self.analyis_params_view.file, "parameter_sets/current_parameter/analysis_config.json")
+        trial_params.to_csv('parameter_sets/current_parameter/trials_params.dat', sep="\t", index=False)
 
         # check the content in the text boxes
         self.startSeed = self.startSection.readStart()
@@ -259,12 +259,12 @@ class MainWindow(QMainWindow):
             self.work_requested.emit()
             
             # Save sim_params and network_params in openfield folder
-            saveFile(self.sim_params, "parameter_sets/current_simulation/sim_params.json")
-            saveFile(network_dict, "parameter_sets/current_simulation/network_params_spikingnet.json")
+            saveFile(self.sim_params, "parameter_sets/current_parameter/sim_params.json")
+            saveFile(network_dict, "parameter_sets/current_parameter/network_params_spikingnet.json")
             
             # Start the simulation
             self.simulation_process = subprocess.Popen(
-                f"./run_sim_openfield_recursive.sh {self.startSeed} {self.endSeed} --skip-trial-gen",
+                f"./run_simulation.sh {self.startSeed} {self.endSeed} --skip-trial-gen",
                 shell=True,
                 text=True,
                 preexec_fn=os.setsid
@@ -443,12 +443,11 @@ class MainWindow(QMainWindow):
         # initializes all firing rate animation objects and places them according to self.fire_rate_animations_arrangement
         
         # read settings file
-        self.original_json_path = os.path.join("parameter_sets/original_params/", f"original_{self.gui_settings_json_path}")
         if os.path.exists(self.gui_settings_json_path):
             with open(self.gui_settings_json_path) as json_file:
                 GUI_settings_json = json.load(json_file)
-        elif os.path.exists(self.original_json_path):
-            with open(self.original_json_path) as json_file:
+        elif os.path.exists(self.original_gui_settings_json_path):
+            with open(self.original_gui_settings_json_path) as json_file:
                 GUI_settings_json = json.load(json_file)
         
         self.fire_rate_animations_arrangement = GUI_settings_json["animations"]

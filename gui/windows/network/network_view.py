@@ -177,6 +177,7 @@ class NetworkParameterWidget(QWidget):
             if isinstance(g_ncols, str): 
                 if ":" in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(":")[0]
                 elif "," in g_ncols: g_ncols = g_ncols.replace("[","").replace("]","").split(",")[0]
+            else: g_ncols = g_ncols[0]
             g_ncols = int(g_ncols)
 
             self.grid_num_neurons_le.setText(str(g_nrows * g_ncols))

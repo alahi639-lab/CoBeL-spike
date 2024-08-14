@@ -3,6 +3,20 @@
 CURRENT_DIR=$(dirname "$0")
 
 RESET_PARAMS=false
+SKIP_TRIAL_GEN=false
+
+SEED1=$1
+SEED2=$2
+shift 2
+
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        --skip-trial-gen) SKIP_TRIAL_GEN=true ;;
+        --reset-params) RESET_PARAMS=true ;;
+        *) echo "Unknown parameter passed: $1"; exit 1 ;;
+    esac
+    shift
+done
 
 PARAM_FOLDER="parameter_sets"
 CURRENT_PARAMS="current_parameter"
@@ -75,16 +89,18 @@ fi
 
 
 
-for (( i=$1; i<=$2; i++ ))
+for (( i=$SEED1; i<=$SEED2; i++ ))
 do
-    python simulation_files/trial_generator.py
+    if [ "$SKIP_TRIAL_GEN" = false ]; then
+        python simulation_files/trial_generator.py
+    fi
     python simulation_files/update_music_file.py    # Make sure whether the updated parameters
                                                     # are also updated in the music conf. file
 
     ports="$(grep -Eo '[0-9]{1,}' hostfile)"    # There is only one number in the hostfile, so this 
                                                 # regex should always retrieve the correct number of ports
     
-    echo "running simulation $i from $1 to $2"
+    echo "running simulation $i from $SEED1 to $SEED2"
 
     python simulation_files/update_random_seed.py $i    # Changing random seed for each trial
     python simulation_files/create_dirs.py              # Create the data directory    
