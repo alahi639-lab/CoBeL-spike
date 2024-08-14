@@ -19,6 +19,7 @@ simulator/parameter_sets/current_parameter/network_params_spikingnet.json
 simulator/parameter_sets/current_parameter/env_params.json
 simulator/parameter_sets/current_parameter/analysis_config.json
 simulator/parameter_sets/current_parameter/nest_openfield.music
+gui/gui_animation_settings.json
 
 
 # Spyder and Jupyter related files
@@ -30,3 +31,5 @@ simulator/parameter_sets/current_parameter/nest_openfield.music
 # Other unrelated things
 **/.DS_Store
 venv
+packages
+/.vscode

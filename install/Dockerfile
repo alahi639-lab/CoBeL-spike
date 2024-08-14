@@ -77,7 +77,7 @@ ENV 	NEST_INSTALL_DIR=/cobel-spike/packages/nest-install\
 RUN	TZ=Europe/Berlin &&\
 	ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone &&\
 	apt-get update -y &&\
-	apt-get install --no-install-recommends -y python3-dev python-is-python3 cython3 libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev &&\
+	apt-get install --no-install-recommends -y python3-dev python-is-python3 cython3 libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev python3-pyqt5 &&\
 #Cleanup
 	apt-get clean &&\
 	apt-get -y autoremove &&\
