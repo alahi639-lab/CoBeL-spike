@@ -184,9 +184,10 @@ class MainWindow(QMainWindow):
 
         trial_params, self.sim_params = self.simulation_controller.generate_sim_param_files(False)
         self.network_dicts = self.openfield_params_model.get_network_dicts().copy()
+        env_params = self.openfield_params_model.get_env_params()
 
         # Save environment params and analysis config since they won't change across simulations
-        saveFile(self.openfield_params_model.get_env_params(), "parameter_sets/current_parameter/env_params.json")
+        saveFile(env_params, "parameter_sets/current_parameter/env_params.json")
         saveFile(self.analyis_params_view.file, "parameter_sets/current_parameter/analysis_config.json")
         trial_params.to_csv('parameter_sets/current_parameter/trials_params.dat', sep="\t", index=False)
 
@@ -221,9 +222,14 @@ class MainWindow(QMainWindow):
         self.setAnimationMenuBar()
 
         self.folder_num = self.generateDataFolderNum()
+
+        x_min = env_params["environment"]["openfield"]["xmin_position"]
+        y_min = env_params["environment"]["openfield"]["ymin_position"]
+        x_max = env_params["environment"]["openfield"]["xmax_position"]
+        y_max = env_params["environment"]["openfield"]["ymax_position"]
         
         # Set the trajectory animation
-        self.trajectory_animation = TrajectoryAnimation()
+        self.trajectory_animation = TrajectoryAnimation(x_min, y_min, x_max, y_max)
         self.trajectory_animation.set_trial_data(trial_params)
         self.animationWindow.addContentToAnimation(self.trajectory_animation, 0, 0)
         self.trajectory_animation.start_listening_to_port()

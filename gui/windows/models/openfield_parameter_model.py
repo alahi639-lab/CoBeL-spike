@@ -8,13 +8,13 @@ class OpenfieldParams:
         # Initialize the simulation parameters from an external source or with defaults
         self.reset_to_original_params()
 
-        if os.path.exists("parameter_sets/current_simulation/network_params_spikingnet.json"):
-            with open("parameter_sets/current_simulation/network_params_spikingnet.json") as json_file:
+        if os.path.exists("parameter_sets/current_parameter/network_params_spikingnet.json"):
+            with open("parameter_sets/current_parameter/network_params_spikingnet.json") as json_file:
                 self.network_params = json.load(json_file)
                 self.network_param_dicts = [self.network_params]
 
-        if os.path.exists("parameter_sets/current_simulation/env_params.json"):
-            with open("parameter_sets/current_simulation/env_params.json") as json_file:
+        if os.path.exists("parameter_sets/current_parameter/env_params.json"):
+            with open("parameter_sets/current_parameter/env_params.json") as json_file:
                 self.env_params = json.load(json_file)
 
 
@@ -25,17 +25,17 @@ class OpenfieldParams:
         self.env_params = OriginalParameters.getAllEnvParameters()
 
     def reset_network_params(self):
-        self.network_params = OriginalParameters.getAllNetworkParameters()
+        self.network_params = OriginalParameters.getOriginalNetworkParameters()
         self.network_param_dicts = [self.network_params]
 
-        if os.path.exists("parameter_sets/current_simulation/network_params_spikingnet.json"):
-            os.remove("parameter_sets/current_simulation/network_params_spikingnet.json")
+        if os.path.exists("parameter_sets/current_parameter/network_params_spikingnet.json"):
+            os.remove("parameter_sets/current_parameter/network_params_spikingnet.json")
 
     def reset_env_params(self):
-        self.env_params = OriginalParameters.getAllEnvParameters()
+        self.env_params = OriginalParameters.getOriginalEnvParameters()
 
-        if os.path.exists("parameter_sets/current_simulation/env_params.json"):
-            os.remove("parameter_sets/current_simulation/env_params.json")
+        if os.path.exists("parameter_sets/current_parameter/env_params.json"):
+            os.remove("parameter_sets/current_parameter/env_params.json")
 
     def reset_sim_params(self):
         self.sim_params = OriginalParameters.getAllSimParameters()

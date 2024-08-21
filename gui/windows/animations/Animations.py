@@ -13,8 +13,9 @@ import pandas as pd
 import math
 
 
+# IMPORTANT: only working with openfield
 class TrajectoryAnimation(QWidget):
-    def __init__(self):
+    def __init__(self, x_min, y_min, x_max, y_max):
         super().__init__()
 
         # Create the figure
@@ -38,8 +39,8 @@ class TrajectoryAnimation(QWidget):
         self.frame = 0
         
         # Plot setup
-        self.ax.set_xlim(-1.2, 1.2)
-        self.ax.set_ylim(-1.2, 1.2)
+        self.ax.set_xlim(x_min, x_max)
+        self.ax.set_ylim(y_min, y_max)
         self.ax.set_aspect('equal', adjustable='box')
         
         # Container and variables for data received from simulation

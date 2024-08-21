@@ -277,10 +277,10 @@ class SimulationController:
         
         if save_files:
             # Write sim params to json file in openfield
-            with open('./parameter_sets/current_simulation/sim_params.json', 'w+') as fl:
+            with open('./parameter_sets/current_parameter/sim_params.json', 'w+') as fl:
                 json.dump(sim_parameters, fl, indent=2)
 
-            trials.to_csv('parameter_sets/current_simulation/trials_params.dat', sep="\t", index=False)
+            trials.to_csv('parameter_sets/current_parameter/trials_params.dat', sep="\t", index=False)
             
         return trials, sim_parameters
     

@@ -3,8 +3,21 @@ import os
 import pandas as pd
 
 def getAllEnvParameters():
+    path = "parameter_sets/original_params/original_env_params.json"
 
-    with open("parameter_sets/original_params/original_env_params.json") as json_file:
+    current_path = "parameter_sets/current_parameter/env_params.json"
+    if os.path.isfile(current_path):
+        path = current_path
+
+    with open(path) as json_file:
+        env_params_dict = json.load(json_file)
+
+    return env_params_dict
+
+def getOriginalEnvParameters():
+    path = "parameter_sets/original_params/original_env_params.json"
+
+    with open(path) as json_file:
         env_params_dict = json.load(json_file)
 
     return env_params_dict
@@ -17,12 +30,24 @@ def getEnvParameter(param):
     return "not_found"
 
 def getAllNetworkParameters():
+    path = "parameter_sets/original_params/original_network_params_spikingnet.json"
 
-    with open("parameter_sets/original_params/original_network_params_spikingnet.json") as json_file:
-        env_params_dict = json.load(json_file)
+    current_path = "parameter_sets/current_parameter/network_params_spikingnet.json"
+    if os.path.isfile(current_path):
+        path = current_path
 
-    return env_params_dict
+    with open(path) as json_file:
+        net_params_dict = json.load(json_file)
 
+    return net_params_dict
+
+def getOriginalNetworkParameters():
+    path = "parameter_sets/original_params/original_network_params_spikingnet.json"
+
+    with open(path) as json_file:
+        net_params_dict = json.load(json_file)
+
+    return net_params_dict
 
 def getNetworkParameter(param):
     for key, value in recursive_items(getAllNetworkParameters()):
