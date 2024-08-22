@@ -8,8 +8,8 @@ RUN	TZ=Europe/Berlin &&\
 	apt-get install --no-install-recommends -y python3-dev python3-wheel python3-pip cmake git unzip wget automake cython3 libgsl-dev libltdl-dev libncurses-dev libreadline-dev openmpi-bin libopenmpi-dev ffmpeg pkg-config libjsoncpp-dev libzmq3-dev libblas-dev python-is-python3 gcc libtool g++ make  &&\
 #Preparations
 	cd cobel-spike &&\
-	python -m pip install pip==24.2 wheel==0.44.0 setuptools==72.1.0  &&\
-	python -m pip install --no-cache-dir -r install/environment.txt &&\
+	pip install pip==20.0.2 wheel==0.37.1 setuptools==44.0.0  &&\
+	pip install --no-cache-dir -r install/environment.txt &&\
 	mkdir packages &&\
 	cd packages &&\
 	git clone https://github.com/INCF/MUSIC.git &&\
@@ -43,10 +43,10 @@ RUN	TZ=Europe/Berlin &&\
 	make install &&\
 #Install gym-open field and gymz
 	cd ../gym_env/gym-openfield &&\
-	python -m pip install -e . &&\
+	pip install -e . &&\
 	cd ../.. &&\
 	cd python-gymz &&\
-	python -m pip install -e . &&\
+	pip install -e . &&\
 	cd .. &&\
 #Clean packages folder
 	rm -r MUSIC nest-simulator-2.20.0 nest-build music-adapters music-adapters-build &&\

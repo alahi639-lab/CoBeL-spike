@@ -60,7 +60,7 @@ UBUNTU_VERSION=$(lsb_release -rs)
 
 if [ "$UBUNTU_VERSION" = "20.04" ]; then
     echo "Running script for Ubuntu 20.04"
-    declare -a packages=("python3.8" "python3.8-venv" "python3.8-dev" "python3-wheel" "python3-pip" "cmake" "git" "unzip" "wget" "automake" "cython" "libgsl-dev" "libltdl-dev" "libncurses-dev" "libreadline-dev" "openmpi-bin" "libopenmpi-dev" "ffmpeg" "pkg-config" "libjsoncpp-dev" "libzmq3-dev" "libblas-dev" "gcc" "libtool" "g++" "make")
+    declare -a packages=("python3.8" "python3.8-venv" "python3.8-dev" "python3-wheel" "python3-pip" "python3-pyqt5" "cmake" "git" "unzip" "wget" "automake" "cython" "libgsl-dev" "libltdl-dev" "libncurses-dev" "libreadline-dev" "openmpi-bin" "libopenmpi-dev" "ffmpeg" "pkg-config" "libjsoncpp-dev" "libzmq3-dev" "libblas-dev" "gcc" "libtool" "g++" "make")
 
     for package in "${packages[@]}"; do
         check_package "$package" true
@@ -69,7 +69,7 @@ if [ "$UBUNTU_VERSION" = "20.04" ]; then
 
 elif [ "$UBUNTU_VERSION" = "22.04" ]; then
     echo "Running script for Ubuntu 22.04"
-    declare -a packages=("python3.8" "python3.8-venv" "python3.8-dev" "python3-wheel" "python3-pip" "cmake" "git" "unzip" "wget" "automake" "cython3" "libgsl-dev" "libltdl-dev" "libncurses-dev" "libreadline-dev" "openmpi-bin" "libopenmpi-dev" "ffmpeg" "pkg-config" "libjsoncpp-dev" "libzmq3-dev" "libblas-dev" "gcc" "libtool" "g++" "make")
+    declare -a packages=("python3.8" "python3.8-venv" "python3.8-dev" "python3-wheel" "python3-pip" "python3-pyqt5" "cmake" "git" "unzip" "wget" "automake" "cython3" "libgsl-dev" "libltdl-dev" "libncurses-dev" "libreadline-dev" "openmpi-bin" "libopenmpi-dev" "ffmpeg" "pkg-config" "libjsoncpp-dev" "libzmq3-dev" "libblas-dev" "gcc" "libtool" "g++" "make")
 
     for package in "${packages[@]}"; do
         check_package "$package" true
@@ -77,7 +77,7 @@ elif [ "$UBUNTU_VERSION" = "22.04" ]; then
 
 elif [ "$UBUNTU_VERSION" = "24.04" ]; then
     echo "Running script for Ubuntu 24.04"
-    declare -a packages=("python3.8" "python3.8-venv" "python3.8-dev" "python3-wheel" "python3-pip" "cmake" "git" "unzip" "wget" "automake" "cython3" "libgsl-dev" "libltdl-dev" "libncurses-dev" "libreadline-dev" "openmpi-bin" "libopenmpi-dev" "ffmpeg" "pkg-config" "libjsoncpp-dev" "libzmq3-dev" "cppzmq-dev" "libblas-dev" "gcc" "libtool" "g++" "make")
+    declare -a packages=("python3.8" "python3.8-venv" "python3.8-dev" "python3-wheel" "python3-pip" "python3-pyqt5" "cmake" "git" "unzip" "wget" "automake" "cython3" "libgsl-dev" "libltdl-dev" "libncurses-dev" "libreadline-dev" "openmpi-bin" "libopenmpi-dev" "ffmpeg" "pkg-config" "libjsoncpp-dev" "libzmq3-dev" "cppzmq-dev" "libblas-dev" "gcc" "libtool" "g++" "make")
 
     for package in "${packages[@]}"; do
         check_package "$package" true
