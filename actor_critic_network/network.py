@@ -16,7 +16,6 @@ import pandas as pd
 from copy import deepcopy
 import json
 import pprint as pr
-#--pip 8
 
 class Network:
     """ Handles the setup of the network and
