@@ -10,6 +10,8 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from .PlotHelper import add_goal_zone, add_obstacles, add_tmaze
+
+
 class PositionFile:
     """
     Representing a position file.
