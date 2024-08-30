@@ -212,6 +212,15 @@
     "formats": ["png"]
   },
 
+  "DTW_ALL":{
+    "active": false,
+    "trials": [],
+    "w": null,
+    "formats": ["png"],
+    "show_obstacle": true,
+    "legend_loc": "best"
+  },
+
   "PERFORMANCE": {
     "active": false,
     "perf_plots": [

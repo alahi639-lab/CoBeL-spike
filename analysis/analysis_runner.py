@@ -69,7 +69,8 @@ def create_pos_obj(sim_config, fig_p, config):
         config['OCCUPANCY']['active'] or
         config['INTERGOAL_OCC']['active'] or
         config['DTW']['active'] or
-        config['DTW_OPT']['active']
+        config['DTW_OPT']['active'] or
+        config['DTW_ALL']['active']
     ):
         print("Create pos obj")
         pos_obj = pos(data_path=sim_config['data_path'], filename='locs_time.dat', fig_path=fig_p)
@@ -244,6 +245,9 @@ def main():
 
     if config['DTW_OPT']['active']:
         error_block('DTW_OPT', pos_obj.calc_DTW_optimal, config['DTW_OPT'])
+    
+    if config['DTW_ALL']['active']:
+        error_block('DTW_ALL', pos_obj.calc_DTW_all, config['DTW_ALL'])
 
     if config['PERFORMANCE']["active"]:
         error_block('PERFORMANCE',  beh_obj.plot_performance, config['PERFORMANCE'])

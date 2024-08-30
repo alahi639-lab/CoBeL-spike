@@ -2,6 +2,7 @@
 
 import os
 import json
+import itertools
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -228,7 +229,6 @@ class PositionFile():
         df = pd.DataFrame(data=DTW_dat, columns=['trial', 'goal_x', 'goal_y', 'opt_path_size', 'w', 'DTW'])
         df.to_csv(os.path.join(self.fig_path, 'DTW_optimal_path.dat'), na_rep='None', sep="\t", index=False)
         return df
-                        
 
     def calc_DTW(self, trials, w=None, formats=['png'], show_obstacle=True, legend_loc='best'):
         if not hasattr(self, 'grp_data'):
@@ -312,6 +312,24 @@ class PositionFile():
         # the return values here and pass an empty list in the 'formats' parameter 
         return DTW_mat[-1, -1]
 
+    def calc_DTW_all(self, trials=[], w=None, formats=['png'], show_obstacle=True, legend_loc='best'):
+        DTW_dat = []
+
+        trials = self.tr_ids if trials == [] else trials
+        trials_combinations = list(itertools.combinations(trials, 2))
+        trials_combinations = [list(item) for item in trials_combinations]
+
+        fig_path_copy = self.fig_path
+        self.fig_path = os.path.join(self.fig_path, "DTW_ALL")
+        os.makedirs(self.fig_path, exist_ok=True)
+
+        for trial in trials_combinations:
+            dtw = self.calc_DTW(trial, w, formats, show_obstacle, legend_loc)
+            DTW_dat.append([int(trial[0]), int(trial[1]), w, dtw])
+        
+        self.fig_path = fig_path_copy
+        df = pd.DataFrame(data=DTW_dat, columns=['trial1', 'trial2', 'w', 'DTW'])
+        df.to_csv(os.path.join(self.fig_path, 'DTW_all.dat'), na_rep='None', sep="\t", index=False)
 
     def plot_occupancy(self, start=1, end=None, grid_size=100, formats=['png'], show_title=True, show_target=True, show_colorbar=True, show_obstacle=True):
         if not hasattr(self, 'grp_data'):
