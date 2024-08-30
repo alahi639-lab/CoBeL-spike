@@ -313,64 +313,54 @@ class PositionFile():
         return DTW_mat[-1, -1]
 
 
-    def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor=12, formats=['png'], show_obstacle=True):
+    def plot_occupancy(self, start=1, end=None, grid_size=100, formats=['png'], show_title=True, show_target=True, show_colorbar=True, show_obstacle=True):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
             self.set_xy_lims()
         if end is None:
             end = self.num_trials
-        xdim = np.linspace(self.xmin_position, self.xmax_position, buckets+1)
-        ydim = np.linspace(self.ymin_position, self.ymax_position, buckets+1)
+
+        xdim = np.linspace(self.xmin_position, self.xmax_position, grid_size+1)
+        ydim = np.linspace(self.ymin_position, self.ymax_position, grid_size+1)
         occupancy = self.occupancy.where((start <= self.occupancy['trial']) & (self.occupancy['trial'] <= end))
         
-        occ_grid = np.zeros((buckets, buckets))
+        occ_grid = np.zeros((grid_size, grid_size))
         
-        lastx = None
-        lasty = None
+        lastx, lasty = None, None
         for xi, x in enumerate(xdim):
             for yi, y in enumerate(ydim):
                 if lastx is not None and lasty is not None:
-                    bucket_sum = occupancy[(lastx <= occupancy['x']) & (occupancy['x'] < x) 
-                                              & (lasty <= occupancy['y']) & (occupancy['y'] < y)]
-                    
-                    # Note that the y index comes first to match trajectory plots
-                    occ_grid[yi-1, xi-1] = bucket_sum.time.values.size
+                    bucket_sum = occupancy[(lastx <= occupancy['x']) & (occupancy['x'] < x) & (lasty <= occupancy['y']) & (occupancy['y'] < y)]
+                    occ_grid[yi-1, xi-1] = bucket_sum.time.values.size # Note that the y index comes first to match trajectory plots
                 lasty = y
             lastx = x
             lasty = None
-        
-#        x = np.linspace(self.xmin_position, self.xmax_position, buckets)
-#        y = np.linspace(self.ymin_position, self.ymax_position, buckets)
-#        X, Y = np.meshgrid(x, y)
-#        grid_flat = np.array(occ_grid).flatten()
-#        x_flat = X.flatten()
-#        y_flat = Y.flatten()
-#        x_interp = np.linspace(self.xmin_position, self.xmax_position, buckets * interpolation_factor)
-#        y_interp = np.linspace(self.ymin_position, self.ymax_position, buckets * interpolation_factor)
-#        X_interp, Y_interp = np.meshgrid(x_interp, y_interp)
-#        grid_smooth = griddata((x_flat, y_flat), grid_flat, (X_interp, Y_interp), method='cubic')
-        
-        
+
         fig, ax = plt.subplots()
         ax.set_aspect(1)
-        ax.pcolormesh(xdim, ydim, occ_grid)
-        if start == end:
-            title = f'Occupancy for trial {start}'
-        else:
-            title = f'Occupancy of trials {start}-{end}'
-        ax.set_title(title)
+
         plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
         plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
+
+        colors = plt.cm.get_cmap('Blues')(np.linspace(0.2, 1.0, 100))
+        cmap = LinearSegmentedColormap.from_list('truncated_blues', colors)
+        mesh = ax.pcolormesh(xdim, ydim, occ_grid, cmap=cmap)
+
+        if show_title:
+            title = f'Occupancy for trial {start}' if start == end else f'Occupancy of trials {start}-{end}'
+            ax.set_title(title)
+        
+        if show_colorbar:
+            cbar = plt.colorbar(mesh)
+            cbar.set_label("Time spent in ms")
         
         if show_obstacle:
             add_obstacles(ax, self.env_dict)
         
-        
-#        ax.imshow(grid_smooth)
-#        add_all_goal_zones(ax, self.sim_dict, c='crimson')
-        add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=1, lw=2)
-#        plt.show()
+        if show_target:
+            add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=1, lw=2)
+
         for frm in formats:
             fig.savefig(os.path.join(self.fig_path, 'trs{}-{}_occ.{}'.format(start,end,frm)), format=frm)
         plt.close(fig)
