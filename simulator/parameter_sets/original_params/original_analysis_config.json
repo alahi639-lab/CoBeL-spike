@@ -25,7 +25,7 @@
 
   "TRAJECTORY":{
     "active": true,
-    "format": ["png"],
+    "formats": ["png"],
     "title": true,
     "legend_loc": "out",
     "ticksize": 10.0,
@@ -46,7 +46,7 @@
         [21, 25, 30]
       ] 
     ],
-    "format": ["png"],
+    "formats": ["png"],
     "title": true,
     "legend_loc": "out",
     "ticksize": 10.0,
@@ -61,7 +61,7 @@
   "TRAJECTORY_SUBPLOT2":{
     "active": false, 
     "shape": [3, 10],
-    "format": ["png"],
+    "formats": ["png"],
     "title": true,
     "legend_loc": "out",
     "ticksize": 10.0,
@@ -98,18 +98,17 @@
     "cal_coverage": true,
     "firing_rate_quota": 0.75,
     "resolution": 300,
-    "format":"png",
+    "frm":"png",
     "save": true,
     "plot_inds": true,
     "pop_up": false,
-    "show_obstacle": true,
-    "cell_type": ["place"]
+    "show_obs": true
   },
 
   "AVR_FR":{
     "active": false,
     "pop":["NOISE"],
-    "format": "png"
+    "frm": "png"
   },
 
   "ANIMATION":{
@@ -134,12 +133,17 @@
     "title": true
   },
 
-  "OCCUPANCY":{
-    "active": false,
+  "OCCUPANCY": {
+    "active": true,
     "start": 1,
     "end": null,
-    "buckets": 100,
-    "formats": ["png"],
+    "grid_size": 20,
+    "formats": [
+      "png"
+    ],
+    "show_title": true,
+    "show_target": true,
+    "show_colorbar": true,
     "show_obstacle": true
   },
 
