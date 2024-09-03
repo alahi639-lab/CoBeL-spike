@@ -122,7 +122,7 @@ def create_beh_obj(sim_config, fig_p, config):
         
 
 def main():
-    parser = argparse.ArgumentParser(description="Check for the presence of arguments")
+    parser = argparse.ArgumentParser()
 
     parser.add_argument('--path', type=str, help='Path to the data directory from simulator')
     parser.add_argument('--num', type=int, help='master_rng_seed in sim_params.json')
