@@ -1,19 +1,21 @@
 #!/bin/bash
 
-# Check if a path is provided as an argument
-if [ -z "$1" ]; then
-  echo "Usage: $0 <path>"
+: '
+Performs the analysis for one whole data directory.
+Can be used for updating the analysis_config and rerunning the analysis.
+When starting the script input the path to the data folder like e.g. ./run_analysis.sh ./data/test
+'
+
+# Check if the provided path is a valid directory
+if [ "$#" -ne 1 ]; then
+  echo "Error: run_analysis.sh requires exactly one parameter."
+  echo "Input one data directory, e.g. './data/test'"
+  echo "Usage: $0 <parameter>"
   exit 1
 fi
 
 # Get the provided path
 input_path=$1
-
-# Check if the provided path is a valid directory
-if [ ! -d "$input_path" ]; then
-  echo "Error: $input_path is not a valid directory"
-  exit 1
-fi
 
 # Iterate over each directory matching the pattern fig-x
 for dir in "$input_path"/fig-[0-9]*; do
