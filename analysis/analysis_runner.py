@@ -1,5 +1,6 @@
 import os
-import json 
+import json
+import argparse
 import numpy as np
 from analysis import SpikefileNest as spk
 from analysis import PositionFile as pos
@@ -121,8 +122,21 @@ def create_beh_obj(sim_config, fig_p, config):
         
 
 def main():
-    with open('../simulator/parameter_sets/current_parameter/sim_params.json', 'r') as fl:
-        sim_config = json.load(fl)
+    parser = argparse.ArgumentParser(description="Check for the presence of arguments")
+
+    parser.add_argument('--path', type=str, help='Path to the data directory from simulator')
+    parser.add_argument('--num', type=int, help='master_rng_seed in sim_params.json')
+
+    args = parser.parse_args()
+
+    if (args.path) and (args.num is not None):
+        sim_config = {
+            'data_path': args.path,
+            'master_rng_seed': args.num
+        }
+    else:
+        with open('../simulator/parameter_sets/current_parameter/sim_params.json', 'r') as fl:
+            sim_config = json.load(fl)
     
     with open('../simulator/parameter_sets/current_parameter/analysis_config.json', 'r') as f:
         config = json.load(f)
