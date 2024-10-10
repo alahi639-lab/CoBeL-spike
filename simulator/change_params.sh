@@ -18,6 +18,10 @@ if [ "$#" -ne 1 ]; then
     exit 1
 fi
 
+if [ ! -d "$CURRENT_PARAMS" ]; then
+  mkdir -p "$CURRENT_PARAMS"
+fi
+
 PARAM_SET="$PARAM_FOLDER/$1"
 
 if [ "$1" = "original_params" ]; then

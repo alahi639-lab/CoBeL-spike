@@ -26,8 +26,8 @@ parser.add_argument('startSeed', type=int, help='start seed')
 parser.add_argument('endSeed', type=int, help='end seed')
 parser.add_argument('--thresh', type=float, default=80.0, help='threshold value of the maximum cpu usage (default: 80.0)')
 parser.add_argument('--checkTime', type=float, default=5.0, help='determines how long the cpu usage should be checked. Larger values correspond to more precise values')
-parser.add_argument('--driveCheck', type=str, help=' If given with threshDrive the program checks in-between the simulations if the given drive is above threshDrive. Stops the simulation if the given drive is above driveCheck')
-parser.add_argument('--threshDrive', type=float, help='Specifies the minimum amount storge left on driveCheck ')
+parser.add_argument('--driveCheck', type=str, help='Specify the drive that should be checked. If given with threshDrive the program checks in-between the simulations if the given drive is above threshDrive. Stops the simulation if the given drive is above driveCheck')
+parser.add_argument('--threshDrive', type=float, help='Specifies the minimum amount storge left on driveCheck in percent')
 args = parser.parse_args()
 
 if args.driveCheck is None and args.threshDrive is not None:

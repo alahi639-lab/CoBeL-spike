@@ -1,5 +1,3 @@
-# Developing a customizable GUI for graphical analysis of spatial learning in a spiking neural network model
-
 # CoBeL-spike
 
 ## Description
@@ -16,10 +14,17 @@ CoBel-Spike is a closed-loop simulator of complex behavior and learning based on
 ## Table of Contents
 
 - [Installation](#installation)
-  - Manual Installation        
-  - Installation with Shell Script         
-  - Installation with Docker        
+  - Manual Installation
+  - Installation with Shell Script
+  - Installation with Docker
   - High-Performance Computer (HPC) Usage
+- [Using CoBeL-spike](#using-cobel-spike)
+  - Running the simulation
+  - Running the simulation with cpu and memory check
+  - Running the analysis
+  - Changing the parameters
+  - GUI Usage
+  - GUI Usage for Docker
 - [Contributors](#contributors)
 - [Publications](#publications)
 - [License](#license)
@@ -212,39 +217,6 @@ You have to run this command in every new terminal session or add this command i
 
 
 <details>
-  <summary>GUI Usage</summary>
-
-  ### GUI Usage
-
-  This repository contains a PyQt App which can be used to configure the network, environment and simulation parameters. It also displays a real-time animation of the agent in the environment.
-
-  ### Prerequisites
-  - Working installation of CoBeL-spike
-
-  ### Setup and Running
-
-  1. Start the GUI from the `simulator` directory:
-     ```bash
-     python ../gui/app.py
-     ```
-
-You should now see the GUI interface:
-  <div align="center">
-    <img src="images/cobel-spike-gui.png" alt="CoBeL-spike GUI Interface">
-    <p><em>CoBeL-spike GUI Interface</em></p>
-  </div>
-
-  ### GUI Dependencies and Interactions
-  - The GUI initializes by reading JSON files from the `simulator/parameter_sets/original_params/` directory, displaying their contents in the interface.
-  - When the "Start" button is pressed, the GUI writes the current configuration to JSON or DAT files in the `simulator/` directory, preparing for simulation.
-  - Files written to the `simulator/` directory are used by the simulation scripts and may be re-loaded as the default values once the GUI is re-opened.
-  - To maintain compatibility with existing workflows, the GUI's dependencies on the main project are minimized.
-  - Note that significant changes to the JSON files in `simulator/parameter_sets/original_params/` may affect GUI functionality.
-
-</details>
-
-
-<details>
   <summary>Installation with Docker</summary>
 
 1- Install Docker  
@@ -340,55 +312,6 @@ $ docker rm CONTAINER
 ```  
 
 </details>
-
-
-<details>
-  <summary>GUI Usage for Docker</summary>
-
-  ### GUI Usage for Docker
-
-  See *GUI Usage* for further details
-
-  ### Prerequisites
-  - You need Docker, CoBeL-spike and a windowing system attached
-  - Tested with Docker installation on Mac using XQuartz as the windowing system
-
-  ### Setup and Running
-
-  1. Build the Docker container:
-     ```bash
-     docker build -t cobel-spike -f install/Dockerfile .
-     ```
-
-  2. Start XQuartz (for Mac users)
-
-  3. Get your Mac's IP address:
-     ```bash
-     ipconfig getifaddr en0
-     ```
-
-  4. Allow connections from the local machine to the X server:
-     ```bash
-     xhost + <your-mac-ip>
-     ```
-
-  5. Run the Docker container:
-     ```bash
-     docker run -it -e DISPLAY=<your-mac-ip>:0 -v /tmp/.X11-unix:/tmp/.X11-unix --name=csc cobel-spike /bin/bash
-     ```
-
-  6. Inside the container, navigate to the openfield directory:
-     ```bash
-     cd cobel-spike/openfield
-     ```
-
-  7. Start the GUI from the `simulator` directory:
-     ```bash
-     python ../gui/app.py
-     ```
-
-</details>
-
 
 <details>
   <summary> High-Performance Computer (HPC) Usage </summary>
@@ -600,6 +523,133 @@ If you can not import nest in your python, you might need the openmpi:
 then execute `nest_vars.sh` again.
 </details>
 
+
+## Using CoBeL-spike
+<details>
+<summary>Running the simulation</summary>
+The simulation can be started with the script
+
+```bash
+./run_simulation.sh $seed_start $seed_end
+```
+in the directory *simulator* of this repository. *$seed_start* and *$seed_end* determines how many simulation with different seeds should be ran by iterating over each number in-between the seeds, with them being any natural number and *$seed_end* >= *$seed_start*.
+</details>
+
+<details>
+<summary>Runnning the simulation with cpu and memory check</summary>
+In addition to the regular simulation, the simulation can also be started using the script *server_simulate.py" in *simulator*. This file checks in-between each simulation, if the cpu usage is below a specific threshhold and that the selected hard-drive has enough capacity. The script can be called from *simulator* with 
+
+```bash
+python server_simulate.py startSeed endSeed --thresh --checkTime --driveCheck --threshDrive
+```
+Run
+
+```bash
+python server_simulate.py -h
+```
+in *simulator* for further help.
+</details>
+
+<details>
+<summary>Runnning the analysis</summary>
+After each simulation the analysis is ran with the analysis cases (see *Changing the parameters*) specifed in *simulator/parameter_files/current_parameter/analysis_config.json*. If you want to rerun the analysis for one or multiple simulations with e.g. different analysis cases, you can run
+
+```bash
+./run_analysis.sh path
+```
+in *simulator*. The program recursively searches for simulation files in its current directory and child directories.
+</details>
+
+<details>
+<summary>Changing the parameters</summary>
+The simulation requires parameters that can be edited in *simulator/parameter_files/current_parameter/*. With these parameters e.g. the environment, network, time, analysis cases can be changed. We have created some predefined parameter sets that can be set for the simulation. These can be changed with
+
+```bash
+./change_params.sh parameter
+```
+
+Parameter is any folder containing parameters in *simulator/parameter_sets/* like *ABA* or *obstacles*.
+</details>
+
+<details>
+<summary>GUI Usage</summary>
+
+  ### GUI Usage
+
+  This repository contains a PyQt App which can be used to configure the network, environment and simulation parameters. It also displays a real-time animation of the agent in the environment.
+
+  ### Prerequisites
+  - Working installation of CoBeL-spike
+
+  ### Setup and Running
+
+  1. Start the GUI from the `simulator` directory:
+     ```bash
+     python ../gui/app.py
+     ```
+
+You should now see the GUI interface:
+  <div align="center">
+    <img src="images/cobel-spike-gui.png" alt="CoBeL-spike GUI Interface">
+    <p><em>CoBeL-spike GUI Interface</em></p>
+  </div>
+
+  ### GUI Dependencies and Interactions
+  - The GUI initializes by reading JSON files from the `simulator/parameter_sets/original_params/` directory, displaying their contents in the interface.
+  - When the "Start" button is pressed, the GUI writes the current configuration to JSON or DAT files in the `simulator/` directory, preparing for simulation.
+  - Files written to the `simulator/` directory are used by the simulation scripts and may be re-loaded as the default values once the GUI is re-opened.
+  - To maintain compatibility with existing workflows, the GUI's dependencies on the main project are minimized.
+  - Note that significant changes to the JSON files in `simulator/parameter_sets/original_params/` may affect GUI functionality.
+
+</details>
+
+<details>
+  <summary>GUI Usage for Docker</summary>
+
+  ### GUI Usage for Docker
+
+  See *GUI Usage* for further details
+
+  ### Prerequisites
+  - You need Docker, CoBeL-spike and a windowing system attached
+  - Tested with Docker installation on Mac using XQuartz as the windowing system
+
+  ### Setup and Running
+
+  1. Build the Docker container:
+     ```bash
+     docker build -t cobel-spike -f install/Dockerfile .
+     ```
+
+  2. Start XQuartz (for Mac users)
+
+  3. Get your Mac's IP address:
+     ```bash
+     ipconfig getifaddr en0
+     ```
+
+  4. Allow connections from the local machine to the X server:
+     ```bash
+     xhost + <your-mac-ip>
+     ```
+
+  5. Run the Docker container:
+     ```bash
+     docker run -it -e DISPLAY=<your-mac-ip>:0 -v /tmp/.X11-unix:/tmp/.X11-unix --name=csc cobel-spike /bin/bash
+     ```
+
+  6. Inside the container, navigate to the openfield directory:
+     ```bash
+     cd cobel-spike/openfield
+     ```
+
+  7. Start the GUI from the `simulator` directory:
+     ```bash
+     python ../gui/app.py
+     ```
+
+</details>
+
 ## Contributors    
 
 Current members:       
@@ -607,7 +657,6 @@ Current members:
 - Behnam Ghazinouri ([behnam.ghazinouri@rub.de](mailto:behnam.ghazinouri@rub.de))
 - Julia Pronoza ([julia.pronoza@ini.rub.de](mailto:julia.pronoza@ini.rub.de))
 - Masud Ehsani ([masud.ehsani@rub.de](mailto:masud.ehsani@rub.de))
-- Paul Adler ([paul.adler@ini.rub.de](mailto:paul.adler@ini.rub.de))
 
 Former members:
 - Amit Pal
@@ -615,6 +664,7 @@ Former members:
 - Jonas Aqua
 - Kolja Dorschel
 - Mohammadreza Mohagheghi Nejad
+- Paul Adler
 - Raymond Black
 - Saba Abbbasi
 - Yorick Sens
@@ -622,6 +672,8 @@ Former members:
 ## Publications
 
 1. Ghazinouri, B., Nejad, M.M. & Cheng, S. Navigation and the efficiency of spatial coding: insights from closed-loop simulations. Brain Struct Funct (2023). [DOI: 10.1007/s00429-023-02637-8](https://doi.org/10.1007/s00429-023-02637-8)
+
+2. Ghazinouri, B., Cheng, S. (2025). The Cost of Behavioral Flexibility: Reversal Learning Driven by a Spiking Neural Network. In: Brock, O., Krichmar, J. (eds) From Animals to Animats 17. SAB 2024. Lecture Notes in Computer Science(), vol 14993. Springer, Cham. [https://doi.org/10.1007/978-3-031-71533-4_23](https://doi.org/10.1007/978-3-031-71533-4_23)
 
 
 ## License
