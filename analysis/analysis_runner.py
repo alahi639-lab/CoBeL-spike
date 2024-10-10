@@ -1,5 +1,6 @@
 import os
 import json
+import argparse
 import numpy as np
 from analysis import SpikefileNest as spk
 from analysis import PositionFile as pos
@@ -7,6 +8,16 @@ from analysis import Weight as W
 from analysis import MultipleAnalysis as MA
 from analysis import BehavioralPerformance as BP
 from analysis import RepresentationVisualization as RV
+
+
+"""
+Adding a new analysis case:
+    1. Add the analysis case to simulator/parameter_sets/current_parameters/analysis_config.json and simulator/parameter_sets/originial_params/original_analysis_config.json
+    2. Make sure that the analysis case has a flag 'active' to (de)activate the case (see other analysis case for reference)
+    3. The parameters of the analysis case should match to the parameters of the called function (e.g. no typos)
+    4. If other parameters are needed, remove them before passing the to the function error_block (see config['ANIMATION']["active"] in this file for reference)
+    5. If the parameters match with the parameters needed for the function, the function and the dictionay with the parameters can be given to error_block (removes 'active' flag)
+"""
 
 
 def print_report(vis_name, error_type, error=None):
@@ -29,9 +40,14 @@ def print_report(vis_name, error_type, error=None):
         print(f"\nThe visualization of the {vis_name} is not demanded!\n")
 
 
-def error_block(analysis_case, f, *args, **kwargs):
+def error_block(analysis_case, f, param_dict):
     try:
-        out = f(*args, **kwargs)
+        param_dict.pop('active')
+    except KeyError:
+        pass
+
+    try:
+        out = f(**param_dict)
         if analysis_case is not None:
             print_report(analysis_case, "done")
         return out
@@ -46,14 +62,16 @@ def error_block(analysis_case, f, *args, **kwargs):
 def create_pos_obj(sim_config, fig_p, config):
     if (
         config["TRAJECTORY"]["active"] or
-        config["TRAJECTORY"]["subplot"]["active"] or
+        config["TRAJECTORY_SUBPLOT1"]["active"] or
+        config["TRAJECTORY_SUBPLOT2"]["active"] or
         config["TRAJECTORY_GIF"]["active"] or
         config["TRAJECTORY_3D"]["active"] or
         config['AVR_FR']["active"] or
         config['OCCUPANCY']['active'] or
         config['INTERGOAL_OCC']['active'] or
         config['DTW']['active'] or
-        config['DTW_OPT']['active']
+        config['DTW_OPT']['active'] or
+        config['DTW_ALL']['active']
     ):
         print("Create pos obj")
         pos_obj = pos(
@@ -115,9 +133,22 @@ def create_beh_obj(sim_config, fig_p, config):
 
 
 def main():
-    with open('../simulator/parameter_sets/current_parameter/sim_params.json', 'r') as fl:
-        sim_config = json.load(fl)
+    parser = argparse.ArgumentParser()
 
+    parser.add_argument('--path', type=str, help='Path to the data directory from simulator')
+    parser.add_argument('--num', type=int, help='master_rng_seed in sim_params.json')
+
+    args = parser.parse_args()
+
+    if (args.path) and (args.num is not None):
+        sim_config = {
+            'data_path': args.path,
+            'master_rng_seed': args.num
+        }
+    else:
+        with open('../simulator/parameter_sets/current_parameter/sim_params.json', 'r') as fl:
+            sim_config = json.load(fl)
+    
     with open('../simulator/parameter_sets/current_parameter/analysis_config.json', 'r') as f:
         config = json.load(f)
 
@@ -132,261 +163,122 @@ def main():
     print(f"fig_path is: {fig_p}")
 
     if config["TRAJECTORY"]["active"]:
-        error_block(
-            "TRAJECTORY",
-            pos_obj.plot_rat_pos,
-            formats=config["TRAJECTORY"]["format"],
-            title=config["TRAJECTORY"]["title"],
-            legend_loc=config["TRAJECTORY"]["legend_loc"],
-            ticksize=config["TRAJECTORY"]["ticksize"],
-            linewidth=config["TRAJECTORY"]["linewidth"],
-            markersize=config["TRAJECTORY"]["markersize"],
-            titlesize=config["TRAJECTORY"]["titlesize"],
-            legendsize=config["TRAJECTORY"]["legendsize"],
-            show_obstacle=config["TRAJECTORY"]["show_obstacle"],
-            show_velocity=config["TRAJECTORY"]["show_velocity"]
-        )
+        error_block("TRAJECTORY", pos_obj.plot_rat_pos, config["TRAJECTORY"])
 
     if config["TRAJECTORY_SUBPLOT1"]["active"]:
-        error_block(
-            "TRAJECTORY_SUBPLOT1",
-            pos_obj.subplot_rat_pos1,
-            subplot_ids=config["TRAJECTORY_SUBPLOT1"]["subplot_ids"],
-            formats=config["TRAJECTORY_SUBPLOT1"]["format"],
-            title=config["TRAJECTORY_SUBPLOT1"]["title"],
-            legend_loc=config["TRAJECTORY_SUBPLOT1"]["legend_loc"],
-            ticksize=config["TRAJECTORY_SUBPLOT1"]["ticksize"],
-            linewidth=config["TRAJECTORY_SUBPLOT1"]["linewidth"],
-            markersize=config["TRAJECTORY_SUBPLOT1"]["markersize"],
-            titlesize=config["TRAJECTORY_SUBPLOT1"]["titlesize"],
-            legendsize=config["TRAJECTORY_SUBPLOT1"]["legendsize"],
-            show_obstacle=config["TRAJECTORY_SUBPLOT1"]["show_obstacle"],
-            show_velocity=config["TRAJECTORY_SUBPLOT1"]["show_velocity"]
-        )
+        error_block("TRAJECTORY_SUBPLOT1", pos_obj.subplot_rat_pos1, config["TRAJECTORY_SUBPLOT1"])
 
     if config["TRAJECTORY_SUBPLOT2"]["active"]:
-        error_block(
-            "TRAJECTORY_SUBPLOT2",
-            pos_obj.subplot_rat_pos2,
-            shape=config["TRAJECTORY_SUBPLOT2"]["shape"],
-            formats=config["TRAJECTORY_SUBPLOT2"]["format"],
-            title=config["TRAJECTORY_SUBPLOT2"]["title"],
-            legend_loc=config["TRAJECTORY_SUBPLOT2"]["legend_loc"],
-            ticksize=config["TRAJECTORY_SUBPLOT2"]["ticksize"],
-            linewidth=config["TRAJECTORY_SUBPLOT2"]["linewidth"],
-            markersize=config["TRAJECTORY_SUBPLOT2"]["markersize"],
-            titlesize=config["TRAJECTORY_SUBPLOT2"]["titlesize"],
-            legendsize=config["TRAJECTORY_SUBPLOT2"]["legendsize"],
-            show_obstacle=config["TRAJECTORY_SUBPLOT2"]["show_obstacle"],
-            show_velocity=config["TRAJECTORY_SUBPLOT2"]["show_velocity"]
-        )
-
+        error_block("TRAJECTORY_SUBPLOT2", pos_obj.subplot_rat_pos2, config["TRAJECTORY_SUBPLOT2"])
+    
     if config["TRAJECTORY_GIF"]["active"]:
-        error_block(
-            "TRAJECTORY_GIF",
-            pos_obj.animate_rat_pos,
-            title=config["TRAJECTORY_GIF"]["title"],
-            reset_time=config["TRAJECTORY_GIF"]["reset_time"],
-            show_obstacle=config["TRAJECTORY_GIF"]["show_obstacle"],
-            add_legend=config["TRAJECTORY_GIF"]["add_legend"],
-            frame_dur=config["TRAJECTORY_GIF"]["frame_dur"],
-            last_frame_dur=config["TRAJECTORY_GIF"]["last_frame_dur"],
-            fps_multiplier=config["TRAJECTORY_GIF"]["fps_multiplier"],
-            dpi=config["TRAJECTORY_GIF"]["dpi"]
-        )
+        error_block("TRAJECTORY_GIF", pos_obj.animate_rat_pos, config["TRAJECTORY_GIF"])
 
     if config["TRAJECTORY_3D"]["active"]:
-        error_block(
-            "TRAJECTORY_3D",
-            pos_obj.plot_rat_pos_3d,
-            formats=config["TRAJECTORY_3D"]["formats"],
-            colorbar_axis=config["TRAJECTORY_3D"]["colorbar_axis"],
-            title=config["TRAJECTORY_3D"]["title"],
-            legend_loc=config["TRAJECTORY_3D"]["legend_loc"]
-        )
-
+        error_block("TRAJECTORY_3D", pos_obj.plot_rat_pos_3d, config["TRAJECTORY_3D"])
+    
     if config['FIRINGMAP']["active"]:
         if 'data_path' not in sim_config:
             raise ValueError("Data path not found in sim_dict.")
-
-        repres_vis = error_block(
-            None,
-            RV,
-            sim_config['data_path'],
-            flname='grid_pos.json',
-            fig_path=fig_p,
-            cal_covarage=config['FIRINGMAP']['cal_coverage'],
-            firing_rate_quota=config['FIRINGMAP']['firing_rate_quota'],
-            param_file={
+        
+        params_dict = {
+            "data_path": sim_config['data_path'],
+            "flname": 'grid_pos.json',
+            "fig_path": fig_p,
+            "cal_covarage": config['FIRINGMAP']['cal_coverage'],
+            "firing_rate_quota": config['FIRINGMAP']['firing_rate_quota'],
+            "param_file": {
                 'sim': 'sim_params.json',
                 'net': 'network_params_spikingnet.json',
                 'env': 'env_params.json'
             },
-            resolution=config['FIRINGMAP']['resolution']
-        )
+            "resolution": config['FIRINGMAP']['resolution']
+        } 
+        
+        repres_vis = error_block(None, RV, params_dict)
 
-        for pop in config['FIRINGMAP']['cell_type']:
-            error_block(
-                'FIRINGMAP',
-                repres_vis.plot_firing_maps,
-                frm=config['FIRINGMAP']['format'],
-                save=config['FIRINGMAP']['save'],
-                plot_inds=config['FIRINGMAP']['plot_inds'],
-                pop_up=config['FIRINGMAP']['pop_up'],
-                show_obs=config['FIRINGMAP']['show_obstacle'],
-                cell_type=pop
-            )
+        config["FIRINGMAP"].pop("cal_coverage")
+        config["FIRINGMAP"].pop("firing_rate_quota")
+        config["FIRINGMAP"].pop("resolution")
+
+        error_block('FIRINGMAP', repres_vis.plot_firing_maps, config['FIRINGMAP'])
 
     if config['AVR_FR']["active"]:
-        tr_times = pos_obj.get_times_from_pos_file()
+        config['AVR_FR']["tr_times"] = pos_obj.get_times_from_pos_file() 
+        pops = config['AVR_FR'].pop('pop')
 
-        for pop in config['AVR_FR']['pop']:
+        for pop in pops:
             filename = f"{pop.lower()}-0.gdf"
             spk_obj = error_block(
                 None,
                 spk,
-                data_path=sim_config['data_path'],
-                filename=filename,
-                fig_path=fig_p
+                {
+                    "data_path": sim_config['data_path'],
+                    "filename": filename,
+                    "fig_path": fig_p
+                }
             )
-            error_block(
-                'AVR_FR',
-                spk_obj.plot_avg_fr,
-                fig_filename=pop,
-                tr_times=tr_times,
-                frm=config['AVR_FR']['format']
-            )
-
+            config['AVR_FR']['fig_filename'] = pop
+            error_block('AVR_FR', spk_obj.plot_avg_fr, config['AVR_FR'])            
+    
     if config['ANIMATION']["active"]:
         animation = error_block(
             None,
             MA,
-            path=sim_config['data_path'],
-            flname_dict=config['ANIMATION']["flname"],
-            fig_path=fig_p
+            {
+                "path": sim_config['data_path'],
+                "flname_dict": config['ANIMATION']["flname"],
+                "fig_path": fig_p
+            }
         )
-        error_block(
-            'ANIMATION',
-            animation.animate_tr_by_tr_loc,
-            frame_dur=config['ANIMATION']["frame_dur"],
-            trials=config['ANIMATION']["trials"],
-            summary=config['ANIMATION']["summary"],
-            dpi=config['ANIMATION']["dpi"]
-        )
+        config['ANIMATION'].pop("flname")
+        error_block('ANIMATION', animation.animate_tr_by_tr_loc, config['ANIMATION'])
 
     if config['VEC_FIELD']["active"]:
-        for pop in config['VEC_FIELD']['cell_type']:
-            error_block(
-                'VEC_FIELD',
-                w_obj.vector_field_batch,
-                fl_suffix=config['VEC_FIELD']['fl_suffix'],
-                frm=config['VEC_FIELD']['frm'],
-                cell_type=pop,
-                border_flag=config['VEC_FIELD']['border_flag'],
-                show_obs=config['VEC_FIELD']['show_obs'],
-                title=config['VEC_FIELD']["title"]
-            )
+        pops = config['VEC_FIELD']['cell_type']
+        for pop in pops:
+            config['VEC_FIELD']['cell_type'] = pop
+            error_block('VEC_FIELD', w_obj.vector_field_batch, config['VEC_FIELD'])
 
     if config['OCCUPANCY']['active']:
-        error_block(
-            'OCCUPANCY',
-            pos_obj.plot_occupancy,
-            start=config['OCCUPANCY']['start'],
-            end=config['OCCUPANCY']['end'],
-            buckets=config['OCCUPANCY']['buckets'],
-            formats=config['OCCUPANCY']['formats'],
-            show_obstacle=config['OCCUPANCY']['show_obstacle']
-        )
+        error_block('OCCUPANCY', pos_obj.plot_occupancy, config['OCCUPANCY'])
 
     if config['INTERGOAL_OCC']['active']:
-        error_block(
-            'INTERGOAL_OCC',
-            pos_obj.plot_intergoal_occupancy,
-            start=config['INTERGOAL_OCC']["start"],
-            end=config['INTERGOAL_OCC']["end"],
-            buckets=config['INTERGOAL_OCC']["buckets"],
-            formats=config['INTERGOAL_OCC']["formats"],
-            show_obstacle=config['INTERGOAL_OCC']['show_obstacle']
-        )
+        error_block('INTERGOAL_OCC', pos_obj.plot_intergoal_occupancy, config['INTERGOAL_OCC'])
 
     if config['VEC_FIELD_STACK']['active']:
-        for pop in config['VEC_FIELD_STACK']['cell_type']:
-            error_block(
-                'VEC_FIELD_STACK',
-                w_obj.plot_vector_field_stack,
-                fl_suffix=config['VEC_FIELD_STACK']['fl_suffix'],
-                frm=config['VEC_FIELD_STACK']['frm'],
-                plot_ind=config['VEC_FIELD_STACK']['plot_ind'],
-                cell_type=pop,
-                title=config['VEC_FIELD_STACK']['title']
-            )
+        pops = config['VEC_FIELD_STACK']['cell_type']
+        for pop in pops:
+            config['VEC_FIELD_STACK']['cell_type'] = pop
+            error_block('VEC_FIELD_STACK', w_obj.plot_vector_field_stack, config['VEC_FIELD_STACK'])
 
     # TODO: check, not working
     if config['VEC_FIELD_COMPLETE']['active']:
-        error_block(
-            'VEC_FIELD_COMPLETE',
-            w_obj.plot_vector_field_all,
-            fl_suffix=config['VEC_FIELD_COMPLETE']['fl_suffix'],
-            frm=config['VEC_FIELD_COMPLETE']['frm']
-        )
+        error_block('VEC_FIELD_COMPLETE', w_obj.plot_vector_field_all, config['VEC_FIELD_COMPLETE'])
 
     if config['WEIGHT_CHANGE']['active']:
-        for pop in config['WEIGHT_CHANGE']['pop']:
-            error_block(
-                'WEIGHT_CHANGE',
-                w_obj.delta_w_helper,
-                n_t=config['WEIGHT_CHANGE']['n_t'],
-                tr_list=config['WEIGHT_CHANGE']['tr_list'],
-                pop=pop,
-                plot_all=config['WEIGHT_CHANGE']['plot_all'],
-                rotate_dir=config['WEIGHT_CHANGE']['rotate_dir'],
-                calc_all_goals=config['WEIGHT_CHANGE']['calc_all_goals'],
-                save_all_vecs=config['WEIGHT_CHANGE']['save_all_vecs']
-            )
-
+        pops = config['WEIGHT_CHANGE']['pop']
+        for pop in pops:
+            config['WEIGHT_CHANGE']['pop'] = pop
+            error_block('WEIGHT_CHANGE', w_obj.delta_w_helper, config['WEIGHT_CHANGE'])
+    
     if config['WEIGHT_CHANGE_ROTATED']['active']:
-        for pop in config['WEIGHT_CHANGE_ROTATED']['pop']:
-            error_block(
-                'WEIGHT_CHANGE_ROTATED',
-                w_obj.delta_w_helper,
-                n_t=config['WEIGHT_CHANGE_ROTATED']['n_t'],
-                tr_list=config['WEIGHT_CHANGE_ROTATED']['tr_list'],
-                pop=pop,
-                plot_all=config['WEIGHT_CHANGE_ROTATED']['plot_all'],
-                rotate_dir=config['WEIGHT_CHANGE_ROTATED']['rotate_dir'],
-                calc_all_goals=config['WEIGHT_CHANGE_ROTATED']['calc_all_goals'],
-                save_all_vecs=config['WEIGHT_CHANGE_ROTATED']['save_all_vecs']
-            )
+        pops = config['WEIGHT_CHANGE_ROTATED']['pop']
+        for pop in pops:
+            config['WEIGHT_CHANGE_ROTATED']['pop'] = pop
+            error_block('WEIGHT_CHANGE_ROTATED', w_obj.delta_w_helper, config['WEIGHT_CHANGE_ROTATED'])
 
     if config['DTW']['active']:
-        error_block(
-            'DTW',
-            pos_obj.calc_DTW,
-            trials=config['DTW']['trials'],
-            w=config['DTW']['w'],
-            formats=config['DTW']['formats'],
-            show_obstacle=config['DTW']['show_obstacle'],
-            legend_loc=config['DTW']['legend_loc']
-        )
+        error_block('DTW', pos_obj.calc_DTW, config['DTW'])
 
     if config['DTW_OPT']['active']:
-        error_block(
-            'DTW_OPT',
-            pos_obj.calc_DTW_optimal,
-            calc_all_goals=config['DTW_OPT']['calc_all_goals'],
-            w=config['DTW_OPT']['w'],
-            opt_path_size=config['DTW_OPT']['opt_path_size'],
-            space=config['DTW_OPT']['space'],
-            legend_loc=config['DTW_OPT']['legend_loc'],
-            formats=config['DTW_OPT']['formats']
-        )
+        error_block('DTW_OPT', pos_obj.calc_DTW_optimal, config['DTW_OPT'])
+    
+    if config['DTW_ALL']['active']:
+        error_block('DTW_ALL', pos_obj.calc_DTW_all, config['DTW_ALL'])
 
     if config['PERFORMANCE']["active"]:
-        error_block(
-            'PERFORMANCE',
-            beh_obj.plot_performance,
-            perf_plots=config['PERFORMANCE']['perf_plots']
-        )
+        error_block('PERFORMANCE',  beh_obj.plot_performance, config['PERFORMANCE'])
 
 
 if __name__ == "__main__":

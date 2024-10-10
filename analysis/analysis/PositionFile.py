@@ -2,6 +2,7 @@
 
 import os
 import json
+import itertools
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -346,30 +347,27 @@ class PositionFile:
         plt.close(fig)
 
         return DTW_mat[-1, -1]
-    
-    def plot_occupancy(self, start=1, end=None, buckets=100, interpolation_factor=12, formats=['png'], show_obstacle=True):
-        """
-        Plots the occupancy map for the agent's location.
 
-        Parameters
-        ----------
-        start : int, optional
-            The start trial number. The default is 1.
-        end : int, optional
-            The end trial number. The default is None.
-        buckets : int, optional
-            Number of buckets for the occupancy grid. The default is 100.
-        interpolation_factor : int, optional
-            Interpolation factor for smoothing the occupancy grid. The default is 12.
-        formats : list, optional
-            List of file formats for saving the plots. The default is ['png'].
-        show_obstacle : bool, optional
-            Whether to show obstacles in the plot. The default is True.
+    def calc_DTW_all(self, trials=[], w=None, formats=['png'], show_obstacle=True, legend_loc='best'):
+        DTW_dat = []
 
-        Returns
-        -------
-        None.
-        """
+        trials = self.tr_ids if trials == [] else trials
+        trials_combinations = list(itertools.combinations(trials, 2))
+        trials_combinations = [list(item) for item in trials_combinations]
+
+        fig_path_copy = self.fig_path
+        self.fig_path = os.path.join(self.fig_path, "DTW_ALL")
+        os.makedirs(self.fig_path, exist_ok=True)
+
+        for trial in trials_combinations:
+            dtw = self.calc_DTW(trial, w, formats, show_obstacle, legend_loc)
+            DTW_dat.append([int(trial[0]), int(trial[1]), w, dtw])
+        
+        self.fig_path = fig_path_copy
+        df = pd.DataFrame(data=DTW_dat, columns=['trial1', 'trial2', 'w', 'DTW'])
+        df.to_csv(os.path.join(self.fig_path, 'DTW_all.dat'), na_rep='None', sep="\t", index=False)
+
+    def plot_occupancy(self, start=1, end=None, grid_size=100, formats=['png'], show_title=True, show_target=True, show_colorbar=True, show_obstacle=True):
         if not hasattr(self, 'grp_data'):
             self.read_pos_file()
         if not hasattr(self, 'vert_lim'):
@@ -377,40 +375,45 @@ class PositionFile:
         if end is None:
             end = self.num_trials
 
-        xdim = np.linspace(self.xmin_position, self.xmax_position, buckets + 1)
-        ydim = np.linspace(self.ymin_position, self.ymax_position, buckets + 1)
+        xdim = np.linspace(self.xmin_position, self.xmax_position, grid_size+1)
+        ydim = np.linspace(self.ymin_position, self.ymax_position, grid_size+1)
         occupancy = self.occupancy.where((start <= self.occupancy['trial']) & (self.occupancy['trial'] <= end))
-
-        occ_grid = np.zeros((buckets, buckets))
-
-        lastx = None
-        lasty = None
+        
+        occ_grid = np.zeros((grid_size, grid_size))
+        
+        lastx, lasty = None, None
         for xi, x in enumerate(xdim):
             for yi, y in enumerate(ydim):
                 if lastx is not None and lasty is not None:
-                    bucket_sum = occupancy[
-                        (lastx <= occupancy['x']) & (occupancy['x'] < x) & (lasty <= occupancy['y']) & (occupancy['y'] < y)
-                    ]
-                    occ_grid[yi - 1, xi - 1] = bucket_sum.time.values.size
+                    bucket_sum = occupancy[(lastx <= occupancy['x']) & (occupancy['x'] < x) & (lasty <= occupancy['y']) & (occupancy['y'] < y)]
+                    occ_grid[yi-1, xi-1] = bucket_sum.time.values.size # Note that the y index comes first to match trajectory plots
                 lasty = y
             lastx = x
             lasty = None
 
         fig, ax = plt.subplots()
         ax.set_aspect(1)
-        ax.pcolormesh(xdim, ydim, occ_grid)
-        if start == end:
-            title = f'Occupancy for Trial {start}'
-        else:
-            title = f'Occupancy of Trials {start}-{end}'
-        ax.set_title(title)
+
         plt.xticks(ticks=self.horiz_lim, labels=self.horiz_lab)
         plt.yticks(ticks=self.vert_lim, labels=self.vert_lab)
 
+        colors = plt.cm.get_cmap('Blues')(np.linspace(0.2, 1.0, 100))
+        cmap = LinearSegmentedColormap.from_list('truncated_blues', colors)
+        mesh = ax.pcolormesh(xdim, ydim, occ_grid, cmap=cmap)
+
+        if show_title:
+            title = f'Occupancy for trial {start}' if start == end else f'Occupancy of trials {start}-{end}'
+            ax.set_title(title)
+        
+        if show_colorbar:
+            cbar = plt.colorbar(mesh)
+            cbar.set_label("Time spent in ms")
+        
         if show_obstacle:
             add_obstacles(ax, self.env_dict)
-
-        add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=1, lw=2)
+        
+        if show_target:
+            add_goal_zone(ax, os.path.join(self.data_path, 'trials_params.dat'), tr=1, lw=2)
 
         for frm in formats:
             fig.savefig(os.path.join(self.fig_path, f'trs{start}-{end}_occ.{frm}'), format=frm)

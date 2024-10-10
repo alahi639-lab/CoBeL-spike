@@ -254,15 +254,7 @@ class RepresentationVisualization:
         return field, coverage_rate
 
 
-    def plot_firing_maps(
-        self,
-        frm='pdf',
-        save=True,
-        plot_inds=True,
-        pop_up=False,
-        show_obs=False,
-        cell_type=None
-    ):
+    def plot_firing_maps(self, frm='pdf', save=True, plot_inds=True, pop_up=False, show_obs=False):
         """
         Plots the sum of the firing maps of place and grid cells:
             - colorbar in range of 0 to max(fr)
