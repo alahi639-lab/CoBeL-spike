@@ -24,20 +24,20 @@ def print_report(vis_name, error_type, error=None):
     YELLOW = '\033[33m'
     RESET = '\033[0m'
     if error_type == "done":
-        print("\nThe visualisation of the {} is done without error!\n".format(vis_name))
+        print(f"\nThe visualization of the {vis_name} is done without error!\n")
     elif error_type == "error":
         print(YELLOW)
-        print("\nThe visualisation of the {} is not possible due to an error!\n".format(vis_name))
+        print(f"\nThe visualization of the {vis_name} is not possible due to an error!\n")
         if error is not None:
-            print(f'{type(error)} : {error}')
+            print(f"{type(error)} : {error}")
         print()
         print(RESET)
     elif error_type == "invalid":
         print(YELLOW)
-        print("\nThe visualisation of the {} is not possible (only one cell population was found in current simulation)\n".format(vis_name))
+        print(f"\nThe visualization of the {vis_name} is not possible (only one cell population was found in current simulation)\n")
         print(RESET)
     elif error_type == "not demanded!":
-        print("\nThe visualisation of the {} is not demanded!\n".format(vis_name))
+        print(f"\nThe visualization of the {vis_name} is not demanded!\n")
 
 
 def error_block(analysis_case, f, param_dict):
@@ -74,7 +74,11 @@ def create_pos_obj(sim_config, fig_p, config):
         config['DTW_ALL']['active']
     ):
         print("Create pos obj")
-        pos_obj = pos(data_path=sim_config['data_path'], filename='locs_time.dat', fig_path=fig_p)
+        pos_obj = pos(
+            data_path=sim_config['data_path'],
+            filename='locs_time.dat',
+            fig_path=fig_p
+        )
         pos_obj.read_pos_file()
         return pos_obj
     return None
@@ -89,16 +93,23 @@ def create_weight_obj(sim_config, fig_p, config):
         config['WEIGHT_CHANGE_ROTATED']['active']
     ):
         print("Create weight obj")
-        w_obj = W(data_path=sim_config['data_path'], cell_type=config['w_obj']['cell_type'], fig_path=fig_p, times=np.array([0.0]), quiet=True)
-        w_obj.read_files(cell_type=config['w_obj']['cell_type'], quiet=True)
+        w_obj = W(
+            data_path=sim_config['data_path'],
+            cell_type=config['w_obj']['cell_type'],
+            fig_path=fig_p,
+            times=np.array([0.0]),
+            quiet=True
+        )
+        w_obj.read_files(
+            cell_type=config['w_obj']['cell_type'],
+            quiet=True
+        )
         return w_obj
     return None
 
 
 def create_beh_obj(sim_config, fig_p, config):
-    if (
-        config['PERFORMANCE']["active"]
-    ):
+    if config['PERFORMANCE']["active"]:
         beh_obj = BP(
             {
                 'nest_data_path': sim_config['data_path'],
@@ -107,19 +118,19 @@ def create_beh_obj(sim_config, fig_p, config):
             {
                 'tr_time_pos': 'locs_time.dat',
                 'param_file': {
-                    'sim': 'sim_params.json', 
+                    'sim': 'sim_params.json',
                     'net': 'network_params_spikingnet.json',
                     'env': 'env_params.json'
                 }
             },
-            fig_path=fig_p, 
-            reset_summary_file=True, 
+            fig_path=fig_p,
+            reset_summary_file=True,
             perf_params=config['beh_obj']['perf_params']
         )
         beh_obj.get_performance()
         return beh_obj
     return None
-        
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -141,13 +152,16 @@ def main():
     with open('../simulator/parameter_sets/current_parameter/analysis_config.json', 'r') as f:
         config = json.load(f)
 
-    fig_p = os.path.join(*sim_config['data_path'].split('/')[0:-1], 'fig-{}/'.format(sim_config['master_rng_seed'] ))
+    fig_p = os.path.join(
+        *sim_config['data_path'].split('/')[0:-1],
+        'fig-{}/'.format(sim_config['master_rng_seed'])
+    )
     pos_obj = create_pos_obj(sim_config, fig_p, config)
     w_obj = create_weight_obj(sim_config, fig_p, config)
     beh_obj = create_beh_obj(sim_config, fig_p, config)
 
     print(f"fig_path is: {fig_p}")
-    
+
     if config["TRAJECTORY"]["active"]:
         error_block("TRAJECTORY", pos_obj.plot_rat_pos, config["TRAJECTORY"])
 
@@ -238,7 +252,7 @@ def main():
             config['VEC_FIELD_STACK']['cell_type'] = pop
             error_block('VEC_FIELD_STACK', w_obj.plot_vector_field_stack, config['VEC_FIELD_STACK'])
 
-    #TODO: check, not working
+    # TODO: check, not working
     if config['VEC_FIELD_COMPLETE']['active']:
         error_block('VEC_FIELD_COMPLETE', w_obj.plot_vector_field_all, config['VEC_FIELD_COMPLETE'])
 
@@ -268,5 +282,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main() 
-    
+    main()
