@@ -657,6 +657,8 @@ Current members:
 - Behnam Ghazinouri ([behnam.ghazinouri@rub.de](mailto:behnam.ghazinouri@rub.de))
 - Julia Pronoza ([julia.pronoza@ini.rub.de](mailto:julia.pronoza@ini.rub.de))
 - Masud Ehsani ([masud.ehsani@rub.de](mailto:masud.ehsani@rub.de))
+- Sen Cheng ([sen.cheng@rub.de](mailto:sen.cheng@rub.de))
+
 
 Former members:
 - Amit Pal
