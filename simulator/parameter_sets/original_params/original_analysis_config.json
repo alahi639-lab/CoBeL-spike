@@ -112,7 +112,7 @@
   },
 
   "ANIMATION":{
-    "active": false, 
+    "active": true, 
     "flname": [
         ["loc", "action", "action_ring", "p_stack"],
         ["weight", "place", "border", "noise"]
@@ -134,7 +134,7 @@
   },
 
   "OCCUPANCY": {
-    "active": true,
+    "active": false,
     "start": 1,
     "end": null,
     "grid_size": 20,
