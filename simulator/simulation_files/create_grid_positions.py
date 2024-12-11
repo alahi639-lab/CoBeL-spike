@@ -80,8 +80,8 @@ def grid_in_env(dummy: list) -> list:
 
 # Generate place cells
 if place["num_neurons"]:
-    p_neurons_x = place['cells_prop']['p_nrows']
-    p_neurons_y = place['cells_prop']['p_ncols']
+    p_neurons_x = place['cells_prop']['nrows']
+    p_neurons_y = place['cells_prop']['ncols']
     p_sig_x = place['cells_prop']['p_row_sigma']
     p_sig_y = place['cells_prop']['p_col_sigma']
     p_rep_index = place['cells_prop']['rep_index']

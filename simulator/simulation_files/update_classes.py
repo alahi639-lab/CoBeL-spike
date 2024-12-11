@@ -394,8 +394,8 @@ class File_operation(Check_content):
             self.data_json['dopamine_g']['num_neurons'] = 1
 
         self.data_json['place']['num_neurons'] = (
-            self.data_json['place']['cells_prop']['p_nrows'] *
-            self.data_json['place']['cells_prop']['p_ncols']
+            self.data_json['place']['cells_prop']['nrows'] *
+            self.data_json['place']['cells_prop']['ncols']
         )
         if self.data_json['place']['num_neurons'] == 0:
             self.data_json['dopamine_p']['num_neurons'] = 0

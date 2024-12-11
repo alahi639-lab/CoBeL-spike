@@ -39,12 +39,12 @@ cd $BASEDIR
 rm -rf $BASEDIR/ltmain.sh
 
 # install nest
-wget https://github.com/nest/nest-simulator/archive/v2.20.0.tar.gz 
-tar -xzvf v2.20.0.tar.gz 
-mkdir nest-simulator-2.20.0_install
-mkdir nest-simulator-2.20.0_build
-cd nest-simulator-2.20.0_build
-cmake -DCMAKE_INSTALL_PREFIX:PATH=$BASEDIR/nest-simulator-2.20.0_install $BASEDIR/nest-simulator-2.20.0 -Dwith-mpi=ON -Dwith-music=$BASEDIR/MUSIC_install 
+wget https://github.com/nest/nest-simulator/archive/v3.4.tar.gz 
+tar -xzvf v3.4.tar.gz 
+mkdir nest-simulator-3.4_install
+mkdir nest-simulator-3.4_build
+cd nest-simulator-3.4_build
+cmake -DCMAKE_INSTALL_PREFIX:PATH=$BASEDIR/nest-simulator-3.4_install $BASEDIR/nest-simulator-3.4 -Dwith-mpi=ON -Dwith-music=$BASEDIR/MUSIC_install 
 make -j4 
 make install 
 cd $BASEDIR
@@ -69,21 +69,22 @@ git clone https://github.com/bghazinouri/python-gymz.git
 cd python-gymz/
 pip install -e . 
 
+
 # configure nest_vars.sh
-cp $REPOSDIR/install/nest_vars_example.sh $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh 
-sed -i "s/<root>/$ESCAPED/g" $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh
+cp $REPOSDIR/install/nest_vars_3.4_example.sh $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh 
+sed -i "s/<root>/$ESCAPED/g" $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh
 echo $BASEDIR
-. $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh
+. $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh
 cd $REPOSDIR
 
 # save paths to enviornment and nest_vars as script
 # running the output script can be added to the run_simulation.sh script
-echo "#!/bin/sh" > $REPOSDIR/simulator/source_paths.sh
-echo ". $BASEDIR/cobel/bin/activate" >> $REPOSDIR/simulator/source_paths.sh
-echo ". $BASEDIR/nest-simulator-2.20.0_install/bin/nest_vars.sh" >> $REPOSDIR/simulator/source_paths.sh
-chmod +x $REPOSDIR/simulator/source_paths.sh
+echo "#!/bin/sh" > $REPOSDIR/simulator/source_paths_3.4.sh
+echo ". $BASEDIR/cobel/bin/activate" >> $REPOSDIR/simulator/source_paths_3.4.sh
+echo ". $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh" >> $REPOSDIR/simulator/source_paths_3.4.sh
+chmod +x $REPOSDIR/simulator/source_paths_3.4.sh
 
 # remove unnessecary directories
 rm -rf $BASEDIR/music-adapters_build
-rm -rf $BASEDIR/nest-simulator-2.20.0_build
-rm -rf $BASEDIR/nest-simulator-2.20.0
+rm -rf $BASEDIR/nest-simulator-3.4_build
+rm -rf $BASEDIR/nest-simulator-3.4

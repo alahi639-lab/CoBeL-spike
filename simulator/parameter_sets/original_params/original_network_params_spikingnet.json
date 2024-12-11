@@ -22,7 +22,7 @@
         "rule": "all_to_all"
       },
       "syn_spec": {
-        "model": "stdp_dopamine_synapse",
+        "synapse_model": "stdp_dopamine_synapse",
         "weight": 30.0
       }
     },
@@ -45,8 +45,8 @@
       "height": 2.4
     },
     "cells_prop": {
-      "p_nrows": 21,
-      "p_ncols": 21,
+      "nrows": 21,
+      "ncols": 21,
       "p_row_sigma": 0.2,
       "p_col_sigma": 0.2,
       "rep_index": 0,
@@ -54,7 +54,7 @@
     },
     "num_neurons": 441,
     "sinks": {
-      "spike_detector": {},
+      "spike_recorder": {},
       "weight_recorder": {}
     }
   },
@@ -81,7 +81,7 @@
         "rule": "all_to_all"
       },
       "syn_spec": {
-        "model": "stdp_dopamine_synapse",
+        "synapse_model": "stdp_dopamine_synapse",
         "weight": 30.0
       }
     },
@@ -123,7 +123,7 @@
     },
     "num_neurons": 0,
     "sinks": {
-      "spike_detector": {},
+      "spike_recorder": {},
       "weight_recorder": {}
     }
   },
@@ -150,7 +150,7 @@
         "rule": "all_to_all"
       },
       "syn_spec": {
-        "model": "static_synapse",
+        "synapse_model": "static_synapse",
         "weight": 0.0
       }
     },
@@ -173,7 +173,7 @@
       "max_fr": 2000.0
     },
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "obstacle": {
@@ -199,7 +199,7 @@
         "rule": "all_to_all"
       },
       "syn_spec": {
-        "model": "static_synapse",
+        "synapse_model": "static_synapse",
         "weight": 0.0
       }
     },
@@ -222,7 +222,7 @@
       "max_fr": 2000.0
     },
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "noise": {
@@ -248,7 +248,7 @@
         "rule": "one_to_one"
       },
       "syn_spec": {
-        "model": "static_synapse",
+        "synapse_model": "static_synapse",
         "weight": 30.0
       }
     },
@@ -268,14 +268,12 @@
       "flag": true,
       "width": 0.2,
       "rep_index": 4,
-      "start_trial" : 0,
-      "start_time": 2.5, 
-      "start_times": [2.5,3.5,4.5],
-      "end_times": [2.9,3.9,4.9],
+      "start_trial": 0,
+      "start_time": 2.5,
       "max_fr": 500.0
     },
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "dopamine_p": {
@@ -310,7 +308,7 @@
     },
     "arange_spatial": false,
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "dopamine_g": {
@@ -345,7 +343,7 @@
     },
     "arange_spatial": false,
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "dopamine_b": {
@@ -380,7 +378,7 @@
     },
     "arange_spatial": false,
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "dopamine_o": {
@@ -415,7 +413,7 @@
     },
     "arange_spatial": false,
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "dopamine_n": {
@@ -450,7 +448,7 @@
     },
     "arange_spatial": false,
     "sinks": {
-      "spike_detector": {}
+      "spike_recorder": {}
     }
   },
   "action": {
@@ -481,6 +479,9 @@
     "trg_conn": {
       "conn_spec": {
         "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "synapse_model": "static_synapse"
       }
     },
     "trg_conn_rnd": {
@@ -488,7 +489,7 @@
     },
     "arange_spatial": false,
     "sinks": {
-      "spike_detector": {},
+      "spike_recorder": {},
       "music_event_out_proxy": {
         "params": {
           "port_name": "p_out"

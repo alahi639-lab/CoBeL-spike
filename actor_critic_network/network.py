@@ -12,7 +12,6 @@ import os
 import json
 from copy import deepcopy
 import nest
-import nest.topology as topp
 import numpy as np
 import pandas as pd
 import pprint as pr
@@ -95,15 +94,15 @@ class Network:
         self.sim_resolution = self.sim_dict['sim_resolution']
         kernel_dict = {
             'resolution': self.sim_resolution,
-            'grng_seed': grng_seed,
-            'rng_seeds': rng_seeds,
+            'rng_seed': grng_seed,
             'overwrite_files': self.sim_dict['overwrite_files'],
             'print_time': self.sim_dict['print_time'],
         }
         nest.SetKernelStatus(kernel_dict)
 
         if not self.sim_dict['info_message']:
-            nest.set_verbosity('M_INFO')
+            #nest.set_verbosity('M_INFO')
+            nest.set_verbosity("M_ERROR")
 
     def rem_zero_pop(self):
         zero_list = []
@@ -144,7 +143,7 @@ class Network:
         self.pop_dict[pop]['ids'] = pop_ids
 
         if par_rnd_dic['flag']:
-            par_def = nest.GetStatus([pop_ids[0]], par_rnd_dic['par'])[0]
+            par_def = nest.GetStatus(pop_ids[0], par_rnd_dic['par'])[0]
             dev_from_def = par_rnd_dic['dev_from_def']
 
             par_rnd = self.pyrngs[0].uniform(
@@ -173,19 +172,26 @@ class Network:
         """
         self.cell_center_list('../simulator/grid_pos.json', pop)
 
-        width = self.net_dict[pop]["spatial_prop"]["width"]
-        height = self.net_dict[pop]["spatial_prop"]["height"]
+        width = self.net_dict[pop]["spatial_prop"]["width"]+self.epsilon/2
+        height = self.net_dict[pop]["spatial_prop"]["height"]+self.epsilon/2
+                	
+        if pop == 'border':
+            layer = nest.Create(self.net_dict[pop]['model'],
+            	params=self.net_dict[pop]['model_params'],
+            	positions=nest.spatial.free(self.cell_centers))
+            	
+        else:
+        	cell_positions = nest.spatial.grid(
+        		shape = [self.net_dict[pop]["cells_prop"]["nrows"],
+        			self.net_dict[pop]["cells_prop"]["ncols"]],
+                extent=[width, height])
+        	layer = nest.Create(self.net_dict[pop]['model'],
+        			params = self.net_dict[pop]['model_params'],
+        			positions = cell_positions)
+        
+        pop_ids = layer.tolist()
 
-        layer_dict = {
-            "positions": self.cell_centers,
-            "extent": [width + self.epsilon / 2, height + self.epsilon / 2],
-            "elements": self.net_dict[pop]['model']
-        }
-
-        layer = topp.CreateLayer(layer_dict)
-        pop_ids = nest.GetNodes(layer)[0]
-
-        locations = np.array(topp.GetPosition(pop_ids))
+        locations = np.array(nest.GetPosition(layer))
         topp_info = dict(layer_id=layer, positions=locations)
 
         self.xmin = locations[:, 0].min()
@@ -196,23 +202,25 @@ class Network:
 
         self._write_id_pos_file(pop_ids, locations, pop)
 
-        return topp_info, pop_ids
-
+        return topp_info, layer
+        
+        
     def setup_neuromodulation(self, pop):
         pre_pop = self.net_dict[pop]['targets'].split('->')[0]
         try:
             if self.net_dict[pre_pop]['num_neurons'] > 0:
-                orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'])
+                orig_synmodel = deepcopy(self.net_dict[pre_pop]['trg_conn']['syn_spec']['synapse_model'])
 
                 if 'dopamine' in orig_synmodel:
                     vol_trans = nest.Create('volume_transmitter', 1)
                     nest.Connect(self.pop_dict[pop]['ids'], vol_trans)
                     new_synmode = f'{orig_synmodel}_with_vt_{pop}'
-                    nest.CopyModel(orig_synmodel, new_synmode, {'vt': vol_trans[0]})
+                    nest.CopyModel(orig_synmodel, new_synmode, {'vt': vol_trans.tolist()[0]})
                     nest.SetDefaults(new_synmode, self.net_dict[pre_pop]['syn_params'])
-                    self.net_dict[pre_pop]['trg_conn']['syn_spec']['model'] = new_synmode
+                    self.net_dict[pre_pop]['trg_conn']['syn_spec']['synapse_model'] = new_synmode
         except KeyError:
-            pass
+            #pass
+            print(f"KeyError occured when trying to setup neuromodulation for {pop}")
 
     def _write_id_pos_file(self, ids, pos, pop):
         with open(os.path.join(self.data_path, f'{pop}ID_pos.dat'), 'w') as f_id:
@@ -239,7 +247,7 @@ class Network:
 
             if 'music' in inp['model']:
                 for i, n in enumerate(inp_id):
-                    nest.SetStatus([n], {'music_channel': i})
+                    nest.SetStatus(n, {'music_channel': i})
 
     def connect_inputs(self, pop):
         if self.net_dict[pop]['ext_inputs']:
@@ -271,11 +279,7 @@ class Network:
     def connect_populations(self, pop):
         par_rnd_dic = self.net_dict[pop]['trg_conn_rnd']
         if par_rnd_dic['flag']:
-            self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = {
-                'distribution': par_rnd_dic['dist'],
-                'mu': float(self.net_dict[pop]['trg_conn']['syn_spec']['weight']),
-                'sigma': par_rnd_dic['std']
-            }
+            self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = nest.random.normal(mean= float(self.net_dict[pop]['trg_conn']['syn_spec']['weight']), std= par_rnd_dic['std'])
 
         trg = self.net_dict[pop]['targets']
         if isinstance(trg, list):
@@ -286,7 +290,8 @@ class Network:
             nest.Connect(
                 self.pop_dict[pop]['ids'],
                 self.pop_dict[trg]['ids'],
-                **self.net_dict[pop]['trg_conn']
+                conn_spec=self.net_dict[pop]['trg_conn']["conn_spec"],
+                syn_spec=self.net_dict[pop]['trg_conn']["syn_spec"]
             )
 
     def compute_act_pop_wmat(self, scale=1):
@@ -311,17 +316,25 @@ class Network:
 
     def set_act_pop_wmat(self):
         act_gids = self.pop_dict['action']['ids']
-        min_act_gids = min(act_gids)
+        min_act_gids = int(min(act_gids.tolist()))
 
         conns = nest.GetConnections(self.pop_dict['action']['ids'], self.pop_dict['action']['ids'])
-        for conn in conns:
-            pre = conn[0] - min_act_gids
-            post = conn[1] - min_act_gids
-            nest.SetStatus([conn], {'weight': self.w_mat_action[post, pre]})
+        connection_status = nest.GetStatus(conns)
+        for i, conn in enumerate(conns):
+            pre = connection_status[i]["source"] - min_act_gids
+            post = connection_status[i]["target"] - min_act_gids
+            nest.SetStatus(conn, {'weight': self.w_mat_action[post, pre]})
 
     def initialize_border(self):
-        border_ids = self.pop_dict['border']['ids']
-        obs_ids = self.pop_dict.get('obstacle', {}).get('ids', [])
+        border_ids = self.pop_dict['border']['ids'].tolist()
+        action_ids = self.pop_dict['action']['ids'].tolist()
+        min_border_ids = np.min(border_ids)
+        min_action_ids = np.min(action_ids)
+        obs_ids = []
+        try:
+            obs_ids = self.pop_dict['obstacle']['ids']
+        except KeyError:
+            obs_ids = []
 
         if self.sim_env == 'openfield':
             border_id_blocks = [[border_ids[i - 1], border_ids[i], border_ids[i + 1]] for i in range(0, 8, 2)]
@@ -337,11 +350,30 @@ class Network:
             border_id_blocks = []
             for block in blocks_dummy:
                 border_id_blocks.append(list(*block))
-
+        print('border_id_blocks',border_id_blocks)
         phase = 0
         for selected_border_ids in border_id_blocks:
+            #selected_action_ids = self.border_finder(phase)
+            selected_border_ids = selected_border_ids - min_border_ids
             selected_action_ids = self.border_finder(phase)
-            conn_tmp = nest.GetConnections(selected_border_ids, selected_action_ids)
+            selected_action_ids =selected_action_ids - min_action_ids
+            #conn_tmp = nest.GetConnections(selected_border_ids, selected_action_ids)
+            border_node_ids = np.array(self.pop_dict['border']['ids'])  
+            action_node_ids = np.array(self.pop_dict['action']['ids'])
+
+            # Use selected indices to get subsets
+            selected_border_nodes = border_node_ids[selected_border_ids]
+            selected_action_nodes = action_node_ids[selected_action_ids]
+            # Sort the subsets to comply with NEST's requirements
+            selected_border_nodes = np.sort(selected_border_nodes)
+            selected_action_nodes = np.sort(selected_action_nodes)
+
+            # Convert back to NodeCollection
+            border_nodes = nest.NodeCollection(selected_border_nodes)
+            action_nodes = nest.NodeCollection(selected_action_nodes)
+
+            # Retrieve connections between selected nodes
+            conn_tmp = nest.GetConnections(border_nodes, action_nodes)
             nest.SetStatus(conn_tmp, {'weight': -15.0})
             phase += np.pi / 2
             phase %= 2 * np.pi
@@ -349,17 +381,14 @@ class Network:
         phase = np.pi
         for obs_id in obs_ids:
             selected_action_ids = self.border_finder(phase)
-            conn_tmp = nest.GetConnections([obs_id], selected_action_ids)
+            conn_tmp = nest.GetConnections(obs_id, selected_action_ids)
             nest.SetStatus(conn_tmp, {'weight': -15.0})
             phase += np.pi / 2
             phase %= 2 * np.pi
 
     def border_finder(self, phase, trg='action'):
         if phase == 0:
-            sel_dir = (
-                (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2) |
-                (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) > 3 * np.pi / 2)
-            )
+            sel_dir = (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2) |  (np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) > 3 * np.pi / 2)
             sel_trg_id = np.array(self.pop_dict[trg]['ids'])[sel_dir]
         else:
             sel_dir = np.abs(self.pop_dict[trg]['prop_dic']['action_phase'] - phase) < np.pi / 2
@@ -373,7 +402,7 @@ class Network:
             if 'music' in s_:
                 s_id = nest.Create(s_, params=sinks[s_]['params'])
                 for i, n in enumerate(self.pop_dict[pop]['ids']):
-                    nest.Connect([n], s_id, 'one_to_one', {'music_channel': i})
+                    nest.Connect(n, s_id, 'one_to_one', {'music_channel': i})
             elif 'spike' in s_:
                 if 'params' in sinks[s_]:
                     p_dic = sinks[s_]['params']
@@ -383,6 +412,7 @@ class Network:
                         'to_memory': False, 'to_file': True,
                         'use_gid_in_filename': False, 'label': os.path.join(self.data_path, pop)
                     }
+                    p_dic = { 'record_to': 'ascii','label': os.path.join(self.data_path, pop)}
                 s_id = nest.Create(s_, params=p_dic)
                 nest.Connect(self.pop_dict[pop]['ids'], s_id)
 
@@ -395,20 +425,22 @@ class Network:
                         'to_memory': False, 'to_file': True,
                         'use_gid_in_filename': False, 'label': os.path.join(self.data_path, pop)
                     }
+                    p_dic = { 'record_to': 'ascii','label': os.path.join(self.data_path,pop)}
                 s_id = nest.Create(s_, params=p_dic)
                 if pop != "action":
-                    syn_name = f'{self.net_dict[pop]["trg_conn"]["syn_spec"]["model"]}_{pop}'
-                    nest.CopyModel(self.net_dict[pop]['trg_conn']['syn_spec']['model'], syn_name,
+                    syn_name = f'{self.net_dict[pop]["trg_conn"]["syn_spec"]["synapse_model"]}_{pop}'
+                    nest.CopyModel(self.net_dict[pop]['trg_conn']['syn_spec']['synapse_model'], syn_name,
                                     {'weight_recorder': s_id[0]})
-                    self.net_dict[pop]['trg_conn']['syn_spec']['model'] = syn_name
-            self.pop_dict[pop]['recorder'] = {s_: deepcopy(s_id)}
+                    self.net_dict[pop]['trg_conn']['syn_spec']['synapse_model'] = syn_name
+            #self.pop_dict[pop]['recorder'] = {s_: deepcopy(s_id)}
+            self.pop_dict[pop]['recorder'] = s_id
 
     def save_initial_weights(self):
         with open(os.path.join(self.data_path, 'initial_weights.dat'), 'w') as f_id:
             f_id.write('pre\tpost\tweight\n')
             conns = nest.GetConnections()
             for row in conns:
-                stat_tmp = nest.GetStatus([row])[0]
+                stat_tmp = nest.GetStatus(row)[0]
                 f_id.write(f'{stat_tmp["source"]}\t{stat_tmp["target"]}\t{stat_tmp["weight"]}\n')
 
     def del_zero_pops(self):

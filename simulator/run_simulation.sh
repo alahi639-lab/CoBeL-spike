@@ -39,7 +39,7 @@ ORIG_MUS_PARAM_NAME="$PARAM_FOLDER/$ORIG_PARAMS/original_nest_openfield.music"
 # activate python env and source nest vars keyword "source" cannot be used when running script with sh
 PATHS_FILE=$CURRENT_DIR"/source_paths.sh"
 ENV_PATH=$CURRENT_DIR"/../../packages/cobel/bin/activate"
-VARS_PATH=$CURRENT_DIR"/../../packages/nest-simulator-2.20.0_install/bin/nest_vars.sh"
+VARS_PATH=$CURRENT_DIR"/../../packages/nest-simulator-3.4_install/bin/nest_vars.sh"
 
 
 # test if the script is being run in a docker container
@@ -107,6 +107,7 @@ do
     python simulation_files/create_grid_positions.py    # Create place cells selectivity map
     python simulation_files/copy_par_files.py           # Copy parameter files to the simulation
                                                         # output directory for later comparisons
+                                                        
     gymz-controller gym $ENV_PARAM_NAME &
     gym_pid=$(echo $!)
     mpirun --hostfile hostfile -np $ports music $MUS_PARAM_NAME

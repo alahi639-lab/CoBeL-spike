@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # NEST is installed here. When you relocate NEST, change this variable.
-export NEST_INSTALL_DIR=<root>/nest-simulator-2.20.0_install
+export NEST_INSTALL_DIR=<root>/nest-simulator-3.4_install
 
 # NEST finds standard *.sli files $NEST_DATA_DIR/sli
 export NEST_DATA_DIR=$NEST_INSTALL_DIR/share/nest
