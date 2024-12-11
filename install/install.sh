@@ -71,7 +71,7 @@ pip install -e .
 
 
 # configure nest_vars.sh
-cp $REPOSDIR/install/nest_vars_3.4_example.sh $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh 
+cp $REPOSDIR/install/nest_vars_example.sh $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh 
 sed -i "s/<root>/$ESCAPED/g" $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh
 echo $BASEDIR
 . $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh
@@ -79,10 +79,10 @@ cd $REPOSDIR
 
 # save paths to enviornment and nest_vars as script
 # running the output script can be added to the run_simulation.sh script
-echo "#!/bin/sh" > $REPOSDIR/simulator/source_paths_3.4.sh
-echo ". $BASEDIR/cobel/bin/activate" >> $REPOSDIR/simulator/source_paths_3.4.sh
-echo ". $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh" >> $REPOSDIR/simulator/source_paths_3.4.sh
-chmod +x $REPOSDIR/simulator/source_paths_3.4.sh
+echo "#!/bin/sh" > $REPOSDIR/simulator/source_paths.sh
+echo ". $BASEDIR/cobel/bin/activate" >> $REPOSDIR/simulator/source_paths.sh
+echo ". $BASEDIR/nest-simulator-3.4_install/bin/nest_vars.sh" >> $REPOSDIR/simulator/source_paths.sh
+chmod +x $REPOSDIR/simulator/source_paths.sh
 
 # remove unnessecary directories
 rm -rf $BASEDIR/music-adapters_build
