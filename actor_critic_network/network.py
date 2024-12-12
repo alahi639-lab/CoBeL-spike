@@ -407,12 +407,7 @@ class Network:
                 if 'params' in sinks[s_]:
                     p_dic = sinks[s_]['params']
                 else:
-                    p_dic = {
-                        'withgid': True, 'withtime': True,
-                        'to_memory': False, 'to_file': True,
-                        'use_gid_in_filename': False, 'label': os.path.join(self.data_path, pop)
-                    }
-                    p_dic = { 'record_to': 'ascii','label': os.path.join(self.data_path, pop)}
+                    p_dic = { 'record_to': 'ascii','label': os.path.join(self.data_path, pop), 'file_extension': 'gdf'}
                 s_id = nest.Create(s_, params=p_dic)
                 nest.Connect(self.pop_dict[pop]['ids'], s_id)
 
@@ -420,12 +415,7 @@ class Network:
                 if 'params' in sinks[s_]:
                     w_rec = nest.Create(s_, params=sinks[s_]['params'])
                 else:
-                    p_dic = {
-                        'withgid': True, 'withtime': True,
-                        'to_memory': False, 'to_file': True,
-                        'use_gid_in_filename': False, 'label': os.path.join(self.data_path, pop)
-                    }
-                    p_dic = { 'record_to': 'ascii','label': os.path.join(self.data_path,pop)}
+                    p_dic = { 'record_to': 'ascii','label': os.path.join(self.data_path,pop), 'file_extension': 'csv'}
                 s_id = nest.Create(s_, params=p_dic)
                 if pop != "action":
                     syn_name = f'{self.net_dict[pop]["trg_conn"]["syn_spec"]["synapse_model"]}_{pop}'
