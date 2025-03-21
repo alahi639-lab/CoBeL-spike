@@ -1,0 +1,464 @@
+{
+   "place": {
+    "model": "parrot_neuron",
+    "model_params": {},
+    "mdl_par_rand": {
+      "flag": false
+    },
+    "num_neurons": 1681,
+    "ext_inputs": {
+      "model": "inhomogeneous_poisson_generator",
+      "model_params": {
+        "allow_offgrid_times": false
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      }
+    },
+    "targets": "layer2",
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "spatial",
+        "kernel": {
+          "gaussian": {
+            "p_center": 1.0,
+            "sigma": 0.2
+          }
+        },
+        "mask": {
+          "circular": {
+            "radius": 0.4
+          }
+        }
+      },
+      "syn_spec": {
+        "model": "static_synapse",
+        "min_weight": 5.0,
+        "max_weight": 40.0
+      }
+    },
+    "trg_conn_rnd": {
+      "flag": true,
+      "dist": "normal",
+      "std": 5.0
+    },
+    "syn_params": {
+      "tau_plus": 60.0,
+      "Wmax": 60.0,
+      "alpha": 0.0
+    },
+    "arange_spatial": true,
+    "representation_type": "place",
+    "spatial_prop": {
+      "width": 4.8,
+      "height": 4.8
+    },
+    "cells_prop": {
+      "p_nrows": 41,
+      "p_ncols": 41,
+      "p_row_sigma": 0.2,
+      "p_col_sigma": 0.2,
+      "rep_index": 0,
+      "max_fr": 200
+    },
+    "sinks": {
+      "spike_detector": {},
+      "weight_recorder": {}
+    }
+  },
+  
+  "action": {
+    "model": "iaf_psc_alpha",
+    "model_params": {
+      "tau_syn_ex": 5.0,
+      "tau_syn_in": 5.0
+    },
+    "mdl_par_rand": {
+      "flag": true,
+      "par": "V_th",
+      "dev_from_def": 2.0
+    },
+    "num_neurons": 40,
+    "ext_inputs": {
+      "model": "inhomogeneous_poisson_generator",
+      "model_params": {
+        "rate_explore": 1500.0,
+        "rate_rest": 4500.0,
+        "allow_offgrid_times": false
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      }
+    },
+    "targets": "action",
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      }
+    },
+    "trg_conn_rnd": {
+      "flag": false
+    },
+    "arange_spatial": false,
+    "sinks": {
+      "spike_detector": {}
+    },
+    "orientation_sel_dic": {
+      "exp_coef": 10.0,
+      "winh": -150.0,
+      "wexc": 38.0,
+      "mov_step": 4.0,
+      "tau": 0.05
+    }
+  },
+  "layer2": {
+    "model": "aeif_cond_alpha",
+    "model_params": {
+      "tau_w": 100.0,
+      "b": 4.0,
+      "a": 2.0,
+      "t_ref": 1.0,
+      "tau_syn_ex" : 1.0,
+      "tau_syn_in" : 4.0
+    },
+    "mdl_par_rand": {
+      "flag": true,
+      "par": "V_th",
+      "dev_from_def": 0.5
+    },
+    "num_neurons": 6400,
+    "ext_inputs": {
+      "model": "inhomogeneous_poisson_generator",
+      "model_params": {
+        "rate_explore": 9000.0,
+        "rate_rest":19760.0,
+        "allow_offgrid_times": false
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "one_to_one"
+      }
+    },
+    "inh_input": {
+      "model": "poisson_generator",
+      "model_params": {
+        "rate": 0.0
+      }
+    },
+    "inh_conn": {
+      "conn_spec": {
+        "rule": "all_to_all",
+        "weight": 0.0
+      }
+    },
+    "targets": "action",
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "model": "stdp_dopamine_synapse",
+        "weight": 4.0
+      }
+    },
+    "syn_params": {
+      "A_plus": 0.15,
+      "A_minus": -0.15,
+      "tau_c": 400.0,
+      "tau_n": 1.0,
+      "Wmax": 60.0
+    },
+    "trg_conn_rnd": {
+      "flag": true,
+      "dist": "normal",
+      "std": 1.5
+    },
+    "targets_internal": "layer2",
+    "trg_conn_internal": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec_internal": {
+        "model": "stdp_dopamine_synapse"
+      }
+    },
+    "syn_params_to_action_DOP": {
+      "A_plus": 0.15,
+      "A_minus": -0.15,
+      "tau_c": 400.0,
+      "tau_n": 1.0,
+      "Wmax": 60.0
+    },
+    "syn_params_internal_Dop": {
+      "A_plus": 0.4,
+      "A_minus": 0.2,
+      "tau_plus": 120.0,
+      "tau_c": 200.0,
+      "tau_n": 1.0,
+      "Wmax": 170.0,
+      "b": 0.0
+    },
+    "tau_minus_EE": 180.0,
+    "tau_minus_IE": 100.0,
+    "syn_params_internal_Dop_IE": {
+      "A_plus": 0.4,
+      "A_minus": 0.3,
+      "tau_plus": 70.0,
+      "tau_c": 100.0,
+      "tau_n": 1.0,
+      "Wmax": 70.0,
+      "b": 0.0
+    },
+    "conn_dict_EE": {
+      "connection_type": "divergent",
+      "kernel": {
+        "gaussian": {
+          "p_center": 1.0,
+          "sigma": 0.24}
+      },
+      "mask": {
+        "circular": {
+          "radius": 0.93
+          }
+        },
+      "weights": {
+        "uniform": {
+        "min": 10.0,
+        "max": 33.0}
+      },
+      "allow_autapses": false,
+      "synapse_model": "stdp_dopamine_synapse"
+    },
+    "conn_dict_IE": {
+      "connection_type": "divergent",
+      "kernel": {
+        "gaussian": {
+          "p_center": 1.0,
+          "sigma": 0.26
+        }
+      },
+      "mask": {
+        "circular": {
+          "radius": 0.93
+        }
+      },
+      "allow_autapses": false,
+      "synapse_model": "stdp_dopamine_synapse",
+      "weights": {
+        "uniform": {
+        "min": 10.0,
+        "max": 37.0}
+      }
+    },
+    "trg_conn_rnd2": {
+      "flag": true,
+      "dist": "normal",
+      "std": 1.0
+    },
+    "arange_spatial": true,
+    "representation_type": "layer2",
+    "spatial_prop": {
+      "width": 4.8,
+      "height": 4.8
+    },
+    "cells_prop": {
+      "l2_nrows": 80,
+      "l2_ncols": 80,
+      "l2_row_sigma": 0.1,
+      "l2_col_sigma": 0.1,
+      "rep_index": 4,
+      "max_fr": 200
+    },
+    "sinks": {
+      "spike_detector": {},
+      "weight_recorder": {},
+      "voltmeter":{}
+    },
+    "chain_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "weight": 10.0,
+        "model": "static_synapse"
+      }
+    }
+  },
+  "layer2_inh": {
+    "model": "aeif_cond_alpha",
+    "model_params": {
+      "tau_w": 10.0,
+      "b": 0.0,
+      "a": 0.1,
+      "t_ref": 1.0,
+      "tau_syn_ex" : 1.0,
+      "tau_syn_in" : 4.0
+    },
+    "trg_conn_rnd": {
+      "flag": false
+    },
+    "mdl_par_rand": {
+      "flag": false,
+      "par": "V_th",
+      "dev_from_def": 2.0
+    },
+    "num_neurons": 400,
+    "ext_inputs": {
+      "model": "inhomogeneous_poisson_generator",
+      "model_params": {
+        "rate_explore": 8000.0,
+        "rate_rest" : 19500.0,
+        "allow_offgrid_times": false
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "one_to_one"
+      }
+    },
+    "targets": "layer2",
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "weight": -38.0,
+        "model": "static_synapse"
+      }
+    },
+    "conn_dict_EI": {
+      "connection_type": "divergent",
+      "kernel": {
+        "gaussian": {
+          "p_center": 1.0,
+          "sigma": 0.40
+        }
+      },
+      "mask": {
+        "doughnut": {
+          "inner_radius": 0.2,
+          "outer_radius": 0.7
+        }
+      },
+      "allow_autapses": false,
+      "synapse_model": "static_synapse",
+      "weights": -60.0
+    },
+    "conn_dict_II": {
+      "connection_type": "divergent",
+      "kernel": {
+        "gaussian": {
+          "p_center": 1.0,
+          "sigma": 0.40
+        }
+      },
+      "mask": {
+        "doughnut": {
+          "inner_radius": 0.2,
+          "outer_radius": 0.7
+        }
+      },
+      "allow_autapses": false,
+      "synapse_model": "static_synapse",
+      "weights": -55.0
+    },
+    "arange_spatial": true,
+    "representation_type": "layer2_inh",
+    "spatial_prop": {
+      "width": 4.8,
+      "height": 4.8
+    },
+    "cells_prop": {
+      "l2_inh_nrows": 40,
+      "l2_inh_ncols": 40,
+      "l2_row_sigma": 0.2,
+      "l2_col_sigma": 0.2,
+      "rep_index": 5,
+      "max_fr": 200
+    },
+    "sinks": {
+      "spike_detector": {},
+      "voltmeter":{}
+    }
+  },
+  "dopamine_l2_action": {
+    "model": "parrot_neuron",
+    "model_params": {},
+    "mdl_par_rand": {
+      "flag": false
+    },
+    "ext_inputs": {
+      "model": "inhomogeneous_poisson_generator",
+      "model_params": {
+        "allow_offgrid_times": false
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      }
+    },
+    "targets": "layer2->action",
+    "num_neurons": 1,
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "weight": 1.0
+      }
+    },
+    "trg_conn_rnd": {
+      "flag": false
+    },
+    "arange_spatial": false,
+    "sinks": {
+      "spike_detector": {}
+    }
+  },
+  "dopamine_l2": {
+    "model": "parrot_neuron",
+    "model_params": {},
+    "mdl_par_rand": {
+      "flag": false
+    },
+     "ext_inputs": {
+      "model": "inhomogeneous_poisson_generator",
+      "model_params": {
+        "allow_offgrid_times": false
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      }
+    },
+    "inp_conn": {
+      "conn_spec": {
+        "rule": "one_to_one"
+      }
+    },
+    "targets": "layer2->layer2",
+    "num_neurons": 1,
+    "trg_conn": {
+      "conn_spec": {
+        "rule": "all_to_all"
+      },
+      "syn_spec": {
+        "weight": 1.0
+      }
+    },
+    "trg_conn_rnd": {
+      "flag": false
+    },
+    "arange_spatial": false,
+    "sinks": {
+      "spike_detector": {}
+    }
+  }  
+}
