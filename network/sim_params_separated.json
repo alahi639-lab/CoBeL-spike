@@ -1,8 +1,8 @@
 {
   "sim_resolution": 0.1,
-  "max_num_trs": 15,
+  "max_num_trs": 14,
   "info_message": false,
-  "data_path": "../data/agent426",
+  "data_path": "../data/agent0",
   "weight_path": "../data/saved_weights",
   "set_initial_weights": false,
   "input_rng_seed": 1,
@@ -10,10 +10,10 @@
   "overwrite_files": true,
   "local_num_threads": 1,
   "dt": 0.1,
-  "master_rng_seed": 426,
+  "master_rng_seed": 0,
   "np_nest": 1,
   "print_time": false,
-  "simtime": 36000,
+  "simtime": 28000,
   "include_rest": true,
   "fixed_trial_time": true,
   "Forced": {
@@ -27,7 +27,7 @@
     "max_tr_dur": 2000.0
   },
   "rest": {
-    "num_of_rest_phases": 1.0,
+    "num_of_rest_phases": 0.0,
     "trials_per_rest": 1.0,
     "max_tr_dur": 8000.0
   },

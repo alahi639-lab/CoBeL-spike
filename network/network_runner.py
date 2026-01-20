@@ -33,9 +33,6 @@ with open('env_params.json', 'r') as fl:
 data_path = sim_dict['data_path']
 
 
-
-
-
 net = Network(sim_dict=sim_dict, net_dict=net_dict, env_dict=env_dict)
 net.setup()
 
@@ -585,7 +582,7 @@ def path_generator( num_points , Spot_Stop= False):
         percent_Stops = [0.10,0.15,0.25,0.10]
         percent_outside = 0.10
        # t_stop =max_tr_dur[0] * percent_Stop
-        num_stop = percent_Stop * num_points
+        num_stop = percent_Stops * num_points
         num_out = percent_outside * num_points
         curve_x = []
         curve_y = []
@@ -718,11 +715,6 @@ def Explore_path_simulate_trials(trial_index, chunk_size ):
 
 
 
-
-
-
-
-
 #print("start the netwrok_runner after creating the network")
 
 load_trial_data()
@@ -739,10 +731,6 @@ if sim_dict['set_initial_weights']:
     
 simulate_trials()
 
-
-
-
- 
 
 #nest.Simulate(sim_dict['simtime'])
 

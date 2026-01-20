@@ -20,7 +20,7 @@ PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = False
 
-ANIMATION = True
+ANIMATION = False
 PLOT_AVR_FR_BORDER = False 
 PLOT_AVR_FR_PLACE = False
 PLOT_AVR_FR_ACTION = False 
@@ -33,7 +33,7 @@ DTW = False
 DTW_OPT = False
 PLOT_PERFORMANCE = False
 Plot_CHAIN_Weight_Graph = False
-Plot_Weight_Graph_Layer2= True
+Plot_Weight_Graph_Layer2= False
 PLOT_VEC_FIELD_Place_Layer2=False
 PLOT_AVR_FR_LAYER2 = False
 PLOT_AVR_W_PL_L2 = False
