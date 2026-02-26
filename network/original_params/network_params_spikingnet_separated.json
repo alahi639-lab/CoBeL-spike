@@ -6,7 +6,7 @@
             "flag": false
         },
         "num_neurons": 441,
-        "forced_path": "Forced",
+        "forced_path": "Explore",
         "ext_inputs": {
             "model": "inhomogeneous_poisson_generator",
             "model_params": {
@@ -172,7 +172,8 @@
                 "weight": 0.0
             }
         },
-        "targets": "action",
+        "targets": "action",        
+        "weight_to_action" :6.5,
         "trg_conn": {
             "conn_spec": {
                 "rule": "pairwise_bernoulli",

@@ -9,8 +9,8 @@ import sys
 sys.path.append('../analysis/analysis/')
 from PlotHelper import add_goal_zone
 
-in_network_params = "network_params_spikingnet_separated.json"
-in_sim_params = "sim_params_separated.json"
+in_network_params = "network_params_spikingnet.json"
+in_sim_params = "sim_params.json"
 out_all_cells = "grid_pos.json"
 env_params = "env_params.json"
 
@@ -26,7 +26,7 @@ with open(env_params, "r") as f:
 master_rng_seed = str(sim_dict['master_rng_seed'])
 data_dir = sim_dict['data_path']
 main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
-fig_dir = os.path.join(main_data_dir, f'fig-{master_rng_seed}')
+fig_dir = sim_dict['fig_path']
 fig_path = f'{fig_dir}/grid_poss.png'
 
 
@@ -35,7 +35,7 @@ env_type = env_dict['sim_env']
 
 env_params = env_dict['environment'][env_type]
 
-#sim_obs_dict = env_dict['environment']['obstacles']
+sim_obs_dict = env_dict['environment']['obstacles']
 
 
 
@@ -71,11 +71,15 @@ try:
     layer2_inh = net_dict['layer2_inh']
 except KeyError:
     layer2_inh = {'num_neurons':0}
+try:
+    noise = net_dict['noise']
+except KeyError:
+    noise = {'num_neurons': 0}
 
 
 
 # Lists to store all the different types of cells
-pos, place_pos, grid_pos, border_pos, obs_pos = [], [], [], [], []
+pos, place_pos, grid_pos, border_pos, obs_pos, noise_pos = [], [], [], [], [], []
 layer2_pos=[]
 layer2_inh_pos=[]
 
@@ -226,6 +230,37 @@ if border["num_neurons"] and border['cells_prop']['flag']:
     else:
         raise NotImplementedError # Only openfield and t-maze environments are possible
 
+# Generate obstacle cells
+if sim_obs_dict['flag']:
+    ob_width = obstacle['cells_prop']['width']
+    ob_rep_index = obstacle['cells_prop']['rep_index']
+    ob_fr = obstacle['cells_prop']['max_fr']
+    for center, vert, horiz in zip(sim_obs_dict["centers"], sim_obs_dict["vert_lengths"], sim_obs_dict["horiz_lengths"]):
+        delta_y = vert / 2.0
+        delta_x = horiz / 2.0
+        x = float(center[0])
+        y = float(center[1])
+        obs_pos.extend([
+            [x, y + delta_y, delta_x, ob_width, ob_rep_index, ob_fr],
+            [x + delta_x, y, ob_width, delta_y, ob_rep_index, ob_fr],
+            [x, y - delta_y, delta_x, ob_width, ob_rep_index, ob_fr],
+            [x - delta_x, y, ob_width, delta_y, ob_rep_index, ob_fr]
+        ])
+
+# Generate noise cells
+if noise["num_neurons"]:
+    noise_target_list = list(range(noise["num_neurons"]))
+    noise_connect_list = [0] * noise["num_neurons"]
+    noise_active_index = [noise['cells_prop']['start_trial']] * noise["num_neurons"]
+    noise_active_time = [noise['cells_prop']['start_time']] * noise["num_neurons"]
+    noise_index_list = [noise['cells_prop']['rep_index']] * noise["num_neurons"]
+    noise_fr_list = [noise['cells_prop']['max_fr']] * noise["num_neurons"]
+    noise_pos = [[noise_target_list[i], 
+                  noise_connect_list[i], 
+                  noise_active_index[i], 
+                  noise_active_time[i], 
+                  noise_index_list[i], 
+                  noise_fr_list[i]] for i in range(len(noise_target_list))]
     
 
 # Combine populations into complete list
@@ -235,6 +270,8 @@ pos = pos + border_pos
 pos = pos + obs_pos
 pos = pos + layer2_pos
 pos = pos + layer2_inh_pos
+pos = pos + noise_pos
+
 # write the data from all the cells to a file
 with open(out_all_cells, "w") as f:
     json.dump(pos, f)
@@ -248,7 +285,7 @@ grid_posx, grid_posy = [g[0] for g in grid_pos], [g[1] for g in grid_pos]
 # x and y positions of the border cells
 border_posx, border_posy = [b[0] for b in border_pos], [b[1] for b in border_pos]
 
-# x and y positions of the border cells
+# x and y positions of the obstacle cells
 obs_posx, obs_posy = [o[0] for o in obs_pos], [o[1] for o in obs_pos]
 
 # visualize all the cells in a plot
@@ -259,6 +296,8 @@ ax.scatter(grid_posx, grid_posy, label=f'{len(grid_pos)} Grid Cells', marker='*'
 ax.scatter(border_posx, border_posy, label=f'{len(border_pos)} Border Cells', marker='o', color='m')
 ax.scatter(obs_posx, obs_posy, label=f'{len(obs_pos)} Obstacle-Border Cells', marker='s', color='r')
 ax.scatter(sim_dict['trial_params']['start_x'], sim_dict['trial_params']['start_y'], label='Starting position(s)', color='g', marker='o')
+ax.scatter(1.4, 1.4, label='Noise generator', color='cyan', marker='x')
+
 
 add_goal_zone(ax, sim_dict, of_flag=True)
 

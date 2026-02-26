@@ -15,7 +15,7 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False 
-PLOT_TRAJECTORY = True
+PLOT_TRAJECTORY = False
 PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = False
@@ -27,7 +27,7 @@ PLOT_AVR_FR_ACTION = False
 PLOT_VEC_FIELD = False
 PLOT_VEC_FIELD_STACK = False
 PLOT_VEC_FIELD_COMPLETE = False
-PLOT_WEIGHT_CHANGE = True
+PLOT_WEIGHT_CHANGE = False
 PLOT_WEIGHT_CHANGE_ROTATED = False
 DTW = False
 DTW_OPT = False
@@ -35,10 +35,10 @@ PLOT_PERFORMANCE = False
 Plot_CHAIN_Weight_Graph = False
 Plot_Weight_Graph_Layer2= False
 PLOT_VEC_FIELD_Place_Layer2=False
-PLOT_AVR_FR_LAYER2 = False
+PLOT_AVR_FR_LAYER2 = True
 PLOT_AVR_W_PL_L2 = False
-PLOT_W_L2_L2 = False
-PLOT_REST = True
+PLOT_W_L2_L2 = False   # Does not work; W.compute_avrg_weight_matrix() not implemented
+PLOT_REST = False
 
 
 
@@ -59,13 +59,14 @@ class style():
     UNDERLINE = '\033[4m'
     RESET = '\033[0m'
     
-with open('../network/sim_params_separated.json', 'r') as fl:
+with open('../network/sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
 seed = sim_dict['master_rng_seed']    
+data_path = sim_dict['data_path']  
+  
+fig_p = sim_dict['fig_path']
     
-fig_p = os.path.join(*sim_dict['data_path'].split('/')[0:-1], 'fig-{}/'.format(seed))
-    
-pos_obj = pos(data_path=sim_dict['data_path'], filename='locs_time.dat', fig_path=fig_p)
+pos_obj = pos(data_path=data_path, filename='locs_time.dat', fig_path=fig_p)
 tr_times = pos_obj.get_times_from_pos_file()
     
 
@@ -95,8 +96,8 @@ if PLOT_FIRINGMAP:
     try:
         repres_vis = RV(sim_dict['data_path'], flname='grid_pos.json', fig_path=fig_p,
                         cal_covarage=True, firing_rate_quota=0.75,
-                        param_file={'sim': 'sim_params_separated.json', 
-                                    'net': 'network_params_spikingnet_separated.json',
+                        param_file={'sim': 'sim_params.json', 
+                                    'net': 'network_params_spikingnet.json',
                                     'env': 'env_params.json'}, resolution=300)
         repres_vis.plot_firing_maps(frm='png', plot_inds=True, show_obs=True)
         print_report(VIS_NAME, "done")
@@ -168,8 +169,9 @@ else:
 VIS_NAME = "'average firing rate of border cells'"
 if PLOT_AVR_FR_BORDER:
     try:
-        spk_obj = spk(data_path=sim_dict['data_path'], filename='border-0.gdf', fig_path=fig_p)
-        spk_obj.plot_avg_fr(fig_filename='border', tr_times=tr_times, frm='png')
+        cell_type = 'obstacle'
+        spk_obj = spk(data_path=sim_dict['data_path'], filename=f'{cell_type}-0.gdf', fig_path=fig_p)
+        spk_obj.plot_avg_fr(fig_filename='obstacle', tr_times=tr_times, frm='png')
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")
@@ -261,7 +263,7 @@ else:
 
 VIS_NAME = "'vector field (place-layer2)'"
 if PLOT_VEC_FIELD_Place_Layer2:
-    times=np.arange(1.0,net_dict["simtime"],4)
+    times=np.arange(1.0,sim_dict["simtime"],4)
     try:
         w_obj = W(data_path=sim_dict['data_path'], filename='place-l2-0.csv', fig_path=fig_p, times=times)
         w_obj.read_files(cell_type='place_to_layer2')
@@ -316,10 +318,10 @@ else:
 
 VIS_NAME= "'avrg weight (place-layer2)'"
 if PLOT_AVR_W_PL_L2:
-    print('simtime='+str(net_dict["simtime"]))
-    times=np.linspace(0.0,net_dict["simtime"],8)
+    print('simtime='+str(sim_dict["simtime"]))
+    times=np.linspace(0.0,sim_dict["simtime"],8)
     try:
-        w_obj = W(data_path=net_dict['data_path'], filename='place-l2-0.csv', fig_path=fig_p)
+        w_obj = W(data_path=sim_dict['data_path'], filename='place-l2-0.csv', fig_path=fig_p)
         w_obj.read_files(cell_type='place_to_layer2')
         w_obj.plot_W_mean()
         print_report(VIS_NAME, "done")
@@ -330,9 +332,9 @@ else:
 
 VIS_NAME = "'avrg weight (layer2-layer2)'"
 if PLOT_W_L2_L2:
-     times=np.linspace(0.0,net_dict["simtime"],8)
+     times=np.linspace(0.0,sim_dict["simtime"],8)
      try:
-         w_obj = W(data_path=net_dict['data_path'], filename='layer2-0.csv', fig_path=fig_p)
+         w_obj = W(data_path=sim_dict['data_path'], filename='layer2-0.csv', fig_path=fig_p)
          w_obj.read_files(cell_type='layer2_to_layer2')
          w_obj.plot_W_mean()
          print_report(VIS_NAME, "done")
@@ -374,7 +376,7 @@ VIS_NAME = "'animation'"
 if ANIMATION:
     #try:
         animation = MA(path=sim_dict['data_path'],
-                        flname_dict=[['loc','layer2','action_ring'],['2d-place','2d-layer2','2d-layer2_inh']],
+                        flname_dict=[['loc','action_ring'],['2d-layer2','2d-layer2_inh']],
                         fig_path=fig_p)
         animation.animate_tr_by_tr_loc(frame_dur=5, summary=False)
         #animation.plot_rat_pos_tr_by_tr_loc()
@@ -436,8 +438,8 @@ if PLOT_PERFORMANCE:
         beh_obj = BP({'nest_data_path': sim_dict['data_path'],
                       'param_path': sim_dict['data_path']}, #os.path.join(*sim_dict['data_path'].split('/')[0:-1])},
                      {'tr_time_pos': 'locs_time.dat',
-                      'param_file': {'sim': 'sim_params_separated.json', 
-                                     'net': 'network_params_spikingnet_separated.json',
+                      'param_file': {'sim': 'sim_params.json', 
+                                     'net': 'network_params_spikingnet.json',
                                      'env': 'env_params.json'}},
                      fig_path=fig_p, reset_summary_file=True, perf_params=perf_params)
         beh_obj.get_performance()

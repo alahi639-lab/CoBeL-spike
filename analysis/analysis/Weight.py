@@ -31,6 +31,7 @@ class Weight():
         if not quiet:
             print("Starting connections weights data from {} ...\n".format(filename))
         self.file_path = os.path.join(data_path, filename)
+        self.filename = filename
         self.data_path = data_path
         if not os.path.exists(self.file_path) and not quiet:
             print('Could not find {}. Check whether the data file exists'
@@ -74,7 +75,7 @@ class Weight():
         return trial
 
 
-    def read_sim_data(self, data_path='../network', sim_file='sim_params_separated.json', env_file='env_params.json'):
+    def read_sim_data(self, data_path='../network', sim_file='sim_params.json', env_file='env_params.json'):
         """
         reads the simulation parameters from the json file
 
@@ -150,18 +151,12 @@ class Weight():
                     self.file_path,
                     sep='\t', 
                     comment='#',  # Ignore metadata lines starting with #
-                    skiprows=2,    # Skip metadata and column name row
                     header=0, 
-                    names=['sender', 'time_ms', 'weights', 'targets', 'receptors', 'ports'],  # Explicit column names
-                    dtype={
-                        'sender': 'Int64',
-                        'time_ms': 'float64',
-                        'weights': 'float64',
-                        'targets': 'Int64',
-                        'receptors': 'Int64',
-                        'ports': 'Int64',
-                    }
+                    low_memory=False
                 )
+                # Exclude repeated header rows
+                data = data[data['sender'] != 'sender']
+                
                 # Rename columns
                 data.rename(columns={'sender': 'pre', 'targets': 'post', 'time_ms': 'time', 'weights': 'weight'}, inplace=True)
 
@@ -210,26 +205,14 @@ class Weight():
         
         
         # LOAD TRIAL DATA
-        self.trial_type = []
-        self.max_tr_dur =[]
         self.t_inits = []
         file_name="trials_params.dat"
         file_path = os.path.join(self.data_path, file_name)
         
-        with open(file_path, "r") as f:
-            reader = csv.DictReader(f, delimiter="\t")
-            
-            for row in reader:
-                # Append each column's value to its respective list
-                self.trial_type.append(row["type"])
-            # goal_shape.append(row["goal_shape"])
-            # goal_size1.append(float(row["goal_size1"]))
-            # goal_size2.append(float(row["goal_size2"]))
-            # goal_x.append(float(row["goal_x"]))
-                #goal_y.append(float(row["goal_y"]))
-            # start_x.append(float(row["start_x"]))
-                #start_y.append(float(row["start_y"]))
-                self.max_tr_dur.append(float(row["max_tr_dur"]))
+        trial_data = pd.read_csv(file_path, sep="\t")
+        self.trial_type = list(trial_data["trial_type"].values)
+        self.max_tr_dur = list(trial_data["max_tr_dur"].values)   
+        
         t= 0
         for i in range(len(self.trial_type)):
             self.t_inits.append(t)
@@ -1104,7 +1087,9 @@ class Weight():
         add_starting_point(ax, self.sim_dict, tr=1)
 
         # Save the plot
-        fig.savefig(os.path.join(self.fig_path, flname), format=frm)
+        figfile_path = os.path.join(self.fig_path, f'{cell_type}_weight_change')
+        os.makedirs(figfile_path, exist_ok=True)
+        fig.savefig(os.path.join(figfile_path, flname), format=frm)
         plt.close(fig)
 
 
@@ -1141,7 +1126,7 @@ class Weight():
 
         # Save the plot
         flname2 = f'{phase}_{cell_type}_avg_weight_change_{time}ms.{frm}'
-        fig2.savefig(os.path.join(self.fig_path, flname2), format=frm)
+        fig2.savefig(os.path.join(figfile_path, flname2), format=frm)
         plt.close(fig2)
 
 
@@ -1180,7 +1165,7 @@ class Weight():
 
         # Save the plot
         flname3 = f'{phase}_{cell_type}_Max_weight_change_{time}ms.{frm}'
-        fig3.savefig(os.path.join(self.fig_path, flname3), format=frm)
+        fig3.savefig(os.path.join(figfile_path, flname3), format=frm)
         plt.close(fig3)
 
 
@@ -1219,7 +1204,7 @@ class Weight():
 
         # Save the plot
         flname4 = f'{phase}_{cell_type}_Min_weight_change_{time}ms.{frm}'
-        fig4.savefig(os.path.join(self.fig_path, flname4), format=frm)
+        fig4.savefig(os.path.join(figfile_path, flname4), format=frm)
         plt.close(fig4)
 
     def plot_weight_graph_layer2(self,cell_type='chain', plot_type='vector', fl_suffix='', frm='pdf'):

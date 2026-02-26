@@ -52,7 +52,7 @@ class SpikefileNest():
             self._create_fig_path_if_not_exists()
 
         self.read_spike_files(spatial=spatial)
-        with open('../network/network_params_spikingnet_separated.json', 'r') as fl:
+        with open('../network/network_params_spikingnet.json', 'r') as fl:
             self.net_dict = json.load(fl)
 
     def _file_path_does_not_exist_error(self):

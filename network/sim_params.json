@@ -1,0 +1,85 @@
+{
+  "sim_resolution": 0.1,
+  "max_num_trs": 4,
+  "info_message": false,
+  "data_path": "../data/tmaze/agent0_02-20_13:15:00",
+  "fig_path": "../data/tmaze/fig-0_02-20_13:15:00",
+  "weight_path": "../data/saved_weights",
+  "sim_start_time": "02-20_13:15:00",
+  "set_initial_weights": false,
+  "input_rng_seed": 1,
+  "PlToAcBoundConn": true,
+  "overwrite_files": true,
+  "local_num_threads": 1,
+  "dt": 0.1,
+  "master_rng_seed": 0,
+  "np_nest": 1,
+  "print_time": false,
+  "simtime": 28000,
+  "include_rest": true,
+  "fixed_trial_time": true,
+  "Forced": {
+    "num_of_Forced_phases": 0.0,
+    "trials_per_Forced": 0.0,
+    "max_tr_dur": 500.0
+  },
+  "explore": {
+    "num_of_explore_phases": 1.0,
+    "trials_per_explore": 2.0,
+    "max_tr_dur": 6000.0
+  },
+  "rest": {
+    "num_of_rest_phases": 1.0,
+    "trials_per_rest": 2.0,
+    "max_tr_dur": 8000.0
+  },
+  "trial_params": {
+    "trial_type": [
+      "explore",
+      "explore",
+      "rest",
+      "rest"
+    ],
+    "goal_shape": [
+      "round"
+    ],
+    "goal_size1": [
+      0.3
+    ],
+    "goal_size2": [
+      0.3
+    ],
+    "goal_x": [
+      0.9,
+      -0.7,
+      0.9,
+      -0.7
+    ],
+    "goal_y": [
+      0.9
+    ],
+    "start_x": [
+      0.0
+    ],
+    "start_y": [
+      -1.0
+    ],
+    "max_tr_dur": [
+      6000.0,
+      8000.0
+    ],
+    "place_obstacle": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "context": [
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "sim_info": "Test rest"
+}

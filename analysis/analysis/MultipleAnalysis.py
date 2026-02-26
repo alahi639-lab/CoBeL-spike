@@ -50,7 +50,7 @@ class MultipleAnalysis():
         self.fig_path = fig_path
         self.max_num_anims_per_session = 5
         self.tr = 1
-        self._read_sim_data(data_path='../network', sim_file='sim_params_separated.json')
+        self._read_sim_data(data_path='../network', sim_file='sim_params.json')
         self.flname_dict = np.array(flname_dict)
         self.flname_dict_shape = self.flname_dict.shape
         self.entries = {}
@@ -79,8 +79,8 @@ class MultipleAnalysis():
             elif entry == 'fmap':
                 gpos_path = '../data/test/' # TODO construct filepath from params
                 pop = RV(gpos_path, 'grid_pos.json', fig_path=fig_path, cal_covarage=True,
-                          firing_rate_quota=.75, param_file={'sim': 'sim_params_separated.json', 
-                                    'net': 'network_params_spikingnet_separated.json',
+                          firing_rate_quota=.75, param_file={'sim': 'sim_params.json', 
+                                    'net': 'network_params_spikingnet.json',
                                     'env': 'env_params.json'}, resolution=50)
             else:
                 try:
@@ -105,7 +105,7 @@ class MultipleAnalysis():
                 self.entries[entry] = [pop]  
 
 
-    def _read_sim_data(self, data_path='../network', sim_file='sim_params_separated.json', env_file='env_params.json'):
+    def _read_sim_data(self, data_path='../network', sim_file='sim_params.json', env_file='env_params.json'):
         self.sim_file_path = os.path.join(data_path, sim_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)

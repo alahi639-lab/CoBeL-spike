@@ -13,6 +13,7 @@ from matplotlib.pyplot import cm
 import math
 import csv
 import pickle
+import random
 
 class Network:
     """ Handles the setup of the network and
@@ -44,8 +45,6 @@ class Network:
         self.rem_zero_pop()
         self._create_dir_('data_path')
         # *:Iterating over all contents of the following expression (here is list).
-        fig_path = os.path.join(*sim_dict['data_path'].split('/')[:-1], 'fig')
-        self.sim_dict['fig_path'] = fig_path
         self._create_dir_('fig_path')
         self.sim_interval = [0]
         self.curr_pos = np.array([0., 0.])
@@ -73,7 +72,7 @@ class Network:
 
     def _create_dir_(self, name):
 
-        for l in ['', '_test']:
+        for l in ['']: #, '_test']:
             if os.path.isdir(self.sim_dict[name] + l):
                 print('Data path already exist!\n')
             else:
@@ -132,13 +131,13 @@ class Network:
         self.max_tr_dur =[]
         self.t_inits = []
 
-        file_path="trials_params.dat"
+        file_path=os.path.join(self.data_path, "trials_params.dat")
         with open(file_path, "r") as f:
             reader = csv.DictReader(f, delimiter="\t")
             
             for row in reader:
                 # Append each column's value to its respective list
-                self.trial_type.append(row["type"])
+                self.trial_type.append(row["trial_type"])
             # goal_shape.append(row["goal_shape"])
             # goal_size1.append(float(row["goal_size1"]))
             # goal_size2.append(float(row["goal_size2"]))
@@ -199,7 +198,14 @@ class Network:
         if pop == 'layer2_inh' :
             nest.SetStatus(self.pop_dict[pop]['ids'], {'tau_minus': self.net_dict['layer2']['tau_minus_IE']})
             self.id_center_l2_inh = nest.FindNearestElement(self.layer_l2_inh,[0.,0.])[0] 
-
+        
+        if pop == 'context':
+            nb_contexts = int(self.net_dict[pop]["cells_prop"]["nb_contexts"])
+            nb_neurons = int(self.net_dict[pop]['num_neurons']/nb_contexts)
+            self.pop_dict[pop]['context_ids'] = []
+            for i in range(nb_contexts):
+                self.pop_dict[pop]['context_ids'].append(self.pop_dict[pop]['ids'][i*nb_neurons:(i+1)*nb_neurons])
+            print(f"\nSplit context list: {self.pop_dict[pop]['context_ids']}\n")
 
         if '->' in self.net_dict[pop]['targets']:
             self.setup_neuromodulation(pop)
@@ -223,23 +229,31 @@ class Network:
 
         '''
 
-        self.cell_center_list('grid_pos.json', pop)
+        self.cell_center_list(os.path.join(self.data_path,'grid_pos.json'), pop)
 
-        if pop == 'border':
+        if pop == 'border' or pop == 'obstacle':
             
 
             layer_dict = {"positions": self.cell_centers,
-                      "extent" : [self.env_dict["environment"]["openfield"]["xmax_position"]*2  + self.epsilon / 2, self.env_dict["environment"]["openfield"]["ymax_position"] *2  + self.epsilon / 2],
+                      "extent" : [self.env_dict["environment"]["openfield"]["xmax_position"]*2  + self.epsilon / 2, 
+                                  self.env_dict["environment"]["openfield"]["ymax_position"] *2  + self.epsilon / 2],
 #                      "center" : [0.0,0.0],
                       "elements" : self.net_dict[pop]['model'],
                       'edge_wrap': False}
             print("border_centers",self.cell_centers)
-            layer = nest.Create(self.net_dict[pop]['model'],params=self.net_dict[pop]['model_params'],positions=nest.spatial.free(self.cell_centers))
+            layer = nest.Create(self.net_dict[pop]['model'],
+                                params=self.net_dict[pop]['model_params'],
+                                positions=nest.spatial.free(self.cell_centers))
 
         else:    
-            layer = nest.Create(self.net_dict[pop]['model'],params=self.net_dict[pop]['model_params'],positions=nest.spatial.grid(
-                shape=[self.net_dict[pop]["cells_prop"]["nrows"], self.net_dict[pop]["cells_prop"]["ncols"]],
-                extent=[self.env_dict["environment"]["openfield"]["xmax_position"]*2  + self.epsilon / 2, self.env_dict["environment"]["openfield"]["ymax_position"] *2  + self.epsilon / 2],edge_wrap=True))
+            layer = nest.Create(self.net_dict[pop]['model'], 
+                                params=self.net_dict[pop]['model_params'], 
+                                positions=nest.spatial.grid(
+                                    shape=[self.net_dict[pop]["cells_prop"]["nrows"], 
+                                           self.net_dict[pop]["cells_prop"]["ncols"]],
+                                    extent=[self.env_dict["environment"]["openfield"]["xmax_position"]*2  + self.epsilon / 2, 
+                                            self.env_dict["environment"]["openfield"]["ymax_position"] *2  + self.epsilon / 2],
+                                    edge_wrap=True))
 
         
 
@@ -304,22 +318,122 @@ class Network:
             rates_place_cells[i] = temp_rate
         
         return rates_place_cells
- 
+    
+    def assign_border_firing_field_tmaze(self):
+        
+        width = self.net_dict["border"]["cells_prop"]["width"]
+        border_locs = nest.GetPosition(self.layer_border)
+        border_ids = self.layer_border.tolist()
+    
+        sim_env = self.env_dict["sim_env"]
+        env = self.env_dict["environment"][sim_env]
+    
+        xmin = env["xmin_position"]
+        xmax = env["xmax_position"]
+        ymin = env["ymin_position"]
+        ymax = env["ymax_position"]
+    
+        corridor_width = env["corridor_width"]
+        goal_arm_height = env["goal_arm_width"]   # vertical size
+    
+        cxmin = -corridor_width / 2
+        cxmax =  corridor_width / 2
+    
+        arm_bottom_y = ymax - goal_arm_height
+    
+        self.borders_box = []
+    
+        for i in range(len(border_ids)):
+            x, y = border_locs[i]
+    
+            x_min, x_max, y_min, y_max = None, None, None, None
+    
+            # ───────── Corridor walls ─────────
+            if x == cxmin and ymin <= y <= arm_bottom_y:
+                x_min = cxmin
+                x_max = cxmin + width
+                y_min = ymin
+                y_max = arm_bottom_y
+    
+            elif x == cxmax and ymin <= y <= arm_bottom_y:
+                x_max = cxmax
+                x_min = cxmax - width
+                y_min = ymin
+                y_max = arm_bottom_y
+    
+            elif y == ymin:
+                y_min = ymin
+                y_max = ymin + width
+                x_min = cxmin
+                x_max = cxmax
+    
+            # ───────── Goal arm walls ─────────
+            elif y == ymax:
+                y_max = ymax
+                y_min = ymax - width
+                x_min = xmin
+                x_max = xmax
+    
+            elif y == arm_bottom_y and x <= cxmin:
+                y_min = arm_bottom_y
+                y_max = arm_bottom_y + width
+                x_min = xmin
+                x_max = cxmin
+                
+            elif y == arm_bottom_y and x >= cxmax:
+                y_min = arm_bottom_y
+                y_max = arm_bottom_y + width
+                x_min = cxmax
+                x_max = xmax
+    
+            elif x == xmin and arm_bottom_y <= y <= ymax:
+                x_min = xmin
+                x_max = xmin + width
+                y_min = arm_bottom_y
+                y_max = ymax
+    
+            elif x == xmax and arm_bottom_y <= y <= ymax:
+                x_max = xmax
+                x_min = xmax - width
+                y_min = arm_bottom_y
+                y_max = ymax
+    
+            # ───────── Fallback (should not happen) ─────────
+            else:
+                x_min = y_min = 1e6
+                x_max = y_max = 1e6
+    
+            self.borders_box.append([
+                x_min - 0.01,
+                x_max + 0.01,
+                y_min - 0.01,
+                y_max + 0.01
+            ])
+    
+        print("Border_boxes (T-maze)", self.borders_box)  
+        
     def assign_border_firing_field(self):
         width = self.net_dict["border"]["cells_prop"]["width"]
         border_locs = nest.GetPosition(self.layer_border)
         border_ids = self.layer_border.tolist()
         
+        sim_env = self.env_dict["sim_env"]
+        
+        if sim_env == "tmaze":
+            self.assign_border_firing_field_tmaze()
+            return
+        
+        xmin = self.env_dict["environment"][sim_env]["xmin_position"]
+        xmax = self.env_dict["environment"][sim_env]["xmax_position"]
+        ymin = self.env_dict["environment"][sim_env]["ymin_position"]
+        ymax = self.env_dict["environment"][sim_env]["ymax_position"]
+                    
         # Initialize border box list
         self.borders_box = []
         
         # Loop through border cell IDs
         for i in range(len(border_ids)):
             x, y = border_locs[i]  # Get position of the current border cell
-            xmin = self.env_dict["environment"]["openfield"]["xmin_position"]
-            xmax = self.env_dict["environment"]["openfield"]["xmax_position"]
-            ymin = self.env_dict["environment"]["openfield"]["ymin_position"]
-            ymax = self.env_dict["environment"]["openfield"]["ymax_position"]
             
             # Initialize the bounds
             x_min, x_max, y_min, y_max = None, None, None, None
@@ -351,8 +465,61 @@ class Network:
             # Append the bounding box
             self.borders_box.append([x_min-0.01, x_max+0.01, y_min - 0.01, y_max + 0.01])
         print("Border_boxes",self.borders_box)
-
+        
+    def assign_obs_firing_field(self):
+        
+        obs_ids = self.pop_dict['obstacle']['ids']
+        obs_locs = nest.GetPosition(obs_ids)
+        obs_params = self.env_dict["environment"]["obstacles"]
+        
+        self.obs_box = []
+        for center, vert, horiz in zip(obs_params["centers"], obs_params["vert_lengths"], obs_params["horiz_lengths"]):
+            
+            xmin = center[0]-horiz/2
+            xmax = center[0]+horiz/2
+            ymin = center[1]-vert/2
+            ymax = center[1]+vert/2
+            
+            for i in range(len(obs_ids)):
+                x, y = obs_locs[i]
+                
+                x_min, x_max, y_min, y_max = None, None, None, None
+                
+                ###############################################################
+                # Define firing fields from border to center of obstacle. Not sure about this
+                ###############################################################
+                # Determine x bounds
+                if x == xmin:
+                    x_min = xmin
+                    x_max = x_min + horiz/2
+                elif x == xmax:
+                    x_max = xmax
+                    x_min = x_max - horiz/2
+                
+                # Determine y bounds
+                if y == ymin:
+                    y_min = ymin
+                    y_max = y_min + vert/2
+                elif y == ymax:
+                    y_max = ymax
+                    y_min = y_max - vert/2
+                
+                # Default case for non-corner edges
+                if x_min is None:
+                    x_min = xmin
+                    x_max = xmax
+                if y_min is None:
+                    y_min = ymin 
+                    y_max = ymax
+                
+                # Append the bounding box
+                self.obs_box.append([x_min-0.01, x_max+0.01, y_min - 0.01, y_max + 0.01])
+                    
+        print(f"Obstacle boxes set at {self.obs_box}")
+        
     def Calc_and_set_Border_rates(self,start_t,x,y):
+        
+        start_t += 0.1
         num_neurons_border = self.net_dict['border']['num_neurons']
         inp_id = self.pop_dict['border']['input_id']
         rates_border_cells = self.net_dict['border']['cells_prop']['max_fr']
@@ -361,10 +528,31 @@ class Network:
         
         for i in range(num_neurons_border):
             if x> self.borders_box[i][0] and x< self.borders_box[i][1] and y>self.borders_box[i][2] and y<self.borders_box[i][3]:
-                nest.SetStatus(inp_id [i], {'rate_times': [start_t+1.0], 'rate_values': [rates_border_cells] })
+                nest.SetStatus(inp_id[i], {'rate_times': [start_t], 'rate_values': [rates_border_cells] })
             else:
-                nest.SetStatus(inp_id [i], {'rate_times': [start_t+1.0], 'rate_values': [0.0] })
+                nest.SetStatus(inp_id[i], {'rate_times': [start_t], 'rate_values': [0.0] })
     
+    def calc_and_set_obs_rates(self, start_t, x, y):
+        
+        start_t += 0.1
+        num_neurons_obs = self.net_dict['obstacle']['num_neurons']
+        inp_id = self.pop_dict['obstacle']['input_id']
+        rates_obs_cells = self.net_dict['obstacle']['cells_prop']['max_fr']
+        
+        for i in range(num_neurons_obs):
+            if x> self.obs_box[i][0] and x< self.obs_box[i][1] and y>self.obs_box[i][2] and y<self.obs_box[i][3]:
+                nest.SetStatus(inp_id[i], {'rate_times': [start_t], 'rate_values': [rates_obs_cells] })
+                print(f"Obstacle {i} fired at time {start_t}")
+            else:
+                nest.SetStatus(inp_id[i], {'rate_times': [start_t], 'rate_values': [0.0] })
+    
+    def set_context_rates(self, context_index, start_t):
+        
+        start_t += 0.1
+        rate = self.net_dict["context"]["cells_prop"]["max_fr"]
+        ids = self.pop_dict["context"]['context_ids'][context_index]
+        nest.SetStatus(ids, {'rate_times':[start_t], 'rate_values':[rate]})
+        
     def set_place_input_at_x(self, start_t , loc_x , loc_y,phase='explore' ):
         
         inp_id = self.pop_dict['place']['input_id']
@@ -919,7 +1107,8 @@ class Network:
         '''
     def reset_action_neurons(self):
         # Get the resting potential (V_rest)
-        V_rest = nest.GetDefaults("iaf_psc_alpha")["E_L"]
+        model = self.net_dict["action"]["model"]
+        V_rest = nest.GetDefaults(model)["E_L"]
 
         # Reset the voltages of all neurons
         nest.SetStatus(self.pop_dict['action']['ids'], {"V_m": V_rest , "I_e" :0.0})
@@ -1024,7 +1213,7 @@ class Network:
 
 
     def plot_layers(self):
-        fig_p = f'{self.fig_path}-{str(self.sim_dict["master_rng_seed"])}'
+        fig_p = self.fig_path
         ctr_pl = nest.FindCenterElement(self.layer_pl)
         ctr_l2=nest.FindCenterElement(self.layer_l2)
         ctr_l2_inh = nest.FindCenterElement(self.layer_l2_inh)
@@ -1135,10 +1324,23 @@ class Network:
             for i in range(self.length_of_the_string):        
                 id_center_temp = topp.FindNearestElement(self.layer_l2,locations=[self.x_strings[j][i], self.y_strings[j][i]])       
                 topp.PlotTargets(id_center_temp,self.layer_l2,fig=fig2, src_size=250, tgt_color=color[j] , tgt_size=20, mask_color='blue')
-        '''       
-        # topp.DumpLayerConnections(self.layer_pl,self.layer_l2,'weightMatrix.txt')
-        #topp.PlotKernel(self.layer_pl,ctr_l2,fig=fig2,tgt_color='red', tgt_size=50, 
-        #                src_color='blue', src_size=20, mask_color='yellow')
+        '''  
+        '''
+        # Plot L2 neurons receiving input from context neurons
+        if "context" in self.pop_dict.keys():
+            context_ids = self.pop_dict["context"]["ids"]
+            conns = nest.GetConnections(source=context_ids)
+            targets = nest.GetStatus(conns, "target")
+            # Keep only targets that belong to layer_l2
+            layer_ids = nest.GetNodes(self.layer_l2)[0]
+            context_targets_l2 = list(set(targets).intersection(layer_ids))
+            nest.PlotNodes(
+                context_targets_l2,
+                fig=fig2,
+                node_color='black',
+                node_size=30
+            )
+        '''
         plt.savefig(fig_p+"/l2_l2.png")
         
         fig3 = nest.PlotLayer(self.layer_l2_inh)
@@ -1243,11 +1445,16 @@ class Network:
       
         if par_rnd_dic['flag'] and pop != 'place' and pop != 'layer2_inh':
             
-            #self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = {'distribution': par_rnd_dic['dist'], 'mu': float(
-                #self.net_dict[pop]['trg_conn']['syn_spec']['weight']), 'sigma': par_rnd_dic['std']}
-            self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = nest.random.normal(mean= float(self.net_dict[pop]['trg_conn']['syn_spec']['weight']), std= par_rnd_dic['std'])
+            # self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = {'distribution': par_rnd_dic['dist'], 
+            #                                                         'mu': float(self.net_dict[pop]['trg_conn']['syn_spec']['weight']), 
+            #                                                         'sigma': par_rnd_dic['std']}
+            self.net_dict[pop]['trg_conn']['syn_spec']['weight'] = nest.random.normal(
+                                mean= float(self.net_dict[pop]['trg_conn']['syn_spec']['weight']), 
+                                std= par_rnd_dic['std'])
+            
+            
         trg = self.net_dict[pop]['targets']
-        
+                
         #CONNECT ACtion to Action and LAYER2 TO ACTION
         if trg == 'action':
             print(f"{pop} connecting to action")
@@ -1259,11 +1466,26 @@ class Network:
             '''
            # nest.Connect(self.pop_dict[pop]['ids'], self.pop_dict[trg]['ids'])
             ################# Fix this connections from layer2 to action 
-            nest.Connect(self.pop_dict[pop]['ids'], self.pop_dict[trg]['ids'],conn_spec=self.net_dict[pop]['trg_conn']["conn_spec"],syn_spec=self.net_dict[pop]['trg_conn']["syn_spec"] )
+            nest.Connect(self.pop_dict[pop]['ids'], self.pop_dict[trg]['ids'],
+                         conn_spec=self.net_dict[pop]['trg_conn']["conn_spec"],
+                         syn_spec=self.net_dict[pop]['trg_conn']["syn_spec"] )
             
-                    
-        #CONNECT PLACE CELLS TO LAYER2:
         
+        
+        if pop == "context" and self.net_dict[pop]['trg_conn']['conn_spec']['rule']=='one_to_one':
+            inp_ids = self.pop_dict[pop]["ids"].tolist()
+            trg_ids = self.pop_dict[trg]['ids'].tolist()
+            random.seed(self.sim_dict['master_rng_seed'])
+            trg_ids = random.sample(trg_ids, self.net_dict[pop]["num_neurons"])
+            context_l2_ids = []
+            for inp_id, targ_id in zip(inp_ids, trg_ids):
+                nest.Connect(nest.NodeCollection([inp_id]), nest.NodeCollection([targ_id]), **self.net_dict[pop]['trg_conn'])
+                context_l2_ids.append([inp_id, targ_id])
+            
+            with open(os.path.join(self.data_path,'context_trg.pkl'), 'wb') as f:
+                pickle.dump(context_l2_ids, f)
+            
+        #CONNECT PLACE CELLS TO LAYER2:
         if pop=='place' and self.net_dict[pop]["trg_conn"]["conn_spec"]["rule"]=="spatial":
             
            
@@ -1285,14 +1507,15 @@ class Network:
                     'p': nest.spatial_distributions.gaussian(nest.spatial.distance, std=self.net_dict[pop]['trg_conn']['conn_spec']['kernel']['gaussian']['sigma']),
                     'mask': {'circular': {'radius': self.net_dict[pop]['trg_conn']['conn_spec']['mask']['circular']['radius']}}
                     }
-            sdict = {'synapse_model':self.net_dict[pop]['trg_conn']['syn_spec']['synapse_model'] , 'weight': self.net_dict[pop]['trg_conn']['syn_spec']['max_weight']* nest.spatial_distributions.gaussian(nest.spatial.distance, mean=0.0, std=0.3)}
+            sdict = {'synapse_model':self.net_dict[pop]['trg_conn']['syn_spec']['synapse_model'] , 
+                     'weight': self.net_dict[pop]['trg_conn']['syn_spec']['max_weight']* nest.spatial_distributions.gaussian(nest.spatial.distance, mean=0.0, std=0.3)}
 
 
             nest.Connect(self.layer_pl,self.layer_l2,cdict,sdict)
 
 
         # CONNECT LAYER2 TO LAYER2 AND TO LAYER2_INH
-        if pop=="layer2": 
+        elif pop=="layer2": 
             
 
             balanced_condition = False
@@ -1415,11 +1638,21 @@ class Network:
             print("%%%%%%%%  layer2_inh connecting to layer2_inh %%%%%%%%")
             nest.Connect(self.layer_l2_inh,self.layer_l2_inh,cdictII , syndictII )
             
+        elif trg!='action' and ('->' not in trg) and pop not in ['place', 'layer2', 'layer2_inh', 'action', 'context']:
+            nest.Connect(
+                self.pop_dict[pop]['ids'],
+                trg_ids = self.pop_dict[trg]['ids'],
+                conn_spec=self.net_dict[pop]['trg_conn']["conn_spec"],
+                syn_spec=self.net_dict[pop]['trg_conn']["syn_spec"] 
+            )
+
 
     def create_connect_input(self, pop):
 
         #if pop == 'layer2' and self.net_dict[pop]['theta_input'] :
-
+        if not self.net_dict[pop]['ext_inputs']:
+            print("No external inputs to connect")
+            return
         
         if pop == 'layer2' or pop == 'action' or pop=='layer2_inh':
             inp = self.net_dict[pop]['ext_inputs']
@@ -1431,8 +1664,14 @@ class Network:
                     quit()
                 else:
                     explore_len=self.sim_dict["trial_params"]['max_tr_dur'][0]
-                    rest_len=self.sim_dict["trial_params"]['max_tr_dur'][1]
-                    Forced_len=self.sim_dict["trial_params"]['max_tr_dur'][2]
+                    try : 
+                        rest_len=self.sim_dict["trial_params"]['max_tr_dur'][1]
+                    except:
+                        rest_len = 0.0
+                    try:
+                        Forced_len=self.sim_dict["trial_params"]['max_tr_dur'][2]
+                    except:
+                        Forced_len = 0.0
                     full_times_list =[]
                     full_values_list=[]
                     full_values_list_inh=[]
@@ -1507,7 +1746,7 @@ class Network:
             #pos_y_rest = self.sim_dict["trial_params"]["start_y"][1]
             #for i ,t in enumerate(t_samples_rest):
              #   self.f_tr_loc.write('{:d}\t{:.5f}\t{:.5f}\t{:.5f}\n'.format(1, t, pos_x_rest, pos_y_rest))
-        elif pop == 'border':
+        elif pop == 'border' or pop == 'obstacle':
                 inp_id = nest.Create("inhomogeneous_poisson_generator", n = len(self.pop_dict[pop]['ids']))
                 nest.Connect(inp_id, self.pop_dict[pop]['ids'], self.net_dict[pop]['inp_conn']['conn_spec']['rule'])           
 
@@ -1790,13 +2029,15 @@ class Network:
             phase %= 2*np.pi
         
         
-        phase = np.pi
+        # phase = np.pi
+        phase = 1/2*np.pi
         for obs_id in obs_ids:
             selected_action_ids = self.border_finder(phase)
-            conn_tmp = nest.GetConnections([obs_id], selected_action_ids)
+            action_nodes = nest.NodeCollection(selected_action_ids)
+            conn_tmp = nest.GetConnections(obs_id, action_nodes)
             nest.SetStatus(conn_tmp, {'weight': -500.0})
-            phase += np.pi / 2
-            phase %= 2*np.pi # reset at boundary
+            # phase += np.pi / 2
+            # phase %= 2*np.pi # reset at boundary
         
     # gets the action cells associated with the given phase (direction)
     def border_finder(self, phase, trg='action'):
@@ -2127,7 +2368,8 @@ class Network:
 
     def save_weights_after_reaching_goal(self,number_succesful_trials,seed):
 
-        f_id = open(os.path.join(self.weight_path, f'trained_weights_{seed}_{number_succesful_trials}.dat'), 'w')
+        f_id = open(os.path.join(self.weight_path, 
+                            f'trained_weights_{seed}_{self.sim_dict["sim_start_time"]}_{number_succesful_trials}.dat'), 'w')
         
         conns = nest.GetConnections()
         for conn in conns:
@@ -2228,8 +2470,8 @@ class Network:
     f_id.close()
     '''
     def normalize_weights( self,scale=1):
-        scale = net_dict['layer2']['trg_conn']['normalization_scale']
-        w_target = scale * net_dict['layer2']['trg_conn']['syn_spec']['weight']
+        scale = self.net_dict['layer2']['trg_conn']['normalization_scale']
+        w_target = scale * self.net_dict['layer2']['trg_conn']['syn_spec']['weight']
         #should one normalize the delta_w ? 
         action_neurons = self.pop_dict['action']['ids'] 
         for neuron in action_neurons:
@@ -2281,6 +2523,9 @@ class Network:
                 if self.net_dict['place']['forced_path'] == 'Mixed' or self.net_dict['place']['forced_path'] == 'Forced':
                     self.Neuron_chain()
                 #self.rest_chain_reactor()
+            if pop == 'obstacle':
+                print("Preparing Obstacle firing fields.......")
+                self.assign_obs_firing_field()
 
        # self.Auxillary_input_to_action()
         self.internal_connections_map()

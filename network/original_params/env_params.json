@@ -10,18 +10,18 @@
   "sim_env": "openfield",
   "environment": {
     "tmaze": {
-      "ymax_position": 2.4,
-      "xmax_position": 2.4,
-      "ymin_position": -2.4,
-      "xmin_position": -2.4,
-      "corridor_width": 1.0,
+      "ymax_position": 1.2,
+      "xmax_position": 1.2,
+      "ymin_position": -1.2,
+      "xmin_position": -1.2,
+      "corridor_width": 0.6,
       "goal_arm_width": 0.6
     },
     "openfield": {
-      "ymax_position": 2.4,
-      "xmax_position": 2.4,
-      "ymin_position": -2.4,
-      "xmin_position": -2.4
+      "ymax_position": 1.2,
+      "xmax_position": 1.2,
+      "ymin_position": -1.2,
+      "xmin_position": -1.2
     },
     "goal": {
       "hide_goal": false

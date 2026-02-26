@@ -10,18 +10,26 @@ session to faciliate more offline analysis.
 import sys
 import json
 import os
+import datetime
 
 # Updating the parameter file
 
-with open('sim_params_separated.json', 'r') as fl:
+with open('sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
 des_seed = int(sys.argv[1])
 
+start_time = datetime.datetime.now()
+sim_time = start_time.strftime("%m-%d_%H:%M:%S")
+sim_dict['sim_start_time'] = sim_time
+
 sim_dict['master_rng_seed'] = des_seed
 temp_fl = sim_dict['data_path'].split('agent')
-sim_dict['data_path'] = temp_fl[0] + 'agent' + str(des_seed)
+sim_dict['data_path'] = temp_fl[0] + 'agent' + str(des_seed) + f'_{sim_time}'
 
-with open('sim_params_separated.json', 'w') as fl:
+fig_dir = os.path.join(temp_fl[0], 'fig-' + f'{des_seed}_{sim_time}')
+sim_dict['fig_path'] = fig_dir
+
+with open('sim_params.json', 'w') as fl:
     json.dump(sim_dict, fl, indent=2)
 
 parent_data_dir = os.path.join(*sim_dict['data_path'].split('/')[0:-1])

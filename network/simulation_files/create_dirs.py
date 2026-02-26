@@ -10,15 +10,15 @@ NEST simulation kernel.
 import os
 import json
 
-with open('sim_params_separated.json', 'r') as fl:
+with open('sim_params.json', 'r') as fl:
     sim_dict = json.load(fl)
 
 master_rng_seed = str(sim_dict['master_rng_seed'])
 data_dir = sim_dict['data_path']
-main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
-fig_dir = os.path.join(main_data_dir, 'fig-' + master_rng_seed)
+fig_dir = sim_dict['fig_path']
+weight_dir = sim_dict['weight_path']
 
-for target_dir in [fig_dir, data_dir]:
+for target_dir in [fig_dir, data_dir, weight_dir]:
     try:
         print("Creating {} if doesn't exist ...".format(target_dir))
         os.makedirs(target_dir)

@@ -4,6 +4,7 @@
 import pandas as pd
 import os
 import glob
+import re
 
 def merge_recorder_files(data_path, first_merge=False, return_layer2_ids = False):
     
@@ -78,4 +79,41 @@ def merge_recorder_files(data_path, first_merge=False, return_layer2_ids = False
        # print(f"Merged {len(weight_files)} cleaned files into {master_file}.")
 
     if return_layer2_ids:
-        return layer2_neurons_fired_id
+        return layer2_neurons_fired_id 
+    
+
+def match_filenames(data_path):
+    
+    # List all files in the specified directory
+    files = os.listdir(data_path)
+    
+    # Define a regular expression pattern to match the filenames with global ID
+    # It will capture the base name (before the global ID), preserve the '-0' and the file extension
+    pattern = re.compile(r'^(.*)-\d+-0(\..*)$')
+    
+    # Loop through the files in the directory
+    for file in files:
+        # Match files that have a global ID in their name (e.g., 'layer2-2492-0.dat')
+        match = pattern.match(file)
+        if match:
+            # Get the base filename (without the global ID part) and the file extension
+            base_filename = match.group(1)  # This will be 'layer2' for 'layer2-2492-0.dat'
+            extension = match.group(2)      # This will be the file extension, e.g., '.dat'
+    
+            # Create the new filename by removing the global ID part and keeping '-0' and the extension
+            new_filename = base_filename + '-0' + extension  # e.g., 'layer2-0.dat'
+    
+            # Construct full paths for old and new filenames
+            old_filepath = os.path.join(data_path, file)
+            new_filepath = os.path.join(data_path, new_filename)
+    
+            # Check if the new filename already exists and delete it if necessary
+            if os.path.exists(new_filepath):
+                os.remove(new_filepath)
+                print(f"Deleted existing file: {new_filepath}")
+    
+            # Rename the file if the new filename is different
+            if old_filepath != new_filepath:
+                os.rename(old_filepath, new_filepath)
+                print(f"Renamed {old_filepath} to {new_filepath}")
+    print("Renaming complete.")

@@ -1,27 +1,33 @@
 {
   "All": {
-    "seed": 1,
+    "seed": 12,
     "write_report": true,
     "report_file": "report.json",
     "overwrite_files": true,
     "prefix": "of",
     "time_stamp_tolerance": 0.0001
   },
-  "sim_env": "openfield",
+  "sim_env": "tmaze",
   "environment": {
-    "tmaze": {
+    "tmaze": {      
       "ymax_position": 1.2,
       "xmax_position": 1.2,
       "ymin_position": -1.2,
-      "xmin_position": -2.4,
-      "corridor_width": 1.0,
-      "goal_arm_width": 0.6
+      "xmin_position": -1.2,
+      "corridor_width" : 0.8,
+      "goal_arm_width" : 0.6
     },
     "openfield": {
       "ymax_position": 1.2,
       "xmax_position": 1.2,
       "ymin_position": -1.2,
       "xmin_position": -1.2
+    },
+    "obstacles": {
+      "flag": true,
+      "centers": [[1.2,0.9]],
+      "vert_lengths": [0.6],
+      "horiz_lengths": [1.6]
     },
     "goal": {
       "hide_goal": false
@@ -46,15 +52,15 @@
     "inter_trial_duration": 0.4
   },
   "CommandReceiver": {
-    "socket": 58737,
+    "socket": 1555,
     "time_stamp_tolerance": 0.001
   },
   "ObservationSender": {
-    "socket": 41231,
+    "socket": 1556,
     "update_interval": 0.001
   },
   "RewardSender": {
-    "socket": 39087,
+    "socket": 1557,
     "update_interval": 0.001
   }
 }

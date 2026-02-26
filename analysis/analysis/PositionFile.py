@@ -27,13 +27,13 @@ class PositionFile():
         self.fig_path = fig_path
         # self.bin_width = 50.0
         # self.ms_scale = 1000.0
-        with open('../network/network_params_spikingnet_separated.json', 'r') as fl:
+        with open('../network/network_params_spikingnet.json', 'r') as fl:
             tmp_dict = json.load(fl)
         self.env_extent = tmp_dict['place']['spatial_prop']
         self.fl_type = filename.split('.')[-1]
         self.read_sim_data(data_path=data_path)
 
-    def read_sim_data(self, data_path='../network', sim_file='sim_params_separated.json', tr_file='trials_params.dat'):
+    def read_sim_data(self, data_path='../network', sim_file='sim_params.json', tr_file='trials_params.dat'):
         """
         loads the simulation parameters from the json file
 

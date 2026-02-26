@@ -35,7 +35,7 @@ class Rest():
     def power_law(self, x, alpha):
         return x ** -alpha
    
-    def read_sim_data(self, data_path='../network', sim_file='sim_params_separated.json', tr_file='trials_params.dat'):
+    def read_sim_data(self, data_path='../network', sim_file='sim_params.json', tr_file='trials_params.dat'):
         """
         """
         self.sim_file_path = os.path.join(data_path, sim_file)
@@ -52,7 +52,7 @@ class Rest():
             reader = csv.DictReader(f, delimiter="\t")
             
             for row in reader:
-                self.trial_type.append(row["type"])
+                self.trial_type.append(row["trial_type"])
                 self.max_tr_dur.append(float(row["max_tr_dur"]))
         t= 0
         for i in range(len(self.trial_type)):
@@ -831,7 +831,7 @@ class Rest():
         all_bins = np.concatenate(all_bins)
 
         #data_spikes["time_bin"] = np.digitize(data_spikes["time_ms"], all_bins)
-        data_spikes["time_bin"] = pd.cut(data_spikes["time_ms"], all_bins, right=False)
+        data_spikes["time_bin"] = pd.cut(data_spikes["time_ms"], all_bins, right=False, duplicates='drop')
 
         # Group by bins and check for empty bins
         grouped_bins = data_spikes.groupby("time_bin")

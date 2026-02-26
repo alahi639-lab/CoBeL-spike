@@ -4,7 +4,7 @@ import numpy as np
 import os
 
 class ActionDecoder:
-    def __init__(self, data_path, min_id, decay_rate, speed, num_neurons=40):
+    def __init__(self, data_path, decay_rate, speed, num_neurons=40):
         self.data_path = data_path
         self.speed = speed
         self.decay_rate = decay_rate
@@ -43,7 +43,7 @@ class ActionDecoder:
                 if 0 <= n_id < self.num_neurons:
                     # Update the action_dir with the new x, y coordinates for this neuron ID
                     self.action_dir[n_id] = [x, y]
-            print('action_dir',self.action_dir)
+            # print('action_dir',self.action_dir)
 
     def calculate_action(self,start_time):
 
