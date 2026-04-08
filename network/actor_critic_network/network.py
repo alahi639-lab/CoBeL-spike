@@ -1324,23 +1324,28 @@ class Network:
             for i in range(self.length_of_the_string):        
                 id_center_temp = topp.FindNearestElement(self.layer_l2,locations=[self.x_strings[j][i], self.y_strings[j][i]])       
                 topp.PlotTargets(id_center_temp,self.layer_l2,fig=fig2, src_size=250, tgt_color=color[j] , tgt_size=20, mask_color='blue')
-        '''  
-        '''
-        # Plot L2 neurons receiving input from context neurons
+        '''          
         if "context" in self.pop_dict.keys():
-            context_ids = self.pop_dict["context"]["ids"]
-            conns = nest.GetConnections(source=context_ids)
-            targets = nest.GetStatus(conns, "target")
-            # Keep only targets that belong to layer_l2
-            layer_ids = nest.GetNodes(self.layer_l2)[0]
-            context_targets_l2 = list(set(targets).intersection(layer_ids))
-            nest.PlotNodes(
-                context_targets_l2,
-                fig=fig2,
-                node_color='black',
-                node_size=30
-            )
-        '''
+            colors = ['orange', 'yellow']
+            context_ids_split = self.pop_dict["context"]['context_ids']
+            for i, context_ids in enumerate(context_ids_split):
+                
+                conns = nest.GetConnections(source=context_ids)
+                targets = nest.GetStatus(conns, "target")
+                # Keep only targets that belong to layer_l2
+                layer_ids = self.layer_l2.tolist()
+                context_targets_l2 = list(set(targets).intersection(layer_ids))
+    
+                # Use already-stored positions instead of nest.GetPosition
+                all_positions = self.pop_dict['layer2']['prop_dic']['positions']  # numpy array of [x,y]
+                min_l2_id = min(layer_ids)
+                
+                target_x = [all_positions[t - min_l2_id][0] for t in context_targets_l2]
+                target_y = [all_positions[t - min_l2_id][1] for t in context_targets_l2]
+                
+                fig2.axes[0].scatter(target_x, target_y, c=colors[i], s=30, zorder=5, label=f'Targets Context {i}')
+            fig2.axes[0].legend()
+        
         plt.savefig(fig_p+"/l2_l2.png")
         
         fig3 = nest.PlotLayer(self.layer_l2_inh)
@@ -1504,11 +1509,14 @@ class Network:
 	    				} 
 
             cdict = {'rule': 'pairwise_bernoulli',
-                    'p': nest.spatial_distributions.gaussian(nest.spatial.distance, std=self.net_dict[pop]['trg_conn']['conn_spec']['kernel']['gaussian']['sigma']),
+                    'p': nest.spatial_distributions.gaussian(
+                        nest.spatial.distance, 
+                        std=self.net_dict[pop]['trg_conn']['conn_spec']['kernel']['gaussian']['sigma']),
                     'mask': {'circular': {'radius': self.net_dict[pop]['trg_conn']['conn_spec']['mask']['circular']['radius']}}
                     }
             sdict = {'synapse_model':self.net_dict[pop]['trg_conn']['syn_spec']['synapse_model'] , 
-                     'weight': self.net_dict[pop]['trg_conn']['syn_spec']['max_weight']* nest.spatial_distributions.gaussian(nest.spatial.distance, mean=0.0, std=0.3)}
+                     'weight': self.net_dict[pop]['trg_conn']['syn_spec']['max_weight']* nest.spatial_distributions.gaussian(
+                         nest.spatial.distance, mean=0.0, std=0.3)}
 
 
             nest.Connect(self.layer_pl,self.layer_l2,cdict,sdict)
@@ -2230,18 +2238,15 @@ class Network:
         for s_ in sinks.keys():
             if 'spike' in s_:
                 if 'params' in sinks[s_]:
+                    spike_file=None
                     p_dic = sinks[s_]['params']
                 else:
                     spike_file = os.path.join(self.data_path, f"{pop}")
                     p_dic = { 'record_to': 'ascii','label': spike_file}
-                #spike_recorder = nest.Create("spike_recorder")[0]
-
-               # print(nest.GetDefaults("spike_recorder"))
-               # print(nest.GetDefaults("ascii"))
+                    
                 s_id = nest.Create(s_, params=p_dic)
-               # print(nest.recording_backends)
-                #print( nest.GetStatus( s_id))
-                nest.SetStatus( s_id, {  "file_extension" : "gdf"} )
+                if spike_file:
+                    nest.SetStatus( s_id, {  "file_extension" : "gdf"} )
                 nest.Connect(self.pop_dict[pop]['ids'], s_id)
 
             elif 'voltmeter' in s_:  

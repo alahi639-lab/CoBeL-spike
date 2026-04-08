@@ -1,11 +1,9 @@
 import numpy as np
 from datetime import datetime
-import pandas as pd
 from network import Network
 import os
 import glob
 from manage_recorders import merge_recorder_files
-import nest
 from action_decoder import ActionDecoder
  
 class SimulationRunner:
@@ -171,7 +169,7 @@ class SimulationRunner:
         if self.current_t== 0.0:
             merge_recorder_files(data_path=self.data_path, first_merge=True)
         else:
-            	merge_recorder_files(data_path=self.data_path, first_merge=False)
+            merge_recorder_files(data_path=self.data_path, first_merge=False)
 
         self.current_t += trial_params["max_tr_dur"]
     
