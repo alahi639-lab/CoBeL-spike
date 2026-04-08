@@ -1,5 +1,0 @@
-trial_num	trial_type	goal_shape	goal_size1	goal_size2	goal_x	goal_y	start_x	start_y	max_tr_dur	place_obstacle	context
-1	explore	round	0.3	0.3	0.9	0.9	0.0	-1.0	6000.0	False	0
-2	explore	round	0.3	0.3	-0.7	0.9	0.0	-1.0	6000.0	True	1
-3	rest	round	0.3	0.3	0.9	0.9	0.0	-1.0	8000.0	False	0
-4	rest	round	0.3	0.3	-0.7	0.9	0.0	-1.0	8000.0	False	1
