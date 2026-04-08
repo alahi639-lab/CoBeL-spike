@@ -5,6 +5,7 @@ import os
 import json
 import pandas as pd
 import numpy as np
+import analysis.SpikefileNest as spk
 from analysis import SpikefileNest as spk
 from analysis import PositionFile as pos
 from analysis import Weight as W
@@ -15,7 +16,7 @@ from analysis import RepresentationVisualization as RV
 
 
 PLOT_FIRINGMAP = False 
-PLOT_TRAJECTORY = False
+PLOT_TRAJECTORY = True
 PLOT_OCCUPANCY = False
 PLOT_INTERGOAL_TRAJ = False
 PLOT_INTERGOAL_OCC = False
@@ -35,7 +36,7 @@ PLOT_PERFORMANCE = False
 Plot_CHAIN_Weight_Graph = False
 Plot_Weight_Graph_Layer2= False
 PLOT_VEC_FIELD_Place_Layer2=False
-PLOT_AVR_FR_LAYER2 = True
+PLOT_AVR_FR_LAYER2 = False
 PLOT_AVR_W_PL_L2 = False
 PLOT_W_L2_L2 = False   # Does not work; W.compute_avrg_weight_matrix() not implemented
 PLOT_REST = False
@@ -58,8 +59,15 @@ class style():
     WHITE = '\033[37m'
     UNDERLINE = '\033[4m'
     RESET = '\033[0m'
+
+open_existing_sim = False 
+if open_existing_sim:
+    sim_params_path = "../data/tmaze/agent0_03-13_10:46:52/sim_params.json"
+    print("Running analysis with past data from agent0_03-13_10:46:52")
+else:
+    sim_params_path = '../network/sim_params.json'
     
-with open('../network/sim_params.json', 'r') as fl:
+with open(sim_params_path, 'r') as fl:
     sim_dict = json.load(fl)
 seed = sim_dict['master_rng_seed']    
 data_path = sim_dict['data_path']  
@@ -202,7 +210,8 @@ VIS_NAME = "'average firing rate of layer2 neurons'"
 if PLOT_AVR_FR_LAYER2:
     try:
         spk_obj = spk(data_path=sim_dict['data_path'], filename='layer2-0.gdf', fig_path=fig_p)
-        spk_obj.plot_avg_fr(fig_filename='layer2',tr_times=tr_times, frm='png')
+        # spk_obj.plot_avg_fr(fig_filename='layer2',tr_times=tr_times, frm='png')
+        spk_obj.plot_avg_fr_cmap(tr_times=tr_times)
         print_report(VIS_NAME, "done")
     except ValueError:
         print_report(VIS_NAME, "error")

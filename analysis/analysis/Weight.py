@@ -75,14 +75,12 @@ class Weight():
         return trial
 
 
-    def read_sim_data(self, data_path='../network', sim_file='sim_params.json', env_file='env_params.json'):
+    def read_sim_data(self, sim_file='sim_params.json', env_file='env_params.json'):
         """
         reads the simulation parameters from the json file
 
         Parameters
         ----------
-        data_path : string, optional
-            The directory which contains the sim_params file. The default is '../openfield'.
         sim_file : string, optional
             Filename of the sim_param file. The default is 'sim_params.json'.
         env_file: string, optional
@@ -92,10 +90,10 @@ class Weight():
         None.
 
         """
-        self.sim_file_path = os.path.join(data_path, sim_file)
+        self.sim_file_path = os.path.join(self.data_path, sim_file)
         with open(self.sim_file_path, "r") as f:
             self.sim_dict = json.load(f)
-        self.env_file_path = os.path.join(data_path, env_file)
+        self.env_file_path = os.path.join(self.data_path, env_file)
         with open(self.env_file_path, "r") as f:
             self.env_dict = json.load(f)
             
@@ -503,7 +501,7 @@ class Weight():
                 rotated_field = self.rotate_vec_grid(field, goal_locs[i], rotate_dir)
                 r_v_sum_list.append(self.plot_delta_w(params, field,type_plot[i], rotated_field, pref='rotated-'))
             else:
-                self.plot_delta_w(params, field,type_plot[i])
+                self.plot_delta_w(params, i+1, field,type_plot[i], frm='png')
         
         if rotate_dir is not None:
             trial_pairs = [str(pair) for pair in param_list]
@@ -526,7 +524,7 @@ class Weight():
         return np.array([list(x), list(y)])
 
     
-    def plot_delta_w(self, params, field, plot_type, rotated_field=None, pop='layer2', frm='pdf', pref=''):
+    def plot_delta_w(self, params, trial, field, plot_type, rotated_field=None, pop='layer2', frm='pdf', pref=''):
         """
         Plots a single delta_w plot, using params given by delta_w_helper.
         """
@@ -536,7 +534,7 @@ class Weight():
         cmap = ListedColormap(['black', 'red'])
         norm = BoundaryNorm([0, 2, 4], 2)             # Boundary values are arbitrary since each value is set explicitly
 
-        flname = '{}{}_to_action_vectorfield-delta_tr_{}_{}-{}.{}'.format(pref, pop,plot_type, start, end, frm)
+        flname = '{}{}_to_action_vectorfield-delta_tr_{}_{}_{}-{}.{}'.format(pref, pop,plot_type, trial, start, end, frm)
         title = fr'$\Delta w \ \text{{in time window:}} \ {start_t/1000:.1f} \text{{ s}} \,-\, {end_t/1000:.1f} \text{{ s}}$'
 
 
@@ -591,8 +589,12 @@ class Weight():
         plt.quiverkey(q, 1.2, .8, .2, 'trimmed', color='r', labelpos='E')
         
         if not self.hide_goal:
-            add_goal_zone(ax, self.sim_dict, tr=1)
-            add_starting_point(ax, self.sim_dict, tr=1)
+            try:
+                add_goal_zone(ax, self.sim_dict, tr=trial)
+                add_starting_point(ax, self.sim_dict, tr=trial)
+            except:
+                add_goal_zone(ax, self.sim_dict, tr=1)
+                add_starting_point(ax, self.sim_dict, tr=1)
         '''
         if self.env_dict['environment']['obstacles']['flag']:
             add_obstacles(ax, self.env_dict)

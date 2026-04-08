@@ -296,7 +296,59 @@ class SpikefileNest():
         fig.savefig(figfile_path + f"/{fig_filename}_colorplot" +'.{}'.format(frm), format=frm)
         plt.close(fig)
 
+    def plot_avg_fr_cmap(self, tr_times):
+        
+        # Get the trial time windows for rest and non-rest periods
+        trials_data = pd.read_csv(os.path.join(self.data_path,'trials_params.dat'), sep="\t")
+        trial_type = np.array(trials_data["trial_type"])
+        max_tr_dur = np.array(trials_data["max_tr_dur"])
+        index_explore = np.where(trial_type == "explore")[0]  # Non-rest periods
+        explore_periods = []
+        explore_total_period = 0.0
+        
+        if len(tr_times)<len(index_explore):
+            index_explore=index_explore[:len(tr_times)]
+        for i in index_explore:
+            explore_periods.extend([tr_times[i]["start_time"], tr_times[i]["end_time"]])
+            explore_total_period += max_tr_dur[i]
 
+        # Get the location of the neurons
+        l2_fields = pd.read_csv(os.path.join(self.data_path, 'layer2ID_pos.dat'), sep='\t')
+        l2_locs = l2_fields.to_numpy()[:, 1:]
+        all_layer_ids = l2_fields.id.values
+        x_layer2 = l2_locs[:, 0]
+        y_layer2 = l2_locs[:, 1]
+        
+        # Get the data for rate of neurons
+        filename = "layer2-0.gdf"
+        file_path = os.path.join(self.data_path, filename)
+        data = pd.read_csv(file_path, sep='\t', header=2)
+        
+        # Compute average firing rate in each trial for each neuron in layer 2 and sort by ascending neuron ID for non-rest periods
+        tr=1
+        for i in range(0, len(explore_periods), 2):
+            # Filter data within explore period
+            trial_data = data[np.logical_or.reduce([(data["time_ms"] >= explore_periods[i]) & 
+                                                    (data["time_ms"] <= explore_periods[i+1])])]
+        
+            tr_dur = explore_periods[i+1]-explore_periods[i]
+        
+            explore_firing_rates = trial_data.groupby("sender").size().reindex(all_layer_ids, fill_value=0) / (tr_dur / 1000)
+            explore_firing_rates = explore_firing_rates.sort_index()
+            
+            # Plot heatmap for non-rest periods
+            plt.figure(figsize=(8, 6))
+            scatter = plt.scatter(x_layer2, y_layer2, c=explore_firing_rates, cmap='viridis', edgecolors='k', s=50)
+            plt.colorbar(scatter, label="Average Firing Rate (Hz)")
+            plt.xlabel("X Position")
+            plt.ylabel("Y Position")
+            plt.title(f"Average Neuron Firing Rate in Layer 2 Trial {tr}")
+    
+            save_path = os.path.join(self.fig_path, f"Heat_Map_Rate_explore_tr{tr}.png")
+            plt.savefig(save_path, format='png')
+            plt.legend()
+            tr+=1
+        
     def plot_isi(self, fig_filename, frm='pdf'):
         """
         Plot the ISI distribution.
