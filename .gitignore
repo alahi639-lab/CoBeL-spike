@@ -1,6 +1,6 @@
 # Python stuff
-**/__pycache__
-**.pyc
+__pycache__/
+*.pyc
 **.egg-info
 
 
@@ -14,13 +14,12 @@ simulator/source_paths.sh
 **/mc
 
 # Parameter files
-simulator/parameter_sets/current_parameter/sim_params.json
-simulator/parameter_sets/current_parameter/network_params_spikingnet.json
-simulator/parameter_sets/current_parameter/env_params.json
-simulator/parameter_sets/current_parameter/analysis_config.json
-simulator/parameter_sets/current_parameter/nest_openfield.music
+simulator/parameter_sets/current_parameter/
 gui/gui_animation_settings.json
-
+network/network_params_spikingnet.json
+network/sim_params.json
+network/trials_params.dat
+network/parameter_sets/sim_params_alt_trials.json
 
 # Spyder and Jupyter related files
 **/.spyproject
