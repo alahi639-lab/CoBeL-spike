@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 import json
 import math
-import pandas as pd
 import sys
+import pandas as pd
 sys.path.append('actor_critic_network/')
 from network import Network
 import os
@@ -30,7 +30,6 @@ except:
 
 
 net = Network(sim_dict=sim_dict, net_dict=net_dict, env_dict=env_dict)
-net.setup()
 
 
 if sim_dict['set_initial_weights']:
