@@ -1,35 +1,28 @@
-# Python stuff
-**/__pycache__
-**.pyc
-**.egg-info
+# Python-generated files
 
+*.py[oc]
+wheels/
+*.pkl
+*.png
+**/result*/
+*.png              # Ignores common figure formats
+*.jpg
+*.jpeg
+*.pdf
+*.svg
+**/*random*
 
-# Data files
-**.dat
-**.csv
-simulator/source_paths.sh
-
-# Data direcotry
-**/data*
-**/mc
-
-# Parameter files
-simulator/parameter_sets/current_parameter/sim_params.json
-simulator/parameter_sets/current_parameter/network_params_spikingnet.json
-simulator/parameter_sets/current_parameter/env_params.json
-simulator/parameter_sets/current_parameter/analysis_config.json
-simulator/parameter_sets/current_parameter/nest_openfield.music
-gui/gui_animation_settings.json
-
-
-# Spyder and Jupyter related files
-**/.spyproject
-**/.ipynb_checkpoints
-**/*.ipynb
-**/._*
-
-# Other unrelated things
-**/.DS_Store
-venv
-packages
-/.vscode
+# Standard Python Ignored Files
+__pycache__/       # Bytecode
+*.py[cod]          # Compiled Python files
+*$py.class         # Individual classes
+.venv/             # Your local virtual environment
+.env               # Environment variables (security)
+build/             # Build artifacts
+dist/              # Distribution packages
+*.egg-info/        # Metadata for packages
+.pytest_cache/     # Unit test cache
+.ipynb_checkpoints/ # Jupyter notebook backups
+.idea
+# Parameter settings
+Reward_STDP/
