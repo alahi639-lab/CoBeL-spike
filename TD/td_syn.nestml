@@ -1,0 +1,78 @@
+synapse td_synapse_global:
+
+    state:
+        w real = 1.0
+        etrace real = 0.0
+
+        # Convolved DA activity (Global)
+        z1_da real = 0.0
+        z2_da real = 0.0
+
+        # Convolved Pre/Post activity for the trace
+        z1_pre real = 0.0
+        z2_pre real = 0.0
+        z1_post real = 0.0
+        z2_post real = 0.0
+    end
+
+    parameters:
+        tau_rise ms = 2.0 ms
+        tau_decay ms = 10.0 ms
+        tau_e ms = 20.0 ms      # Eligibility trace time constant
+        tau_rate ms = 50.0 ms
+        k_update real = 0.01
+        offset real = 0.1
+        N_shared real = 100.0   # Normalization factor
+    end
+
+    internal:
+        tau_diff ms = tau_decay - tau_rise
+    end
+
+    input:
+        pre_spikes <- spike
+        post_spikes <- spike
+        da_spikes <- set_weighted_spikes # Summed DA activity from Volume Transmitter
+    end
+
+    equations:
+        # 1. Evolution of DA convolutions (Global TD components)
+        z1_da' = -z1_da / tau_decay
+        z2_da' = -z2_da / tau_rise
+
+        # 2. Evolution of Pre/Post convolutions (for the trace)
+        z1_pre' = -z1_pre / tau_decay
+        z2_pre' = -z2_pre / tau_rise
+        z1_post' = -z1_post / tau_decay
+        z2_post' = -z2_post / tau_rise
+
+        # 3. Local Eligibility Trace ODE
+        inline K_pre real = (z1_pre - z2_pre) / tau_diff
+        inline K_post real = (z1_post - z2_post) / tau_diff
+        etrace' = -etrace / (tau_e * ms) + (K_pre * K_post) / ms
+
+        # 4. Global TD Calculation
+        inline K_da real = (z1_da - z2_da) / tau_diff
+        inline K_der_da real = (z2_da / tau_rise - z1_da / tau_decay) / tau_diff
+        inline TD real = (K_der_da - (K_da + offset) / tau_rate) # Reward is implicit in da_spikes
+
+        # 5. Weight Update
+        w' = k_update * etrace * TD / ms
+    end
+
+    on_spike(pre_spikes):
+        z1_pre += 1.0
+        z2_pre += 1.0
+    end
+
+    on_spike(post_spikes):
+        z1_post += 1.0
+        z2_post += 1.0
+    end
+
+    on_spike(da_spikes):
+        # This triggers whenever any DA neuron in the volume population spikes
+        z1_da += 1.0
+        z2_da += 1.0
+    end
+end

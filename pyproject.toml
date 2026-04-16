@@ -1,0 +1,39 @@
+[build-system]
+requires = ["uv_build>=0.9.0,<0.10.0"]
+build-backend = "uv_build"
+
+
+[project]
+name = "cobelspike"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "nest-simulator",
+    "nestml>=8.2.0",
+    "pandas>=3.0.2",
+    "tqdm>=4.67.3",
+]
+authors = [
+    {name = "Sen Cheng", email = "sen.cheng@rub.de"},
+    {name = "Nicolas Diekmann", email = "nicolas.diekmann@rub.de"},
+    {name = "Sandhiya Vijayabaskaran", email = "sandhiya.vijayabaskaran@rub.de"},
+]
+maintainers = [
+    {name = "Sen Cheng", email = "sen.cheng@rub.de"},
+    {name = "Nicolas Diekmann", email = "nicolas.diekmann@rub.de"},
+]
+
+[tool.uv.sources]
+nest-simulator = { git = "https://github.com/heplesser/nest-simulator" }
+
+
+[tool.ruff.lint]
+select = ["I002", "B", "E", "W", "PL", "F", "N", "NPY", "UP", "D", "D417"]
+ignore = ["UP012", "UP031", "PLR2004", "PLR0912", "PLR0913", "PLR0915", "PLR5501", "E712", "E721", "E741", "N813", "N817", "W191", "D100", "D205"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+
