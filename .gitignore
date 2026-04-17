@@ -24,5 +24,3 @@ dist/              # Distribution packages
 .pytest_cache/     # Unit test cache
 .ipynb_checkpoints/ # Jupyter notebook backups
 .idea
-# Parameter settings
-Reward_STDP/
