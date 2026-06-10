@@ -1,0 +1,207 @@
+.
+├── ./analysis
+│   ├── ./analysis/analysis
+│   │   ├── ./analysis/analysis/ActionVector.py
+│   │   ├── ./analysis/analysis/BehavioralPerformanceComparison.py
+│   │   ├── ./analysis/analysis/BehavioralPerformance.py
+│   │   ├── ./analysis/analysis/__init__.py
+│   │   ├── ./analysis/analysis/MultipleAnalysis.py
+│   │   ├── ./analysis/analysis/PlotHelper.py
+│   │   ├── ./analysis/analysis/PositionFileAdapter.py
+│   │   ├── ./analysis/analysis/PositionFile.py
+│   │   ├── ./analysis/analysis/__pycache__
+│   │   │   ├── ./analysis/analysis/__pycache__/ActionVector.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/ActionVector.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/ActionVector.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/ActionVector.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformanceComparison.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformanceComparison.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformanceComparison.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformanceComparison.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformance.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformance.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformance.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/BehavioralPerformance.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/__init__.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/__init__.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/__init__.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/__init__.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/MultipleAnalysis.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/MultipleAnalysis.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/MultipleAnalysis.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/MultipleAnalysis.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PlotHelper.cpython-310.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PlotHelper.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PlotHelper.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PlotHelper.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PlotHelper.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFileAdapter.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFileAdapter.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFileAdapter.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFileAdapter.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFile.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFile.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFile.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/PositionFile.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/RepresentationVisualization.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/RepresentationVisualization.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/RepresentationVisualization.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/RepresentationVisualization.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/Rest.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/Rest.cpython-312.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/Rest.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/Rest.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/SpikefileNest.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/SpikefileNest.cpython-38.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/SpikefileNest.cpython-39.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/Weight.cpython-311.pyc
+│   │   │   ├── ./analysis/analysis/__pycache__/Weight.cpython-38.pyc
+│   │   │   └── ./analysis/analysis/__pycache__/Weight.cpython-39.pyc
+│   │   ├── ./analysis/analysis/RepresentationVisualization.py
+│   │   ├── ./analysis/analysis/Rest.py
+│   │   ├── ./analysis/analysis/SpikefileNest.py
+│   │   ├── ./analysis/analysis/Weight_before_sep.py
+│   │   └── ./analysis/analysis/Weight.py
+│   ├── ./analysis/analysis_runner_before_separated.py
+│   ├── ./analysis/analysis_runner_dummy.py
+│   ├── ./analysis/analysis_runner.py
+│   ├── ./analysis/mathplotlib
+│   ├── ./analysis/PLOT
+│   │   ├── ./analysis/PLOT/LearningCurves
+│   │   │   ├── ./analysis/PLOT/LearningCurves/figs
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/igsn.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/learning_curves.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_compare.png
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_compare.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_off_DTW_0.1_sigma_PC__004_m_N_PC__101-2.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_off_DTW_0.1_sigma_PC__02_m_N_PC__21-2.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_off_proximity_min_0.1_sigma_PC__004_m_N_PC__101-2.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_off_proximity_min_0.1_sigma_PC__02_m_N_PC__21-2.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_off_tr_duration_0.1_sigma_PC__004_m_N_PC__101-2.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_off_tr_duration_0.1_sigma_PC__02_m_N_PC__21-2.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_on_2000__DTW_0.1_sigma_PC__02_m_N_PC__21-2.svg
+│   │   │   │   ├── ./analysis/PLOT/LearningCurves/figs/noise_on_2000__proximity_min_0.1_sigma_PC__02_m_N_PC__21-2.svg
+│   │   │   │   └── ./analysis/PLOT/LearningCurves/figs/noise_on_2000__tr_duration_0.1_sigma_PC__02_m_N_PC__21-2.svg
+│   │   │   ├── ./analysis/PLOT/LearningCurves/g30.png
+│   │   │   ├── ./analysis/PLOT/LearningCurves/igsn.png
+│   │   │   ├── ./analysis/PLOT/LearningCurves/learning_curves_plot2.py
+│   │   │   ├── ./analysis/PLOT/LearningCurves/learning_curves_plot.py
+│   │   │   ├── ./analysis/PLOT/LearningCurves/learning_curves.svg
+│   │   │   ├── ./analysis/PLOT/LearningCurves/LearningCurves.svg
+│   │   │   ├── ./analysis/PLOT/LearningCurves/patch_2.png
+│   │   │   ├── ./analysis/PLOT/LearningCurves/pattern.png
+│   │   │   ├── ./analysis/PLOT/LearningCurves/search.py
+│   │   │   ├── ./analysis/PLOT/LearningCurves/summary_beh_dataframe.csv
+│   │   │   └── ./analysis/PLOT/LearningCurves/ver2
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/learning_curve.jpg
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/learning_curve.pdf
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/learning_curve_plot.py
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/learning_curve.png
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/learning_curves.png
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/learning_curve.svg
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/legend.svg
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/misc.py
+│   │   │       ├── ./analysis/PLOT/LearningCurves/ver2/__pycache__
+│   │   │       │   └── ./analysis/PLOT/LearningCurves/ver2/__pycache__/misc.cpython-39.pyc
+│   │   │       └── ./analysis/PLOT/LearningCurves/ver2/summary_beh_dataframe_final_0.3.csv
+│   │   └── ./analysis/PLOT/plots
+│   │       ├── ./analysis/PLOT/plots/escape_latencies.py
+│   │       ├── ./analysis/PLOT/plots/format_complete_beh_data.py
+│   │       ├── ./analysis/PLOT/plots/learning_curve_plot.py
+│   │       ├── ./analysis/PLOT/plots/misc.py
+│   │       ├── ./analysis/PLOT/plots/trajectory_plot.py
+│   │       └── ./analysis/PLOT/plots/vector_field_mosaic.py
+│   ├── ./analysis/run_analysis_all_sessions_arrayjob.py
+│   └── ./analysis/run_analysis_all_sessions.py
+├── ./data
+│   ├── ./data/saved_weights
+│   └── ./data/tmaze
+│       ├── ./data/tmaze/agent0_06-08_11:42:08
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/actionID_dir.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/borderID_pos.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/context_trg.pkl
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/env_params.json
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/grid_pos.json
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/Inhomogenous_noise.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/initial_weights.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/layer2ID_pos.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/layer2_inhID_pos.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/network_params_spikingnet.json
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/obstacleID_pos.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/placeID_pos.dat
+│       │   ├── ./data/tmaze/agent0_06-08_11:42:08/sim_params.json
+│       │   └── ./data/tmaze/agent0_06-08_11:42:08/trials_params.dat
+│       ├── ./data/tmaze/data_paths.json
+│       └── ./data/tmaze/fig-0_06-08_11:42:08
+│           ├── ./data/tmaze/fig-0_06-08_11:42:08/grid_poss.png
+│           ├── ./data/tmaze/fig-0_06-08_11:42:08/l2inh_l2.png
+│           ├── ./data/tmaze/fig-0_06-08_11:42:08/l2_l2inh.png
+│           ├── ./data/tmaze/fig-0_06-08_11:42:08/l2_l2.png
+│           └── ./data/tmaze/fig-0_06-08_11:42:08/Place_to_l2.png
+├── ./folder_structure.txt
+├── ./LICENSE
+├── ./network
+│   ├── ./network/actor_critic_network
+│   │   ├── ./network/actor_critic_network/action_decoder.py
+│   │   ├── ./network/actor_critic_network/environment.py
+│   │   ├── ./network/actor_critic_network/exc_inh_network.py
+│   │   ├── ./network/actor_critic_network/__init__.py
+│   │   ├── ./network/actor_critic_network/manage_recorders.py
+│   │   ├── ./network/actor_critic_network/network_initializer.py
+│   │   ├── ./network/actor_critic_network/network.py
+│   │   ├── ./network/actor_critic_network/network_runner.py
+│   │   ├── ./network/actor_critic_network/__pycache__
+│   │   │   ├── ./network/actor_critic_network/__pycache__/action_decoder.cpython-310.pyc
+│   │   │   ├── ./network/actor_critic_network/__pycache__/exc_inh_network.cpython-310.pyc
+│   │   │   ├── ./network/actor_critic_network/__pycache__/manage_recorders.cpython-310.pyc
+│   │   │   ├── ./network/actor_critic_network/__pycache__/network.cpython-310.pyc
+│   │   │   └── ./network/actor_critic_network/__pycache__/simulation_runner.cpython-310.pyc
+│   │   └── ./network/actor_critic_network/simulation_runner.py
+│   ├── ./network/env_params.json
+│   ├── ./network/grid_place.zip
+│   ├── ./network/grid_pos.json
+│   ├── ./network/[main]network_separated.py
+│   ├── ./network/original_params
+│   │   ├── ./network/original_params/env_params.json
+│   │   ├── ./network/original_params/network_params_spikingnet_separated.json
+│   │   └── ./network/original_params/sim_params_separated.json
+│   ├── ./network/parameter_sets
+│   │   ├── ./network/parameter_sets/context_cells
+│   │   │   ├── ./network/parameter_sets/context_cells/env_params.json
+│   │   │   ├── ./network/parameter_sets/context_cells/network_params_spikingnet.json
+│   │   │   └── ./network/parameter_sets/context_cells/sim_params.json
+│   │   ├── ./network/parameter_sets/explore_rest_force_of
+│   │   │   ├── ./network/parameter_sets/explore_rest_force_of/env_params.json
+│   │   │   ├── ./network/parameter_sets/explore_rest_force_of/network_params_spikingnet_separated.json
+│   │   │   └── ./network/parameter_sets/explore_rest_force_of/sim_params_separated.json
+│   │   ├── ./network/parameter_sets/of_default
+│   │   │   ├── ./network/parameter_sets/of_default/env_params.json
+│   │   │   ├── ./network/parameter_sets/of_default/network_params_spikingnet.json
+│   │   │   └── ./network/parameter_sets/of_default/sim_params.json
+│   │   └── ./network/parameter_sets/tmaze
+│   │       ├── ./network/parameter_sets/tmaze/env_params.json
+│   │       ├── ./network/parameter_sets/tmaze/network_params_spikingnet_separated.json
+│   │       └── ./network/parameter_sets/tmaze/sim_params_separated.json
+│   ├── ./network/__pycache__
+│   │   ├── ./network/__pycache__/Network_gird_place.cpython-311.pyc
+│   │   ├── ./network/__pycache__/network_params_spikingnet_separated.json
+│   │   ├── ./network/__pycache__/network_separated.cpython-311.pyc
+│   │   ├── ./network/__pycache__/network_separated.cpython-38.pyc
+│   │   ├── ./network/__pycache__/network_separated_nest3.cpython-311.pyc
+│   │   ├── ./network/__pycache__/network_separated_nest3.cpython-312.pyc
+│   │   └── ./network/__pycache__/network_separated.py
+│   ├── ./network/read_info.py
+│   ├── ./network/Run_manager.py
+│   ├── ./network/run_sim_grid_place.sh
+│   ├── ./network/run_sim.sh
+│   ├── ./network/separated_action_ring.py
+│   ├── ./network/simulation_files
+│   │   ├── ./network/simulation_files/copy_par_files.py
+│   │   ├── ./network/simulation_files/create_dirs.py
+│   │   ├── ./network/simulation_files/create_grid_positions.py
+│   │   ├── ./network/simulation_files/trial_generator.py
+│   │   └── ./network/simulation_files/update_random_seed.py
+│   └── ./network/source_paths.sh
+└── ./README.md
+
+26 directories, 179 files

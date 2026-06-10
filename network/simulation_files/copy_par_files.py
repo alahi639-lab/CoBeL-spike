@@ -9,7 +9,7 @@ with open('sim_params.json', 'r') as fl:
 master_rng_seed = str(sim_dict['master_rng_seed'])
 data_dir = sim_dict['data_path']
 main_data_dir = os.path.join(*data_dir.split('/')[0:-1])
-agent_dir = os.path.join(main_data_dir, 'agent' + master_rng_seed + f'_{sim_dict['sim_start_time']}')
+agent_dir = os.path.join(main_data_dir, 'agent' + master_rng_seed + f'_{sim_dict["sim_start_time"]}')
 
 par_fl_names = ['network_params_spikingnet.json',
                 'sim_params.json', 'env_params.json',
